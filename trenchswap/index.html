@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-9edl+Qp6+AxsShdOnTkMF87XY83XGebJ33me/K4wKHo=' 'sha256-+6pIUA0uvN/1TTCavJd4nZtngOnsFOLAFcNvPIBw0aw=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-9edl+Qp6+AxsShdOnTkMF87XY83XGebJ33me/K4wKHo=' 'sha256-x67CUDAK+Ah9l/184JACsQezvJDUBOJM8ud8beJA2js=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
 <link rel="icon" href="data:,"/>
 <title>TrenchSwap</title>
 <meta property="og:type" content="website"/>
@@ -295,6 +295,15 @@ div.tk-name{display:block}
 .dexform label.lbl{display:block;margin:12px 0 5px}
 nav button{background:none;border:0;color:var(--muted);font-weight:700;font-size:12px;padding:8px 2px;cursor:pointer;border-radius:12px;flex:1 1 0;min-width:0;scroll-snap-align:start}
 nav button .ic{font-size:20px;display:block;margin-bottom:2px}
+nav button[data-tab="house"] .ic img{width:22px;height:22px;border-radius:50%;object-fit:cover;display:block;margin:0 auto}
+.market-jump{overflow-x:auto;scrollbar-width:none;margin-top:10px}
+.market-jump::-webkit-scrollbar{display:none}
+.market-jump button{flex:1 0 auto;white-space:nowrap}
+#globalStripAd img{flex:1;min-width:0;height:100%;object-fit:contain}
+#globalStripAd{cursor:pointer}
+.market-300-ad{width:min(300px,100%);aspect-ratio:1/1;margin:10px auto 0;position:relative;overflow:hidden;border:1px solid rgba(168,85,247,.55);border-radius:20px;background:radial-gradient(120% 120% at 20% 0%,#4c1d95,#150B26 58%);cursor:pointer}
+.market-300-ad img{width:100%;height:100%;object-fit:cover;display:block}
+.linklike{background:none;border:0;color:var(--cta);text-decoration:underline;cursor:pointer;font:inherit;padding:0;text-align:left}
 nav button.on{color:#fff;background:var(--deep)}
 /* overlays */
 .overlay{position:fixed;inset:0;background:rgba(5,3,10,.82);z-index:60;display:none;align-items:flex-end;justify-content:center}
@@ -909,6 +918,8 @@ nav button:active{transform:translateY(1px)}
     <div class="mono" id="activeWalletAddr" style="margin-top:3px">Address: NOT READ — no wallet set up yet</div>
     <div class="fee" id="sessionWalletNote" style="margin-top:4px">No wallet set up yet. Create or import a wallet and set a PIN or passphrase to save one encrypted on this device.</div>
     <div class="row" style="margin-top:10px"><span class="fee grow" id="balanceStatus">Balances: NOT READ — no wallet set up yet</span><button class="btn small secondary" id="refreshBalancesBtn" type="button" style="width:auto;flex:none">↻ Refresh balances</button></div>
+    <div class="row" style="margin-top:10px"><span class="fee grow" id="activeWalletRef">Referral code: NOT READ</span><button class="btn small secondary" id="activeWalletHouseBtn" type="button" style="width:auto;flex:none">House profile</button></div>
+    <p class="fee" style="margin-top:6px">Your Wallet tab profile is private to this device. Your House profile is public after review. They are separate.</p>
   </div>
 
   <div class="section card" id="profileCard" style="margin-top:12px">
@@ -967,6 +978,57 @@ nav button:active{transform:translateY(1px)}
     <p class="fee" style="margin-top:8px">Convert uses the same live swap as the Swap tab — you review and confirm there, nothing moves from this card alone. Burn &amp; Close destroys the dust tokens in that one account and closes it, sending its rent back to this wallet. It cannot be undone.</p>
   </div>
 
+  <div class="section card" id="walletHouseProfile" style="margin-top:14px;display:none">
+      <div class="th-card">
+        <h2 class="th-sec">House Profile for This Wallet</h2>
+        <p class="th-note">This profile is for this wallet only. Your handle, picture, bio, and links are public after review. Your referral code is shown below. It is the code your call-outs and shared posts carry.</p>
+        <p class="th-note">Your Wallet tab profile is private to this device. Your House profile is public after review. They are separate.</p>
+        <label>Wallet (locked to this wallet)</label>
+        <div class="mono" id="th-j-wallet-show" style="word-break:break-all"></div>
+        <input type="hidden" id="th-j-wallet" value="">
+        <div class="th-note" style="margin-top:8px">My referral code for this wallet: <b class="mono" id="th-j-refcode"></b> <button class="th-mini" type="button" id="th-j-refcopy">Copy code</button></div>
+        <label for="th-j-handle">Handle (3 to 20 letters, numbers or underscore)</label>
+        <input type="text" id="th-j-handle" placeholder="e.g. TrenchBoss">
+        <label>Pick a character</label>
+        <div class="th-avatars" id="th-j-avatars"></div>
+        <label for="th-j-bio">Bio (optional, 280 characters max)</label>
+        <textarea id="th-j-bio" rows="3" maxlength="280" placeholder="Who you are in the trenches."></textarea>
+        <label>Your 2 website links (optional)</label>
+        <input type="text" id="th-j-link1" placeholder="https://your-site.com">
+        <input type="text" id="th-j-link2" placeholder="https://another-site.com" style="margin-top:6px">
+        <p class="th-note">Links must be https and pass a safety check, or they are dropped at review.</p>
+        <label for="th-j-x">X profile link (optional)</label>
+        <input type="text" id="th-j-x" placeholder="https://x.com/yourhandle">
+        <label for="th-j-fb">Facebook profile link (optional)</label>
+        <input type="text" id="th-j-fb" placeholder="https://facebook.com/yourhandle">
+        <p class="th-note">To prove the X or Facebook link is yours, post the code below from that account, then include the post link in your submission file.</p>
+        <div style="margin-top:8px">
+          <button class="th-mini" type="button" id="th-j-gen">Generate verification code</button>
+          <span class="th-note" id="th-j-code"></span>
+        </div>
+        <p class="th-note" style="margin-top:10px">Or prove your X link a different way: put a code in your X bio instead of posting it. Leave it in your bio for about 12 hours, then submit.</p>
+        <div style="margin-top:6px">
+          <label style="display:block"><input type="radio" name="th-j-method" value="post" checked> Post the code (a post from your X or Facebook account)</label>
+          <label style="display:block;margin-top:4px"><input type="radio" name="th-j-method" value="bio"> Put the code in my X bio (leave it about 12 hours)</label>
+        </div>
+        <div id="th-j-bioblock" style="margin-top:8px;display:none">
+          <div class="row" style="gap:8px"><button class="th-mini" type="button" id="th-j-biogen">Get my verification code</button><button class="th-mini" type="button" id="th-j-biocopy" style="display:none">Copy code</button></div>
+          <div class="mono" id="th-j-biocode" style="margin-top:8px;display:none;word-break:break-all"></div>
+          <p class="th-note" id="th-j-biohelp" style="margin-top:8px;display:none">Put this code in your X bio and leave it there for about 12 hours. Then come back and submit this form. We will open your X profile and check the code is in your bio. You can take the code out of your bio after we mark you verified. We never ask for your X password. The code is valid for 24 hours from when it was issued.</p>
+          <div class="th-note" id="th-j-biomsg" style="margin-top:6px"></div>
+        </div>
+        <label>What the House may show about you (off by default)</label>
+        <label class="th-tog"><input type="checkbox" id="th-j-fin-h"><span>Show my holdings<small>Your token balances, read live when your page opens.</small></span></label>
+        <label class="th-tog"><input type="checkbox" id="th-j-fin-t"><span>Show my recent trades<small>Your latest trades, read live when your page opens.</small></span></label>
+        <label class="th-tog"><input type="checkbox" id="th-j-fin-m"><span>Show tokens I minted<small>Verified on TrenchSwap, or through a claimed token.</small></span></label>
+        <label for="th-j-sig">Wallet signature of the claim message (required)</label>
+        <pre id="th-j-message">Sign the claim message with your wallet, then paste the signature here.</pre>
+        <input type="text" id="th-j-sig" placeholder="Paste the signature (base58)">
+        <button class="th-bigbtn" type="button" id="th-j-submit">Build my profile submission</button>
+        <div id="th-j-out" style="margin-top:10px"></div>
+        <button class="th-bigbtn secondary" type="button" id="th-j-skip" style="margin-top:10px">Skip for now</button>
+      </div>
+  </div>
   <div class="section card" id="onboardCard" style="margin-top:14px">
     <h3 style="margin-top:0" id="onboardTitle">Set up your wallet</h3>
     <p class="sub">One active wallet for Fund, Swap and Send.</p>
@@ -1065,6 +1127,16 @@ nav button:active{transform:translateY(1px)}
 <section class="tab" id="tab-market">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Market</h2><span class="live" id="marketLive">● LIVE FEED</span></div>
   <p class="sub" style="margin-top:6px">Live prices — Solana tokens.</p>
+  <div class="segtabs market-jump" id="marketJumpTabs" role="tablist" aria-label="Market feeds">
+    <button data-mj="all" class="on" type="button">All</button>
+    <button data-mj="fire" type="button">FireWire</button>
+    <button data-mj="snipe" type="button">SnipeWire</button>
+    <button data-mj="tw" type="button">TrenchWire</button>
+    <button data-mj="most" type="button">Most Trenched</button>
+    <button data-mj="now" type="button">Trenching Now</button>
+    <button data-mj="trend" type="button">Trending</button>
+    <button data-mj="watch" type="button">Watchlist</button>
+  </div>
   <div id="marketError" class="warn" style="display:none">Feed unavailable, retrying…</div>
   <div class="ticker" id="marketTicker" aria-label="Price ticker"><p class="sub">Fetching ticker…</p></div>
 
@@ -1096,12 +1168,6 @@ nav button:active{transform:translateY(1px)}
   <p class="fee">Day = fresh launches from the last 24h. Week and Month widen to the top Solana tokens overall, ranked on current 24h volume and liquidity, with CoinGecko 7d / 30d price performance where a match is read. A token under 2 hours old never ranks - it is listed as too young. 7d / 30d volume is not published by these sources and is never claimed.</p>
 </div>
 
-  <div class="section">
-    <h2>Your Watchlist</h2>
-    <p class="sub">Saved on this device.</p>
-    <div id="userWatchlist"><p class="sub">Nothing watched yet — tap ☆ Watch on any token.</p></div>
-  </div>
-
   <div class="section most-trenched" id="mostTrenchedSection">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Most Trenched</h2><span class="chip grad">ALL TIME</span></div>
     <p class="sub" style="margin-top:6px;color:#D8CCF5">Ranked by total Trencher Call Outs, most first.</p>
@@ -1121,6 +1187,12 @@ nav button:active{transform:translateY(1px)}
     <div id="trendingList"><p class="sub">Fetching trending pairs…</p></div>
   </div>
 
+  <div class="section">
+    <h2>Your Watchlist</h2>
+    <p class="sub">Saved on this device.</p>
+    <div id="userWatchlist"><p class="sub">Nothing watched yet — tap ☆ Watch on any token.</p></div>
+  </div>
+
 </section>
 <!-- ============ TRENCH HOUSE v61: tab section (one insertion point) ============ -->
 <!-- TRENCH HOUSE v61 - section tab-house. Place AFTER the Market tab section
@@ -1129,61 +1201,18 @@ nav button:active{transform:translateY(1px)}
      Behaviour: trench-house/trench-house.js (external module, no inline script). -->
 <section class="tab" id="tab-house">
   <div class="th-wrap">
-    <div class="th-samplebar" id="th-samplebar">SAMPLE DATA: sample posts, sample news and sample ads. Nothing here is a real member post yet.</div>
+    <div class="th-samplebar" id="th-samplebar">SAMPLE DATA: sample posts and sample news. Nothing here is a real member post yet.</div>
     <div class="th-head">
       <div class="th-flame">&#128293;</div>
       <div><h2>TRENCH HOUSE</h2><p>The social side of TrenchSwap. Post, call out tokens, read the news, and meet the trenchers. Wallet-signature profiles, no keys, no custody.</p></div>
     </div>
-    <div class="th-subnav">
-      <button type="button" id="th-tab-feed" class="on">House Feed</button>
-      <button type="button" id="th-tab-callouts">Call-Outs</button>
-      <button type="button" id="th-tab-join">Join the House</button>
-      <button type="button" id="th-tab-post">Write a Post</button>
-      <button type="button" id="th-tab-advertise">Place an Ad</button>
-    </div>
     <div id="th-view-feed" style="margin-top:14px"></div>
     <div id="th-view-callouts" class="th-hidden" style="margin-top:14px"></div>
     <div id="th-view-profile" class="th-hidden" style="margin-top:14px"></div>
-    <div id="th-view-join" class="th-hidden" style="margin-top:14px">
-      <div class="th-card">
-        <h2 class="th-sec">Join the House</h2>
-        <p class="th-note">A profile is a wallet and a handle. You never hand over keys or a seed phrase. Your handle is tied to the wallet that signs the claim message below, and the review lane checks that signature before anything is published.</p>
-        <label for="th-j-wallet">Wallet address</label>
-        <input type="text" id="th-j-wallet" placeholder="Your Solana wallet address">
-        <label for="th-j-handle">Handle (3 to 20 letters, numbers or underscore)</label>
-        <input type="text" id="th-j-handle" placeholder="e.g. TrenchBoss">
-        <label>Pick a character</label>
-        <div class="th-avatars" id="th-j-avatars"></div>
-        <label for="th-j-bio">Bio (optional, 280 characters max)</label>
-        <textarea id="th-j-bio" rows="3" maxlength="280" placeholder="Who you are in the trenches."></textarea>
-        <label>Your 2 website links (optional)</label>
-        <input type="text" id="th-j-link1" placeholder="https://your-site.com">
-        <input type="text" id="th-j-link2" placeholder="https://another-site.com" style="margin-top:6px">
-        <p class="th-note">Links must be https and pass a safety check, or they are dropped at review.</p>
-        <label for="th-j-x">X profile link (optional)</label>
-        <input type="text" id="th-j-x" placeholder="https://x.com/yourhandle">
-        <label for="th-j-fb">Facebook profile link (optional)</label>
-        <input type="text" id="th-j-fb" placeholder="https://facebook.com/yourhandle">
-        <p class="th-note">To prove the X or Facebook link is yours, post the code below from that account, then include the post link in your submission file.</p>
-        <div style="margin-top:8px">
-          <button class="th-mini" type="button" id="th-j-gen">Generate verification code</button>
-          <span class="th-note" id="th-j-code"></span>
-        </div>
-        <label>What the House may show about you (off by default)</label>
-        <label class="th-tog"><input type="checkbox" id="th-j-fin-h"><span>Show my holdings<small>Your token balances, read live when your page opens.</small></span></label>
-        <label class="th-tog"><input type="checkbox" id="th-j-fin-t"><span>Show my recent trades<small>Your latest trades, read live when your page opens.</small></span></label>
-        <label class="th-tog"><input type="checkbox" id="th-j-fin-m"><span>Show tokens I minted<small>Verified on TrenchSwap, or through a claimed token.</small></span></label>
-        <label for="th-j-sig">Wallet signature of the claim message (required)</label>
-        <pre id="th-j-message">Sign the claim message with your wallet, then paste the signature here.</pre>
-        <input type="text" id="th-j-sig" placeholder="Paste the signature (base58)">
-        <button class="th-bigbtn" type="button" id="th-j-submit">Build my profile submission</button>
-        <div id="th-j-out" style="margin-top:10px"></div>
-      </div>
-    </div>
     <div id="th-view-post" class="th-hidden" style="margin-top:14px">
       <div class="th-card">
         <h2 class="th-sec">Write a Post</h2>
-        <label for="th-p-wallet">Post as (your sample profile, until your real profile is published)</label>
+        <label for="th-p-wallet">Post as (pick one of your wallets)</label>
         <select id="th-p-wallet" class="th-author-select"></select>
         <label for="th-p-text">Your post</label>
         <textarea id="th-p-text" rows="4" maxlength="280" placeholder="Say it like you mean it."></textarea>
@@ -1209,37 +1238,11 @@ nav button:active{transform:translateY(1px)}
         <div id="th-c-out" style="margin-top:10px"></div>
       </div>
     </div>
-    <div id="th-view-advertise" class="th-hidden" style="margin-top:14px">
-      <div class="th-card">
-        <h2 class="th-sec">Place an Ad in the Feed</h2>
-        <p class="th-note">Ads sit in the House feed, clearly labelled, at most one per eight feed slots. View counts are approximate until the server stage makes them exact.</p>
-        <p class="th-price">0.25 USDC per 100 views</p>
-        <p class="th-note">Buy in blocks of 100 views. Pay the exact USDC to the TrenchSwap fee wallet, then paste the payment signature below. The reviewer verifies the payment on-chain before publishing.</p>
-        <p class="th-mintline">Pay to: <b>utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</b></p>
-        <label for="th-a-wallet">Ad account (your profile)</label>
-        <select id="th-a-wallet" class="th-author-select"></select>
-        <label for="th-a-text">Ad text (280 characters max)</label>
-        <textarea id="th-a-text" rows="3" maxlength="280" placeholder="What the feed should see."></textarea>
-        <div class="th-count" id="th-a-count">0 / 280</div>
-        <label for="th-a-link">Link the ad goes to</label>
-        <input type="text" id="th-a-link" placeholder="https://your-link.com">
-        <label>Ad picture (optional, max 5 MB)</label>
-        <input type="file" id="th-a-img" accept="image/*">
-        <div class="th-note" id="th-a-img-info"></div>
-        <label for="th-a-views">Views to buy (100 views = 0.25 USDC)</label>
-        <input type="number" id="th-a-views" value="100" step="100" min="100">
-        <p class="th-note">Total: <b id="th-a-price">0.25 USDC</b> <span id="th-a-blocks">(1 block x 0.25 USDC)</span></p>
-        <label for="th-a-sig">USDC payment signature (required)</label>
-        <input type="text" id="th-a-sig" placeholder="Paste the Solana transaction signature of your payment">
-        <button class="th-bigbtn" type="button" id="th-a-submit">Build my ad submission</button>
-        <div id="th-a-out" style="margin-top:10px"></div>
-      </div>
-    </div>
     <div id="th-view-quote" class="th-hidden" style="margin-top:14px">
       <div class="th-card">
         <h2 class="th-sec">Quote This Post</h2>
         <div id="th-q-embed"></div>
-        <label for="th-q-wallet">Quote as (your sample profile, until your real profile is published)</label>
+        <label for="th-q-wallet">Quote as (pick one of your wallets)</label>
         <select id="th-q-wallet" class="th-author-select"></select>
         <label for="th-q-text">Your words (280 characters max)</label>
         <textarea id="th-q-text" rows="4" maxlength="280" placeholder="Add your own take."></textarea>
@@ -1251,7 +1254,7 @@ nav button:active{transform:translateY(1px)}
     <div id="th-view-payload" class="th-hidden" style="margin-top:14px">
       <div class="th-card">
         <h2 class="th-sec">Your Submission File</h2>
-        <p class="th-note">Nothing is sent from here. Download the file and send it to the review lane (a pull request or a file drop, per the review instructions). A reviewer checks the signature, the links, the media caps and the payment, then publishes it in the next bundle.</p>
+        <p class="th-note">Nothing is sent from here. Download the file and send it to the review lane (a pull request or a file drop, per the review instructions). A reviewer checks the signature, the links and the media caps, then publishes it in the next bundle.</p>
         <div id="th-payload-out"></div>
       </div>
     </div>
@@ -1477,6 +1480,7 @@ nav button:active{transform:translateY(1px)}
     <button data-info="language" class="on" type="button">Language</button>
     <button data-info="claim" type="button">Claim a Token</button>
     <button data-info="rentals" type="button">🔥 Banner Spaces</button>
+    <button data-info="advertise" type="button">Advertise / Promote</button>
     <button data-info="referrals" type="button">Referrals</button>
     <button data-info="support" type="button">Support</button>
     <button data-info="blog" type="button">Blog</button>
@@ -1521,6 +1525,7 @@ nav button:active{transform:translateY(1px)}
     <h3 style="margin:0">Claim a Token — build its Token Page</h3>
     <p class="sub" style="margin-top:6px">Token creators: prove the token is yours and build its Token Page — the dressed-up page with your description, links and info boxes that everyone sees when they tap your token. Unclaimed tokens keep the plain report.</p>
     <p class="sub">Token Page price: <b>25 USDC — one price, for the life of the TrenchSwap project</b>. No terms, no renewals, and the price is the same for tokens minted on TrenchSwap. Your token gets a claimed token page like the $TRSW and $PARK pages: it replaces the plain report whenever anyone opens your token. To claim, prove the token is yours: send a proof payment of exactly 25 USDC, from the wallet that created the token, to this payment address:</p>
+    <p class="fee" style="margin-top:6px">A claimed page is 25 USDC, one price for the life of the project. <button type="button" class="linklike" data-adlink="ad-branding">See all prices in Gear, Advertise / Promote.</button></p>
     <div class="mono" style="background:#0A0614;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px;word-break:break-all">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</div>
     <p class="sub" style="margin-top:6px">The app verifies the payment on-chain (exact amount, creator wallet, inside a 30-minute window), and only then does the page editor open. The payment is the whole claim-plus-page price. USDC is preferred; USDT or another widely accepted stable token is also accepted, and SOL is accepted at the equivalent sum at the SOL price at the time of sending. Wrong wallet or wrong amount: no page, and there is no automatic refund — contact support and it is decided case by case.</p>
     <label class="lbl">TOKEN MINT ADDRESS</label><input type="text" id="claimMintInput" style="margin-top:5px" placeholder="Solana mint address…" autocomplete="off">
@@ -1531,8 +1536,10 @@ nav button:active{transform:translateY(1px)}
   <div class="info-pane card" id="info-rentals">
     <h3 style="margin:0">Trench Information</h3>
     <p class="sub" style="margin-top:6px">Sample of the Home banner section — the Top Trench is the large square under the small top banner on Home:</p>
+    <p class="fee" style="margin-top:6px">All ad prices, with the DEX Screener comparison, live under Advertise / Promote in this tab. <button type="button" class="linklike" data-adlink="ad-branding">Open the price list.</button></p>
     <div class="top-trench" style="margin-top:8px"><div><span class="live">TOP TRENCH · 300 × 300</span><h3>Sample Top Trench banner</h3><p>Your graphic, edited by TrenchSwap to fit this theme and space. Text stays inside the square at phone width.</p></div><span class="chip grad" style="align-self:flex-start">SAMPLE</span></div>
     <div class="kv" style="margin-top:10px"><span>300 × 300 space — one day</span><b>10 USDC</b></div>
+    <p class="fee" style="margin-top:6px">Rent this square: 10 USDC for one day. <button type="button" class="linklike" data-adlink="ad-top-trench">See all prices in Gear, Advertise / Promote.</button></p>
     <p class="fee" style="margin-top:8px">Renters upload their graphics; TrenchSwap edits them to fit the theme before anything runs. This is the only place in the app where banner spaces are offered.</p>
     <h3 style="margin:16px 0 0">Top Trench 300 × 300 — rental application</h3>
     <p class="sub" style="margin-top:6px">10 USDC for one day. Upload your graphic description / link below — TrenchSwap edits supplied graphics to fit the theme. Nothing runs until the application is reviewed and payment is confirmed.</p>
@@ -1556,6 +1563,7 @@ nav button:active{transform:translateY(1px)}
       <span class="chip grad" style="flex:none">SAMPLE</span>
     </div></div>
     <div class="kv" style="margin-top:10px"><span>1200 × 200 strip — 24 hours</span><b>5 USDC</b></div>
+    <p class="fee" style="margin-top:6px">Rent this strip: 5 USDC for 24 hours. <button type="button" class="linklike" data-adlink="ad-small-banner">See all prices in Gear, Advertise / Promote.</button></p>
     <div class="kv"><span>Where it runs</span><b style="text-align:right">Home banner rotation — 5.5 seconds per showing</b></div>
     <div class="kv"><span>Graphic required</span><b>Exactly 1200 × 200 px</b></div>
     <p class="fee" style="margin-top:8px">Every small banner passes a fit check at phone width before it runs — a banner that clips never ships. Nothing runs until the application is reviewed and payment is confirmed.</p>
@@ -1572,6 +1580,29 @@ nav button:active{transform:translateY(1px)}
     <div id="srentApplyStatus" class="fee" style="margin-top:8px">Applications are saved on this device for review — nothing is published or charged from this form alone.</div>
     <p class="fee" style="margin-top:8px">Gate — manual review, by design: this application is only a request. A person at TrenchSwap reviews it, confirms the 5 USDC payment by hand, and only then activates the 24-hour run. No on-chain payment or token-ownership check runs in the app for this rental — manual review is the deliberate gate, and nothing publishes from this form alone.</p>
     <div id="srentList" style="margin-top:8px"></div>
+  </div>
+
+
+  <div class="info-pane card" id="info-advertise">
+    <h3 style="margin:0">Advertise / Promote</h3>
+    <p class="sub" style="margin-top:6px">Prices for every ad space in TrenchSwap, next to what DEX Screener charges for the same kind of spotlight. Live prices are marked LIVE. Prices marked PROPOSED are not set yet and cannot be bought.</p>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;margin-top:10px">
+      <tr><th style="text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)">What you get</th><th style="text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)">TrenchSwap price</th><th style="text-align:left;padding:6px 4px;border-bottom:1px solid var(--line)">DEX Screener price</th></tr>
+      <tr id="ad-branding"><td style="padding:6px 4px">Token page branding. Your logo, banner, description and socials on your claimed token page.</td><td style="padding:6px 4px">25 USDC, one price, for the life of the project (LIVE)</td><td style="padding:6px 4px">$299. You save $274.</td></tr>
+      <tr id="ad-takeover"><td style="padding:6px 4px">Community takeover. Your claimed token page, taken over as your token's home in the app.</td><td style="padding:6px 4px">$19 (PROPOSED)</td><td style="padding:6px 4px">$199. You save $180.</td></tr>
+      <tr id="ad-token-ad"><td style="padding:6px 4px" id="ad-top-trench">Token ad, Top Trench 300 x 300. Your graphic in the large square on Home.</td><td style="padding:6px 4px">10 USDC for one day (LIVE). One week: $30 (PROPOSED, INFERRED).</td><td style="padding:6px 4px">$299 and up.</td></tr>
+      <tr id="ad-small-banner"><td style="padding:6px 4px">Small banner, top long, 1200 x 200. Your graphic in the wide strip at the top of Home.</td><td style="padding:6px 4px">5 USDC for 24 hours (LIVE)</td><td style="padding:6px 4px">No equivalent listed.</td></tr>
+      <tr id="ad-trending"><td style="padding:6px 4px">Trending bar. Your token pinned in the Markets price ticker.</td><td style="padding:6px 4px">$10 a day (PROPOSED)</td><td style="padding:6px 4px">$2,000 and up.</td></tr>
+      <tr id="ad-boost-package"><td style="padding:6px 4px">Boost package. Ticker-tape plus Top Trench 300 x 300 plus small banner, for one week.</td><td style="padding:6px 4px">$49 a week (PROPOSED)</td><td style="padding:6px 4px">No equivalent listed.</td></tr>
+    </table>
+    <p class="fee" style="margin-top:10px">The claimed token page is a one time price of 25 USDC. It lasts for the life of the TrenchSwap project. No terms, no renewals. Your page replaces the plain report whenever anyone opens your token.</p>
+    <p class="fee">Every ad is reviewed by a person at TrenchSwap before it runs. Nothing runs until the application is reviewed and payment is confirmed.</p>
+    <p class="fee">TrenchSwap edits supplied graphics to fit the theme and the space before anything runs. A banner that clips at phone width never ships.</p>
+    <p class="fee">The small banner runs in the Home banner rotation at 5.5 seconds per showing. The Top Trench square sits under it on Home.</p>
+    <p class="fee">The 300 x 300 week price of $30 is PROPOSED and INFERRED. It is not a live price. The live price for that square is 10 USDC for one day.</p>
+    <p class="fee">The $19 takeover, the $10 a day trending bar, and the $49 a week boost package are PROPOSED. They will not be sold until Jeffrey sets the final numbers.</p>
+    <p class="fee">No boosts. DEX Screener sells boosts. We do not sell them yet, so they are not on this page.</p>
+    <p class="fee">DEX Screener prices here are as given to us. Re-check them before you buy.</p>
   </div>
 
   <div class="info-pane card" id="info-referrals">
@@ -1640,7 +1671,7 @@ nav button:active{transform:translateY(1px)}
   <button data-tab="wallet"><span class="ic">▣</span><span data-i18n="wallet">Wallet</span></button>
   <button data-tab="market"><span class="ic">▥</span><span data-i18n="market">Market</span></button>
   <!-- TRENCH HOUSE v61: rail button, after Market (Trenching lives in Market) -->
-  <button data-tab="house"><span class="ic">🏠</span><span>Trench House</span></button>
+  <button data-tab="house"><span class="ic"><img class="th-rail-ico" src="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAYEBAUEBAYFBQUGBgYHCQ4JCQgICRINDQoOFRIWFhUSFBQXGiEcFxgfGRQUHScdHyIjJSUlFhwpLCgkKyEkJST/2wBDAQYGBgkICREJCREkGBQYJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCQkJCT/wAARCAAwADADASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5dxUiLmnIq45qdYlZOBivQjC5solZ0OM4qPbW5pOjm9aeSUMILeNpZGHoBwPxOKpX9j5KRXEQPkzLuX2I4Yfgf0xTlSaXMDj1M8jFJTzTKxIZKkmBg81oWEb3k8UESlmdgqgdyTWUOtdB4UlEepRv/EqOV/3gpxW9DWSiaQ1dj1v/AIV5NZ6HYaJbkC61cpI8qjOyANkufQEjP0C1yHibw4mk6jf6VlTZ3MjTWb9dpBxnPbPpXfaL4zt5tFk1OcsftVwthNcK3/HpbqoIyByMjP12kVheNNRh1jwpbXdsiJBp1+lvaOfvTq65b64K9fevn5ZvWlmiil7nw/1/W2p9F9Rh9QdT7W/9f1ueOXcJhdo3Xa6nBFV8VueJFVdWlXjIC5+u0ZrMKqRzXv1afLNx7HzslqVKns55LedJYmKshBB9KgpVJB4rJOzuiEzqtG1ubTbh59OvIrYy/wCsguEDxn8CCCOuM8itCfXxIYZb+7ivHtgfs9tAgSGPPsAAB9Oa4rdke9SoWUZyc1pCNJVPbci5+/U6liaijyXdu3T7ie9ma5uJJpDueRizH3NVGRmPWrDDK5brUJkCg561dTXVmDP/2Q==" alt=""></span><span>Trench House</span></button>
   <button data-tab="search"><span class="ic">🔍</span><span>Search</span></button>
   <button data-tab="swap"><span class="ic">⇅</span><span data-i18n="swap">Swap</span></button>
   <button data-tab="stake"><span class="ic">🌱</span><span>Stake &amp; Rewards</span></button>
@@ -1835,6 +1866,14 @@ nav button:active{transform:translateY(1px)}
   <label class="lbl" style="display:block;margin-top:12px">ABOUT</label><textarea id="tpAbout" rows="4" maxlength="1200" style="margin-top:5px" placeholder="What the token is and what it does…"></textarea>
   <label class="lbl" style="display:block;margin-top:12px">WEBSITE (HTTPS)</label><input type="text" id="tpWeb" maxlength="200" style="margin-top:5px" placeholder="https://…" autocomplete="off">
   <label class="lbl" style="display:block;margin-top:12px">X (HTTPS)</label><input type="text" id="tpX" maxlength="200" style="margin-top:5px" placeholder="https://x.com/…" autocomplete="off">
+  <div id="tpBioBlock" style="margin-top:10px;border:1px solid var(--line);border-radius:12px;padding:10px">
+  <label class="lbl" style="display:block">X BIO-CODE VERIFICATION (OPTIONAL)</label>
+  <p class="sub" style="margin-top:6px">Link your X account to this claim. We give you a code, you put it in your X bio for about 12 hours, then submit. We open your X profile and check the code is in your bio. The code never decides the claim itself. The $25 payment and the creator wallet checks do that.</p>
+  <div class="row" style="margin-top:8px;gap:8px"><button class="btn small secondary grow" id="tpBioGenBtn" type="button">Get my verification code</button><button class="btn small secondary grow" id="tpBioCopyBtn" type="button" style="display:none">Copy code</button></div>
+  <div class="mono" id="tpBioCode" style="margin-top:8px;display:none;word-break:break-all"></div>
+  <p class="fee" id="tpBioHelp" style="margin-top:8px;display:none">Put this code in your X bio and leave it there for about 12 hours. Then come back and submit this claim. We will open your X profile and check the code is in your bio. You can take the code out of your bio after we mark you verified. We never ask for your X password. The code is valid for 24 hours from when it was issued.</p>
+  <div class="fee" id="tpBioMsg" style="margin-top:6px"></div>
+  </div>
   <label class="lbl" style="display:block;margin-top:12px">TELEGRAM (HTTPS)</label><input type="text" id="tpTg" maxlength="200" style="margin-top:5px" placeholder="https://t.me/…" autocomplete="off">
   <label class="lbl" style="display:block;margin-top:12px">DISCORD (HTTPS)</label><input type="text" id="tpDc" maxlength="200" style="margin-top:5px" placeholder="https://discord.gg/…" autocomplete="off">
   <label class="lbl" style="display:block;margin-top:12px">LOGO — PNG, JPEG OR WEBP (SVG IS REJECTED; RE-ENCODED BEFORE USE)</label><input type="file" id="tpLogoFile" accept="image/png,image/jpeg,image/webp" style="margin-top:5px"><div class="fee" id="tpLogoMsg" style="margin-top:4px">Optional. Max 2 MB; the image is re-encoded on this device, which strips the original file bytes.</div>
@@ -3803,10 +3842,123 @@ function walletTotal(w){
  return t}
 function walletTotalLabel(w){if(w&&w.address)return w.chainStatus==="ok"?("On-chain value: "+fmt$(walletTotal(w))+" (live)"):(w.chainStatus==="loading"?"On-chain value: Reading…":"On-chain value: NOT READ — tap the Wallet tab to read");return "No wallet — value NOT READ"}
 function shortAddr(a){return a?a.slice(0,8)+"…"+a.slice(-6):"Address NOT READ"}
-function renderWalletList(){var c=$("walletList");if(!c)return;c.innerHTML="";var hasReal=state.wallets.some(function(x){return !!x.address});state.wallets.forEach(function(w,i){if(!w.address&&w.source==="None"&&hasReal)return;var d=document.createElement("div");d.className="holding";d.innerHTML='<div class="grow"><b>'+escapeHtml(w.name)+'</b> <span class="chip">'+escapeHtml((w.source==="None"||w.source==="Paper")?"NOT SET UP":w.source)+'</span><div class="fee mono" style="word-break:break-all">'+(w.address?escapeHtml(w.address):"Address NOT READ")+'</div><div class="fee">'+escapeHtml(walletTotalLabel(w))+'</div></div>';if(i===state.activeWallet){var s=document.createElement("span");s.className="live";s.textContent="● ACTIVE";d.appendChild(s)}else{var b=document.createElement("button");b.className="btn small secondary";b.style.width="auto";b.textContent="Switch";b.addEventListener("click",function(){switchWallet(i)});d.appendChild(b)}c.appendChild(d)});
+function renderWalletList(){var c=$("walletList");if(!c)return;c.innerHTML="";var hasReal=state.wallets.some(function(x){return !!x.address});state.wallets.forEach(function(w,i){if(!w.address&&w.source==="None"&&hasReal)return;var d=document.createElement("div");d.className="holding";d.innerHTML='<div class="grow"><b>'+escapeHtml(w.name)+'</b> <span class="chip">'+escapeHtml((w.source==="None"||w.source==="Paper")?"NOT SET UP":w.source)+'</span><div class="fee mono" style="word-break:break-all">'+(w.address?escapeHtml(w.address):"Address NOT READ")+'</div><div class="fee">'+escapeHtml(walletTotalLabel(w))+'</div><div class="fee">Referral code: <span class="mono">'+(w.address?tsRefCodeFor(w.address):"-")+'</span> <button class="btn small secondary ts-ref-copy" type="button" data-ref="'+(w.address?tsRefCodeFor(w.address):"")+'" style="width:auto">Copy code</button></div></div>';if(i===state.activeWallet){var s=document.createElement("span");s.className="live";s.textContent="● ACTIVE";d.appendChild(s)}else{var b=document.createElement("button");b.className="btn small secondary";b.style.width="auto";b.textContent="Switch";b.addEventListener("click",function(){switchWallet(i)});d.appendChild(b)}if(w.address){var hb=document.createElement("button");hb.className="btn small secondary";hb.style.width="auto";hb.textContent="House profile";hb.addEventListener("click",function(){if(window.TrenchHouse&&TrenchHouse.openProfileForm)TrenchHouse.openProfileForm(w.address,w.name,"wallet-view")});d.appendChild(hb);var cb=d.querySelector(".ts-ref-copy");if(cb)cb.addEventListener("click",function(){var code=cb.getAttribute("data-ref");if(code)copyText(code,cb,"Code copied")});}c.appendChild(d)});
  $("onboardTitle").textContent=state.wallets.length>1||state.wallets[0].source!=="Paper"&&state.wallets[0].source!=="None"?"Your wallets":"Set up your wallet"}
-function syncWalletUI(){var w=state.wallets[state.activeWallet];if(!w)return;$("activeWalletName").textContent=w.name;$("activeWalletAddr").textContent=w.address?("Address: "+shortAddr(w.address)+"  ·  "+w.address):"Address: NOT READ — no wallet set up yet";var bst=$("balanceStatus");if(bst)bst.textContent=balanceStatusText(w);var sn=$("sessionWalletNote");if(sn)sn.textContent=(w.source==="Paper"||w.source==="None")?"No wallet set up yet — create or import one to start.":(w.locked?"Saved wallet — locked. Enter your PIN.":"Saved wallet — encrypted on this device; PIN required on every launch.");$("fundAddrB").textContent=activeReceiveAddr()||"NOT READ — no wallet set up yet";var fnote=$("fundAddrNote");if(fnote)fnote.textContent=w.address?("This is "+w.name+"'s real receive address — share it or the QR code to be paid."):("No wallet yet — create or import one first. Do not send funds anywhere from this screen until a wallet exists.");renderFundQR();renderWalletList();renderProfile()}
+function syncWalletUI(){var w=state.wallets[state.activeWallet];if(!w)return;$("activeWalletName").textContent=w.name;$("activeWalletAddr").textContent=w.address?("Address: "+shortAddr(w.address)+"  ·  "+w.address):"Address: NOT READ — no wallet set up yet";var bst=$("balanceStatus");if(bst)bst.textContent=balanceStatusText(w);var sn=$("sessionWalletNote");if(sn)sn.textContent=(w.source==="Paper"||w.source==="None")?"No wallet set up yet — create or import one to start.":(w.locked?"Saved wallet — locked. Enter your PIN.":"Saved wallet — encrypted on this device; PIN required on every launch.");$("fundAddrB").textContent=activeReceiveAddr()||"NOT READ — no wallet set up yet";var fnote=$("fundAddrNote");if(fnote)fnote.textContent=w.address?("This is "+w.name+"'s real receive address — share it or the QR code to be paid."):("No wallet yet — create or import one first. Do not send funds anywhere from this screen until a wallet exists.");renderFundQR();renderWalletList();renderProfile();tsSyncActiveWalletRef(w)}
 var _renderWalletBase=renderWallet;renderWallet=function(){_renderWalletBase();syncWalletUI();if(state.walletView==="history")fetchWalletHistory(false)};
+
+/* ===== v63: booked-ads registry, global strip, Market 300, Market jump nav,
+   wallet House-profile hooks, pricing links (Jeffrey 2026-11-28).
+   Booked ads are baked constants, the Park pattern: each record carries an
+   image, a destination and a run-end. A slot renders only while a record is
+   inside its run window. No booked ad means no slot at all, never a
+   placeholder. Park squares + banner are the only booked ads today, so they
+   seed both pools until the run ends 2026-12-03T23:30:00Z. */
+/* The registries (TS_BOOKED_300 / TS_BOOKED_STRIP) live after the Park
+   constants below, which they read. They are var-hoisted, so the functions
+   here may reference them before that assignment runs; the guards in
+   tsBookedActive treat an unassigned pool as empty. */
+function tsBookedActive(list){var now=Date.now(),out=[];(list||[]).forEach(function(r){if(r&&r.img&&r.link&&r.end&&Date.parse(r.end)>now)out.push(r)});return out}
+function tsAdDest(link){
+ if(!link)return;
+ if(link==="park:"){if(typeof openParkView==="function")openParkView();return}
+ if(/^https:\/\//.test(link)){window.open(link,"_blank","noopener");return}
+ if(/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(link)){if(typeof openReport==="function")openReport(link);return}
+}
+var tsStripIdx=0,tsStripTimer=null;
+function tsStripAnchor(tab){
+ var q=function(s){return document.querySelector(s)};
+ if(tab==="home")return document.getElementById("homeTopTrench");
+ if(tab==="market"){var f=document.getElementById("fireLive");return f?f.closest(".section.card"):null}
+ if(tab==="swap")return q("#tab-swap .card");
+ if(tab==="wallet")return document.getElementById("activeWalletBanner");
+ if(tab==="search"){var i=document.getElementById("searchInput");return i?i.closest(".row"):null}
+ if(tab==="stake")return q("#tab-stake .stake-sub");
+ if(tab==="mint")return q("#tab-mint .sub");
+ if(tab==="info")return document.getElementById("infoSubtabs");
+ if(tab==="house")return document.getElementById("th-view-feed");
+ return null;
+}
+function tsMoveGlobalStrip(){
+ var el=document.getElementById("globalStripAd");if(!el)return;
+ var act=document.querySelector("section.tab.active");
+ var tab=act?act.id.replace("tab-",""):"home";
+ var list=tsBookedActive(window.TS_BOOKED_STRIP||[]);
+ if(!list.length){if(el.parentNode)el.parentNode.removeChild(el);return}
+ var anchor=tsStripAnchor(tab);
+ if(!anchor){if(el.parentNode)el.parentNode.removeChild(el);return}
+ if(tsStripIdx>=list.length)tsStripIdx=0;
+ var rec=list[tsStripIdx];
+ var img=document.getElementById("globalStripImg");
+ if(img){img.src=rec.img;img.alt=rec.alt||"Advertisement";el.setAttribute("data-link",rec.link||"")}
+ if(el.parentNode!==anchor.parentNode||anchor.previousSibling!==el)anchor.parentNode.insertBefore(el,anchor);
+}
+function tsStripRotate(){var list=tsBookedActive(window.TS_BOOKED_STRIP||[]);if(list.length<2)return;tsStripIdx=(tsStripIdx+1)%list.length;tsMoveGlobalStrip()}
+function tsInitBookedAds(){
+ if(document.getElementById("globalStripAd"))return;
+ var el=document.createElement("div");
+ el.id="globalStripAd";el.className="small-strip";el.setAttribute("role","button");el.setAttribute("tabindex","0");el.setAttribute("aria-label","Advertisement - tap to open");
+ el.innerHTML='<div class="inner"><img id="globalStripImg" alt="Advertisement" style="flex:1;min-width:0;height:100%;object-fit:contain"><span class="chip grad" style="flex:none">AD</span></div>';
+ el.addEventListener("click",function(){tsAdDest(el.getAttribute("data-link")||"")});
+ document.body.appendChild(el);
+ tsMoveGlobalStrip();
+ if(!tsStripTimer)tsStripTimer=setInterval(function(){if(!document.hidden)tsStripRotate()},15000);
+ if(window.MutationObserver){var obs=new MutationObserver(function(){tsMoveGlobalStrip()});document.querySelectorAll("section.tab").forEach(function(s){obs.observe(s,{attributes:true,attributeFilter:["class"]})})}
+}
+var tsM300Idx=0,tsM300Timer=null;
+function tsMarket300Render(){
+ if(document.getElementById("market300Ad"))return;
+ var list=tsBookedActive(window.TS_BOOKED_300||[]);
+ if(!list.length)return;
+ var fire=document.getElementById("fireLive"),snipe=document.getElementById("snipeLiveMkt");
+ if(!fire||!snipe)return;
+ var fc=fire.closest(".section.card"),sc=snipe.closest(".section.card");
+ if(!fc||!sc||!fc.parentNode)return;
+ var slot=document.createElement("div");
+ slot.id="market300Ad";slot.className="market-300-ad";slot.setAttribute("role","button");slot.setAttribute("tabindex","0");slot.setAttribute("aria-label","Advertisement - tap to open");
+ slot.innerHTML='<img id="market300Img" alt=""><span class="chip grad" style="position:absolute;top:10px;left:10px">AD</span>';
+ slot.addEventListener("click",function(){tsAdDest(slot.getAttribute("data-link")||"")});
+ fc.parentNode.insertBefore(slot,sc);
+ var paint=function(){var l=tsBookedActive(window.TS_BOOKED_300||[]);if(!l.length){if(slot.parentNode)slot.parentNode.removeChild(slot);return}if(tsM300Idx>=l.length)tsM300Idx=0;var r=l[tsM300Idx];var im=document.getElementById("market300Img");if(im){im.src=r.img;im.alt=r.alt||"Advertisement"}slot.setAttribute("data-link",r.link||"")};
+ paint();
+ if(!tsM300Timer)tsM300Timer=setInterval(function(){if(document.hidden)return;var l=tsBookedActive(window.TS_BOOKED_300||[]);if(l.length<2)return;tsM300Idx=(tsM300Idx+1)%l.length;paint()},4000);
+}
+function tsMarketJumpTarget(k){
+ if(k==="all"){window.scrollTo(0,0);return}
+ var map={fire:"fireLive",snipe:"snipeLiveMkt",tw:"trenchwireSection",most:"mostTrenchedSection",now:"trenchingNowSection",trend:"trendingList",watch:"userWatchlist"};
+ var id=map[k];if(!id)return;var el=document.getElementById(id);if(!el)return;
+ var card=el.closest?el.closest(".section"):null;
+ (card||el).scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.querySelectorAll("#marketJumpTabs button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll("#marketJumpTabs button").forEach(function(x){x.classList.toggle("on",x===b)});tsMarketJumpTarget(b.getAttribute("data-mj"))})});
+function tsSyncActiveWalletRef(w){
+ var el=document.getElementById("activeWalletRef");if(!el)return;
+ if(w&&w.address&&typeof tsRefCodeFor==="function"){el.textContent="Referral code: "+tsRefCodeFor(w.address)}
+ else el.textContent="Referral code: NOT READ";
+}
+function tsOfferHouseProfile(address,name,origin){
+ if(!address)return;
+ var old=document.getElementById("tsHouseOffer");if(old)old.parentNode.removeChild(old);
+ var banner=document.getElementById("activeWalletBanner");if(!banner)return;
+ var card=document.createElement("div");
+ card.className="card";card.id="tsHouseOffer";card.style.marginTop="10px";card.style.border="1px solid var(--cta)";
+ card.innerHTML='<h3 style="margin:0">Set up my House profile for this wallet</h3><p class="sub" style="margin-top:6px">This profile is for this wallet only. Your handle, picture, bio, and links are public after review.</p><div class="row"><button class="btn grow" type="button" id="tsHouseOfferGo">Set up my House profile</button><button class="btn secondary" type="button" id="tsHouseOfferSkip" style="width:auto">Skip for now</button></div>';
+ banner.parentNode.insertBefore(card,banner.nextSibling);
+ var go=document.getElementById("tsHouseOfferGo"),sk=document.getElementById("tsHouseOfferSkip");
+ if(go)go.addEventListener("click",function(){if(card.parentNode)card.parentNode.removeChild(card);if(window.TrenchHouse&&TrenchHouse.openProfileForm)TrenchHouse.openProfileForm(address,name,origin||"wallet-onboarding");else toast("House profiles open from the Wallet tab.")});
+ if(sk)sk.addEventListener("click",function(){if(card.parentNode)card.parentNode.removeChild(card)});
+}
+(function(){
+ var ahb=document.getElementById("activeWalletHouseBtn");
+ if(ahb)ahb.addEventListener("click",function(){var w=state.wallets&&state.wallets[state.activeWallet];if(!w||!w.address){toast("Create or import a wallet first.");return}if(window.TrenchHouse&&TrenchHouse.openProfileForm)TrenchHouse.openProfileForm(w.address,w.name,"wallet-view")});
+})();
+document.addEventListener("click",function(e){
+ var tg=e.target&&e.target.closest?e.target.closest("[data-adlink]"):null;if(!tg)return;
+ var a=tg.getAttribute("data-adlink");if(!a)return;
+ if(typeof infoGo==="function")infoGo("advertise");
+ setTimeout(function(){var el=document.getElementById(a);if(el)el.scrollIntoView({behavior:"smooth",block:"start"})},60);
+});
+
 /* ---------- wallet profiles: one profile per wallet, local-first ----------
    Every wallet gets its own profile: picture (an upload, or one of the 13 fire
    pictures), a display name (imported from the wallet's name until the user
@@ -3946,14 +4098,14 @@ $("confirmCreateBtn").addEventListener("click",function(){
     from JS memory immediately after confirmation completes. */
  state.pendingCreate=null;$("newPhrase").innerHTML="";$("newAddr").textContent="";$("confirmW1").value="";$("confirmW2").value="";$("newPin").value="";$("genResult").style.display="none";
  $("createOverlay").classList.remove("open");switchWallet(state.wallets.length-1);
- $("createStatus").textContent="";toast("Wallet created, active, and saved encrypted on this device — it restores after unlock on next launch")});
+ $("createStatus").textContent="";tsOfferHouseProfile(state.wallets[state.activeWallet]&&state.wallets[state.activeWallet].address,state.wallets[state.activeWallet]&&state.wallets[state.activeWallet].name,"wallet-onboarding");toast("Wallet created, active, and saved encrypted on this device — it restores after unlock on next launch")});
 $("importBtn").addEventListener("click",function(){
  var v=$("importField").value.trim();var status=$("importStatus");
  if(v.length<12){status.textContent="That does not look like a private key or seed phrase — nothing was imported.";return}
  if(!window.crypto||!crypto.subtle){status.textContent="This browser has no WebCrypto to derive the address locally — import is NOT READ here.";return}
  status.textContent="Deriving the address locally…";$("importBtn").disabled=true;
  var words=v.toLowerCase().split(/\s+/);
- function finish(address,material){var name=$("importName").value.trim()||("Imported Wallet "+state.wallets.length);var w={name:name,address:address,source:"Imported",local:zeroBalances()};if(material){if(material.secret)w.secret=material.secret;if(material.mnemonic)w.mnemonic=material.mnemonic}state.wallets.push(w);tsRefRecordOwnTag(address);tsRefBindDeviceTag(address);tsRefOnAccount(address);state.imported=true;state.pendingImport=null;$("importField").value="";switchWallet(state.wallets.length-1);var persistNote=vaultPinCache?"Saved <b>encrypted on this device</b> under your app lock PIN — it restores on launch after you unlock. Nothing was sent anywhere; the key is never stored in plain text.":"To save it on this device, set a PIN or passphrase in the Security section below — until then it is session-only.";status.innerHTML="Wallet <b>"+escapeHtml(name)+"</b> imported <b>locally only</b>. "+persistNote+" Address: <span class='mono'>"+address+"</span><br>On-chain balances are being read now from the public Solana RPC — see the holdings list above (a failed read shows NOT READ, never a fake 0).";$("importBtn").disabled=false;toast(vaultPinCache?"Wallet imported and saved encrypted on this device":"Wallet imported — set a PIN or passphrase to save it on this device")}
+ function finish(address,material){var name=$("importName").value.trim()||("Imported Wallet "+state.wallets.length);var w={name:name,address:address,source:"Imported",local:zeroBalances()};if(material){if(material.secret)w.secret=material.secret;if(material.mnemonic)w.mnemonic=material.mnemonic}state.wallets.push(w);tsRefRecordOwnTag(address);tsRefBindDeviceTag(address);tsRefOnAccount(address);state.imported=true;state.pendingImport=null;$("importField").value="";switchWallet(state.wallets.length-1);var persistNote=vaultPinCache?"Saved <b>encrypted on this device</b> under your app lock PIN — it restores on launch after you unlock. Nothing was sent anywhere; the key is never stored in plain text.":"To save it on this device, set a PIN or passphrase in the Security section below — until then it is session-only.";status.innerHTML="Wallet <b>"+escapeHtml(name)+"</b> imported <b>locally only</b>. "+persistNote+" Address: <span class='mono'>"+address+"</span><br>On-chain balances are being read now from the public Solana RPC — see the holdings list above (a failed read shows NOT READ, never a fake 0).";$("importBtn").disabled=false;tsOfferHouseProfile(address,name,"wallet-onboarding");toast(vaultPinCache?"Wallet imported and saved encrypted on this device":"Wallet imported — set a PIN or passphrase to save it on this device")}
  function fail(m){status.textContent=m;$("importBtn").disabled=false}
  /* M3: the derived address is shown BEFORE the import is confirmed — the first tap
     derives and previews, the second tap (same input) confirms. */
@@ -11178,6 +11330,18 @@ var PARK_MINT="7gKKy2p1SaMkRFPX7caF96YpfuMMpDj82ZpjaffuvaU5";
 var PARK_PAIR="2rF43Wd7uk6ojiD9CAWHv1E1hfsuFBmFe2tgQsiGFkW1";
 var PARK_RUN_END=Date.parse("2026-12-03T23:30:00Z");
 function parkRunActive(){return Date.now()<PARK_RUN_END}
+/* v63: booked-ads registries live here, after the Park constants they read.
+   Record shape (shared with the module): {id, img, alt, link, end} where
+   link is a URL or "park:" and end is an ISO date string. Park squares +
+   banner are the only booked ads today, run-end 2026-12-03T23:30:00Z. */
+var TS_BOOKED_300=[
+ {id:"park-a",img:PARK_BASE+"square-a-300x300.png",alt:"Stonks Park square",link:"park:",end:"2026-12-03T23:30:00Z"},
+ {id:"park-b",img:PARK_BASE+"square-b-300x300.png",alt:"Stonks Park square",link:"park:",end:"2026-12-03T23:30:00Z"}];
+var TS_BOOKED_STRIP=[
+ {id:"park-strip-a",img:PARK_BASE+"banner-a-1200x200.png",alt:"Stonks Park banner",link:"park:",end:"2026-12-03T23:30:00Z"},
+ {id:"park-strip-b",img:PARK_BASE+"banner-b-1200x200.png",alt:"Stonks Park banner",link:"park:",end:"2026-12-03T23:30:00Z"}];
+tsInitBookedAds();
+tsMarket300Render();
 function parkSetStat(id,val,cls){var el=$(id);if(!el)return;el.textContent=(val==null||val==="")?"NOT READ":val;if(cls)el.className=cls}
 function parkFmtUsd(v){if(v==null||isNaN(v))return null;v=Number(v);if(v>=1e6)return "$"+(v/1e6).toFixed(2)+"M";if(v>=1e3)return "$"+(v/1e3).toFixed(1)+"K";return "$"+v.toFixed(2)}
 function parkFmtChg(v){if(v==null||isNaN(v))return null;v=Number(v);return (v>0?"+":"")+v.toFixed(2)+"%"}
@@ -12031,6 +12195,54 @@ $("tpLogoFile").addEventListener("change",function(){
   msg.textContent="Logo re-encoded on this device (256 × 256) — the original file bytes are stripped. It is attached to your submission."};
  img.onerror=function(){URL.revokeObjectURL(url);msg.textContent="That file could not be read as an image — logo not attached."};
  img.src=url});
+
+/* ===== v62: X bio-code verification (Jeffrey 2026-11-27): a second way to
+   prove an X account is yours. We issue a one-off TSC- code; the user puts
+   it in their X bio for about 12 hours, then submits. The reviewer opens
+   the X profile and checks the code is in the bio. The code NEVER gates
+   the claim. The $25 payment and creator-wallet checks do that. A verified
+   X link earns the claimed page an "X verified" badge. No new endpoint, no
+   X credentials from anyone. Format: TSC- + 12 unambiguous lowercase chars
+   + dash + 5 mixed-case chars, drawn with crypto.getRandomValues. Rate
+   limit: 3 codes per 24 hours per mint (localStorage counter, honest
+   limit); the reviewer eyeballs the same. See DESIGN.md in
+   ~/workspace/work/x-bio-code-verification/. */
+var TS_BIO_MID="abcdefghjkmnpqrstuvwxyz23456789";
+var TS_BIO_TAIL="ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789";
+function tsBioCodeGen(prefix){
+ var rnd=new Uint8Array(17);
+ if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(rnd);
+ else{for(var i=0;i<17;i++)rnd[i]=Math.floor(Math.random()*256)}
+ var mid="",tail="";
+ for(var i=0;i<12;i++){var m=rnd[i];while(m>=248){m=Math.floor(Math.random()*256)}mid+=TS_BIO_MID[m%31]}
+ for(var j=0;j<5;j++){var b=rnd[12+j];while(b>=220){b=Math.floor(Math.random()*256)}tail+=TS_BIO_TAIL[b%55]}
+ return prefix+"-"+mid+"-"+tail;
+}
+function tsBioCodeValid(code){return /^(TSH|TSC)-[abcdefghjkmnpqrstuvwxyz23456789]{12}-[ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789]{5}$/.test(code||"")}
+function tsBioCodeRate(scope){
+ try{
+  var store=JSON.parse(localStorage.getItem("trenchswap.biocode.v1")||"{}");
+  var now=Date.now(),rec=store[scope];
+  if(!rec||now-rec.start>24*3600*1000){store[scope]={n:1,start:now};localStorage.setItem("trenchswap.biocode.v1",JSON.stringify(store));return true}
+  if(rec.n>=3)return false;
+  rec.n++;localStorage.setItem("trenchswap.biocode.v1",JSON.stringify(store));return true;
+ }catch(e){return true}
+}
+function tsBioCodeIssueClaim(){
+ var c=state.claim;var msg=$("tpBioMsg");
+ var x=$("tpX").value.trim();
+ if(!/^https:\/\/(x\.com|twitter\.com)\/[A-Za-z0-9_]{1,15}\/?$/.test(x)){if(msg)msg.textContent="Enter your project X profile link first, like https://x.com/yourhandle.";return}
+ if(!c||!c.mint){if(msg)msg.textContent="Open a token first.";return}
+ if(!tsBioCodeRate("TSC:"+c.mint)){if(msg)msg.textContent="You have used 3 codes in the last 24 hours. Wait a while and try again.";return}
+ var code=tsBioCodeGen("TSC");
+ state.claimBioCode=code;state.claimBioCodeIssuedAt=Date.now();
+ var el=$("tpBioCode");if(el){el.style.display="block";el.textContent=code}
+ var cp=$("tpBioCopyBtn");if(cp)cp.style.display="block";
+ var hp=$("tpBioHelp");if(hp)hp.style.display="block";
+ if(msg)msg.textContent="Code issued. It is valid for 24 hours from now.";
+}
+$("tpBioGenBtn").addEventListener("click",tsBioCodeIssueClaim);
+$("tpBioCopyBtn").addEventListener("click",function(){if(state.claimBioCode)copyText(state.claimBioCode,this,"Code copied")});
 $("tpSubmitBtn").addEventListener("click",function(){
  var c=state.claim;var st=$("tpSubmitStatus");
  if(!c||!c.verified){st.textContent="The page editor unlocks only after a verified claim payment.";return}
@@ -12044,6 +12256,11 @@ $("tpSubmitBtn").addEventListener("click",function(){
  box("Supply","tpBoxSupply");box("Launch date","tpBoxLaunch");box("Used for","tpBoxUse");
  var payload={type:"Token Page submission",mint:c.mint,creatorWallet:c.creator||null,paymentTx:c.paySig,paymentAmount:Number(c.amount).toFixed(4)+" USDC",tier:c.tier||"1y",paymentDestination:FEE_WALLET,submittedAt:new Date().toISOString(),
   page:{mint:c.mint,name:$("tpName").value.trim(),symbol:c.symbol||"",short:$("tpShort").value.trim(),about:$("tpAbout").value.trim(),website:urlVal("tpWeb"),x:urlVal("tpX"),telegram:urlVal("tpTg"),discord:urlVal("tpDc"),logo:state.claimLogoData||"",boxes:boxes}};
+/* v62: X bio-code fields (optional, never gate the claim). Only a fresh
+   code travels; an expired code is dropped, never attached. */
+(function(){var age=state.claimBioCodeIssuedAt?Date.now()-state.claimBioCodeIssuedAt:0;
+ if(state.claimBioCode&&tsBioCodeValid(state.claimBioCode)&&age<24*3600*1000){payload.x_profile_url=urlVal("tpX");payload.x_bio_code=state.claimBioCode;payload.x_bio_code_issued_at=new Date(state.claimBioCodeIssuedAt).toISOString()}
+ else if(state.claimBioCode){state.claimBioCode=null;state.claimBioCodeIssuedAt=0;var m=$("tpBioMsg");if(m)m.textContent="Your bio code expired after 24 hours, so it was not attached. Get a fresh code if you want the X link verified."}})();
  if(!payload.page.name){st.textContent="Add the token name first.";return}
  if(!validateTokenPage(payload.page)){st.textContent="The page did not pass validation — check the fields and links.";return}
  state.tpSubmission=payload;
@@ -14911,7 +15128,7 @@ var TS_CLAIMED_PAGES={
 function tsClaimedFor(mint){return TS_CLAIMED_PAGES[String(mint||"")]||null}
 function tsClaimedFmtPct(v){if(v==null||isNaN(Number(v)))return "NOT READ";v=Number(v);if(!isFinite(v))return "NOT READ";return (v>=0?"+":"")+v.toFixed(2)+"%"}
 function tsClaimedHeadHtml(mint,reg){
- var links=(reg.links||[]).map(function(l){return '<a href="'+escapeHtml(l.url)+'" target="_blank" rel="noopener">'+escapeHtml(l.label)+"</a>"}).join("");
+ var links=(reg.links||[]).map(function(l){var b="";if(reg.x_verified&&/^https:\/\/(x\.com|twitter\.com)\//.test(l.url))b=' <span class="tsc-badge">X VERIFIED'+(reg.x_verified_at?" - "+escapeHtml(String(reg.x_verified_at).slice(0,10)):"")+"</span>";return '<a href="'+escapeHtml(l.url)+'" target="_blank" rel="noopener">'+escapeHtml(l.label)+"</a>"+b}).join("");
  var vids=(reg.videos||[]).map(function(v){return '<div class="tsc-video"><video controls preload="metadata" src="'+escapeHtml(v.src)+'"></video><div class="vc">'+escapeHtml(v.caption)+"</div></div>"}).join("");
  return '<div class="tsc-head">'
   +(reg.banner?'<div class="tsc-hero"><img src="'+escapeHtml(reg.banner)+'" alt="'+escapeHtml(reg.name)+' header art"></div>':"")
