@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://appsthatpay.github.io/halex-web/trenchswap/trench-news/sitemap.xml
