@@ -1,34 +1,22 @@
 {
- "_sample_note": "SAMPLE DATA for the stage-1 prototype, round 2. Every wallet, handle, token, headline, view count and number below is invented for layout testing. No real wallets, no real people, no real news, no real ads, no real reads. In production the financial blocks are live chain reads (DESIGN.md section 7), news cards are baked from outlet RSS at publish time (section 2.4), ad view tallies are approximate client tallies folded in at publish (section 2.6), and engagement counts are publish-time tallies (section 2.6).",
- "ads": [
+ "_sample_note": "SAMPLE DATA for the stage-1 prototype, round 2. Every wallet, handle, token, headline, view count and number below is invented for layout testing. No real wallets, no real people, no real news, no real reads. In production the financial blocks are live chain reads (DESIGN.md section 7), news cards are baked from outlet RSS at publish time (section 2.4), and engagement counts are publish-time tallies (section 2.6).",
+ "comments": [
   {
-   "id": "a-000001",
-   "image": {
-    "sample_label": "SAMPLE AD CREATIVE (avatar art standing in for an uploaded ad image)",
-    "url": "trench-house/avatars/lookout.svg"
-   },
-   "link_label": "Read the Journal",
-   "link_url": "https://example.com/deep-trencher",
+   "comment_of": "p-000001",
+   "id": "m-000001",
    "status": "published",
-   "text": "SAMPLE AD. The Trench Journal: one page a night on what the chain actually said. Read it before the next mint, not after.",
-   "ts": "2026-11-27T17:05:00Z",
-   "views_purchased": 1000,
-   "views_served": 412,
-   "wallet": "Samp1eWa11etDeepTrencherXXXXXXXXXXXXXXXXXX"
+   "text": "SAMPLE comment. First in the House, and the rule holds: bring a reason or stay on the wall.",
+   "ts": "2026-11-27T12:00:00Z",
+   "type": "comment",
+   "wallet": "Samp1eWa11etNightOwlXXXXXXXXXXXXXXXXXXXXXX"
   },
   {
-   "id": "a-000002",
-   "image": {
-    "sample_label": "SAMPLE AD CREATIVE (avatar art standing in for an uploaded ad image)",
-    "url": "trench-house/avatars/sapper.svg"
-   },
-   "link_label": "Get the checklist",
-   "link_url": "https://example.com/capn",
+   "comment_of": "p-000002",
+   "id": "m-000002",
    "status": "published",
-   "text": "SAMPLE AD. Trench Notes, the free checklist I run before any buy. No signals, no calls, just the reads in order.",
-   "ts": "2026-11-27T12:05:00Z",
-   "views_purchased": 500,
-   "views_served": 137,
+   "text": "SAMPLE comment. The 3 AM test again. Still undefeated.",
+   "ts": "2026-11-27T16:00:00Z",
+   "type": "comment",
    "wallet": "Samp1eWa11etCapnTrenchesXXXXXXXXXXXXXXXXXX"
   }
  ],
