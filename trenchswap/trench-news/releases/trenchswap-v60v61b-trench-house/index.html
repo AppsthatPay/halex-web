@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrenchSwap v60v61b: token pages fixed, Trench House is live, TrenchWire slimmed down - Trench News</title>
+<meta name="description" content="TrenchSwap v60v61b is live: the token page hang is fixed with a retry, the Trench House social tab is open, and TrenchWire cards are about half the size, ten at a time.">
+<meta property="og:title" content="TrenchSwap v60v61b: token pages fixed, Trench House is live, TrenchWire slimmed down">
+<meta property="og:description" content="The token page hang is fixed with a retry, the Trench House social tab is open, and TrenchWire cards are about half the size, ten at a time.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://appsthatpay.github.io/halex-web/trenchswap/trench-news/releases/trenchswap-v60v61b-trench-house/">
+<link rel="canonical" href="https://appsthatpay.github.io/halex-web/trenchswap/trench-news/releases/trenchswap-v60v61b-trench-house/">
+<link rel="stylesheet" href="../../assets/style.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <div class="brand">Trench<b>News</b></div>
+    <p class="tag">The TrenchSwap blog.</p>
+  </header>
+  <nav class="topnav">
+    <a href="../../">Latest</a>
+    <a class="on" href="./">Releases</a>
+    <a href="../../token-news/trsw-launch-and-stake/">$TRSW Token News</a>
+    <a href="../../sponsored/">Sponsored Projects</a>
+    <a href="../../affiliates/best-us-betting-sites/">Affiliate Roundups</a>
+    <a href="https://appsthatpay.github.io/halex-web/trenchswap/">Open TrenchSwap</a>
+  </nav>
+
+  <p class="meta"><span class="cat">TrenchSwap Releases</span> &middot; Nov 28, 2026</p>
+  <h1>TrenchSwap v60v61b: token pages fixed, Trench House is live, TrenchWire slimmed down</h1>
+  <p class="lede">Three things shipped together in this release: a fix for token pages that
+  could hang, a new social tab called Trench House, and a slimmer Market tab.</p>
+
+  <h2>The token page fix</h2>
+  <p>Tapping a token could leave you staring at a dark screen that never loaded.
+  The cause was in the report itself: the price read had no time limit, and the
+  safety net that was supposed to catch a stall never fired once a chart shell
+  was on screen. Both failure states ended in a dead page with a line that said
+  the report was still retrying, when it was not.</p>
+  <p>The fix gives the price read a 15-second budget. If the read fails, the page
+  now says so in plain words and offers a "Retry the report" button that reloads
+  the same token with a fresh budget. The misleading retry line is gone.</p>
+
+  <h2>Trench House is live</h2>
+  <p>Trench House is TrenchSwap's social side, a new tab on the bottom rail after
+  Market. You set up a profile from a wallet you control, pick one of twenty
+  Trench characters, and post to the House feed. Posts are 280 characters with
+  pictures or a short video. Call-outs have their own feed: a call-out is a
+  member's own posted speech naming a token, with no balances, sizes, or prices
+  on the card.</p>
+  <p>Profiles are proven by a wallet signature, never by handing over keys.
+  Financial display is off by default and opt-in per field. Posts go live only
+  after review, so the feed you see is the feed we have read.</p>
+
+  <h2>TrenchWire, slimmed down</h2>
+  <p>The Market tab's TrenchWire cards were pushing the menu down the page, so
+  they are now about half their old height and capped at ten on screen. The
+  ranking, the data, and the scoring are untouched, and the section still covers
+  the same top twenty. The page also now stops any sideways overflow from
+  widening the layout at all.</p>
+
+  <h2>Also in this release</h2>
+  <p>Fire Button v1.1 is built, with the fee tiers the team confirmed and a Super
+  Fast buy option. The hosted download updates separately from this release.</p>
+
+  <div class="cta-box">
+    <div style="font-size:19px;font-weight:800">See it live.</div>
+    <a href="https://appsthatpay.github.io/halex-web/trenchswap/">Open TrenchSwap</a>
+  </div>
+
+  <footer>
+    <a href="../../">Trench News</a> &middot;
+    <a href="https://appsthatpay.github.io/halex-web/trenchswap/">TrenchSwap</a> &middot;
+    <a href="https://x.com/HALEXApp">X: @HALEXApp</a>
+  </footer>
+</div>
+</body>
+</html>
