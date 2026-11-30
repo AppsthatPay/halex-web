@@ -1,5 +1,4 @@
 {
- "_sample_note": "SAMPLE DATA for the stage-1 prototype, round 2. Every wallet, handle, token, headline, view count and number below is invented for layout testing. No real wallets, no real people, no real news, no real reads. In production the financial blocks are live chain reads (DESIGN.md section 7), news cards are baked from outlet RSS at publish time (section 2.4), and engagement counts are publish-time tallies (section 2.6).",
  "comments": [
   {
    "comment_of": "p-000001",
@@ -20,7 +19,7 @@
    "wallet": "Samp1eWa11etCapnTrenchesXXXXXXXXXXXXXXXXXX"
   }
  ],
- "generated_at": "2026-11-27T19:05:00Z",
+ "generated_at": "2026-11-30T09:30:23Z",
  "news": [
   {
    "id": "n-cn-6009f57595",

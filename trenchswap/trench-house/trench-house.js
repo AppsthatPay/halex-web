@@ -298,11 +298,40 @@ function thPostCard(post){
   return h + '</div>';
 }
 function thNewsCard(n){
-  return '<div class="th-card" data-th-news="'+n.id+'"><div class="th-newscard"><div class="th-nicon">&#128240;</div><div class="th-pbody">'
-    + '<div class="th-phead"><span class="th-h" style="cursor:default">'+thEsc(n.outlet)+'</span><span class="th-meta">'+thRelTs(n.ts)+'</span> <span class="th-tag news">NEWS</span> <span class="th-tag sample">SAMPLE</span></div>'
-    + '<div style="margin-top:5px"><a class="th-headline" href="'+thEsc(n.url)+'" target="_blank" rel="noopener">'+thEsc(n.headline)+'</a></div>'
+  var href = thEsc(n.article_url || n.url || "https://appsthatpay.github.io/halex-web/trenchswap/trench-news/");
+  var vis = n.thumb ? '<img class="th-nthumb" src="'+thEsc(n.thumb)+'" alt="" loading="lazy">' : '<div class="th-nicon">&#128240;</div>';
+  var sample = (n.sample === true) ? ' <span class="th-tag sample">SAMPLE</span>' : '';
+  return '<div class="th-card" data-th-news="'+n.id+'"><div class="th-newscard">'+vis+'<div class="th-pbody">'
+    + '<div class="th-phead"><span class="th-h" style="cursor:default">'+thEsc(n.outlet)+'</span><span class="th-meta">'+thRelTs(n.ts)+'</span> <span class="th-tag news">NEWS</span>'+sample+'</div>'
+    + '<div style="margin-top:5px"><a class="th-headline" href="'+href+'" target="_blank" rel="noopener">'+thEsc(n.headline)+'</a></div>'
     + '<div class="th-adfoot">Headline and link only, baked in from the outlet\'s feed at publish time. The article itself lives at the outlet.</div>'
     + '</div></div></div>';
+}
+
+function thUpdateCard(u){
+  var badge = u.status === 'in-progress'
+    ? ' <span class="th-tag progress">IN PROGRESS</span>'
+    : ' <span class="th-tag live">LIVE</span>';
+  return '<div class="th-card" data-th-update="'+u.id+'"><div class="th-newscard"><div class="th-pbody">'
+    + '<div class="th-phead"><span class="th-h" style="cursor:default">TrenchNet Updates</span><span class="th-meta">'+thRelTs(u.ts)+'</span>'+badge+'</div>'
+    + '<div style="margin-top:5px"><a class="th-headline" href="'+thEsc(u.article_url)+'" target="_blank" rel="noopener">'+thEsc(u.title)+'</a></div>'
+    + '<div class="th-adfoot">'+thEsc(u.summary)+'</div>'
+    + '</div></div></div>';
+}
+/* v66: TrenchNet News lane above the House Feed. News renders only here,
+   never mixed into the algorithmic feed. */
+function thNewsLaneHtml(){
+  var news = (DATA && DATA.news) || [];
+  var ups = (DATA && DATA.updates) || [];
+  var h = '<div class="th-newssec"><h2 class="th-sec">TrenchNet News';
+  if(DATA && DATA.generated_at){ h += ' <span class="th-note">Updated '+thRelTs(DATA.generated_at)+'</span>'; }
+  h += '</h2><div class="th-newslane" id="th-news-lane">';
+  if(!news.length){ h += '<div class="th-card"><p class="th-empty">No headlines yet today. Check back after the morning update.</p></div>'; }
+  else { h += news.map(thNewsCard).join(""); }
+  h += '</div><h3 class="th-subsec">TrenchNet Updates</h3><div class="th-updanelane" id="th-updates-lane">';
+  if(ups.length){ h += ups.map(thUpdateCard).join(""); }
+  h += '</div><div class="th-adfoot">Headlines refresh daily. The article itself lives at the outlet; project updates open on TrenchNet News.</div></div>';
+  return h;
 }
 /* v63: 300 post ad card. Flat-rate rental, not a per-view buy, so the footer
    is the flat-rate line and never a views-served tally. */
@@ -347,9 +376,6 @@ function thFeedItems(){
     if(followsOn && follows.indexOf(x.wallet) < 0) return;
     items.push({ts:x.ts, kind:"member", rec:x, score:thPostScore(x, gen)});
   });
-  if(!followsOn){
-    (DATA.news||[]).forEach(function(x){ items.push({ts:x.ts, kind:"news", rec:x, score:0}); });
-  }
   items.sort(function(a,b){ if(b.score!==a.score) return b.score-a.score; return a.ts<b.ts?1:(a.ts>b.ts?-1:0); });
   /* 300 cadence: after every 4th member post rendered, insert the next 300
      from the booked pool, rotating in order. News does not count toward the
@@ -372,7 +398,8 @@ function thEmptyState(){
 }
 function thRenderFeed(){
   var el = $("th-view-feed"); if(!el) return;
-  var h = '<div class="th-feedhead"><h2 class="th-sec">House Feed</h2><button type="button" id="th-compose-btn" class="th-compose-fab" aria-label="Write a post" data-th-action="compose">+</button></div>'
+  var h = thNewsLaneHtml()
+    + '<div class="th-feedhead"><h2 class="th-sec">House Feed</h2><button type="button" id="th-compose-btn" class="th-compose-fab" aria-label="Write a post" data-th-action="compose">+</button></div>'
     + '<div class="th-feedbtns"><button type="button" class="th-mini" id="th-feed-refresh" data-th-action="refresh-feed">Refresh feed</button>'
     + '<button type="button" class="th-mini" id="th-feed-follows" data-th-action="toggle-follows">People I follow' + (followsOn ? ' (on)' : '') + '</button>'
     + '<span class="th-note" id="th-feed-status"></span></div>';
@@ -383,7 +410,6 @@ function thRenderFeed(){
   var items = thFeedItems();
   if(!items.length){ el.innerHTML = h + thEmptyState(); return; }
   h += items.map(function(it){
-    if(it.kind==="news") return thNewsCard(it.rec);
     if(it.kind==="ad300") return thAd300Card(it.rec);
     return thPostCard(it.rec);
   }).join("");
