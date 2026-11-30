@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-9edl+Qp6+AxsShdOnTkMF87XY83XGebJ33me/K4wKHo=' 'sha256-x67CUDAK+Ah9l/184JACsQezvJDUBOJM8ud8beJA2js=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-4xb1u9dGF0WxFS2e0QraucJajVH8ELlCZj51RzmiwZ8=' 'sha256-itYHobTxYaMnpM5PMCrmxaDeF6FCOVhhOmwHOYvdz+8=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
 <link rel="icon" href="data:,"/>
 <title>TrenchSwap</title>
 <meta property="og:type" content="website"/>
@@ -668,6 +668,21 @@ nav{gap:6px;padding:6px 8px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;min-width:64px;border:1px solid rgba(192,132,252,.38);background:rgba(255,255,255,.03)}
 nav button.on{color:#fff;background:var(--deep);border-color:#c084fc;box-shadow:0 0 0 1px #c084fc,0 2px 10px rgba(168,85,247,.35)}
+/* ===== v65: section headers, tape score, logo grade, share More options ===== */
+.section h2{font-size:18px;font-weight:800;letter-spacing:.01em;color:#F3E8FF}
+.ticker .tchip .tchip-score{font-size:11px;color:var(--muted);font-weight:800}
+.tw58-logowrap{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:60px}
+.tw58-logowrap .tw58-logo,.tw58-logowrap .tw58-tile{margin:0 auto}
+.tw-grade{font-size:9px;line-height:1.2;text-align:center;color:var(--muted);font-weight:700}
+.tw-grade-orig{color:#4ADE80}
+.tw-grade-dup{color:#F87171}
+.tw-grade-close{color:#FBBF24}
+.tw-grade-nc{color:var(--muted)}
+.tw-logowrap{flex:none;display:flex;flex-direction:column;align-items:center;gap:2px;width:56px}
+img.tw-logo{width:44px;height:44px;border-radius:50%;object-fit:cover;flex:none;border:1px solid var(--line);background:var(--deep)}
+#shareOverlay .v48-more{display:none!important}
+#shareOverlay.more-open .v48-more{display:revert!important}
+
 /* ===== v55: Stake & Rewards tab ===== */
 .stake-wrap{padding:4px 2px 20px}
 .stake-h{margin:10px 2px 4px;font-size:22px}
@@ -696,6 +711,14 @@ nav button{min-width:74px;padding:11px 8px 10px;font-size:12.5px;border-radius:1
 nav button .ic{font-size:22px;margin-bottom:3px}
 nav button.on{color:#fff;background:linear-gradient(180deg,#3A2360,#2A1B42 60%,#1E1032);border-color:#c084fc;box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 -2px 4px rgba(0,0,0,.3),0 0 0 1px #c084fc,0 3px 12px rgba(168,85,247,.45)}
 nav button:active{transform:translateY(1px)}
+/* ===== v65: tab gloss-up (after v56, which it refines) ===== */
+nav{gap:6px;padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(30,16,50,.98),rgba(21,11,38,.97));border-top:1px solid rgba(192,132,252,.35);box-shadow:0 -6px 24px rgba(0,0,0,.45)}
+nav button{font-size:11px;font-weight:800;letter-spacing:.02em;line-height:1.25;padding:9px 2px 8px;border-radius:14px;transition:background .15s,color .15s,border-color .15s,box-shadow .15s,transform .1s}
+nav button .ic{font-size:19px;line-height:1;margin-bottom:3px;color:var(--gloss)}
+nav button.on{color:#fff;background:linear-gradient(180deg,#7C3AED,#5B21B6);border-color:#C084FC;box-shadow:0 0 0 1px #C084FC,0 4px 14px rgba(124,58,237,.45)}
+nav button.on .ic{color:#fff}
+nav button:active{transform:scale(.96)}
+
 /* ===== v56: stake disclaimer gate + explainer + team & rewards ===== */
 .stake-ack{background:rgba(168,85,247,.08);border:1px solid rgba(192,132,252,.45);border-radius:14px;padding:12px 14px;margin:0 0 14px}
 .stake-ack-lab{display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.55;color:#F3E8FF;cursor:pointer}
@@ -1024,7 +1047,7 @@ nav button:active{transform:translateY(1px)}
         <label for="th-j-sig">Wallet signature of the claim message (required)</label>
         <pre id="th-j-message">Sign the claim message with your wallet, then paste the signature here.</pre>
         <input type="text" id="th-j-sig" placeholder="Paste the signature (base58)">
-        <button class="th-bigbtn" type="button" id="th-j-submit">Build my profile submission</button>
+        <button class="th-bigbtn" type="button" id="th-j-submit">Send profile for review</button>
         <div id="th-j-out" style="margin-top:10px"></div>
         <button class="th-bigbtn secondary" type="button" id="th-j-skip" style="margin-top:10px">Skip for now</button>
       </div>
@@ -1223,7 +1246,7 @@ nav button:active{transform:translateY(1px)}
         <input type="file" id="th-p-img" accept="image/*" multiple>
         <input type="file" id="th-p-vid" accept="video/*" style="margin-top:6px">
         <div class="th-note" id="th-p-media-info"></div>
-        <button class="th-bigbtn" type="button" id="th-p-submit">Build my post submission</button>
+        <button class="th-bigbtn" type="button" id="th-p-submit">Send post for review</button>
         <div id="th-p-out" style="margin-top:10px"></div>
       </div>
       <div class="th-card">
@@ -1234,7 +1257,7 @@ nav button:active{transform:translateY(1px)}
         <label for="th-c-reason">Why you are calling it out (280 characters max)</label>
         <textarea id="th-c-reason" rows="3" maxlength="280" placeholder="What you see in it."></textarea>
         <div class="th-count" id="th-c-count">0 / 280</div>
-        <button class="th-bigbtn" type="button" id="th-c-submit">Build my call-out submission</button>
+        <button class="th-bigbtn" type="button" id="th-c-submit">Send call-out for review</button>
         <div id="th-c-out" style="margin-top:10px"></div>
       </div>
     </div>
@@ -1247,14 +1270,14 @@ nav button:active{transform:translateY(1px)}
         <label for="th-q-text">Your words (280 characters max)</label>
         <textarea id="th-q-text" rows="4" maxlength="280" placeholder="Add your own take."></textarea>
         <div class="th-count" id="th-q-count">0 / 280</div>
-        <button class="th-bigbtn" type="button" id="th-q-submit">Build my quote submission</button>
+        <button class="th-bigbtn" type="button" id="th-q-submit">Send quote for review</button>
         <div id="th-q-out" style="margin-top:10px"></div>
       </div>
     </div>
     <div id="th-view-payload" class="th-hidden" style="margin-top:14px">
       <div class="th-card">
-        <h2 class="th-sec">Your Submission File</h2>
-        <p class="th-note">Nothing is sent from here. Download the file and send it to the review lane (a pull request or a file drop, per the review instructions). A reviewer checks the signature, the links and the media caps, then publishes it in the next bundle.</p>
+        <h2 class="th-sec">Review submission</h2>
+        <p class="th-note">Sent straight to the review inbox. A reviewer checks the signature, the links and the media caps, then it appears in the feed after approval. Nothing goes live at once.</p>
         <div id="th-payload-out"></div>
       </div>
     </div>
@@ -1484,6 +1507,7 @@ nav button:active{transform:translateY(1px)}
     <button data-info="referrals" type="button">Referrals</button>
     <button data-info="support" type="button">Support</button>
     <button data-info="blog" type="button">Blog</button>
+    <button data-info="investors" type="button">Investors Needed</button>
   </div>
   <div class="card" id="infoFireBtnCard">
     <div class="fb59-head">
@@ -1550,7 +1574,7 @@ nav button:active{transform:translateY(1px)}
     <label class="lbl" style="display:block;margin-top:10px">CONTACT (X HANDLE)</label><input type="text" id="rentContact" style="margin-top:5px" placeholder="@handle" autocomplete="off">
     <label class="lbl" style="display:block;margin-top:10px">PAYER WALLET (PAID THE RENTAL)</label><input type="text" id="rentPayer" style="margin-top:5px" placeholder="Solana wallet address that paid" autocomplete="off">
     <label class="lbl" style="display:block;margin-top:10px">PAYMENT TX SIGNATURE</label><input type="text" id="rentPayTx" style="margin-top:5px" placeholder="Base58 transaction signature" autocomplete="off">
-    <button class="btn" id="rentApplyBtn" type="button" style="margin-top:12px">Save application for review</button>
+    <button class="btn" id="rentApplyBtn" type="button" style="margin-top:12px">Send application for review</button>
     <div id="rentApplyStatus" class="fee" style="margin-top:8px">Applications are saved on this device for review — nothing is published or charged from this form alone.</div>
     <p class="fee" style="margin-top:8px">Gate — manual review, by design: this application is only a request. A person at TrenchSwap reviews it, confirms the rental payment by hand, and only then activates anything. No on-chain payment or token-ownership check runs in the app for this rental — manual review is the deliberate gate, and nothing publishes from this form alone.</p>
     <div id="rentList" style="margin-top:8px"></div>
@@ -1576,7 +1600,7 @@ nav button:active{transform:translateY(1px)}
     <label class="lbl" style="display:block;margin-top:10px">CONTACT (X HANDLE)</label><input type="text" id="srentContact" style="margin-top:5px" placeholder="@handle" autocomplete="off">
     <label class="lbl" style="display:block;margin-top:10px">PAYER WALLET (PAID THE 5 USDC)</label><input type="text" id="srentPayer" style="margin-top:5px" placeholder="Solana wallet address that paid" autocomplete="off">
     <label class="lbl" style="display:block;margin-top:10px">PAYMENT TX SIGNATURE</label><input type="text" id="srentPayTx" style="margin-top:5px" placeholder="Base58 transaction signature" autocomplete="off">
-    <button class="btn" id="srentApplyBtn" type="button" style="margin-top:12px">Save small banner application for review</button>
+    <button class="btn" id="srentApplyBtn" type="button" style="margin-top:12px">Send small banner application for review</button>
     <div id="srentApplyStatus" class="fee" style="margin-top:8px">Applications are saved on this device for review — nothing is published or charged from this form alone.</div>
     <p class="fee" style="margin-top:8px">Gate — manual review, by design: this application is only a request. A person at TrenchSwap reviews it, confirms the 5 USDC payment by hand, and only then activates the 24-hour run. No on-chain payment or token-ownership check runs in the app for this rental — manual review is the deliberate gate, and nothing publishes from this form alone.</p>
     <div id="srentList" style="margin-top:8px"></div>
@@ -1659,6 +1683,13 @@ nav button:active{transform:translateY(1px)}
     <div id="blogList"></div>
     <div id="blogReader" style="margin-top:10px"></div>
   </div>
+  <div class="info-pane card" id="info-investors">
+    <h3 style="margin:0">Investors Needed</h3>
+    <p class="sub" style="margin-top:6px">TrenchSwap is looking for investors who want in on a Solana swap and token scanner with its own social side, the Trench House, and its own token, $TRSW. If that is you, tell us about yourself and what you can bring.</p>
+    <p class="fee" style="margin-top:6px">This is an introduction, not an offer to sell anything. Any investment talk happens with the team directly, after review.</p>
+    <a class="btn" href="https://appsthatpay.github.io/halex-web/invest/trenchswap/" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;text-decoration:none">Open the investor form</a>
+    <p class="fee" style="margin-top:8px">The form goes to the TrenchSwap team for review. Nothing is shared or published from it.</p>
+  </div>
 </section>
 </main>
 <footer>TrenchSwap · Solana swap &amp; token scanner<br><span style="font-size:11px">Solana only · Swaps run on TrenchSwap Firefox · Unverified data reads NOT READ</span>
@@ -1732,21 +1763,22 @@ nav button:active{transform:translateY(1px)}
 <div id="v48TextFallback" class="v48-textfallback" style="display:none"></div>
 </div>
 <p class="fee" id="v48RecipientNote" style="margin-top:8px">What your friend sees: the card picture, with the token, the price, the 5 minute chart and your tag.</p>
-<button class="btn grow" id="v48PrimaryBtn" type="button" style="margin-top:10px">Share this token</button>
-<p class="fee" id="v48PrimarySub" style="margin-top:6px">Sends the picture card.</p>
+<button class="btn grow" id="v48PrimaryBtn" type="button" style="margin-top:10px">Share the video</button>
+<p class="fee" id="v48PrimarySub" style="margin-top:6px">Sends the 10 second video.</p>
+<button class="btn ghost" id="v48MoreBtn" type="button" style="margin-top:8px" aria-expanded="false">More options</button>
 <p class="fee" id="v48Status" role="status" style="margin-top:8px">Building your card.</p>
 <div id="v48ChoiceList" style="margin-top:12px">
-<div class="v48-choice" data-v48-choice="card">
+<div class="v48-choice v48-more" data-v48-choice="card">
 <div class="v48-choice-text"><b>Share a picture</b><span>A picture of the token card, with the price and the last 5 minutes.</span><span class="v48-see">They see: the card picture. They can save it or post it anywhere.</span></div>
 <div class="v48-choice-actions"><button class="btn secondary" id="v48ChoiceCardBtn" type="button">Share picture</button><button class="btn ghost v48-minilink" id="v48ChoiceCardSaveBtn" type="button">Save it to your phone</button></div>
 </div>
-<div class="v48-choice" data-v48-choice="play">
+<div class="v48-choice v48-more" data-v48-choice="play">
 <div class="v48-choice-text"><b>Share a link that plays</b><span>A link. When your friend opens it, the card moves.</span><span class="v48-see">They see: the card animate, with the fire chart, then a button to trade the token on TrenchSwap.</span></div>
 <div class="v48-choice-actions"><button class="btn secondary" id="v48ChoicePlayBtn" type="button">Share the link</button><button class="btn ghost v48-minilink" id="v48ChoicePlayCopyBtn" type="button">Copy link</button><button class="btn ghost v48-minilink" id="v48ChoicePlayOpenBtn" type="button">Open it</button></div>
 </div>
 <div class="v48-choice" data-v48-choice="video">
-<div class="v48-choice-text"><b>Share a short video</b><span>A 10 second video of the card, made on this phone.</span><span class="v48-see">They see: a 10 second video of the card. It plays in most chats and apps.</span></div>
-<div class="v48-choice-actions"><button class="btn secondary" id="v48ChoiceVideoBtn" type="button">Make the video</button><button class="btn ghost v48-minilink" id="v48ChoiceVideoSaveBtn" type="button">Save video</button><button class="btn ghost v48-minilink" id="v48ChoiceVideoMp4Btn" type="button">MP4 (posts everywhere)</button></div>
+<div class="v48-choice-text"><b>Your video</b><span>A 10 second video of the card, made on this phone. Tap Share the video above and it records, then shares in one tap.</span><span class="v48-see">They see: a 10 second video of the card. It plays in most chats and apps.</span></div>
+<div class="v48-choice-actions v48-more"><button class="btn secondary" id="v48ChoiceVideoBtn" type="button">Make the video</button><button class="btn ghost v48-minilink" id="v48ChoiceVideoSaveBtn" type="button">Save video</button><button class="btn ghost v48-minilink" id="v48ChoiceVideoMp4Btn" type="button">MP4 (posts everywhere)</button></div>
 <div class="v48-duration" role="group" aria-label="Video length" style="margin-top:8px;display:flex;gap:8px;align-items:center">
   <span class="fee" style="margin:0">Video length:</span>
   <button class="btn ghost v48-duration-btn" type="button" data-v48-duration="6">6 seconds</button>
@@ -1765,15 +1797,15 @@ nav button:active{transform:translateY(1px)}
 <div id="v48VideoProgress" class="v48-progress" style="display:none"><i id="v48VideoProgressBar"></i></div>
 <p class="fee" id="v48VideoState" style="margin-top:6px">Not made yet. It takes 10 seconds.</p>
 </div>
-<div class="v48-choice" data-v48-choice="trade">
+<div class="v48-choice v48-more" data-v48-choice="trade">
 <div class="v48-choice-text"><b>Share a link to trade it</b><span>A link that opens this token in TrenchSwap.</span><span class="v48-see">They see: this token in TrenchSwap, ready to trade.</span></div>
 <div class="v48-choice-actions"><button class="btn secondary" id="v48ChoiceTradeBtn" type="button">Copy the link</button><button class="btn ghost v48-minilink" id="v48ChoiceTradeOpenBtn" type="button">Open it</button></div>
 </div>
 </div>
-<div class="row" style="margin-top:12px;gap:8px"><button class="btn secondary grow" id="v48XBtn" type="button">Share on X</button><button class="btn secondary grow" id="v48TgBtn" type="button">Share on Telegram</button></div>
-<div class="row" style="margin-top:8px;gap:8px"><button class="btn secondary grow" id="v48CopyTradeBtn" type="button">Copy the trade link</button></div>
-<button class="btn ghost" id="v48CallBtn" type="button" style="margin-top:8px">Call this token out in the app too</button>
-<button class="btn ghost" id="shareTrenchoutsBtn" type="button" style="margin-top:8px">My Trenchouts: my tag and my credit</button>
+<div class="row v48-more" style="margin-top:12px;gap:8px"><button class="btn secondary grow" id="v48XBtn" type="button">Share on X</button><button class="btn secondary grow" id="v48TgBtn" type="button">Share on Telegram</button></div>
+<div class="row v48-more" style="margin-top:8px;gap:8px"><button class="btn secondary grow" id="v48CopyTradeBtn" type="button">Copy the trade link</button></div>
+<button class="btn ghost v48-more" id="v48CallBtn" type="button" style="margin-top:8px">Call this token out in the app too</button>
+<button class="btn ghost v48-more" id="shareTrenchoutsBtn" type="button" style="margin-top:8px">My Trenchouts: my tag and my credit</button>
 </div></div>
 <!-- Trenching composer -->
 <div class="overlay" id="trenchOverlay"><div class="sheet"><button class="close" data-close="trenchOverlay">✕</button><h2>Call a token — Trenching</h2>
@@ -2030,8 +2062,10 @@ window.__tsPaintWatchdog=setTimeout(function(){
    TrenchWire block in the live file. No new network calls and no new
    data: every value rendered here comes from the record passed in,
    and a missing value prints NOT READ, never a guess.
-   The TrenchWire record carries no image URL, so the extended card
-   uses a symbol-initial tile, never a guessed image.
+   The TrenchWire record carries an image URL when DexScreener or
+   CoinGecko read one, so the extended card renders it (with the app
+   fallback chain) and keeps the symbol-initial tile only when no
+   image URL was read, never a guessed image.
    Copy rule: this file holds no em dash, no en dash, and no banned
    ticker string. The live file has its own copy check for those. */
 var V51Cards = (function () {
@@ -2148,10 +2182,30 @@ var V51Cards = (function () {
      a larger block: symbol line, name line, data line, buys/sells bar,
      24h change bar, source line, NOT READ notes. No field is shown
      unless the record carries it. */
-  function twCardHtml(rec, rank) {
+  function twCardHtml(rec, rank, grade) {
     var r = rec || {};
     var sym = r.symbol || NOT_READ;
     var initial = String(sym).charAt(0).toUpperCase() || "?";
+    /* v65: render the ticker image when the record carries one, with the
+       same fallback chain as the rest of the app (imgTag: a bad URL falls
+       back through GeckoTerminal and Jupiter to the letter tile). The old
+       code always showed the initial tile, even for records with a real
+       logo. */
+    var logoHtml;
+    if (r.imageUrl && typeof imgTag === "function") {
+      logoHtml = imgTag(r.imageUrl, sym, 'class="tw-logo"', r.mint);
+    } else if (r.imageUrl) {
+      logoHtml = '<img class="tw-logo" data-sym="' + esc(sym) + '" data-mint="' + esc(r.mint || "") + '" referrerpolicy="no-referrer" alt="' + esc(sym + " token icon") + '" src="' + esc(r.imageUrl) + '">';
+    } else {
+      logoHtml = '<div class="tw-tile" aria-hidden="true">' + esc(initial) + '</div>';
+    }
+    /* v65 logo grade (TrenchSwap logo check). The caller passes the grade
+       computed across the rendered set; without one, Not checked is the
+       honest value: no comparison was run. */
+    var g = grade || "Not checked";
+    var gCls = g === "Original" ? "tw-grade-orig" : g === "Duplicate" ? "tw-grade-dup" : g === "Close Duplicate" ? "tw-grade-close" : "tw-grade-nc";
+    var gradeHtml = '<div class="tw-grade" title="TrenchSwap logo check: this logo was compared with the other logos on this list. Original means no other token here uses the same image. Close Duplicate means another token here uses the same image host. Not checked means no logo to compare, or the logo did not load. This is a client-side check, not a registry lookup."><span class="tw-grade-val ' + gCls + '">' + esc(g) + '</span></div>';
+    logoHtml = '<div class="tw-logowrap">' + logoHtml + gradeHtml + '</div>';
     var chg = (r.priceChangeH24 == null) ? NOT_READ :
       ((r.priceChangeH24 >= 0 ? "+" : "") + Number(r.priceChangeH24).toFixed(1) + "%");
     var mc = (r.marketCapUsd != null) ? fmtUsd(r.marketCapUsd) :
@@ -2161,9 +2215,9 @@ var V51Cards = (function () {
       '<div class="fee">NOT READ: ' + esc(r.missing.join(", ")) + '</div>' : "";
     var dis = (r.disagreements && r.disagreements.length) ?
       '<div class="fee">Sources disagree - ' + esc(r.disagreements.join("; ")) + '</div>' : "";
-    return '<div class="mktrow tw-row tw-card">' +
+    return '<div class="mktrow tw-row tw-card" data-twmint="' + esc(r.mint || "") + '">' +
       '<div class="tw-rank">#' + rank + '</div>' +
-      '<div class="tw-tile" aria-hidden="true">' + esc(initial) + '</div>' +
+      logoHtml +
       '<div class="grow tw-main">' +
       '<div class="row" style="justify-content:space-between">' + nameSpan(sym, "tw-sym") +
       '<span class="tw-score">Score ' + r.twScore + '</span></div>' +
@@ -2520,7 +2574,7 @@ function dexTokensUrl(mints){return "https://api.dexscreener.com/latest/dex/toke
 function dexSearchUrl(q){return "https://api.dexscreener.com/latest/dex/search?q="+encodeURIComponent(q)}
 function safeImg(u){return escapeHtml(safeUrl(u))}
 function letterAvatar(sym){var svg='<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="120" height="120" rx="26" fill="#2A1B42"/><path d="M60 10C60 10 30 49 30 71a30 30 0 0 0 60 0C90 49 60 10 60 10Z" fill="#150B26" stroke="#A855F7" stroke-width="3"/><path d="M60 49c0 0-13 14-13 24a13 13 0 0 0 26 0C73 63 60 49 60 49Z" fill="#F59E0B"/><path d="M60 63c0 0-6.2 7-6.2 11.4a6.2 6.2 0 0 0 12.4 0C66.2 70 60 63 60 63Z" fill="#FDE68A"/></svg>';return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg)}
-function imgFallback(el){if(!el||el.dataset.fb)return;if(el.dataset)el.dataset.fb="1";el.src=letterAvatar(el.dataset&&el.dataset.sym?el.dataset.sym:"?")}
+function imgFallback(el){if(!el||el.dataset.fb)return;if(el.dataset)el.dataset.fb="1";el.src=letterAvatar(el.dataset&&el.dataset.sym?el.dataset.sym:"?");/* v65: a TrenchWire logo that fell back has no verified image, so its logo grade is Not checked, never a grade earned from a URL that did not load. */var card=el.closest?el.closest("[data-twmint]"):null;if(card){var g=card.querySelector(".tw-grade-val");if(g){g.textContent="Not checked";g.className="tw-grade-val tw-grade-nc"}}}
 function imgOk(el){if(el)el.dataset.ok="1"}
 /* A failed token image is retried once (CDN hiccups are common) before the flame-drop placeholder is allowed. */
 function imgErr(el){if(!el||el.dataset.fb)return;var s=el.getAttribute("src")||"";if(s.indexOf("http")===0&&!el.dataset.r1){el.dataset.r1="1";setTimeout(function(){if(!el.dataset.fb)el.src=s},2500);return}
@@ -2637,7 +2691,7 @@ function applyGx(img,u){var s=safeUrl(u);if(!s||img.dataset.fb)return;img.datase
 /* Fallback order after DexScreener info.imageUrl: GeckoTerminal token image, then Jupiter logoURI.
    The flame-drop placeholder is allowed only when every source is empty or the image fails to load. */
 function jupResolve(img,mint){
- fetchWithRetry("https://lite-api.jup.ag/tokens/v2/search?query="+encodeURIComponent(mint),2).then(function(d){var row=Array.isArray(d)?d.filter(function(x){return x&&x.id===mint})[0]:null;var u=row&&(row.icon||row.logoURI)?String(row.icon||row.logoURI):null;gxCache[mint]=u;if(u)applyGx(img,u);else imgFallback(img)}).catch(function(){gxCache[mint]=null;imgFallback(img)})}
+ fetchWithRetry("https://lite-api.jup.ag/tokens/v2/search?query="+encodeURIComponent(mint),2).then(function(d){var row=Array.isArray(d)?d.filter(function(x){return x&&x.id===mint})[0]:null;var u=row&&(row.icon||row.logoURI)?String(row.icon||row.logoURI):null;gxCache[mint]=(u&&safeUrl(u))?u:null;if(gxCache[mint])applyGx(img,gxCache[mint]);else imgFallback(img)}).catch(function(){gxCache[mint]=null;imgFallback(img)})}
 function gxResolve(img){var mint=img&&img.dataset&&img.dataset.mint;if(!mint||img.dataset.gx)return;var cur=img.getAttribute("src")||"";if(cur.indexOf("http")===0)return;
  if(Object.prototype.hasOwnProperty.call(gxCache,mint)){img.dataset.gx="1";if(gxCache[mint])applyGx(img,gxCache[mint]);else imgFallback(img);return}
  if(gxInflight>=6){setTimeout(function(){var s2=img.getAttribute("src")||"";if(!img.dataset.fb&&s2.indexOf("http")!==0){img.dataset.gx="";gxResolve(img)}},3000);return}
@@ -2651,7 +2705,7 @@ function gxResolve(img){var mint=img&&img.dataset&&img.dataset.mint;if(!mint||im
     bypassed both: image calls were the biggest GT leak and could 429 the
     chart's own OHLCV fetch). On budget/silence it fails fast and falls
     back to the Jupiter logo, exactly as gtImageOk() already intends. */
- gtFetchJson("https://api.geckoterminal.com/api/v2/networks/solana/tokens/"+encodeURIComponent(mint),{tries:2,timeoutMs:20000}).then(function(d){var a=d&&d.data&&d.data.attributes;var u=a&&a.image_url?String(a.image_url):null;gxCache[mint]=u;gxInflight--;if(u)applyGx(img,u);else jupResolve(img,mint)}).catch(function(){gxInflight--;jupResolve(img,mint)})}
+ gtFetchJson("https://api.geckoterminal.com/api/v2/networks/solana/tokens/"+encodeURIComponent(mint),{tries:2,timeoutMs:20000}).then(function(d){var a=d&&d.data&&d.data.attributes;var u=a&&a.image_url?String(a.image_url):null;gxCache[mint]=(u&&safeUrl(u))?u:null;gxInflight--;if(gxCache[mint])applyGx(img,gxCache[mint]);else jupResolve(img,mint)}).catch(function(){gxInflight--;jupResolve(img,mint)})}
 function imgTag(url,sym,extra,mint){var u=safeUrl(url);var fb=letterAvatar(sym);var attrs=' data-sym="'+escapeHtml(sym||"?")+'" referrerpolicy="no-referrer" alt="'+escapeHtml((sym||"Token")+" token icon")+'"';if(u)attrs+=' data-ts="'+Date.now()+'"';if(mint)attrs+=' data-mint="'+escapeHtml(mint)+'"';return '<img src="'+(u?escapeHtml(u):fb)+'"'+attrs+' '+(extra||"")+'>'}
 /* M5: no inline image handlers anywhere — load/error are handled by delegation. */
 document.addEventListener("load",function(e){var t=e.target;if(t&&t.tagName==="IMG")imgOk(t)},true);
@@ -2671,9 +2725,14 @@ function fetchPump(){
   var pairs=(d.pairs||[]).filter(function(p){return p.chainId==="solana"});
   pairs.sort(function(a,b){return(b.pairCreatedAt||0)-(a.pairCreatedAt||0)});
   state.pairs=pairs.slice(0,30);
-  var c=$("pumpFeed");c.innerHTML="";state.pairs.slice(0,8).forEach(function(p){c.appendChild(tokenCard(p))});
-  if(!state.pairs.length)c.innerHTML='<p class="sub">No live pairs returned — retrying…</p>';
-  $("pumpError").style.display="none";setLive("pumpLive",state.pairs.length>0,"LIVE");renderPopular("daily");renderStrip();schedulePrefetch();
+  /* v65 feed split: the Pump.fun feed shows pump.fun launches only. The
+     DexScreener search for "pumpfun" also returns graduated pairs on
+     other dexes, so filter on dexId here, at the feed. state.pairs stays
+     unfiltered for Popular and the swap strip. */
+  var pumpOnly=pairs.filter(function(p){return p.dexId==="pumpfun"});
+  var c=$("pumpFeed");c.innerHTML="";pumpOnly.slice(0,8).forEach(function(p){c.appendChild(tokenCard(p))});
+  if(!pumpOnly.length)c.innerHTML='<p class="sub">No live pairs returned — retrying…</p>';
+  $("pumpError").style.display="none";setLive("pumpLive",pumpOnly.length>0,"LIVE");renderPopular("daily");renderStrip();schedulePrefetch();
  }).catch(function(){$("pumpError").style.display="block";setLive("pumpLive",false);$("pumpFeed").innerHTML='<p class="sub">Feed unavailable, retrying…</p>'})}
 function renderStrip(){var s=$("swapStrip");s.innerHTML="";var items=state.pairs.slice(0,10);if(!items.length){TOKENS.forEach(function(t){items.push({baseToken:{address:t.mint,symbol:t.symbol,name:t.name},priceChange:{h24:null},info:{}})});}
  items.forEach(function(p){var b=document.createElement("button");var ch=p.priceChange&&p.priceChange.h24;b.innerHTML=imgTag(p.info&&p.info.imageUrl,p.baseToken.symbol,null,p.baseToken.address)+escapeHtml(p.baseToken.symbol||"")+' <span class="'+(Number(ch)>=0?"up":"down")+'">'+(ch==null?"—":Number(ch).toFixed(1)+"%")+'</span>';b.addEventListener("click",function(){setToken("recv",{mint:p.baseToken.address,symbol:p.baseToken.symbol,name:p.baseToken.name,decimals:6});goTab("swap")});s.appendChild(b)})}
@@ -6757,18 +6816,18 @@ function tsSharePair(p){
    audits/v48/v48-before-analysis.md for the finding-by-finding record.
 
    Shape of the redesign:
-   - ONE primary action: "Share this token". It sends the picture card
-     (the most complete output) when the phone can share a picture file,
-     the link that plays when it can only share a link, and copies the
-     trade link when sharing is not available at all. Every path sets
-     the status line, so no tap ever ends in silence.
+   - ONE primary action: "Share the video". One tap records the 10
+     second video if it is not made yet, then shares it. When the phone
+     cannot record, the primary falls back to the picture card, then the
+     link that plays, then copying the trade link. Every path sets the
+     status line, so no tap ever ends in silence.
    - A BIG preview at the top: the card picture, as the friend gets it.
      While it builds, a visible building state shows instead of a
      button wall. If the picture cannot be made, a text fallback shows
      and the link still works.
-   - Four plain-language secondary choices under the primary action,
-     each with a "They see:" line: Share a picture, Share a link that
-     plays, Share a short video, Share a link to trade it. No jargon in
+   - The other choices (picture, links, save, MP4 converter, X and
+     Telegram) hide behind one "More options" tap, so the sheet shows
+     one action first. No jargon in
      user copy: no "playback", no "replay", no "MediaRecorder", no
      "webm", no "canvas".
    - The video choice shows the animation WHILE it records: the live
@@ -6814,7 +6873,7 @@ var V48Share=V48Share||{};
  ];
  var STATUS={
   building:"Building your card. Logo, price, the last 5 minutes, your tag.",
-  cardReady:"This is exactly what your friend gets. Tap Share this token to send it.",
+  cardReady:"Your picture card is ready. Tap Share the video above to send it.",
   cardFailed:"The picture could not be made on this phone. The link below still works and still credits you.",
   recording:"Making your 10 second video. Watch it appear below.",
   videoReady:"Your video is ready. Tap Share video to send it.",
@@ -6848,8 +6907,9 @@ var V48Share=V48Share||{};
   return "What your friend sees: "+c.see};
  V48Share.primaryFor=function(caps){
   caps=caps||{};
-  if(caps.canShareFiles)return{kind:"card",label:"Share this token",sub:"Sends the picture card."};
-  if(caps.canShare)return{kind:"play",label:"Share this token",sub:"Sends the link that plays."};
+  if(caps.canRecord)return{kind:"video",label:"Share the video",sub:"Sends the 10 second video."};
+  if(caps.canShareFiles)return{kind:"card",label:"Share the picture",sub:"Sends the picture card."};
+  if(caps.canShare)return{kind:"play",label:"Share the link",sub:"Sends the link that plays."};
   return{kind:"copy",label:"Copy the trade link",sub:"Sharing is not available here, so the link is copied instead."}};
  V48Share.statusText=function(key){return STATUS[key]||""};
  V48Share.jargonFound=function(s){
@@ -6881,14 +6941,14 @@ var V48Share=V48Share||{};
      video is reported here only so the note can follow the video. */
   var s={headline:"",sub:"",showSkeleton:false,showCard:false,showTextFallback:false,note:""};
   if(card==="ready"){
-   s.headline="This is what your friend gets.";s.sub="The picture card, ready to send.";
-   s.showCard=true;s.note=V48Share.recipientNote(video==="ready"?"video":"card");
+   s.headline="This is what your friend gets.";s.sub="The picture card, ready to send. Your friend gets the video.";
+   s.showCard=true;s.note=V48Share.recipientNote(video==="unsupported"?"card":"video");
   }else if(card==="failed"){
    s.headline="The picture could not be made.";s.sub="The link below still works and still credits you.";
    s.showTextFallback=true;s.note=V48Share.recipientNote("play");
   }else{
    s.headline="Building your card.";s.sub="Logo, price, the last 5 minutes, your tag.";
-   s.showSkeleton=true;s.note=V48Share.recipientNote("card")}
+   s.showSkeleton=true;s.note=V48Share.recipientNote(video==="unsupported"?"card":"video")}
   return s};
  V48Share.videoRowState=function(video){
   /* Video choice row state. video: idle|recording|ready|unsupported|failed.
@@ -6917,7 +6977,7 @@ var V48Share=V48Share||{};
  /* ---- runtime state ---- */
  var RT={tok:null,cardBlob:null,cardUrl:null,videoBlob:null,videoUrl:null,
   videoState:"idle",cardState:"building",primaryKind:"card",series:null,
-  videoDurationMs:10000,
+  videoDurationMs:10000,autoShareVideo:false,
   wired:false,recordTimer:null,recordStart:0,outputs:null};
  V48Share._rt=RT;
  function $(id){return document.getElementById(id)}
@@ -6973,7 +7033,7 @@ var V48Share=V48Share||{};
  /* ---- DOM: open / close ---- */
  V48Share.open=function(tok){
   RT.tok=tok;RT.cardBlob=null;RT.cardUrl=null;RT.videoBlob=null;RT.videoUrl=null;
-  RT.videoState="idle";RT.cardState="building";RT.series=null;RT.outputs=null;
+  RT.videoState="idle";RT.cardState="building";RT.series=null;RT.outputs=null;RT.autoShareVideo=false;
   try{if(typeof state!=="undefined")state.shareOpen=true}catch(e){}
   var title=$("v48ShareTitle");
   if(title)title.textContent="Share $"+(tok.sym||tok.name||"");
@@ -6991,7 +7051,8 @@ var V48Share=V48Share||{};
   /* Video support is decided up front: on a browser that cannot
      record, the row says so immediately instead of failing on tap. */
   if(!capsNow().canRecord){RT.videoState="unsupported";applyVideoRow()}
-  var ov=$("shareOverlay");if(ov)ov.classList.add("open");
+  var ov=$("shareOverlay");if(ov){ov.classList.add("open");ov.classList.remove("more-open")}
+  var mb=$("v48MoreBtn");if(mb){mb.textContent="More options";mb.setAttribute("aria-expanded","false")}
   try{if(typeof tsRefCountShare==="function")tsRefCountShare()}catch(e){}
   /* The link that plays gains the real 5 minute chart line once the
      series lands; the link already works before that, without pts. */
@@ -7010,6 +7071,11 @@ var V48Share=V48Share||{};
      RT.cardState="failed";applyPreview();setStatus("cardFailed")}
    });
   }catch(e){RT.cardState="failed";applyPreview();setStatus("cardFailed")}
+ };
+ V48Share.toggleMore=function(){
+  var ov=$("shareOverlay");if(!ov)return;
+  var open=ov.classList.toggle("more-open");
+  var b=$("v48MoreBtn");if(b){b.textContent=open?"Fewer options":"More options";b.setAttribute("aria-expanded",open?"true":"false")}
  };
  V48Share.close=function(){
   var ov=$("shareOverlay");if(ov)ov.classList.remove("open");
@@ -7032,11 +7098,12 @@ var V48Share=V48Share||{};
     recorder calls this with the recorded blob; the sheet then shows
     the video in the row and enables Share video. */
  V48Share.setVideoBlob=function(blob){
-  if(!blob){RT.videoState="failed";applyVideoRow();setStatus("videoFailed");return}
+  if(!blob){RT.videoState="failed";RT.autoShareVideo=false;applyVideoRow();setStatus("videoFailed");return}
   RT.videoBlob=blob;
   try{if(RT.videoUrl)URL.revokeObjectURL(RT.videoUrl)}catch(e){}
   try{RT.videoUrl=URL.createObjectURL(blob)}catch(e){RT.videoUrl=null}
   RT.videoState="ready";applyVideoRow();setStatus("videoReady");
+  if(RT.autoShareVideo){RT.autoShareVideo=false;V48Share.shareVideo();return}
   toastSafe("Fire video ready")};
  /* ---- actions: every one ends in a visible status ---- */
  function verseText(){
@@ -7047,6 +7114,11 @@ var V48Share=V48Share||{};
  function tradeUrlNow(){
   try{return tsRefShareUrl(RT.tok.mint,null)}catch(e){return ""}}
  V48Share.sharePrimary=function(){
+  if(RT.primaryKind==="video"){
+    if(RT.videoState==="ready"){V48Share.shareVideo();return}
+    if(RT.videoState==="recording"){RT.autoShareVideo=true;setStatusText("Recording. It shares itself when it is ready.");return}
+    if(!capsNow().canRecord){V48Share.shareCard();return}
+    RT.autoShareVideo=true;V48Share.makeVideo();return}
   if(RT.primaryKind==="copy"){V48Share.copyTradeLink();return}
   if(RT.primaryKind==="play"){V48Share.shareLink();return}
   V48Share.shareCard()};
@@ -7193,7 +7265,7 @@ var V48Share=V48Share||{};
    setStatusText("The converter is open in a new tab. Your MP4 is made there, ready to post anywhere.");
   }).catch(function(){
    V48Share.shareVideo();
-   setStatusText("This video is a WebM file. It does not upload to X, Facebook or Instagram. Pick the GIF or the MP4 version instead.");
+   setStatusText("This video is a WebM file. It does not upload to X, Facebook or Instagram. Use the MP4 version instead.");
   })};
 V48Share.shareOnX=function(){
   var tok=RT.tok;if(!tok)return;
@@ -7213,6 +7285,7 @@ V48Share.shareOnX=function(){
   if(RT.wired)return;RT.wired=true;
   function on(id,fn){var el=$(id);if(el)el.addEventListener("click",fn)}
   on("v48PrimaryBtn",function(){V48Share.sharePrimary()});
+  on("v48MoreBtn",function(){V48Share.toggleMore()});
   on("v48ChoiceCardBtn",function(){V48Share.shareCard()});
   on("v48ChoiceCardSaveBtn",function(){V48Share.downloadCard()});
   on("v48ChoicePlayBtn",function(){V48Share.shareLink()});
@@ -9664,14 +9737,59 @@ function pairRow(p,showVol){
  el.appendChild(watchBtn({mint:p.baseToken.address,symbol:p.baseToken.symbol,name:p.baseToken.name,img:(p.info&&p.info.imageUrl)||null}));
  el.addEventListener("click",function(){openReport(p.baseToken.address,p)});
  el.addEventListener("keydown",function(e){if(e.key==="Enter")openReport(p.baseToken.address,p)});return el}
+
+/* v65 ticker tape: TrenchWire-ranked new tokens, TrenchWire Score 70 or
+   higher only. The score is the app's existing 0-100 token score, read
+   from the same ranked list the TrenchWire section renders. Twelve chips
+   per window (double the old six majors), rotating one window per refresh
+   (fetchMarketPage runs every 60s, and the tape repaints on each rank
+   check). When no ranked list is read yet, or no token scores 70+, the
+   tape falls back to the old six majors so the strip is never blank. The
+   gate is never padded with sub-70 tokens. */
+var TS_TAPE_N = 12;
+var TS_TAPE_MIN_SCORE = 70;
+var TS_TAPE_IDX = 0;
+var TS_TAPE_SHOWN = 0;
+function tsTapeQualifying(){
+  try{
+    if(typeof TrenchWire==="undefined"||!TrenchWire.cacheRead)return[];
+    var c=TrenchWire.cacheRead();
+    var win=c&&c.byWindow&&c.byWindow.day;
+    var list=(win&&win.ranked)||[];
+    return list.filter(function(r){return r&&r.mint&&r.twScore!=null&&Number(r.twScore)>=TS_TAPE_MIN_SCORE;});
+  }catch(e){return[]}
+}
+function renderMarketTape(byMint, advance){
+  var tk=$("marketTicker");if(!tk)return;
+  var q=tsTapeQualifying();
+  if(q.length){
+    var n=q.length, start=(advance===false?TS_TAPE_SHOWN:TS_TAPE_IDX)%n, i, idx;
+    tk.innerHTML="";
+    for(i=0;i<Math.min(TS_TAPE_N,n);i++){
+      idx=(start+i)%n;var r=q[idx];
+      var ch=r.priceChangeH24;
+      var b=document.createElement("button");b.className="tchip";
+      b.title="TrenchWire Score "+r.twScore;
+      b.innerHTML=imgTag(r.imageUrl||null,r.symbol||"?",null,r.mint)+escapeHtml(r.symbol||"?")+' <span class="'+(Number(ch)>=0?"up":"down")+'">'+(ch==null?"-":(Number(ch)>=0?"▲ ":"▼ ")+Math.abs(Number(ch)).toFixed(2)+"%")+'</span><span class="tchip-score">'+r.twScore+'</span>';
+      (function(mint){b.addEventListener("click",function(){openReport(mint,null)})})(r.mint);
+      tk.appendChild(b);
+    }
+    tk.setAttribute("aria-label","Top new tokens, TrenchWire Score 70 or higher");
+    TS_TAPE_SHOWN=start;
+    if(advance!==false)TS_TAPE_IDX=(start+Math.min(TS_TAPE_N,n))%n;
+    return;
+  }
+  if(!byMint)return;
+  tk.innerHTML="";
+  MAJORS.forEach(function(m){var p=byMint[m.mint];if(!p)return;var ch2=p.priceChange&&p.priceChange.h24;var b2=document.createElement("button");b2.className="tchip";b2.innerHTML=imgTag(p.info&&p.info.imageUrl,m.symbol,null,m.mint)+m.symbol+' <span class="'+(Number(ch2)>=0?"up":"down")+'">'+(ch2==null?"-":(Number(ch2)>=0?"▲ ":"▼ ")+Math.abs(Number(ch2)).toFixed(2)+"%")+'</span>';b2.addEventListener("click",function(){openReport(m.mint,p)});tk.appendChild(b2)});
+  tk.setAttribute("aria-label","Price ticker");
+  if(!tk.children.length)tk.innerHTML='<p class="sub">Feed unavailable, retrying…</p>';
+}
 function fetchMarketPage(){
  var mints=MAJORS.map(function(m){return m.mint}).join(",");
  fetch(dexTokensUrl(mints)).then(function(r){return r.json()}).then(function(d){
   var byMint={};MAJORS.forEach(function(m){var p=bestPair(d.pairs,m.mint);if(p)byMint[m.mint]=p});
-  /* ticker strip */
-  var tk=$("marketTicker");tk.innerHTML="";
-  MAJORS.forEach(function(m){var p=byMint[m.mint];if(!p)return;var ch=p.priceChange&&p.priceChange.h24;var b=document.createElement("button");b.className="tchip";b.innerHTML=imgTag(p.info&&p.info.imageUrl,m.symbol,null,m.mint)+m.symbol+' <span class="'+(Number(ch)>=0?"up":"down")+'">'+(ch==null?"—":(Number(ch)>=0?"▲ ":"▼ ")+Math.abs(Number(ch)).toFixed(2)+"%")+'</span>';b.addEventListener("click",function(){openReport(m.mint,p)});tk.appendChild(b)});
-  if(!tk.children.length)tk.innerHTML='<p class="sub">Feed unavailable, retrying…</p>';
+  renderMarketTape(byMint);
   /* v26: the Tracked pairs and Major crypto blocks are removed from Markets
      (Solana tokens only) — both render blocks below are disabled wholesale. */
   if(false){
@@ -9682,7 +9800,7 @@ function fetchMarketPage(){
   MAJORS.forEach(function(m){var p=byMint[m.mint];if(!p){var r=document.createElement("div");r.className="mktrow";r.innerHTML='<div class="grow"><b>'+m.symbol+'</b><div class="fee">'+escapeHtml(m.name)+'</div></div><b>NOT READ</b>';mj.appendChild(r);return}var row=pairRow(p,false);mj.appendChild(row)});
   }
   $("marketError").style.display="none";setLive("marketLive",true,"LIVE FEED");
- }).catch(function(){$("marketError").style.display="block";setLive("marketLive",false);$("marketTicker").innerHTML='<p class="sub">Feed unavailable, retrying…</p>'});
+ }).catch(function(){$("marketError").style.display="block";setLive("marketLive",false);if(tsTapeQualifying().length){renderMarketTape(null,false)}else{$("marketTicker").innerHTML='<p class="sub">Feed unavailable, retrying…</p>'}});
  /* trending: DexScreener top boosted Solana tokens -> their best pairs, ranked by 24h volume */
  fetch("https://api.dexscreener.com/token-boosts/top/v1").then(function(r){return r.json()}).then(function(d){
   var mints=(Array.isArray(d)?d:[]).filter(function(t){return t.chainId==="solana"}).map(function(t){return t.tokenAddress}).slice(0,12);
@@ -9707,7 +9825,12 @@ function fireRow(p){
  el.addEventListener("keydown",function(e){if(e.key==="Enter")openReport(p.baseToken.address,p)});return el}
 function renderFireWire(rows){
  var c=$("fireList");if(!c)return;c.innerHTML="";
- if(!rows||!rows.length){c.innerHTML='<p class="sub">Stream unavailable, retrying…</p>';setLive("fireLive",false);return}
+ /* v65 feed split: the FireWire DexStreamer mix carries every Solana
+    launchpad except pump.fun. Pump.fun launches live in the Pump.fun
+    feed only, so a pump.fun pair is dropped here wherever it came from
+    (profiles, boosts, or the state.pairs fallback). */
+ rows=(rows||[]).filter(function(p){return p&&p.dexId!=="pumpfun"});
+ if(!rows.length){c.innerHTML='<p class="sub">Stream unavailable, retrying…</p>';setLive("fireLive",false);return}
  rows.forEach(function(p){c.appendChild(fireRow(p))});
  $("fireStamp").textContent="Updated "+new Date().toLocaleTimeString()+" · polls every 15s";setLive("fireLive",true,"LIVE")}
 function fetchFireWire(){
@@ -9743,7 +9866,7 @@ function imgWatchdog(){document.querySelectorAll("img[data-sym]").forEach(functi
  if(img.dataset.fb||img.dataset.ok)return;
  var src=img.getAttribute("src")||"";if(src.indexOf("data:image/svg")===0)return;
  if(img.complete&&img.naturalWidth===0){imgErr(img);return}
- if(!img.complete&&img.dataset.ts&&Date.now()-Number(img.dataset.ts)>20000)imgFallback(img)})}
+ if(!img.complete&&img.dataset.ts&&Date.now()-Number(img.dataset.ts)>20000)imgErr(img)})}
 setInterval(imgWatchdog,2500);
 /* ============================================================================
    TrenchSwap v49  - Proof-of-Holding Callouts ("calls with receipts")
@@ -11056,7 +11179,7 @@ $("rentApplyBtn").addEventListener("click",function(){var name=$("rentName").val
   dexTxMarkUsed(tx,"rental300");
   var q=localQueue("trenchswap.rentals.v1");var rec={name:name,mint:$("rentMint").value.trim(),plan:plan,graphic:$("rentGraphic").value.trim(),contact:$("rentContact").value.trim(),paymentTx:tx,payerWallet:payer,paymentVerification:pay.status,ts:Date.now(),status:"Pending review"};
   q.unshift(rec);saveQueue("trenchswap.rentals.v1",q);renderRentals();
-  tsTrackPost("rental300",rec,function(ok){rec.trackStatus=ok?"sent":"failed";saveQueue("trenchswap.rentals.v1",q);renderRentals();tsTrackNote("rentApplyStatus",ok)});$("rentApplyStatus").textContent="Application saved on this device for hand review. Payment verified on-chain. Nothing is published until it is approved."}).catch(function(){$("rentApplyStatus").textContent="Payment check: NOT READ \u2014 the chain read did not answer. Try again."})});
+  tsTrackPost("rental300",rec,function(ok){rec.trackStatus=ok?"sent":"failed";saveQueue("trenchswap.rentals.v1",q);renderRentals();tsTrackNote("rentApplyStatus",ok)});$("rentApplyStatus").textContent="Application in hand review. Payment verified on-chain. Nothing is published until it is approved."}).catch(function(){$("rentApplyStatus").textContent="Payment check: NOT READ \u2014 the chain read did not answer. Try again."})});
 renderRentals();
 /* --- Small banner (1200 x 200) rentals: same hand-review queue pattern --- */
 function renderSRentals(){var q=localQueue("trenchswap.smallrentals.v1");var c=$("srentList");if(!c)return;c.innerHTML=q.length?q.map(function(r){return '<div class="kv"><span>'+escapeHtml(r.name||"")+' · Small banner 1200 × 200 — 24 hours — 5 USDC</span><b>Pending review'+(r.trackStatus==="sent"?" · sent":r.trackStatus==="failed"?" · send failed":"")+'</b></div>'}).join(""):'<p class="fee">No small banner applications yet on this device.</p>'}
@@ -11073,7 +11196,7 @@ var srb=$("srentApplyBtn");if(srb)srb.addEventListener("click",function(){var na
   dexTxMarkUsed(tx,"rentalstrip");
   var q=localQueue("trenchswap.smallrentals.v1");var rec={name:name,mint:$("srentMint").value.trim(),plan:"Small banner 1200 \u00d7 200 \u2014 24 hours \u2014 5 USDC",link:$("srentLink").value.trim(),graphic:$("srentGraphic").value.trim(),contact:$("srentContact").value.trim(),paymentTx:tx,payerWallet:payer,paymentVerification:pay.status,ts:Date.now(),status:"Pending review"};
   q.unshift(rec);saveQueue("trenchswap.smallrentals.v1",q);renderSRentals();
-  tsTrackPost("rentalstrip",rec,function(ok){rec.trackStatus=ok?"sent":"failed";saveQueue("trenchswap.smallrentals.v1",q);renderSRentals();tsTrackNote("srentApplyStatus",ok)});$("srentApplyStatus").textContent="Application saved on this device for hand review. Payment verified on-chain. Nothing is published until it is approved."}).catch(function(){$("srentApplyStatus").textContent="Payment check: NOT READ \u2014 the chain read did not answer. Try again."})});
+  tsTrackPost("rentalstrip",rec,function(ok){rec.trackStatus=ok?"sent":"failed";saveQueue("trenchswap.smallrentals.v1",q);renderSRentals();tsTrackNote("srentApplyStatus",ok)});$("srentApplyStatus").textContent="Application in hand review. Payment verified on-chain. Nothing is published until it is approved."}).catch(function(){$("srentApplyStatus").textContent="Payment check: NOT READ \u2014 the chain read did not answer. Try again."})});
 renderSRentals();
 /* --- Trench Machine (Mint tab): form, metadata package, review sheet ---
    Launches run on TrenchSwap's platform on Raydium LaunchLab. The form
@@ -12265,9 +12388,8 @@ $("tpSubmitBtn").addEventListener("click",function(){
  if(!validateTokenPage(payload.page)){st.textContent="The page did not pass validation — check the fields and links.";return}
  state.tpSubmission=payload;
  var q=localQueue("trenchswap.tokenPageQueue.v1");q.unshift(payload);saveQueue("trenchswap.tokenPageQueue.v1",q);
-    tsTrackPost("tokenpage",payload,function(ok){payload.trackStatus=ok?"sent":"failed";saveQueue("trenchswap.tokenPageQueue.v1",q);tsTrackNote("tpSubmitStatus",ok)});
- $("tpCopyBtn").style.display="block";$("tpDownloadBtn").style.display="block";
- st.innerHTML="<b>Saved to the review queue on this device.</b> Use Copy or Download below to send the submission into the GitHub catcher review queue. It appears in the app only after the payment is re-verified in review, the page is approved, and it is committed — nothing auto-publishes."});
+    tsTrackPost("tokenpage",payload,function(ok){payload.trackStatus=ok?"sent":"failed";saveQueue("trenchswap.tokenPageQueue.v1",q);tsTrackNote("tpSubmitStatus",ok);if(!ok){$("tpCopyBtn").style.display="block";$("tpDownloadBtn").style.display="block";}});
+ st.innerHTML="<b>Token Page submitted.</b> It appears in the app only after the payment is re-verified in review, the page is approved, and it is committed — nothing auto-publishes."});
 $("tpCopyBtn").addEventListener("click",function(){
  if(!state.tpSubmission)return;var txt=JSON.stringify(state.tpSubmission,null,2);
  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(function(){toast("Submission JSON copied")}).catch(function(){toast("Copy failed — use Download instead")});
@@ -12911,13 +13033,67 @@ var TrenchWire = (function () {
     return '<div class="tw58-cell"><small>' + label + '</small><b' + (cls ? ' class="' + cls + '"' : '') + '>' + val + '</b></div>';
   }
 
+
+  /* v65 logo originality grade (TrenchSwap logo check). Client-side only:
+     the grade compares the rendered logo URLs across the rendered set
+     (this list) and nothing else. Duplicate: two different mints share
+     the exact same logo URL, or the same host and path (same image file,
+     query string aside). Close Duplicate: same image host with a
+     different path, or the same file name on another host. Original: no
+     other logo in the set shares its URL, host and path, host, or file
+     name. Not checked: the record carries no logo URL, or fewer than
+     two usable logos are in the set, so no comparison is possible. The
+     grade is NOT a registry lookup and never claims a token copied
+     another: shared image hosts and default images can read as Close
+     Duplicate. A logo that fails to load is re-graded Not checked when
+     the image fallback runs (see imgFallback). */
+  function twLogoHostPath(u) {
+    try { var x = new URL(String(u)); return x.host + x.pathname; } catch (e) { return null; }
+  }
+  function twLogoFile(u) {
+    try { var p = new URL(String(u)).pathname; var s = p.split("/"); return s[s.length - 1] || null; } catch (e) { return null; }
+  }
+  function twLogoGrades(recs) {
+    var out = {}, i, r;
+    var usable = [];
+    (recs || []).forEach(function (x) {
+      if (x && x.mint && x.imageUrl) usable.push(x);
+    });
+    if (usable.length < 2) {
+      (recs || []).forEach(function (x) { if (x && x.mint) out[x.mint] = "Not checked"; });
+      return out;
+    }
+    var fullCount = {}, hpCount = {}, hostCount = {}, fileCount = {};
+    usable.forEach(function (x) {
+      var f = String(x.imageUrl), hp = twLogoHostPath(f);
+      var h = null, fl = twLogoFile(f);
+      try { h = new URL(f).host; } catch (e) { h = null; }
+      fullCount[f] = (fullCount[f] || 0) + 1;
+      if (hp) hpCount[hp] = (hpCount[hp] || 0) + 1;
+      if (h) hostCount[h] = (hostCount[h] || 0) + 1;
+      if (fl) fileCount[fl] = (fileCount[fl] || 0) + 1;
+    });
+    (recs || []).forEach(function (x) {
+      if (!x || !x.mint) return;
+      if (!x.imageUrl) { out[x.mint] = "Not checked"; return; }
+      var f2 = String(x.imageUrl), hp2 = twLogoHostPath(f2), h2 = null, fl2 = twLogoFile(f2);
+      try { h2 = new URL(f2).host; } catch (e) { h2 = null; }
+      if ((fullCount[f2] || 0) > 1 || (hp2 && (hpCount[hp2] || 0) > 1)) { out[x.mint] = "Duplicate"; return; }
+      if ((h2 && (hostCount[h2] || 0) > 1) || (fl2 && (fileCount[fl2] || 0) > 1)) { out[x.mint] = "Close Duplicate"; return; }
+      out[x.mint] = "Original";
+    });
+    return out;
+  }
   /* The v58 TrenchWire card: logo, name and score on top; a labeled
      stats grid; a mini sparkline; the buys vs sells bar; the mint with
      its copy button; sources; then the TrenchWire Scored block. */
-  function twCardHtml58(rec, rank, windowKey) {
+  function twCardHtml58(rec, rank, windowKey, grade) {
     var r = rec || {};
     var esc = twEsc;
     var sym = r.symbol || "NOT READ";
+    var gradeVal = grade || "Not checked";
+    var gradeCls = gradeVal === "Original" ? "tw-grade-orig" : gradeVal === "Duplicate" ? "tw-grade-dup" : gradeVal === "Close Duplicate" ? "tw-grade-close" : "tw-grade-nc";
+    var gradeHtml = '<div class="tw-grade" title="TrenchSwap logo check: this logo was compared with the other logos on this list. Original means no other token here uses the same image. Close Duplicate means another token here uses the same image host. Not checked means no logo to compare, or the logo did not load. This is a client-side check, not a registry lookup."><span class="tw-grade-val ' + gradeCls + '">' + esc(gradeVal) + '</span></div>';
     var img;
     if (typeof imgTag === "function") {
       img = imgTag(r.imageUrl || null, sym, 'class="tw58-logo"', r.mint);
@@ -12926,6 +13102,7 @@ var TrenchWire = (function () {
     } else {
       img = '<span class="tw58-tile" aria-hidden="true">' + esc(String(sym).charAt(0).toUpperCase() || "?") + '</span>';
     }
+    img = '<div class="tw58-logowrap">' + img + gradeHtml + '</div>';
     var chg = (r.windowChange == null) ? "NOT READ" : ((r.windowChange >= 0 ? "+" : "") + Number(r.windowChange).toFixed(1) + "%");
     var chgCls = (r.windowChange == null) ? "" : (r.windowChange >= 0 ? "tw58-up" : "tw58-down");
     var mc = (r.marketCapUsd != null) ? twFmtUsd(r.marketCapUsd) : twFmtUsd(r.fdvUsd);
@@ -13149,7 +13326,9 @@ var TrenchWire = (function () {
       html = '<p class="sub">No tokens qualify in this window yet  - every candidate is either under the 2h survival gate or unread. ' +
              'Check the other windows, or tap Refresh after the next check.</p>';
     } else {
-      html = win.ranked.slice(0, TW_RENDER_N).map(function (r, i) { return twCardHtml58(r, i + 1, windowKey); }).join("");
+      var shown = win.ranked.slice(0, TW_RENDER_N);
+      var grades = twLogoGrades(shown);
+      html = shown.map(function (r, i) { return twCardHtml58(r, i + 1, windowKey, grades[r.mint]); }).join("");
     }
     if (win.tooYoung && win.tooYoung.length) {
       html += '<p class="fee" style="margin-top:8px">Too young to rank (under 2h old): ' +
@@ -13161,6 +13340,7 @@ var TrenchWire = (function () {
       html += '<p class="warn" style="margin-top:8px">Showing the last ranked list  - the fresh check failed, so these scores are stale. Data age is shown above; do not treat them as current.</p>';
     }
     list.innerHTML = html;
+    if (typeof renderMarketTape === "function") { try { renderMarketTape(null, false); } catch (e) {} }
     if (stamp) stamp.textContent = twCacheAgeLabel(cache, now) + (cache.fetchedFrom === "cache" ? " (cached)" : cache.fetchedFrom === "stale-cache" ? " (stale cache)" : " · live");
     if (stat) {
       var s = cache.sourceStatus || {};
@@ -13234,7 +13414,7 @@ var TrenchWire = (function () {
     normalizeGtPool: twNormalizeGtPool, mergeCandidates: twMergeCandidates,
     matchCg: twMatchCg, applyCg: twApplyCg, sparkCloses: twSparkCloses,
     sparkSvg: twSparkSvg, verdict: twVerdict, scoredHtml: twScoredHtml,
-    cardHtml: twCardHtml58, shortMint: twShortMint, badgeSvg: TW_BADGE_SVG
+    cardHtml: twCardHtml58, logoGrades: twLogoGrades, shortMint: twShortMint, badgeSvg: TW_BADGE_SVG
   };
   if (typeof module !== "undefined" && module.exports) module.exports = api;
   if (typeof window !== "undefined") window.TrenchWire = api;
