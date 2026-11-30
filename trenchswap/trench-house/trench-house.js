@@ -4,18 +4,27 @@
    - Data comes from trench-house/published.json (same origin, fetched once).
    - No inline script was added to index.html, so the CSP script hashes are
      untouched. This file is loaded with <script src="trench-house/trench-house.js" defer>.
-   - Submissions build the exact review-lane JSON and offer it as a download.
-     Nothing is sent live in v63 (DESIGN.md section 3).
+   - Submissions send the exact review-lane JSON to the review inbox
+     (FormSubmit AJAX relay, the same one the candidate's tsTrackPost uses
+     for claims, rentals and referrals). Nothing is downloaded unless the
+     send fails, and then only as a fallback. v64 (DESIGN.md).
    - v63 changes (see MODULE-RECORD.md): wallet-based profiles (form lives in
      the Wallet tab as #walletHouseProfile), wallet author picker, + compose
      button, persistent likes, flat comments, real share links with the
      author's referral code, algorithmic feed ordering, Refresh feed and
      People I follow buttons, 300 post ads from window.TS_BOOKED_300, the
-     user-ads model removed, and a second avatar set (3D Trenchers). */
+     user-ads model removed, and a second avatar set (3D Trenchers).
+   - v65: a third avatar set (avatars3): Torchie & Trenchy mascots
+     (default) plus 20 Fire Tears. */
 (function () {
 "use strict";
 var AV_BASE = "trench-house/avatars/";
 var AV_BASE2 = "trench-house/avatars2/";
+var AV_BASE3 = "trench-house/avatars3/";
+var AVATARS3 = ["torchie","trenchy-boy","trenchy-girl"];
+var AVNAMES3 = {"torchie":"Torchie","trenchy-boy":"Trenchy Boy","trenchy-girl":"Trenchy Girl"};
+var AVTEARS = ["tear-purple","tear-violet","tear-indigo","tear-magenta","tear-pink","tear-rose","tear-ember","tear-gold","tear-amber","tear-crimson","tear-teal","tear-cyan","tear-ice","tear-blue","tear-green","tear-lime","tear-mint","tear-silver","tear-copper","tear-void"];
+var AVTEARNAMES = {"tear-purple":"Royal Purple Tear","tear-violet":"Violet Haze Tear","tear-indigo":"Deep Indigo Tear","tear-magenta":"Magenta Blaze Tear","tear-pink":"Bubblegum Pink Tear","tear-rose":"Rose Ember Tear","tear-ember":"Ember Orange Tear","tear-gold":"Molten Gold Tear","tear-amber":"Amber Flame Tear","tear-crimson":"Crimson Burn Tear","tear-teal":"Trench Teal Tear","tear-cyan":"Ice Cyan Tear","tear-ice":"Glacier Ice Tear","tear-blue":"Electric Blue Tear","tear-green":"Trench Green Tear","tear-lime":"Acid Lime Tear","tear-mint":"Mint Frost Tear","tear-silver":"Moon Silver Tear","tear-copper":"Copper Forge Tear","tear-void":"Void Night Tear"};
 var DATA_URL = "trench-house/published.json";
 var AVATARS = ["trencher","sniper","diver","miner","sentry","scout","sapper","medic","comms","chef","captain","grenadier","lookout","tunneler","skytrencher","signaler","quartermaster","engineer","nightwatch","standardbearer"];
 var AVNAMES = {trencher:"The Trencher",sniper:"Sniper",diver:"Deep Diver",miner:"Miner",sentry:"Sentry",scout:"Scout",sapper:"Sapper",medic:"Medic",comms:"Comms Op",chef:"Field Chef",captain:"Captain",grenadier:"Grenadier",lookout:"Lookout",tunneler:"Tunneler",skytrencher:"Sky Trencher",signaler:"Signaler",quartermaster:"Quartermaster",engineer:"Engineer",nightwatch:"Night Watch",standardbearer:"Standard Bearer"};
@@ -26,7 +35,7 @@ var LIKES_TALLY_KEY = "trenchswap.house.likes.tally.v1";
 var FOLLOWS_KEY = "trenchswap.house.follows.v1";
 var PENDING_COMMENTS_KEY = "trenchswap.house.comments.pending.v1";
 var DATA = null, loaded = false, loadFailed = false;
-var lastView = "feed", pickedAvatar = "trencher", quotingId = null;
+var lastView = "feed", pickedAvatar = "torchie", quotingId = null;
 var mediaState = {kind:null, ok:true, info:"", files:[]};
 var liked = {};
 var follows = [];
@@ -34,13 +43,21 @@ var followsOn = false;
 var openThreads = {};
 var profileWallet = "";
 var profileOrigin = "";
+/* v64: intake endpoint. The same FormSubmit AJAX relay the candidate's
+   tsTrackPost already uses for claims, rentals and referrals (CSP already
+   allows formsubmit.co in connect-src). No secret lives in this file: the
+   only identifier is the destination address, and FormSubmit issues a
+   random-string alias after activation to replace it (DESIGN.md section 5).
+   Attachments: multipart, 10 MB total per submission, emailed not stored. */
+var TH_INTAKE_ENDPOINT = "https://formsubmit.co/ajax/sharpchefjeff@gmail.com";
+var TH_INTAKE_MAX_ATTACH = 10*1024*1024;
 
 function $(id){ return document.getElementById(id); }
 function thEsc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
 function thShort(w){ return w && w.length>14 ? w.slice(0,6)+"..."+w.slice(-4) : w; }
 function thProf(w){ return (DATA.profiles||[]).filter(function(p){ return p.wallet===w; })[0]; }
 function thById(id){ return (DATA.posts||[]).filter(function(x){ return x.id===id; })[0]; }
-function thAvaImg(p,size){ var base = AVATARS2.indexOf(p.avatar) >= 0 ? AV_BASE2 : AV_BASE; return '<img src="'+base+p.avatar+'.svg" alt="" width="'+(size||44)+'" height="'+(size||44)+'">'; }
+function thAvaImg(p,size){ var base = (AVATARS3.indexOf(p.avatar) >= 0 || AVTEARS.indexOf(p.avatar) >= 0) ? AV_BASE3 : (AVATARS2.indexOf(p.avatar) >= 0 ? AV_BASE2 : AV_BASE); return '<img src="'+base+p.avatar+'.svg" alt="" width="'+(size||44)+'" height="'+(size||44)+'">'; }
 function thRelTs(ts){
   var now = DATA && DATA.generated_at ? new Date(DATA.generated_at) : new Date();
   var d = Math.max(0,(now - new Date(ts))/1000);
@@ -111,6 +128,12 @@ function thSaveFollows(){
   try{ localStorage.setItem(FOLLOWS_KEY, JSON.stringify(follows)); }catch(e){}
 }
 function thIsFollowing(w){ return follows.indexOf(w) >= 0; }
+/* v64: is this wallet one of the wallets on this device? The referral code
+   is shown on your own profile only; other members' profiles never show it. */
+function thIsOwnWallet(w){
+  if(!w) return false;
+  return thDeviceWallets().some(function(x){ return x.address === w; });
+}
 function thLoadPending(){
   try{
     var a = JSON.parse(localStorage.getItem(PENDING_COMMENTS_KEY) || "[]");
@@ -384,9 +407,9 @@ function thOpenProfile(w){
   var p = thProf(w); if(!p) return;
   var mine = (DATA.posts||[]).filter(function(x){ return x.wallet===w; }).sort(function(a,b){ return a.ts<b.ts?1:-1; });
   var h = '<button class="th-mini th-back" data-th-action="back-feed">Back to feed</button><div class="th-card">';
-  h += '<div class="th-post"><div class="th-pava">'+thAvaImg(p,56)+'</div><div class="th-pbody"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="th-h" style="font-weight:800;font-size:18px">'+thEsc(p.handle)+'</div><button type="button" class="th-mini th-followbtn" data-th-action="follow" data-th-wallet="'+p.wallet+'">'+(thIsFollowing(p.wallet) ? "Following" : "Follow")+'</button></div><div class="th-meta" style="color:var(--th-dim);font-size:13px">@'+thEsc(p.handle)+' &middot; '+thEsc(p.wallet)+'</div></div></div>';
+  h += '<div class="th-post"><div class="th-pava">'+thAvaImg(p,56)+'</div><div class="th-pbody"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><div class="th-h" style="font-weight:800;font-size:18px">'+thEsc(p.handle)+'</div><button type="button" class="th-mini th-followbtn" data-th-action="follow" data-th-wallet="'+p.wallet+'">'+(thIsFollowing(p.wallet) ? "Following" : "Follow")+'</button></div><div class="th-meta" style="color:var(--th-dim);font-size:13px">@'+thEsc(p.handle)+' &middot; '+thShort(p.wallet)+'</div></div></div>';
   var code = thRefCode(p.wallet);
-  if(code) h += '<div style="margin-top:8px">Referral code: <b class="mono">'+thEsc(code)+'</b> <button class="th-mini" type="button" data-th-action="copy" data-th-text="'+thEsc(code)+'">Copy</button><div class="th-note">Share this code with your posts and call-outs. It credits this wallet.</div></div>';
+  if(code && thIsOwnWallet(p.wallet)) h += '<div style="margin-top:8px">Your referral code: <b class="mono">'+thEsc(code)+'</b> <button class="th-mini" type="button" data-th-action="copy" data-th-text="'+thEsc(code)+'">Copy</button><div class="th-note">Share this code with your posts and call-outs. It credits this wallet.</div></div>';
   h += '<div class="th-txt">'+thEsc(p.bio)+'</div>';
   (p.links||[]).forEach(function(l){ if(l.url) h += '<a class="th-lk" href="'+thEsc(l.url)+'" target="_blank" rel="noopener">'+thEsc(l.label||l.url)+' '+(l.safe_checked?'<span class="th-ver">safety checked</span>':'')+'</a>'; });
   h += '<div style="margin-top:8px">';
@@ -508,8 +531,20 @@ function thBuildComment(id, btn){
   if(t.length > 280){ err("Over 280 characters."); return; }
   var rec = {type:"comment", comment_of:id, wallet:w, ts:new Date().toISOString(), text:t, status:"pending-review"};
   var code = thRefCode(w); if(code) rec.referral_code = code;
-  var pend = thLoadPending(); pend.push(rec); thSavePending(pend);
-  thPayload("comment-" + Date.now() + ".json", rec);
+  /* v64: comments send inline in the thread. The pending copy is saved
+     only after the send succeeds, so "Waiting for review" never shows for
+     a comment the inbox never got. */
+  if(out) out.innerHTML = '<p class="th-note">Sending to the review inbox…</p>';
+  var post = thById(id);
+  thSendIntake("comment-" + Date.now() + ".json", rec, null).then(function(ok){
+    if(ok){
+      var pend = thLoadPending(); pend.push(rec); thSavePending(pend);
+      var box2 = btn && btn.closest ? btn.closest(".th-card").querySelector(".th-comments") : document.querySelector('[data-th-thread="'+id+'"]');
+      if(box2 && post){ box2.innerHTML = thCommentThreadHtml(post); thInitAuthors(); }
+    } else if(out){
+      out.innerHTML = '<p class="th-err">Could not reach the review inbox. Your words are still in the box above. <button class="th-mini" type="button" data-th-action="comment-retry" data-th-id="'+id+'">try again</button>.</p>';
+    }
+  });
 }
 
 /* ---------- navigation + payload ---------- */
@@ -523,11 +558,129 @@ function thShow(v){
   });
   window.scrollTo(0,0);
 }
+/* ---------- intake send (v64) ---------- */
+/* The review inbox is the FormSubmit AJAX relay the candidate's tsTrackPost
+   already uses for claims, rentals and referrals. One submission per intake:
+   _subject names the kind and the member, summary is the one-line preview,
+   submission_json is the full record, media_1..n carry the attached files.
+   One retry after 2s on failure, mirroring tsTrackPost. The download
+   survives only as a fallback link in the failure state, never the path. */
+function thIntakeSummary(kind, obj){
+  if(kind==="post") return "House post: " + String(obj.text || obj.link_url || "").slice(0, 100);
+  if(kind==="callout") return "Call-out: " + (obj.mint || "") + " - " + String(obj.reason || "").slice(0, 80);
+  if(kind==="profile") return "Profile: " + (obj.handle || "") + " (" + thShort(obj.wallet) + ")";
+  if(kind==="quote") return "Quote of " + (obj.quote_of || "") + ": " + String(obj.text || "").slice(0, 80);
+  if(kind==="repost") return "Repost of " + (obj.repost_of || "");
+  if(kind==="comment") return "Comment on " + (obj.comment_of || "") + ": " + String(obj.text || "").slice(0, 80);
+  return kind;
+}
+function thSendIntake(name, obj, files){
+  var fd = new FormData();
+  var kind = obj.type || "submission";
+  var who = (obj.handle || "") + (obj.wallet ? " " + thShort(obj.wallet) : "");
+  fd.append("_subject", "[TrenchSwap Review] " + kind + " - " + who.trim() + " - " + new Date().toISOString().slice(0, 10));
+  fd.append("_template", "table");
+  fd.append("summary", thIntakeSummary(kind, obj));
+  fd.append("submission_json", JSON.stringify(obj));
+  (files || []).forEach(function(f, i){ fd.append("media_" + (i + 1), f.file, f.name); });
+  function sendOnce(){
+    return fetch(TH_INTAKE_ENDPOINT, {method:"POST", body:fd}).then(function(r){ return r.json(); }).then(function(d){
+      if(d && (d.success === "true" || d.success === true)) return true;
+      throw new Error("intake rejected");
+    });
+  }
+  return sendOnce().catch(function(){
+    return new Promise(function(res){
+      setTimeout(function(){ sendOnce().then(function(){ res(true); }).catch(function(){ res(false); }); }, 2000);
+    });
+  });
+}
+/* Re-encode one picture on the device: max 1600px long edge, JPEG 0.82.
+   This strips EXIF (location included) and shrinks phone photos so four of
+   them fit the 10 MB FormSubmit cap. Returns a Promise of a Blob. */
+function thReencodeImage(file, maxEdge, quality){
+  function encodeFrom(source, w, h){
+    var s = Math.min(1, maxEdge / Math.max(w, h));
+    var cv = document.createElement("canvas");
+    cv.width = Math.max(1, Math.round(w * s));
+    cv.height = Math.max(1, Math.round(h * s));
+    cv.getContext("2d").drawImage(source, 0, 0, cv.width, cv.height);
+    return new Promise(function(res){ cv.toBlob(function(b){ res(b); }, "image/jpeg", quality); });
+  }
+  function fromImage(){
+    return new Promise(function(res, rej){
+      var u = URL.createObjectURL(file);
+      var im = new Image();
+      im.onload = function(){ URL.revokeObjectURL(u); encodeFrom(im, im.naturalWidth, im.naturalHeight).then(res, rej); };
+      im.onerror = function(){ URL.revokeObjectURL(u); rej(new Error("unreadable image")); };
+      im.src = u;
+    });
+  }
+  if(window.createImageBitmap){
+    return createImageBitmap(file).then(function(bmp){
+      return encodeFrom(bmp, bmp.width, bmp.height);
+    }).catch(fromImage);
+  }
+  return fromImage();
+}
+/* Prepare the attachments for a post. Video attaches as-is (already capped
+   at 10s / 6 MB). Pictures are re-encoded; one step down if still over the
+   cap; still over means metadata-only with media_omitted set on the record
+   so the reviewer knows to ask the member for the pictures. */
+function thPrepareMedia(obj){
+  if(obj.type !== "post" || !mediaState.kind) return Promise.resolve(null);
+  if(mediaState.kind === "video"){
+    var vf = mediaState.files[0];
+    return Promise.resolve({list:[{file:vf.file, name:vf.name}], omitted:null});
+  }
+  function encodeAll(maxEdge, quality){
+    return Promise.all(mediaState.files.map(function(f){
+      return thReencodeImage(f.file, maxEdge, quality).then(function(blob){
+        return {file:blob, name:f.name.replace(/\.[^.]+$/, "") + ".jpg", bytes:blob.size};
+      });
+    }));
+  }
+  return encodeAll(1600, 0.82).then(function(list){
+    var total = list.reduce(function(a, x){ return a + x.bytes; }, 0);
+    if(total <= TH_INTAKE_MAX_ATTACH) return {list:list, omitted:null};
+    return encodeAll(1280, 0.75).then(function(list2){
+      var total2 = list2.reduce(function(a, x){ return a + x.bytes; }, 0);
+      if(total2 <= TH_INTAKE_MAX_ATTACH) return {list:list2, omitted:null};
+      return {list:null, omitted:"pictures over the 10 MB email cap (" + (total2 / 1048576).toFixed(1) + " MB after re-encode)"};
+    });
+  });
+}
+function thPayloadState(state, note){
+  var out = $("th-payload-out"); if(!out) return;
+  var p = window._thPayload; if(!p) return;
+  if(state === "sending"){
+    out.innerHTML = '<p class="th-note">Sending to the review inbox…</p>';
+  } else if(state === "sent"){
+    out.innerHTML = '<p class="th-note"><b>Sent for review.</b> You will see it in the feed once Allen approves it. Nothing goes live at once.</p>'
+      + '<p class="th-note">File name: <b>' + thEsc(p.name) + '</b></p>'
+      + '<p><button class="th-mini" type="button" data-th-action="download-payload">Download a copy for your records</button></p>';
+  } else {
+    out.innerHTML = '<p class="th-err"><b>Could not reach the review inbox.</b> ' + thEsc(note || "Check your connection and try again.") + '</p>'
+      + '<p><button class="th-bigbtn" type="button" data-th-action="retry-payload">Try sending again</button></p>'
+      + '<p class="th-note">Or download the file and send it to Allen another way:</p>'
+      + '<p><button class="th-mini" type="button" data-th-action="download-payload">Download this submission file</button></p>';
+  }
+}
 function thPayload(name, obj){
   var txt = JSON.stringify(obj, null, 1);
-  $("th-payload-out").innerHTML = '<p class="th-note">File name: <b>'+name+'</b></p><pre>'+thEsc(txt)+'</pre><button class="th-bigbtn" data-th-action="download-payload">Download this submission file</button>';
-  window._thPayload = {name:name, txt:txt};
+  window._thPayload = {name:name, txt:txt, obj:obj};
   thShow("payload");
+  thPayloadState("sending");
+  thPrepareMedia(obj).then(function(prep){
+    var rec = window._thPayload.obj;
+    if(prep && prep.omitted) rec.media_omitted = prep.omitted;
+    window._thPayload.txt = JSON.stringify(rec, null, 1);
+    return thSendIntake(name, rec, prep ? prep.list : null);
+  }).then(function(ok){
+    thPayloadState(ok ? "sent" : "failed", ok ? null : "The review inbox did not answer.");
+  }).catch(function(){
+    thPayloadState("failed", "The review inbox did not answer.");
+  });
 }
 function thDownloadPayload(){
   var b = new Blob([window._thPayload.txt], {type:"application/json"});
@@ -702,10 +855,10 @@ function thCheckMedia(){
     if(imgs.length > 4){ info.innerHTML = '<span class="th-err">Max 4 pictures per post.</span>'; mediaState.ok=false; return; }
     for(var i=0;i<imgs.length;i++){
       if(imgs[i].size > 5*1024*1024){ info.innerHTML = '<span class="th-err">Picture '+(i+1)+' ('+imgs[i].name+') is over the 5 MB cap.</span>'; mediaState.ok=false; return; }
-      mediaState.files.push({name:imgs[i].name, bytes:imgs[i].size});
+      mediaState.files.push({name:imgs[i].name, bytes:imgs[i].size, file:imgs[i]});
     }
     mediaState.kind = "image";
-    info.textContent = imgs.length + " picture(s) ready, all within the 5 MB cap. In stage 2 the files themselves travel with this submission.";
+    info.textContent = imgs.length + " picture(s) ready, all within the 5 MB cap. The pictures travel with this submission and are re-encoded on this device before sending.";
     return;
   }
   if(vid){
@@ -713,12 +866,12 @@ function thCheckMedia(){
     /* Fail-closed while the length is being read: a post cannot be built with
        an unchecked video, and an undecodable video is rejected loudly instead
        of being silently dropped. */
-    mediaState = {kind:"video", ok:false, files:[{name:vid.name, bytes:vid.size}]};
+    mediaState = {kind:"video", ok:false, files:[{name:vid.name, bytes:vid.size, file:vid}]};
     var v = document.createElement("video"); v.preload = "metadata";
     v.onloadedmetadata = function(){
       var d = v.duration; URL.revokeObjectURL(v.src);
       if(d > 10.05){ info.innerHTML = '<span class="th-err">Video is ' + d.toFixed(1) + 's - over the 10 second cap. Trim it and try again.</span>'; mediaState.ok=false; }
-      else { mediaState = {kind:"video", ok:true, files:[{name:vid.name, bytes:vid.size}], seconds:Math.round(d*10)/10}; info.textContent = "Video ready: " + vid.name + ", " + d.toFixed(1) + "s, " + (vid.size/1048576).toFixed(1) + " MB. Within both caps."; }
+      else { mediaState = {kind:"video", ok:true, files:[{name:vid.name, bytes:vid.size, file:vid}], seconds:Math.round(d*10)/10}; info.textContent = "Video ready: " + vid.name + ", " + d.toFixed(1) + "s, " + (vid.size/1048576).toFixed(1) + " MB. Within both caps."; }
     };
     v.onerror = function(){
       URL.revokeObjectURL(v.src);
@@ -738,7 +891,7 @@ function thBuildPost(){
   if(!mediaState.ok) { $("th-p-out").innerHTML = '<p class="th-err">Fix the media problem first.</p>'; return; }
   var rec = {type:"post", wallet:$("th-p-wallet").value, ts:new Date().toISOString(), text:t,
     link_url: link || null,
-    media: mediaState.kind==="image" ? {kind:"image", files:mediaState.files}
+    media: mediaState.kind==="image" ? {kind:"image", files:mediaState.files.map(function(f){ return {name:f.name, bytes:f.bytes}; })}
          : mediaState.kind==="video" ? {kind:"video", file_name:mediaState.files[0].name, bytes:mediaState.files[0].bytes, seconds:mediaState.seconds||0} : null,
     status:"pending-review"};
   var code = thRefCode(rec.wallet); if(code) rec.referral_code = code;
@@ -757,7 +910,15 @@ function thBuildCallout(){
 /* ---------- boot ---------- */
 function thInitAvatars(){
   var el = $("th-j-avatars"); if(!el) return;
-  el.innerHTML = AVATARS.map(function(a){
+  el.innerHTML = '<div class="th-avhead">Torchie &amp; Trenchy <span class="th-new">NEW</span></div>'
+  + AVATARS3.map(function(a){
+    return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'"><img src="'+AV_BASE3+a+'.svg" alt="">'+AVNAMES3[a]+'</button>';
+  }).join("")
+  + '<div class="th-avhead">Fire Tears</div>'
+  + AVTEARS.map(function(a){
+    return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'"><img src="'+AV_BASE3+a+'.svg" alt="">'+AVTEARNAMES[a]+'</button>';
+  }).join("")
+  + AVATARS.map(function(a){
     return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'"><img src="'+AV_BASE+a+'.svg" alt="">'+AVNAMES[a]+'</button>';
   }).join("")
   + '<div class="th-avhead">3D Trenchers</div>'
@@ -891,6 +1052,8 @@ function thBoot(){
       else if(a === "avatar") thPickAvatar(t.getAttribute("data-th-a"));
       else if(a === "back-feed") thShow("feed");
       else if(a === "download-payload") thDownloadPayload();
+      else if(a === "retry-payload") { if(window._thPayload) thPayload(window._thPayload.name, window._thPayload.obj); }
+      else if(a === "comment-retry") thBuildComment(t.getAttribute("data-th-id"), t);
       else if(a === "reload") thLoad();
       else if(a === "compose") thShow("post");
       else if(a === "callouts") thShow("callouts");
@@ -957,6 +1120,8 @@ window.TrenchHouse = {
   countChars: thCountChars, checkMedia: thCheckMedia, buildPost: thBuildPost,
   buildCallout: thBuildCallout, buildComment: thBuildComment, toggleComments: thToggleComments,
   pickAvatar: thPickAvatar, downloadPayload: thDownloadPayload,
+  sendIntake: thSendIntake, prepareMedia: thPrepareMedia, isOwnWallet: thIsOwnWallet,
+  getPayload: function(){ return window._thPayload || null; },
   refreshFeed: thRefreshFeed, toggleFollow: thToggleFollow, isFollowing: thIsFollowing,
   toggleFollows: thToggleFollows, followsOn: function(){ return followsOn; },
   getLikes: function(){ return JSON.parse(JSON.stringify(liked)); },

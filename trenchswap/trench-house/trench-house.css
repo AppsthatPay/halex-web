@@ -102,4 +102,5 @@
 #tab-house .th-cm-av img{width:32px;height:32px;border-radius:50%;background:var(--th-panel2);border:2px solid var(--th-linesoft)}
 #tab-house .th-cm-body{flex:1;min-width:0}
 #tab-house .th-avhead{grid-column:1/-1;font-size:12px;color:var(--th-mut);text-transform:uppercase;letter-spacing:.8px;margin-top:6px}
+#tab-house .th-avhead .th-new{background:#fb923c;color:#1c0f38;border-radius:6px;padding:1px 6px;font-size:10px;vertical-align:1px;margin-left:6px}
 #tab-house .th-ad300 img{width:min(300px,100%);display:block;border-radius:12px;margin-top:8px}
