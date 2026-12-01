@@ -15,7 +15,13 @@
      People I follow buttons, 300 post ads from window.TS_BOOKED_300, the
      user-ads model removed, and a second avatar set (3D Trenchers).
    - v65: a third avatar set (avatars3): Torchie & Trenchy mascots
-     (default) plus 20 Fire Tears. */
+     (default) plus 20 Fire Tears.
+   - v67 (Jeffrey 2026-11-30, from his phone screenshots): House Feed
+     first, TrenchNet News under one News section after the feed, TrenchNet
+     Updates after news; booked 300 ads at seeded-random slots in the feed;
+     review success panel keeps only the inbox paragraph plus a Back to feed
+     button (no duplicate line, no file name, no download); the review panel
+     is transient, any tab switch or back press returns to the feed. */
 (function () {
 "use strict";
 var AV_BASE = "trench-house/avatars/";
@@ -318,19 +324,25 @@ function thUpdateCard(u){
     + '<div class="th-adfoot">'+thEsc(u.summary)+'</div>'
     + '</div></div></div>';
 }
-/* v66: TrenchNet News lane above the House Feed. News renders only here,
-   never mixed into the algorithmic feed. */
-function thNewsLaneHtml(){
+/* v67: TrenchNet News renders as its own section AFTER the House Feed
+   (Jeffrey 2026-11-30: the social feed is #1 and the rest follows).
+   News renders only here, never mixed into the algorithmic feed. */
+function thNewsSectionHtml(){
   var news = (DATA && DATA.news) || [];
-  var ups = (DATA && DATA.updates) || [];
-  var h = '<div class="th-newssec"><h2 class="th-sec">TrenchNet News';
+  var h = '<div class="th-newssec"><h2 class="th-sec">News';
   if(DATA && DATA.generated_at){ h += ' <span class="th-note">Updated '+thRelTs(DATA.generated_at)+'</span>'; }
   h += '</h2><div class="th-newslane" id="th-news-lane">';
   if(!news.length){ h += '<div class="th-card"><p class="th-empty">No headlines yet today. Check back after the morning update.</p></div>'; }
   else { h += news.map(thNewsCard).join(""); }
-  h += '</div><h3 class="th-subsec">TrenchNet Updates</h3><div class="th-updanelane" id="th-updates-lane">';
+  h += '</div><div class="th-adfoot">Headlines refresh daily. The article itself lives at the outlet.</div></div>';
+  return h;
+}
+/* v67: TrenchNet Updates (the blog lane) renders after News. */
+function thUpdatesSectionHtml(){
+  var ups = (DATA && DATA.updates) || [];
+  var h = '<div class="th-newssec"><h2 class="th-sec">TrenchNet Updates</h2><div class="th-updanelane" id="th-updates-lane">';
   if(ups.length){ h += ups.map(thUpdateCard).join(""); }
-  h += '</div><div class="th-adfoot">Headlines refresh daily. The article itself lives at the outlet; project updates open on TrenchNet News.</div></div>';
+  h += '</div><div class="th-adfoot">Project updates open on TrenchNet News.</div></div>';
   return h;
 }
 /* v63: 300 post ad card. Flat-rate rental, not a per-view buy, so the footer
@@ -358,9 +370,10 @@ function thBooked300(){
 /* v63: algorithmic ordering. score = points / (1 + ageHours/12) where
    points = 2*likes + 3*comments + 2*reposts + 2*quotes from the published
    engagement tallies (a local like adds 1 to likes for scoring; pending
-   comments add nothing; views are not in the formula). News scores 0.
+   comments add nothing; views are not in the formula).
    Ties break by ts, newest first, so an all-zero bundle renders in exactly
-   the v62 newest-first order. */
+   the v62 newest-first order. News never enters this list: it renders in
+   its own section below the feed (v67). */
 function thPostScore(post, gen){
   var e = post.engagement || {};
   var likes = (e.likes||0) + (liked[post.id] ? 1 : 0);
@@ -368,6 +381,26 @@ function thPostScore(post, gen){
   var g = gen || (DATA && DATA.generated_at ? new Date(DATA.generated_at) : new Date());
   var ageHours = Math.max(0, (g - new Date(post.ts)) / 3600000);
   return points / (1 + ageHours/12);
+}
+/* v67: 300-ad slot rng, seeded once per page load (mulberry32). The seed
+   is fixed for the load; each thFeedItems call rebuilds a fresh rng from
+   that seed, so the arrangement is identical across re-renders in the
+   same load and different on the next load. A shared stream would drift
+   on every re-render, which is exactly what this avoids. */
+var thAdSeed = null;
+function thAdSeedInit(){
+  if(thAdSeed === null){ thAdSeed = (Date.now() ^ Math.floor(Math.random() * 0x7fffffff)) >>> 0; }
+  return thAdSeed;
+}
+function thAdRng(seed){
+  var s = seed >>> 0;
+  return function(){
+    s = (s + 0x6D2B79F5) >>> 0;
+    var t = s;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 function thFeedItems(){
   var gen = DATA && DATA.generated_at ? new Date(DATA.generated_at) : new Date();
@@ -377,19 +410,31 @@ function thFeedItems(){
     items.push({ts:x.ts, kind:"member", rec:x, score:thPostScore(x, gen)});
   });
   items.sort(function(a,b){ if(b.score!==a.score) return b.score-a.score; return a.ts<b.ts?1:(a.ts>b.ts?-1:0); });
-  /* 300 cadence: after every 4th member post rendered, insert the next 300
-     from the booked pool, rotating in order. News does not count toward the
-     counter and does not reset it. Never before the 3rd member post, never
-     two ads adjacent, empty pool contributes nothing. */
+  /* v67: 300 ads at RANDOM slots in the feed (Jeffrey 2026-11-30), one ad
+     per chosen slot, drawn from the booked pool in order. Candidate slots
+     are "insert after member index i" for i >= 2, so no ad ever lands
+     before the 3rd member post; chosen slots are at least 2 apart, so ads
+     never cluster and never sit adjacent. Empty pool contributes nothing. */
   var pool = thBooked300();
   if(!pool.length) return items;
-  var out = [], members = 0, ai = 0;
-  items.forEach(function(it){
+  var rnd = thAdRng(thAdSeedInit());
+  var slots = [];
+  for(var i = 2; i < items.length; i++) slots.push(i);
+  for(var j = slots.length - 1; j > 0; j--){
+    var k = Math.floor(rnd() * (j + 1));
+    var tmp = slots[j]; slots[j] = slots[k]; slots[k] = tmp;
+  }
+  var chosen = [];
+  slots.forEach(function(s){
+    if(chosen.length >= pool.length) return;
+    if(chosen.some(function(c){ return Math.abs(c - s) < 2; })) return;
+    chosen.push(s);
+  });
+  chosen.sort(function(a, b){ return a - b; });
+  var out = [], ai = 0, ci = 0;
+  items.forEach(function(it, idx){
     out.push(it);
-    if(it.kind==="member"){
-      members++;
-      if(members % 4 === 0){ out.push({ts:it.ts, kind:"ad300", rec:pool[ai % pool.length]}); ai++; }
-    }
+    if(ci < chosen.length && chosen[ci] === idx){ out.push({ts:it.ts, kind:"ad300", rec:pool[ai % pool.length]}); ai++; ci++; }
   });
   return out;
 }
@@ -398,21 +443,24 @@ function thEmptyState(){
 }
 function thRenderFeed(){
   var el = $("th-view-feed"); if(!el) return;
-  var h = thNewsLaneHtml()
-    + '<div class="th-feedhead"><h2 class="th-sec">House Feed</h2><button type="button" id="th-compose-btn" class="th-compose-fab" aria-label="Write a post" data-th-action="compose">+</button></div>'
+  /* v67 order (Jeffrey 2026-11-30): House Feed first, then News under one
+     News section, then TrenchNet Updates (the blog lane). The v66 news
+     lanes sat above the feed; they are flipped below it here. */
+  var h = '<div class="th-feedhead"><h2 class="th-sec">House Feed</h2><button type="button" id="th-compose-btn" class="th-compose-fab" aria-label="Write a post" data-th-action="compose">+</button></div>'
     + '<div class="th-feedbtns"><button type="button" class="th-mini" id="th-feed-refresh" data-th-action="refresh-feed">Refresh feed</button>'
     + '<button type="button" class="th-mini" id="th-feed-follows" data-th-action="toggle-follows">People I follow' + (followsOn ? ' (on)' : '') + '</button>'
     + '<span class="th-note" id="th-feed-status"></span></div>';
   if(followsOn && !follows.length){
-    el.innerHTML = h + '<div class="th-card"><p class="th-empty">You are not following anyone yet. Open a member\'s profile and tap Follow, and their posts will show here.</p></div>';
+    el.innerHTML = h + '<div class="th-card"><p class="th-empty">You are not following anyone yet. Open a member\'s profile and tap Follow, and their posts will show here.</p></div>' + thNewsSectionHtml() + thUpdatesSectionHtml();
     return;
   }
   var items = thFeedItems();
-  if(!items.length){ el.innerHTML = h + thEmptyState(); return; }
+  if(!items.length){ el.innerHTML = h + thEmptyState() + thNewsSectionHtml() + thUpdatesSectionHtml(); return; }
   h += items.map(function(it){
     if(it.kind==="ad300") return thAd300Card(it.rec);
     return thPostCard(it.rec);
   }).join("");
+  h += thNewsSectionHtml() + thUpdatesSectionHtml();
   el.innerHTML = h;
 }
 function thRenderCallouts(){
@@ -574,9 +622,23 @@ function thBuildComment(id, btn){
 }
 
 /* ---------- navigation + payload ---------- */
+/* v67: the review panel is transient. Opening it pushes one history entry
+   so the system back button returns to the feed; any tab switch clears it
+   the same way. thPayloadPushed tracks whether that entry is live. */
+var thPayloadPushed = false;
+function thPayloadViewOpen(){
+  var el = $("th-view-payload");
+  return !!(el && !el.classList.contains("th-hidden"));
+}
+function thClearPayloadView(){
+  if(thPayloadViewOpen()) thShow("feed");
+}
 function thShow(v){
   var views = ["feed","callouts","post","profile","quote","payload"];
   if(views.indexOf(v) < 0) return;
+  if(v === "payload" && !thPayloadPushed){
+    try{ history.pushState({th:"payload"}, ""); thPayloadPushed = true; }catch(e){}
+  }
   lastView = (v==="profile" || v==="payload" || v==="quote") ? lastView : v;
   views.forEach(function(x){
     var el = $("th-view-"+x); if(el) el.classList.toggle("th-hidden", x!==v);
@@ -682,9 +744,12 @@ function thPayloadState(state, note){
   if(state === "sending"){
     out.innerHTML = '<p class="th-note">Sending to the review inbox…</p>';
   } else if(state === "sent"){
-    out.innerHTML = '<p class="th-note"><b>Sent for review.</b> You will see it in the feed once Allen approves it. Nothing goes live at once.</p>'
-      + '<p class="th-note">File name: <b>' + thEsc(p.name) + '</b></p>'
-      + '<p><button class="th-mini" type="button" data-th-action="download-payload">Download a copy for your records</button></p>';
+    /* v67 (Jeffrey 2026-11-30): success shows only a Back to feed button.
+       The static panel paragraph above already says it went straight to
+       the review inbox. No duplicate "Sent for review" line, no file name,
+       no download button on success; download survives only in the
+       failure state below, as the v64 fallback. */
+    out.innerHTML = '<p><button class="th-bigbtn" type="button" data-th-action="back-feed">&larr; Back to feed</button></p>';
   } else {
     out.innerHTML = '<p class="th-err"><b>Could not reach the review inbox.</b> ' + thEsc(note || "Check your connection and try again.") + '</p>'
       + '<p><button class="th-bigbtn" type="button" data-th-action="retry-payload">Try sending again</button></p>'
@@ -1052,7 +1117,7 @@ function thBoot(){
   try {
     if(typeof window.goTab === "function" && !window.goTab.__thWrapped){
       var orig = window.goTab;
-      var wrapped = function(name){ orig(name); if(name === "house") thLoad(); };
+      var wrapped = function(name){ orig(name); thClearPayloadView(); if(name === "house") thLoad(); };
       wrapped.__thWrapped = true;
       window.goTab = wrapped;
     }
@@ -1076,7 +1141,13 @@ function thBoot(){
       else if(a === "like") thToggleLike(t.getAttribute("data-th-id"), t);
       else if(a === "share") thSharePost(t.getAttribute("data-th-id"), t);
       else if(a === "avatar") thPickAvatar(t.getAttribute("data-th-a"));
-      else if(a === "back-feed") thShow("feed");
+      else if(a === "back-feed"){
+        /* v67: from the review panel, consume the pushed history entry so
+           a later system back is not swallowed; the popstate handler
+           brings the feed back. Everywhere else, show the feed directly. */
+        if(thPayloadPushed && t.closest && t.closest("#th-view-payload")){ thPayloadPushed = false; try{ history.back(); }catch(e){ thShow("feed"); } }
+        else thShow("feed");
+      }
       else if(a === "download-payload") thDownloadPayload();
       else if(a === "retry-payload") { if(window._thPayload) thPayload(window._thPayload.name, window._thPayload.obj); }
       else if(a === "comment-retry") thBuildComment(t.getAttribute("data-th-id"), t);
@@ -1097,6 +1168,13 @@ function thBoot(){
           if(typeof window.openParkView === "function"){ try{ window.openParkView(); }catch(err){} }
         }
       }
+    });
+    /* v67: system back while the review panel is open returns to the
+       feed (the back press itself consumes the pushed state). Any other
+       popstate is a no-op here: the panel is the only view that pushes. */
+    window.addEventListener("popstate", function(){
+      thPayloadPushed = false;
+      if(thPayloadViewOpen()) thShow("feed");
     });
     /* Comment box counters on dynamically rendered threads. */
     document.addEventListener("input", function(e){
