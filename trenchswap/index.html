@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-4xb1u9dGF0WxFS2e0QraucJajVH8ELlCZj51RzmiwZ8=' 'sha256-itYHobTxYaMnpM5PMCrmxaDeF6FCOVhhOmwHOYvdz+8=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' https://appsthatpay.github.io; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-4xb1u9dGF0WxFS2e0QraucJajVH8ELlCZj51RzmiwZ8=' 'sha256-63GEeiNq5vYZNpl2Nzv+DQrUD9U1A79BpExZzd9riFk=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
 <link rel="icon" href="data:,"/>
 <title>TrenchSwap</title>
 <meta property="og:type" content="website"/>
@@ -299,6 +299,8 @@ nav button[data-tab="house"] .ic img{width:22px;height:22px;border-radius:50%;ob
 .market-jump{overflow-x:auto;scrollbar-width:none;margin-top:10px}
 .market-jump::-webkit-scrollbar{display:none}
 .market-jump button{flex:1 0 auto;white-space:nowrap}
+#marketJumpTabs{position:sticky;top:65px;z-index:20;background:var(--bg);padding:8px 0}
+#tab-market .section{scroll-margin-top:132px}
 #globalStripAd img{flex:1;min-width:0;height:100%;object-fit:contain}
 #globalStripAd{cursor:pointer}
 .market-300-ad{width:min(300px,100%);aspect-ratio:1/1;margin:10px auto 0;position:relative;overflow:hidden;border:1px solid rgba(168,85,247,.55);border-radius:20px;background:radial-gradient(120% 120% at 20% 0%,#4c1d95,#150B26 58%);cursor:pointer}
@@ -872,7 +874,7 @@ nav button:active{transform:scale(.96)}
 </div>
     <button class="btn secondary" id="trenchNewBtn" style="margin-top:10px">Call a token — Trenching</button>
   </div>
-  <div class="row" style="justify-content:space-between"><span class="live" id="mktLive">● LIVE FEED</span><span class="stamp" id="mktStamp">Fetching prices…</span></div>
+  <div class="row" style="justify-content:space-between"><span class="live" id="mktLive">● CHECKING…</span><span class="stamp" id="mktStamp">Fetching prices…</span></div>
   <div class="grid2" style="margin-top:10px">
     <div class="mkt" id="mktSOL"><div class="sym"><img id="solImg" alt="SOL token icon" data-sym="SOL" data-mint="So11111111111111111111111111111111111111112"><span>SOL</span></div><div class="price sens" id="solPrice">—</div><div class="pct" id="solPct">24h —</div><div class="liq">Liquidity <span class="sens" id="solLiq">—</span></div></div>
     <div class="mkt" id="mktUSDC"><div class="sym"><img id="usdcImg" alt="USDC token icon" data-sym="USDC" data-mint="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v"><span>USDC</span></div><div class="price sens" id="usdcPrice">—</div><div class="pct" id="usdcPct">24h —</div><div class="liq">Liquidity <span class="sens" id="usdcLiq">—</span></div></div>
@@ -927,7 +929,7 @@ nav button:active{transform:scale(.96)}
   <div class="section">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">News</h2><span class="stamp" id="newsStamp"></span></div>
     <div class="swipe" id="newsHome" style="margin-top:10px"></div>
-    <p class="fee" style="margin-top:6px">Forbes · CNBC · MS NOW · CoinDesk · CoinTelegraph · MarketWatch. CNN: NOT READ.</p>
+    <p class="fee" id="newsSrcLine" style="margin-top:6px">Forbes · CNBC · MS NOW · CoinDesk · CoinTelegraph · MarketWatch. CNN: NOT READ.</p>
   </div>
 </section>
 
@@ -1148,7 +1150,7 @@ nav button:active{transform:scale(.96)}
 
 <!-- ============ MARKET ============ -->
 <section class="tab" id="tab-market">
-  <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Market</h2><span class="live" id="marketLive">● LIVE FEED</span></div>
+  <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Market</h2><span class="live" id="marketLive">● CHECKING…</span></div>
   <p class="sub" style="margin-top:6px">Live prices — Solana tokens.</p>
   <div class="segtabs market-jump" id="marketJumpTabs" role="tablist" aria-label="Market feeds">
     <button data-mj="all" class="on" type="button">All</button>
@@ -1163,7 +1165,7 @@ nav button:active{transform:scale(.96)}
   <div id="marketError" class="warn" style="display:none">Feed unavailable, retrying…</div>
   <div class="ticker" id="marketTicker" aria-label="Price ticker"><p class="sub">Fetching ticker…</p></div>
 
-  <div class="section card" style="margin-top:16px">
+  <div class="section card" id="mktFireSection" style="margin-top:16px">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Trench 🔥 FireWire DexStreamer</h2><span class="live" id="fireLive">● LIVE</span></div>
     <p class="sub" style="margin-top:6px">Newest Solana pairs, live every 15 seconds.</p>
     <div class="row"><input type="text" id="fireSearch" class="grow" placeholder="Search pairs — name, ticker, or mint…"><button class="btn small" id="fireSearchBtn" style="width:auto">Search</button></div>
@@ -1173,7 +1175,7 @@ nav button:active{transform:scale(.96)}
     <p class="fee" style="margin-top:8px">Newest Solana pairs, streaming live · Full appraisal: TrenchPex in each token report.</p>
   </div>
 
-  <div class="section card" style="margin-top:16px">
+  <div class="section card" id="mktSnipeSection" style="margin-top:16px">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">SnipeWire — fresh Solana mints, raw</h2><span class="live" id="snipeLiveMkt">● LIVE</span></div>
     <p class="sub" style="margin-top:6px">Fresh mints, raw — no score, no verdict. Tap a row for the full report. Same feed as Home; the Home filter tabs apply here too.</p>
     <div id="snipeFeedMkt" style="margin-top:8px"><p class="sub">Fetching fresh mints…</p></div>
@@ -1204,13 +1206,13 @@ nav button:active{transform:scale(.96)}
     <div id="trenchingNowList"><p class="sub">No tokens trenching in this window yet</p></div>
   </div>
 
-  <div class="section">
+  <div class="section" id="mktTrendSection">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0">Trending</h2><span class="stamp" id="trendStamp"></span></div>
     <div class="row" style="justify-content:space-between;margin-top:6px"><span class="lbl">PRICE / 24H</span><span class="lbl">MC / VOL 24H</span></div>
     <div id="trendingList"><p class="sub">Fetching trending pairs…</p></div>
   </div>
 
-  <div class="section">
+  <div class="section" id="mktWatchSection">
     <h2>Your Watchlist</h2>
     <p class="sub">Saved on this device.</p>
     <div id="userWatchlist"><p class="sub">Nothing watched yet — tap ☆ Watch on any token.</p></div>
@@ -2267,7 +2269,8 @@ var TOKENS=[
  {mint:"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB",symbol:"USDT",name:"Tether USD",decimals:6},
  {mint:"DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",symbol:"BONK",name:"Bonk",decimals:5},
  {mint:"EKpQGSJtjMFqKZ9KQanSqYXRcF8fBopzLHYxdM65zcjm",symbol:"WIF",name:"dogwifhat",decimals:6},
- {mint:"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",symbol:"JUP",name:"Jupiter",decimals:6}
+ {mint:"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",symbol:"JUP",name:"Jupiter",decimals:6},
+ {mint:"3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump",symbol:"TRSW",name:"TrenchSwap",decimals:6}
 ];
 var state={shield:false,pay:TOKENS[0],recv:TOKENS[1],quote:null,quoteSource:null,lastQuoteError:null,prices:{},pairs:[],history:[],entered:"",pickTarget:"pay",imported:false,snipe:[],snipeFilter:"all"};
 /* The PIN is never kept on state (M9): it lives only in this module variable while the
@@ -2346,7 +2349,7 @@ function sens(v){return state.shield?"********":v}
 function applyShield(){document.body.classList.toggle("masked",state.shield);document.querySelectorAll(".sens").forEach(function(el){if(state.shield){if(!el.dataset.real)el.dataset.real=el.textContent;el.textContent="********"}else if(el.dataset.real){el.textContent=el.dataset.real;delete el.dataset.real}});$("shieldBtn").textContent=state.shield?"🛡 Shield on":"👁 Shield off";$("shieldBtn").classList.toggle("on",state.shield);$("shieldBtn").setAttribute("aria-pressed",state.shield)}
 $("shieldBtn").addEventListener("click",function(){state.shield=!state.shield;applyShield();renderWallet()});
 /* tabs */
-function goTab(name){document.querySelectorAll(".tab").forEach(function(s){s.classList.remove("active")});$("tab-"+name).classList.add("active");document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});window.scrollTo(0,0);if((name==="wallet"||name==="swap")&&typeof refreshBalances==="function"){var rp=(name==="wallet"&&typeof refreshAllWallets==="function")?refreshAllWallets(name+" tab opened"):refreshBalances(name+" tab opened");if(name==="swap"&&rp&&rp.then)rp.then(function(){fetchQuote()})}}
+function goTab(name){document.querySelectorAll(".tab").forEach(function(s){s.classList.remove("active")});$("tab-"+name).classList.add("active");document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab===name)});var ab=document.querySelector('nav button[data-tab="'+name+'"]');if(ab&&ab.scrollIntoView)ab.scrollIntoView({inline:"center",block:"nearest"});window.scrollTo(0,0);if((name==="wallet"||name==="swap")&&typeof refreshBalances==="function"){var rp=(name==="wallet"&&typeof refreshAllWallets==="function")?refreshAllWallets(name+" tab opened"):refreshBalances(name+" tab opened");if(name==="swap"&&rp&&rp.then)rp.then(function(){fetchQuote()})}}
 document.querySelectorAll("nav button").forEach(function(b){b.addEventListener("click",function(){goTab(b.dataset.tab)})});
 $("miniSwap").addEventListener("click",function(){goTab("swap")});
 /* ---------- market feed ---------- */
@@ -2515,6 +2518,10 @@ function runSearch(q){
  var seq=++searchSeq;
  if(q.length<2){var c0=$("searchResults");if(c0)c0.innerHTML="";searchSetStatus(q.length?"Type at least 2 characters.":"");return}
  searchSetStatus("Searching…");
+ /* v68: a hung search sat on "Searching…" forever — after 8 s with no
+    result, no-result, or unavailable state, say so. Safe: every outcome
+    changes the status text, so this only fires while still searching. */
+ setTimeout(function(){if(seq!==searchSeq)return;var s=$("searchStatus");if(s&&s.textContent==="Searching…")searchUnavailable()},8000);
  if(searchIsAddress(q)){
   fetch(dexTokensUrl(q)).then(function(r){return r.json()}).then(function(d){
    if(seq!==searchSeq)return;
@@ -2780,6 +2787,16 @@ function renderSnipe(){
  fill($("snipeFeed"));fill($("snipeFeedMkt"))}
 document.querySelectorAll("#snipeFilters button").forEach(function(b){b.addEventListener("click",function(){state.snipeFilter=b.dataset.f;document.querySelectorAll("#snipeFilters button").forEach(function(x){x.classList.toggle("on",x===b)});renderSnipe()})});
 function fetchSnipewire(){
+ /* v68: if every source hangs, the feed sat on "Fetching fresh mints…"
+    forever — show the honest failure state instead after 20 s. */
+ var swSeq=(state.snipeSeq=(state.snipeSeq||0)+1);
+ setTimeout(function(){
+  if(state.snipeSeq!==swSeq)return;
+  if(state.snipe&&state.snipe.length)return;
+  var e1=$("snipeError");if(e1)e1.style.display="block";setLive("snipeLive",false);
+  var em=$("snipeErrorMkt");if(em)em.style.display="block";setLive("snipeLiveMkt",false);
+  renderSnipe();
+ },20000);
  var byMint={};var order=[];
  function add(item,sourceLabel,group){
   if(!item.mint)return;
@@ -2849,7 +2866,17 @@ function openArticle(n){
  var ob=$("articleOpenBtn");if(ob)ob.addEventListener("click",function(){window.open(u,"_blank","noopener")})}
 function renderNews(){
  ["newsHome","newsSwap"].forEach(function(id){var c=$(id);if(!c)return;c.innerHTML="";NEWS_ITEMS.forEach(function(n){c.appendChild(newsCard(n))});if(!NEWS_ITEMS.length)c.innerHTML='<div class="news-card"><h3>News \u2014 NOT READ</h3><p>No verified headlines right now.</p></div>'});
- var st=$("newsStamp");if(st)st.textContent=NEWS_LIVE_OK?("Snapshot "+new Date(NEWS_SNAPSHOT_AT).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" \u00b7 refreshes hourly"):("Snapshot "+new Date(NEWS_SNAPSHOT_AT).toLocaleDateString()+" "+new Date(NEWS_SNAPSHOT_AT).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" \u00b7 live refresh unavailable in this build — headlines are the bundled snapshot");
+ var st=$("newsStamp");
+ if(st){
+  if(NEWS_TRENCHNET_AT){
+   var ageH=(Date.now()-NEWS_SNAPSHOT_AT)/3600000;
+   st.textContent=ageH<=36?("TrenchNet news \u00b7 "+new Date(NEWS_SNAPSHOT_AT).toLocaleDateString()+" "+new Date(NEWS_SNAPSHOT_AT).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" \u00b7 refreshes hourly"):("TrenchNet news from "+new Date(NEWS_SNAPSHOT_AT).toLocaleDateString()+" \u2014 update NOT READ");
+  }else if(NEWS_LIVE_OK){
+   st.textContent="Snapshot "+new Date(NEWS_SNAPSHOT_AT).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" \u00b7 refreshes hourly";
+  }else{
+   st.textContent="Snapshot "+new Date(NEWS_SNAPSHOT_AT).toLocaleDateString()+" "+new Date(NEWS_SNAPSHOT_AT).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})+" \u00b7 live refresh unavailable in this build \u2014 headlines are the bundled snapshot";
+  }
+ }
  var pred='<div class="news-card pred"><span class="chip soon">PROVIDER NOT VERIFIED</span><h3>Prediction markets \u2014 NOT READ</h3><p>Market questions, Yes / No percentages and volume will appear here once a provider is verified. Tapping a live card will open that market in your browser.</p><p class="fee">TrenchSwap does not run prediction markets and does not take bets.</p></div>';
  $("predHome").innerHTML=pred}
 function fetchNewsLive(){
@@ -2859,7 +2886,25 @@ function fetchNewsLive(){
    for(var i=0;i<Math.min(3,its.length);i++){var it=its[i];var t=it.querySelector("title"),l=it.querySelector("link"),d=it.querySelector("pubDate"),ds=it.querySelector("description");
     if(t&&l)got.push({source:f.name,title:t.textContent.trim(),link:l.textContent.trim(),ts:d?Date.parse(d.textContent)||0:0,desc:ds?ds.textContent.replace(/<[^>]+>/g," ").replace(/\s+/g," ").trim().slice(0,220):""})}
   }).catch(function(){})});
- Promise.all(jobs).then(function(){if(got.length>=4){got.sort(function(a,b){return b.ts-a.ts});NEWS_ITEMS=got.slice(0,16);NEWS_SNAPSHOT_AT=Date.now();NEWS_LIVE_OK=true;renderNews()}})}
+ Promise.all(jobs).then(function(){if(NEWS_TRENCHNET_AT)return;if(got.length>=4){got.sort(function(a,b){return b.ts-a.ts});NEWS_ITEMS=got.slice(0,16);NEWS_SNAPSHOT_AT=Date.now();NEWS_LIVE_OK=true;renderNews()}})}
+/* TrenchNet bundle (trench-house/published.json, rebuilt daily): the Home
+   news lane reads the same bundle the House News lane renders, so Home
+   headlines update whenever the bundle ships. RSS stays as fallback: if
+   the bundle is unreachable the baked snapshot stands, and a late RSS
+   success never clobbers a fresher TrenchNet load. */
+var NEWS_TRENCHNET_AT=0;
+function fetchTrenchNetNews(){
+ return fetch("trench-house/published.json",{cache:"no-store"}).then(function(r){if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}).then(function(b){
+  var items=(b&&b.news)||[];if(!items.length)return;
+  var got=items.map(function(n){return{source:n.outlet||"TrenchNet",title:n.headline||"",link:n.article_url||n.url||"",ts:n.ts?Date.parse(n.ts)||0:0,desc:""}}).filter(function(n){return n.title&&n.link});
+  if(!got.length)return;
+  got.sort(function(a,b){return b.ts-a.ts});
+  NEWS_ITEMS=got.slice(0,16);
+  NEWS_SNAPSHOT_AT=(b.generated_at&&Date.parse(b.generated_at))||Math.max.apply(null,got.map(function(n){return n.ts||0}));
+  NEWS_LIVE_OK=true;NEWS_TRENCHNET_AT=Date.now();
+  var fl=$("newsSrcLine");if(fl){var outs=[];got.forEach(function(n){if(outs.indexOf(n.source)<0)outs.push(n.source)});fl.textContent=outs.join(" \u00b7 ")+" \u2014 via TrenchNet"}
+  renderNews();
+ }).catch(function(){})}
 function openBrowser(title,html){$("browserTitle").textContent=title;$("browserBody").innerHTML=html;$("browserOverlay").classList.add("open")}
 document.querySelectorAll("[data-close]").forEach(function(b){b.addEventListener("click",function(){if(b.dataset.close==="reportOverlay"&&typeof stopReplay==="function")stopReplay();if(b.dataset.close==="createOverlay")wipePendingSecrets("create");$(b.dataset.close).classList.remove("open")})});
 /* ---------- wallet ---------- */
@@ -2947,6 +2992,15 @@ function fetchMintTokenBalance(addr,mint){
    owner scan was refused. */
 function fetchAtaBalances(addr){
  var toks=TOKENS.filter(function(t){return t.symbol!=="SOL"});
+ /* v68: also read ATAs for every mint this device already knows the wallet
+    has touched (traded in-app, called/watched, or seen in a past snapshot),
+    so a holding is not invisible just because it is not in TOKENS. */
+ var seenM2={};toks.forEach(function(t){seenM2[t.mint]=1});
+ var extraMints=[];
+ function _addExtraMint(m){if(m&&!seenM2[m]){seenM2[m]=1;extraMints.push(m)}}
+ try{tsKnownMintsGet(addr).forEach(_addExtraMint)}catch(e){}
+ try{((state.calls||[]).concat(state.watchlist||[])).forEach(function(c){if(c&&c.mint)_addExtraMint(c.mint)})}catch(e){}
+ extraMints.slice(0,32).forEach(function(m){toks.push({mint:m,symbol:"",name:"",decimals:6})});
  var jobs=[];
  toks.forEach(function(t){
   [{k:"leg",tp:"TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"},{k:"t22",tp:"TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb"}].forEach(function(p){
@@ -3966,7 +4020,12 @@ function tsInitBookedAds(){
  el.id="globalStripAd";el.className="small-strip";el.setAttribute("role","button");el.setAttribute("tabindex","0");el.setAttribute("aria-label","Advertisement - tap to open");
  el.innerHTML='<div class="inner"><img id="globalStripImg" alt="Advertisement" style="flex:1;min-width:0;height:100%;object-fit:contain"><span class="chip grad" style="flex:none">AD</span></div>';
  el.addEventListener("click",function(){tsAdDest(el.getAttribute("data-link")||"")});
- document.body.appendChild(el);
+ /* v68: a creative that fails to load left a blank purple box + AD chip on
+    five tabs. Try the next booked creative; if none loads, drop the strip
+    for this session (a reload restores it) instead of showing dead space. */
+ var stripImg=el.querySelector("#globalStripImg"),stripFails=0;
+ stripImg.addEventListener("error",function(){var l=tsBookedActive(window.TS_BOOKED_STRIP||[]);stripFails++;if(!l.length||stripFails>=l.length){if(el.parentNode)el.parentNode.removeChild(el);return}tsStripIdx=(tsStripIdx+1)%l.length;tsMoveGlobalStrip()});
+ stripImg.addEventListener("load",function(){stripFails=0});
  tsMoveGlobalStrip();
  if(!tsStripTimer)tsStripTimer=setInterval(function(){if(!document.hidden)tsStripRotate()},15000);
  if(window.MutationObserver){var obs=new MutationObserver(function(){tsMoveGlobalStrip()});document.querySelectorAll("section.tab").forEach(function(s){obs.observe(s,{attributes:true,attributeFilter:["class"]})})}
@@ -3984,17 +4043,20 @@ function tsMarket300Render(){
  slot.id="market300Ad";slot.className="market-300-ad";slot.setAttribute("role","button");slot.setAttribute("tabindex","0");slot.setAttribute("aria-label","Advertisement - tap to open");
  slot.innerHTML='<img id="market300Img" alt=""><span class="chip grad" style="position:absolute;top:10px;left:10px">AD</span>';
  slot.addEventListener("click",function(){tsAdDest(slot.getAttribute("data-link")||"")});
- fc.parentNode.insertBefore(slot,sc);
+ /* v68: a creative that fails to load left a blank box + AD chip. Try the
+    next booked creative; if none loads, drop the slot for this session. */
+ var m300Fails=0,m300Img=slot.querySelector("#market300Img");
+ m300Img.addEventListener("error",function(){var l=tsBookedActive(window.TS_BOOKED_300||[]);m300Fails++;if(!l.length||m300Fails>=l.length){if(slot.parentNode)slot.parentNode.removeChild(slot);return}tsM300Idx=(tsM300Idx+1)%l.length;paint()});
+ m300Img.addEventListener("load",function(){m300Fails=0});
  var paint=function(){var l=tsBookedActive(window.TS_BOOKED_300||[]);if(!l.length){if(slot.parentNode)slot.parentNode.removeChild(slot);return}if(tsM300Idx>=l.length)tsM300Idx=0;var r=l[tsM300Idx];var im=document.getElementById("market300Img");if(im){im.src=r.img;im.alt=r.alt||"Advertisement"}slot.setAttribute("data-link",r.link||"")};
  paint();
  if(!tsM300Timer)tsM300Timer=setInterval(function(){if(document.hidden)return;var l=tsBookedActive(window.TS_BOOKED_300||[]);if(l.length<2)return;tsM300Idx=(tsM300Idx+1)%l.length;paint()},4000);
 }
 function tsMarketJumpTarget(k){
  if(k==="all"){window.scrollTo(0,0);return}
- var map={fire:"fireLive",snipe:"snipeLiveMkt",tw:"trenchwireSection",most:"mostTrenchedSection",now:"trenchingNowSection",trend:"trendingList",watch:"userWatchlist"};
+ var map={fire:"mktFireSection",snipe:"mktSnipeSection",tw:"trenchwireSection",most:"mostTrenchedSection",now:"trenchingNowSection",trend:"mktTrendSection",watch:"mktWatchSection"};
  var id=map[k];if(!id)return;var el=document.getElementById(id);if(!el)return;
- var card=el.closest?el.closest(".section"):null;
- (card||el).scrollIntoView({behavior:"smooth",block:"start"});
+ el.scrollIntoView({behavior:"smooth",block:"start"});
 }
 document.querySelectorAll("#marketJumpTabs button").forEach(function(b){b.addEventListener("click",function(){document.querySelectorAll("#marketJumpTabs button").forEach(function(x){x.classList.toggle("on",x===b)});tsMarketJumpTarget(b.getAttribute("data-mj"))})});
 function tsSyncActiveWalletRef(w){
@@ -8196,6 +8258,11 @@ function tsOpenDeepLink(){
   var lk=$("lockOverlay");
   if(lk&&lk.classList.contains("open")){if(waited>120){clearInterval(iv)}return}
   clearInterval(iv);
+  /* A shared token link is a destination, not a first-run funnel: enter
+     browse mode and keep the tour deferred so the token is what loads. */
+  state.deepLinkNoTour=true;
+  var ob=$("onboardOverlay");
+  if(ob&&ob.classList.contains("open")&&typeof hideOnboarding==="function")hideOnboarding();
   openReport(dl.token,null);
   if(dl.replay==="1h")tsEnterReplayWhenReady(dl.token);
  },1000)}
@@ -11559,6 +11626,7 @@ $("walkSkipBtn").addEventListener("click",closeWalkthrough);
 $("walkNextBtn").addEventListener("click",function(){if(state.walkStep>=WALK_LINES.length-1){closeWalkthrough();return}state.walkStep++;renderWalkStep()});
 var rwb=$("replayWalkBtn");if(rwb)rwb.addEventListener("click",function(){openWalkthrough()});
 function maybeShowWalkthrough(){
+ if(state.deepLinkNoTour)return;
  if(walkSeen())return;
  var lock=$("lockOverlay");
  if(lock&&lock.classList.contains("open")){state.walkPending=true;return}
@@ -12431,8 +12499,8 @@ fetchMarket();fetchWalletPrices();fetchPump();fetchSnipewire();renderNews();rend
    Wallet tab simply shows the no-wallet state). Locked vaults snapshot right
    after unlock instead. */
 refreshBalances("app load");
-fetchNewsLive();
-setInterval(fetchMarket,30000);setInterval(fetchWalletPrices,30000);setInterval(fetchNewsLive,3600000);setInterval(fetchPump,60000);setInterval(fetchSnipewire,45000);setInterval(function(){if(state.snipe.length)renderSnipe()},20000);setInterval(fetchQuote,30000);setInterval(fetchMarketPage,60000);setInterval(fetchFireWire,15000);setInterval(loadDexstream,120000);
+fetchTrenchNetNews();fetchNewsLive();
+setInterval(fetchMarket,30000);setInterval(fetchWalletPrices,30000);setInterval(fetchNewsLive,3600000);setInterval(fetchTrenchNetNews,3600000);setInterval(fetchPump,60000);setInterval(fetchSnipewire,45000);setInterval(function(){if(state.snipe.length)renderSnipe()},20000);setInterval(fetchQuote,30000);setInterval(fetchMarketPage,60000);setInterval(fetchFireWire,15000);setInterval(loadDexstream,120000);
 /* While the Wallet or Swap tab is on screen, the snapshot re-reads every 20s
    so balances and values in the trade / swap window never sit stale. */
 setInterval(function(){var sw=$("tab-swap"),wl=$("tab-wallet");if((sw&&sw.classList.contains("active"))||(wl&&wl.classList.contains("active")))refreshBalances("visible tab poll")},20000);
@@ -14452,15 +14520,25 @@ function stakeSubmitTx(w, seed, instructions, extraSigners, statusEl, doneMsg) {
   });
 }
 function stakeTokenBalance(addr, mint) {
-  return rpcCall("getTokenAccountsByOwner", [addr, { mint: mint }, { encoding: "jsonParsed" }]).then(function (d) {
-    var v = d && d.result && d.result.value;
-    if (!Array.isArray(v)) return null;
-    var raw = 0n, dec = 0;
-    v.forEach(function (a) {
-      var info = a.account && a.account.data && a.account.data.parsed && a.account.data.parsed.info;
-      if (info && info.tokenAmount) { raw += BigInt(info.tokenAmount.amount); dec = info.tokenAmount.decimals; }
+  /* v68: the owner scan is refused from browsers on every public endpoint —
+     read the ATAs directly under both token programs instead, the same read
+     the wallet tab uses (getMultipleAccounts answers from a browser). */
+  return Promise.all([
+    ataFor(addr, mint, "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA"),
+    ataFor(addr, mint, "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb")
+  ]).then(function (atas) {
+    return rpcRead("getMultipleAccounts", [atas, { encoding: "jsonParsed" }]).then(function (d) {
+      var v = d && d.result && d.result.value;
+      if (!Array.isArray(v)) return null;
+      var raw = 0n, dec = 0, found = false;
+      v.forEach(function (acct) {
+        if (!acct) return;
+        var info = acct.data && acct.data.parsed && acct.data.parsed.info;
+        if (info && info.tokenAmount) { raw += BigInt(info.tokenAmount.amount); dec = info.tokenAmount.decimals; found = true; }
+      });
+      if (!found) return { raw: 0n, decimals: 0 };
+      return { raw: raw, decimals: dec };
     });
-    return { raw: raw, decimals: dec };
   }).catch(function () { return null; });
 }
 /* Marinade state account, read live. Offsets verified against the
