@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' https://appsthatpay.github.io; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-4xb1u9dGF0WxFS2e0QraucJajVH8ELlCZj51RzmiwZ8=' 'sha256-63GEeiNq5vYZNpl2Nzv+DQrUD9U1A79BpExZzd9riFk=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' https://appsthatpay.github.io; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-4xb1u9dGF0WxFS2e0QraucJajVH8ELlCZj51RzmiwZ8=' 'sha256-tLnmOQZ1WilhdD4aSh3CG7R+7cIMIjV2Jvlk9IdgfxE=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
 <link rel="icon" href="data:,"/>
 <title>TrenchSwap</title>
 <meta property="og:type" content="website"/>
@@ -503,6 +503,11 @@ button,.token-card,.watch-card,.mktrow,.pickrow{transition:transform .15s ease,b
 #reportOverlay .tsc-title h2{font-size:26px;line-height:1.1}
 #reportOverlay .tsc-tick{color:#f5c13c;font-size:20px}
 .tsc-badge{display:inline-block;background:#a855f7;color:#fff;font-size:12px;font-weight:700;padding:3px 9px;border-radius:20px;margin-top:4px}
+.ts-badge{display:inline-block;background:#a855f7;color:#fff;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;vertical-align:middle}
+.ts-status{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:20px;vertical-align:middle}
+.ts-status.prepared{background:rgba(245,158,11,.15);color:#FCD34D}
+.ts-status.live{background:rgba(34,197,94,.15);color:#86EFAC}
+.ts-status.graduated{background:rgba(168,85,247,.2);color:#E9D5FF}
 #reportOverlay .tsc-stats{margin:14px 0 4px}
 #reportOverlay .tsc-video{margin:12px 0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
 #reportOverlay .tsc-video video{width:100%;display:block;background:#000}
@@ -1154,6 +1159,7 @@ nav button:active{transform:scale(.96)}
   <p class="sub" style="margin-top:6px">Live prices — Solana tokens.</p>
   <div class="segtabs market-jump" id="marketJumpTabs" role="tablist" aria-label="Market feeds">
     <button data-mj="all" class="on" type="button">All</button>
+    <button data-mj="minted" type="button">Minted</button>
     <button data-mj="fire" type="button">FireWire</button>
     <button data-mj="snipe" type="button">SnipeWire</button>
     <button data-mj="tw" type="button">TrenchWire</button>
@@ -1165,6 +1171,13 @@ nav button:active{transform:scale(.96)}
   <div id="marketError" class="warn" style="display:none">Feed unavailable, retrying…</div>
   <div class="ticker" id="marketTicker" aria-label="Price ticker"><p class="sub">Fetching ticker…</p></div>
 
+  <div class="section card" id="tsMintedSection" style="margin-top:16px">
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Minted on TrenchSwap</h2><span class="chip grad">TS BADGE</span></div>
+    <p class="sub" style="margin-top:6px">Tokens minted here, listed here — claimed page, project page, token page, and listing, automatically at mint time.</p>
+    <div id="tsMintedList" style="margin-top:8px"><p class="sub">No tokens minted on TrenchSwap yet.</p></div>
+    <p class="fee" style="margin-top:8px">PREPARED means the launch package is saved on this device and nothing is on-chain yet. LIVE ON CURVE means the token is trading on its bonding curve. GRADUATED means the curve filled and the token moved to a Raydium pool.</p>
+  </div>
+ 
   <div class="section card" id="mktFireSection" style="margin-top:16px">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Trench 🔥 FireWire DexStreamer</h2><span class="live" id="fireLive">● LIVE</span></div>
     <p class="sub" style="margin-top:6px">Newest Solana pairs, live every 15 seconds.</p>
@@ -1293,6 +1306,7 @@ nav button:active{transform:scale(.96)}
   <div class="row"><input type="text" id="searchInput" class="grow" placeholder="Search name, ticker, or paste a contract…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn small" id="searchPasteBtn" type="button" style="width:auto">Paste</button></div>
   <div id="searchStatus" class="fee" style="margin-top:8px"></div>
   <div id="searchResults" style="margin-top:10px"></div>
+  <div id="searchTsListings" style="margin-top:10px"></div>
   <div class="section" style="margin-top:16px">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px">Recents</h2><button class="btn small secondary" id="searchClearBtn" type="button" style="width:auto">Clear all</button></div>
     <div id="searchRecents" style="margin-top:8px"><p class="sub">No recent searches yet — search a token and it will show up here.</p></div>
@@ -1405,7 +1419,8 @@ nav button:active{transform:scale(.96)}
 <section class="tab" id="tab-mint">
   <div class="mint-hero">
     <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Trench Machine — Mint</h2><span class="chip grad">RAYDIUM LAUNCHLAB</span></div>
-    <p class="sub" style="margin-top:6px;color:#E9D5FF">Mint your own token on TrenchSwap's platform on Raydium LaunchLab. It trades on a bonding curve from the first second and graduates to a Raydium pool when the curve fills. Tokens minted here carry the purple TS badge in every TrenchSwap list.</p>
+    <p class="sub" style="margin-top:6px;color:#E9D5FF">Mint your own token on TrenchSwap's platform on Raydium LaunchLab. It trades on a bonding curve from the first second and graduates to a Raydium pool when the curve fills. Tokens minted here carry the purple TS badge in every TrenchSwap list. Mint here and your token gets a claimed page, a project page, a token page, and a listing on TrenchSwap — automatically, at mint time. The mint is the claim — no 25 USDC claim payment.</p>
+    <p class="fee" style="color:#D8B4FE">Today this tab prepares and saves your launch package — live minting arms the moment TrenchSwap’s one-time LaunchLab platform registration confirms. The guarantee above applies at mint time, once live; nothing is minted and nothing is charged until then.</p>
     <p class="fee" style="color:#D8B4FE">One screen, one create button — the Pump.fun shape, on TrenchSwap's own rails, with TrenchSwap's fee wallet collecting the platform fee.</p>
   </div>
 
@@ -1481,11 +1496,11 @@ nav button:active{transform:scale(.96)}
   <div class="card" style="margin-top:12px">
     <h3 style="margin:0">Launch cost</h3>
     <div class="kv" style="margin-top:6px"><span>LaunchLab accounts &amp; rent (est.)</span><b>~0.05 – 0.10 SOL</b></div>
-    <div class="kv"><span>TrenchSwap creation fee</span><b>0.05 SOL</b></div>
+    <div class="kv"><span>TrenchSwap creation fee</span><b>0.005 SOL</b></div>
     <div class="kv"><span>Creation fee goes to</span><b id="mintFeeAddr">TrenchSwap</b></div>
     <div class="kv"><span>Your initial buy</span><b id="mintCostBuy">0 SOL</b></div>
     <div class="kv"><span>Network fees (est.)</span><b>a few thousandths of a SOL</b></div>
-    <div class="kv"><span>Total at launch (est.)</span><b id="mintCostTotal">~0.10 – 0.20 SOL</b></div>
+    <div class="kv"><span>Total at launch (est.)</span><b id="mintCostTotal">~0.06 – 0.11 SOL</b></div>
     <p class="fee" style="margin-top:8px">The review sheet before signing shows the exact figures for your launch — never these estimates. Curve trades after launch carry the stack shown on the review sheet: Raydium protocol fee + TrenchSwap platform fee + creator fee. The creation fee rides in the same transaction as the mint, so the mint and the fee land together, or not at all.</p>
     <div class="warn" style="margin-top:10px"><b>Plain warning:</b> most new tokens never graduate and go to zero. Minting a token does not make it worth anything, and the TS badge is not an endorsement — it only marks that the token launched here.</div>
     <button class="btn" id="mintCreateBtn" type="button" style="margin-top:12px">Review launch</button>
@@ -1494,6 +1509,7 @@ nav button:active{transform:scale(.96)}
 
   <div class="card" style="margin-top:12px">
     <div class="row" style="justify-content:space-between"><h3 style="margin:0">Tokens you minted</h3><span class="chip grad">THIS DEVICE</span></div>
+    <p class="fee" style="margin-top:8px">Prepared launches also list in Market — Minted on TrenchSwap — and in Search, marked PREPARED until the mint is on-chain.</p>
     <div id="mintList" style="margin-top:8px"><p class="fee">No launches prepared on this device yet.</p></div>
   </div>
 </section>
@@ -1550,7 +1566,7 @@ nav button:active{transform:scale(.96)}
   <div class="info-pane card" id="info-claim">
     <h3 style="margin:0">Claim a Token — build its Token Page</h3>
     <p class="sub" style="margin-top:6px">Token creators: prove the token is yours and build its Token Page — the dressed-up page with your description, links and info boxes that everyone sees when they tap your token. Unclaimed tokens keep the plain report.</p>
-    <p class="sub">Token Page price: <b>25 USDC — one price, for the life of the TrenchSwap project</b>. No terms, no renewals, and the price is the same for tokens minted on TrenchSwap. Your token gets a claimed token page like the $TRSW and $PARK pages: it replaces the plain report whenever anyone opens your token. To claim, prove the token is yours: send a proof payment of exactly 25 USDC, from the wallet that created the token, to this payment address:</p>
+    <p class="sub">Token Page price: <b>25 USDC — one price, for the life of the TrenchSwap project</b>. No terms, no renewals. Tokens minted on TrenchSwap already include their claimed page — the mint is the claim, so no 25 USDC claim payment. The 25 USDC claim is for tokens that did not mint on TrenchSwap. Your token gets a claimed token page like the $TRSW and $PARK pages: it replaces the plain report whenever anyone opens your token. To claim, prove the token is yours: send a proof payment of exactly 25 USDC, from the wallet that created the token, to this payment address:</p>
     <p class="fee" style="margin-top:6px">A claimed page is 25 USDC, one price for the life of the project. <button type="button" class="linklike" data-adlink="ad-branding">See all prices in Gear, Advertise / Promote.</button></p>
     <div class="mono" style="background:#0A0614;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px;word-break:break-all">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</div>
     <p class="sub" style="margin-top:6px">The app verifies the payment on-chain (exact amount, creator wallet, inside a 30-minute window), and only then does the page editor open. The payment is the whole claim-plus-page price. USDC is preferred; USDT or another widely accepted stable token is also accepted, and SOL is accepted at the equivalent sum at the SOL price at the time of sending. Wrong wallet or wrong amount: no page, and there is no automatic refund — contact support and it is decided case by case.</p>
@@ -2515,6 +2531,7 @@ function searchGtName(q,seq){
    searchRenderPairs(rows,"Jupiter + GeckoTerminal")})}).catch(function(){if(seq===searchSeq)searchUnavailable()})}
 function runSearch(q){
  q=String(q||"").trim();
+ if(typeof tsListingSearchRender==="function")tsListingSearchRender(q);
  var seq=++searchSeq;
  if(q.length<2){var c0=$("searchResults");if(c0)c0.innerHTML="";searchSetStatus(q.length?"Type at least 2 characters.":"");return}
  searchSetStatus("Searching…");
@@ -4054,7 +4071,7 @@ function tsMarket300Render(){
 }
 function tsMarketJumpTarget(k){
  if(k==="all"){window.scrollTo(0,0);return}
- var map={fire:"mktFireSection",snipe:"mktSnipeSection",tw:"trenchwireSection",most:"mostTrenchedSection",now:"trenchingNowSection",trend:"mktTrendSection",watch:"mktWatchSection"};
+ var map={minted:"tsMintedSection",fire:"mktFireSection",snipe:"mktSnipeSection",tw:"trenchwireSection",most:"mostTrenchedSection",now:"trenchingNowSection",trend:"mktTrendSection",watch:"mktWatchSection"};
  var id=map[k];if(!id)return;var el=document.getElementById(id);if(!el)return;
  el.scrollIntoView({behavior:"smooth",block:"start"});
 }
@@ -11298,7 +11315,7 @@ var MINT_TICKER_SIZE=512;
 var mintMedia={type:"upload",imageData:null,imageUrl:"",imageReady:false,videoUrl:"",videoPlatform:"",videoId:"",embedUrl:"",direct:false,posterUrl:"",posterData:""};
 function mintHttpsOk(v){return !v||/^https:\/\//i.test(v)}
 function mintAnyLinkOk(v){return !v||/^https?:\/\//i.test(v)}
-function mintUpdateInfo(){var pair=$("mintPair").value,tgt=$("mintTarget").value,buy=parseFloat($("mintFirstBuy").value)||0;$("mintInfoPair").textContent=pair;$("mintBuyUnit").textContent=pair;$("mintInfoTarget").textContent=tgt+" "+pair;$("mintCostBuy").textContent=(buy>0?String(buy):"0")+" "+pair;var lo=0.10+buy,hi=0.20+buy;$("mintCostTotal").textContent=pair==="SOL"?("~"+lo.toFixed(2)+" – "+hi.toFixed(2)+" SOL"):"See review sheet"}
+function mintUpdateInfo(){var pair=$("mintPair").value,tgt=$("mintTarget").value,buy=parseFloat($("mintFirstBuy").value)||0;$("mintInfoPair").textContent=pair;$("mintBuyUnit").textContent=pair;$("mintInfoTarget").textContent=tgt+" "+pair;$("mintCostBuy").textContent=(buy>0?String(buy):"0")+" "+pair;var lo=0.06+buy,hi=0.11+buy;$("mintCostTotal").textContent=pair==="SOL"?("~"+lo.toFixed(2)+" – "+hi.toFixed(2)+" SOL"):"See review sheet"}
 function mintCoverRect(w,h,size){var s=Math.max(size/w,size/h);var sw=size/s,sh=size/s;return{sx:(w-sw)/2,sy:(h-sh)/2,sw:sw,sh:sh}}
 function mintProcessImage(img){var size=MINT_TICKER_SIZE;var r=mintCoverRect(img.naturalWidth,img.naturalHeight,size);var cv=document.createElement("canvas");cv.width=size;cv.height=size;var cx=cv.getContext("2d");cx.drawImage(img,r.sx,r.sy,r.sw,r.sh,0,0,size,size);try{return cv.toDataURL("image/webp",0.9)}catch(e){return cv.toDataURL("image/png")}}
 var MINT_VIDEO_PLATFORMS="YouTube (including Shorts), TikTok, Vimeo, X, or a direct .mp4 / .webm file";
@@ -11360,7 +11377,7 @@ var mcb=$("mintCreateBtn");if(mcb)mcb.addEventListener("click",function(){var st
  var pair=$("mintPair").value,tgt=$("mintTarget").value,buy=parseFloat($("mintFirstBuy").value)||0;if(buy>0&&buy<0.0001){st.textContent="Initial buy minimum is 0.0001 "+pair+" if set.";return}
  var imageField=media.type==="image-upload"?("IMAGE: uploaded by creator — processed (resized + center-cropped) to "+MINT_TICKER_SIZE+"x"+MINT_TICKER_SIZE+" WebP; processed bytes in imageData; hosted at launch by the TrenchSwap metadata upload step, no hosted URL yet"):(media.type==="image-link"?media.imageUrl:(media.posterUrl||media.posterData||""));
  var hosting={imageSource:media.source,atLaunch:"At launch, the ticker image and this metadata JSON are uploaded to permanent storage by the TrenchSwap metadata upload path (Step 0 — work/trenchswap-mint-step0 src/metadata.js uploadTokenMetadata: image bytes -> image URI -> metadata JSON -> metadata URI; the metadata URI is what LaunchLab initialize_v2 locks on-chain). Backends: Irys (Arweave) preferred, Pinata (IPFS) fallback.",status:media.type==="image-link"?"This package's image is already hosted at its link; only the metadata JSON still needs the at-launch upload. The upload path is built but NOT live-verified yet (Irys live attempt hung 2026-11-19; Pinata needs PINATA_JWT) — no hosted metadata URL exists yet.":"NOT live-verified yet: the upload path is built (Irys / Pinata backends in trenchswap-mint-step0) but the Irys live attempt hung on 2026-11-19 and Pinata needs PINATA_JWT. No hosted URL exists for this image or this metadata yet — none is claimed here."};
- mintPackage={name:name,symbol:ticker,description:$("mintDesc").value.trim(),image:imageField,external_url:links.website||"",extensions:{website:links.website||"",twitter:links.x||"",telegram:links.telegram||"",discord:links.discord||"",tiktok:links.tiktok||"",links:extraLinks},media:media,launch:{platform:"TrenchSwap on Raydium LaunchLab",supply:1000000000,decimals:6,quotePair:pair,curveAllocationPct:79.31,graduationTarget:tgt+" "+pair,graduatesTo:"Raydium CPMM pool",creationFee:"0.05 SOL to TrenchSwap",initialBuy:buy>0?(String(buy)+" "+pair):"none",hosting:hosting}};
+ mintPackage={name:name,symbol:ticker,description:$("mintDesc").value.trim(),image:imageField,external_url:links.website||"",extensions:{website:links.website||"",twitter:links.x||"",telegram:links.telegram||"",discord:links.discord||"",tiktok:links.tiktok||"",links:extraLinks},media:media,launch:{platform:"TrenchSwap on Raydium LaunchLab",supply:1000000000,decimals:6,quotePair:pair,curveAllocationPct:79.31,graduationTarget:tgt+" "+pair,graduatesTo:"Raydium CPMM pool",creationFee:"0.005 SOL to TrenchSwap",initialBuy:buy>0?(String(buy)+" "+pair):"none",hosting:hosting}};
  if(media.type==="image-upload"){mintPackage.imageData=mintImgData;mintPackage.imageContentType="image/webp"}
  $("mintReviewBody").innerHTML='<div class="kv"><span>Token</span><b>'+escapeHtml(name)+' — $'+escapeHtml(ticker)+'</b></div>'
  +'<div class="kv"><span>Total supply</span><b>1,000,000,000 · 6 decimals</b></div>'
@@ -11368,7 +11385,7 @@ var mcb=$("mintCreateBtn");if(mcb)mcb.addEventListener("click",function(){var st
  +'<div class="kv"><span>On the curve</span><b>79.31% of supply</b></div>'
  +'<div class="kv"><span>Graduation target</span><b>'+escapeHtml(tgt)+' '+escapeHtml(pair)+' → Raydium CPMM pool</b></div>'
  +'<div class="kv"><span>LaunchLab accounts &amp; rent (est.)</span><b>~0.05 – 0.10 SOL</b></div>'
- +'<div class="kv"><span>TrenchSwap creation fee</span><b>0.05 SOL</b></div>'
+ +'<div class="kv"><span>TrenchSwap creation fee</span><b>0.005 SOL</b></div>'
  +'<div class="kv"><span>Creation fee goes to</span><b>TrenchSwap</b></div>'
  +'<div class="kv"><span>Your initial buy</span><b>'+(buy>0?escapeHtml(String(buy))+" "+escapeHtml(pair):"none")+'</b></div>'
  +'<div class="kv"><span>Ticker media</span><b>'+escapeHtml(media.source)+(media.type==="video"?(" — "+escapeHtml(media.platform)):"")+'</b></div>'
@@ -11378,12 +11395,114 @@ var mcb=$("mintCreateBtn");if(mcb)mcb.addEventListener("click",function(){var st
  +'<div class="kv"><span>Hosting at launch</span><b style="text-align:right">Processed image + metadata JSON upload to permanent storage at launch (Step 0 path: Irys / Pinata) — built, NOT live-verified yet; no hosted link exists today</b></div>'
  +(links.tiktok?'<div class="kv"><span>TikTok</span><b style="text-align:right;word-break:break-all">'+escapeHtml(links.tiktok)+'</b></div>':"")
  +extraLinks.map(function(l){return '<div class="kv"><span>'+escapeHtml(l.label)+'</span><b style="text-align:right;word-break:break-all">'+escapeHtml(l.url)+'</b></div>'}).join("")
- +'<p class="fee" style="margin-top:8px">Metadata that will be locked at creation:</p><textarea rows="7" readonly style="font-family:JetBrains Mono,monospace;font-size:11px">'+escapeHtml(JSON.stringify(mintPackage,null,2))+'</textarea>';
+ +'<p class="fee" style="margin-top:8px">When this mints, it gets its claimed page, project page, token page, and listing on TrenchSwap — automatically. No 25 USDC claim — minting here is the claim.</p>'+'<p class="fee" style="margin-top:8px">Metadata that will be locked at creation:</p><textarea rows="7" readonly style="font-family:JetBrains Mono,monospace;font-size:11px">'+escapeHtml(JSON.stringify(mintPackage,null,2))+'</textarea>';
  st.textContent="";$("mintPrepareStatus").textContent="";$("mintOverlay").classList.add("open")});
 var mpb=$("mintPrepareBtn");if(mpb)mpb.addEventListener("click",function(){if(!mintPackage)return;var q=localQueue("trenchswap.mints.v1");var rec={name:mintPackage.name,ticker:mintPackage.symbol,mint:null,ts:Date.now(),status:"Launch package prepared — awaiting TrenchSwap LaunchLab platform registration",package:mintPackage};
-    q.unshift(rec);saveQueue("trenchswap.mints.v1",q);renderMints();
+    q.unshift(rec);saveQueue("trenchswap.mints.v1",q);renderMints();if(typeof tsListingRegister==="function"){tsListingRegister(rec);renderTsListings();}
     tsTrackPost("mint",rec,function(ok){rec.trackStatus=ok?"sent":"failed";saveQueue("trenchswap.mints.v1",q);renderMints();tsTrackNote("mintPrepareStatus",ok)});var txt=JSON.stringify(mintPackage,null,2);function done(){$("mintPrepareStatus").innerHTML="<b>Launch package prepared and copied.</b> It is saved under “Tokens you minted” on the Mint tab. Nothing was minted and nothing was charged — the launch signs and goes on-chain the moment TrenchSwap's LaunchLab platform registration confirms.";toast("Launch package prepared — nothing minted yet")}if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(done).catch(function(){$("mintPrepareStatus").textContent="Copy failed — your package is saved under “Tokens you minted” on the Mint tab."})}else{done()}});
 renderMints();mintUpdateInfo();
+/* --- Mint Protocol (2026-12-02, rebased onto live v68 2026-12-02): local
+   listing store + listing hook ---
+   Every token minted on TrenchSwap gets a claimed page, a project page, a
+   token page and a listing, automatically at mint time. Jeffrey 2026-12-02:
+   the mint IS the claim (no 25 USDC claim payment for minted-here tokens);
+   the 25 USDC claim is only for tokens that did not mint on TrenchSwap.
+   Creation fee 0.005 SOL (Jeffrey 2026-12-02, was 0.05 SOL). The listing is the single source of
+   truth for where the token appears and what status it carries:
+   prepared (package saved, mint:null, nothing on-chain) -> live (mint
+   confirmed, trading on the curve) -> graduated (curve filled, Raydium
+   CPMM pool). A prepared token is NEVER shown as live/launched, and it
+   carries no price until DexScreener indexes the pair. TrenchWire
+   eligibility: prepared tokens cannot score (no pair, no age, no volume);
+   live tokens enter the normal ranking pipeline by mint. */
+var TS_LISTINGS_KEY="trenchswap.listings.v1";
+function tsListingsLoad(){try{var a=JSON.parse(localStorage.getItem(TS_LISTINGS_KEY)||"[]");return Array.isArray(a)?a:[]}catch(e){return[]}}
+function tsListingsSave(a){try{localStorage.setItem(TS_LISTINGS_KEY,JSON.stringify((a||[]).slice(0,50)))}catch(e){}}
+function tsListingForMint(mint){if(!mint)return null;var ls=tsListingsLoad();for(var i=0;i<ls.length;i++){if(ls[i]&&ls[i].mint===String(mint))return ls[i]}return null}
+function tsListingForId(id){if(!id)return null;var ls=tsListingsLoad();for(var i=0;i<ls.length;i++){if(ls[i]&&ls[i].id===String(id))return ls[i]}return null}
+function tsListingFor(mint){return tsListingForMint(mint)}
+function tsListingRegister(rec){
+ var pk=(rec&&rec.package)||{};
+ var md=pk.media||null;
+ var img=pk.imageData||(md?(md.posterUrl||md.posterData||""):"")||(pk.image&&pk.image.indexOf("http")===0?pk.image:"");
+ var ls=tsListingsLoad();
+ var ex=null;for(var i=0;i<ls.length;i++){if(ls[i]&&ls[i].name===rec.name&&ls[i].ticker===rec.ticker&&ls[i].status==="prepared"){ex=ls[i];break}}
+ if(ex)return ex;
+ var l={id:"ts-"+String(rec.ts||Date.now())+"-"+Math.floor(Math.random()*1e6),name:rec.name||"",ticker:rec.ticker||"",status:"prepared",mint:null,ts:rec.ts||Date.now(),source:"mint",image:img||"",desc:pk.description||"",quotePair:(pk.launch&&pk.launch.quotePair)||"SOL",target:(pk.launch&&pk.launch.graduationTarget)||"",curvePair:null};
+ ls.unshift(l);tsListingsSave(ls);return l}
+function tsListingConfirm(listingId,mintAddress){
+ if(!mintAddress||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(String(mintAddress)))return null;
+ var ls=tsListingsLoad();var found=null;
+ for(var i=0;i<ls.length;i++){if(ls[i]&&ls[i].id===listingId){ls[i].status="live";ls[i].mint=String(mintAddress);found=ls[i];break}}
+ if(!found)return null;tsListingsSave(ls);renderTsListings();
+ if(typeof TrenchWire!=="undefined"&&TrenchWire.rankCheck)TrenchWire.rankCheck(true).catch(function(){});
+ return found}
+function tsListingGraduate(listingId,poolAddress){
+ var ls=tsListingsLoad();var found=null;
+ for(var i=0;i<ls.length;i++){if(ls[i]&&ls[i].id===listingId&&ls[i].status==="live"){ls[i].status="graduated";if(poolAddress)ls[i].poolAddress=String(poolAddress);found=ls[i];break}}
+ if(!found)return null;tsListingsSave(ls);renderTsListings();return found}
+var _tsListingSyncAt=0;
+function tsListingSyncStatus(){
+ var now=Date.now();if(now-_tsListingSyncAt<600000)return;_tsListingSyncAt=now;
+ var live=tsListingsLoad().filter(function(l){return l&&l.status==="live"&&l.mint&&l.curvePair});
+ if(!live.length)return;
+ live.forEach(function(l){
+  fetch(dexTokensUrl(l.mint)).then(function(r){return r.json()}).then(function(d){
+   var ps=(d&&d.pairs)||[];var other=null;
+   for(var i=0;i<ps.length;i++){if(ps[i]&&ps[i].pairAddress&&ps[i].pairAddress!==l.curvePair){other=ps[i];break}}
+   if(other)tsListingGraduate(l.id,other.pairAddress);
+  }).catch(function(){})})}
+function tsTwEligible(listing){return !!(listing&&listing.status!=="prepared"&&listing.mint)}
+function tsMintedHereLine(mint){
+ if(!tsListingForMint(mint))return"";
+ return '<p class="fee" style="margin-top:8px">Minted on TrenchSwap — this token got its claimed page, project page, token page, and listing automatically at mint time. The mint is the claim: no 25 USDC claim payment.</p>'}
+function tsStatusChip(status){
+ if(status==="live")return '<span class="ts-status live">LIVE ON CURVE</span>';
+ if(status==="graduated")return '<span class="ts-status graduated">GRADUATED</span>';
+ return '<span class="ts-status prepared">PREPARED</span>'}
+function tsListingRow(l){
+ var el=document.createElement("div");el.className="mktrow";el.setAttribute("role","button");el.setAttribute("tabindex","0");
+ el.innerHTML=imgTag(l.image||null,l.ticker||"?",null,l.mint||null)+'<div class="grow"><b>'+escapeHtml(l.name||"Token")+'</b> <span style="color:var(--gloss);font-weight:700">$'+escapeHtml(l.ticker||"")+'</span> <span class="ts-badge">TS</span> '+tsStatusChip(l.status)+'<div class="fee">'+(l.status==="prepared"?"Not yet on-chain — launch package saved on this device":(l.status==="live"?"Trading on the bonding curve":"Graduated to a Raydium pool"))+'</div></div>';
+ el.addEventListener("click",function(){if(l.mint)openReport(l.mint,null);else openTsMintPage(l.id)});
+ el.addEventListener("keydown",function(e){if(e.key==="Enter"){if(l.mint)openReport(l.mint,null);else openTsMintPage(l.id)}});
+ return el}
+function renderTsListings(){
+ var c=$("tsMintedList");if(!c)return;
+ tsListingSyncStatus();
+ var ls=tsListingsLoad();
+ if(!ls.length){c.innerHTML='<p class="sub">No tokens minted on TrenchSwap yet.</p>';return}
+ c.innerHTML="";ls.forEach(function(l){c.appendChild(tsListingRow(l))})}
+function openTsMintPage(listingId){
+ var l=tsListingForId(listingId);if(!l)return;
+ if(typeof stopReplay==="function")stopReplay();
+ state.reportSeq=(state.reportSeq||0)+1;
+ var pk=null;try{var q=localQueue("trenchswap.mints.v1");for(var i=0;i<q.length;i++){if(q[i]&&q[i].ts===l.ts){pk=q[i].package;break}}}catch(e){}
+ var slinks=pk?mintSocialRows(pk):[];
+ var poster=l.image||"";
+ var rb=$("reportBody");if(!rb)return;
+ rb.innerHTML='<div class="row">'+(poster?'<img src="'+escapeHtml(poster)+'" alt="" style="width:64px;height:64px;border-radius:16px;object-fit:cover">':"")+'<div><h2 style="margin:0">'+escapeHtml(l.name||"Token")+' <span style="color:var(--gloss)">$'+escapeHtml(l.ticker||"")+'</span></h2><span class="ts-badge">TS</span> '+tsStatusChip(l.status)+'</div></div>'
+  +(l.desc?'<p style="font-size:13.5px;line-height:1.6;margin:10px 0 0;white-space:pre-wrap">'+escapeHtml(l.desc)+'</p>':"")
+  +'<p class="fee" style="margin-top:8px">PREPARED — launch package saved on this device. Not yet on-chain: nothing is minted and nothing is charged. This page, and the listing, are already live; the price, chart and trading open the moment the mint lands on-chain.</p>'
+  +(slinks.length?'<div class="socials">'+slinks.map(function(s){return '<a href="'+escapeHtml(safeUrl(s[1])||"#")+'" target="_blank" rel="noopener">'+escapeHtml(s[0])+' ↗</a>'}).join("")+'</div>':"")
+  +'<div class="statgrid" style="margin-top:12px">'
+  +'<div class="stat"><small>TOTAL SUPPLY</small><b>1,000,000,000</b></div>'
+  +'<div class="stat"><small>DECIMALS</small><b>6</b></div>'
+  +'<div class="stat"><small>QUOTE PAIR</small><b>'+escapeHtml(l.quotePair||"SOL")+'</b></div>'
+  +'<div class="stat"><small>GRADUATION TARGET</small><b>'+escapeHtml(l.target||"85 SOL")+'</b></div>'
+  +'<div class="stat"><small>GRADUATES TO</small><b>Raydium CPMM pool</b></div>'
+  +'<div class="stat"><small>PRICE / MARKET CAP</small><b>NOT READ — not yet on-chain</b></div></div>'
+  +'<p class="fee" style="margin-top:8px">Minted on TrenchSwap — the claimed page is included at mint time. No 25 USDC claim: the mint is the claim. The 25 USDC claim is only for tokens that did not mint on TrenchSwap.</p>';
+ $("reportOverlay").classList.add("open")}
+function tsListingSearchRender(q){
+ var c=$("searchTsListings");if(!c)return;
+ q=String(q||"").trim().toLowerCase();
+ if(q.length<2){c.innerHTML="";return}
+ var ls=tsListingsLoad().filter(function(l){if(!l)return false;var hay=((l.name||"")+" "+(l.ticker||"")+" "+(l.mint||"")).toLowerCase();return hay.indexOf(q)>=0});
+ if(!ls.length){c.innerHTML="";return}
+ c.innerHTML='<p class="fee" style="margin-bottom:6px">Minted on TrenchSwap</p>';
+ ls.forEach(function(l){c.appendChild(tsListingRow(l))})}
+renderTsListings();
+
 function renderRefs(){var q=localQueue("trenchswap.referrals.v1");var pend=q.filter(function(r){return r.status==="Approved"}).length*10000;$("refBalance").textContent=pend.toLocaleString()+" TRSW pending";var c=$("refList");if(!c)return;c.innerHTML=q.length?q.map(function(r){return '<div class="kv"><span>'+escapeHtml(r.handle||"")+' — '+escapeHtml(r.link||"")+'</span><b>'+escapeHtml(r.status)+(r.trackStatus==="sent"?" · sent":r.trackStatus==="failed"?" · send failed":"")+(r.reason?": "+escapeHtml(r.reason):"")+'</b></div>'}).join(""):'<p class="fee">No submissions yet.</p>'}
 $("refSubmitBtn").addEventListener("click",function(){var h=$("refHandle").value.trim(),l=$("refLink").value.trim();var st=$("refStatus");if(!h||!/(?:x\.com|twitter\.com)\/[^\/]+\/status\/\d+/.test(l)){st.textContent="Add your X handle and a link to your X post \u2014 it must be the post's own link (x.com/<handle>/status/<id>). One submission per post.";return}var q=localQueue("trenchswap.referrals.v1");if(q.some(function(r){return r.link===l})){st.textContent="That post was already submitted — one submission per post.";return}var rec={handle:h,link:l,ts:Date.now(),status:"Pending hand review",reason:""};
     q.unshift(rec);saveQueue("trenchswap.referrals.v1",q);renderRefs();
@@ -12172,9 +12291,12 @@ function renderTokenPageInto(mint){
   +(tp.media?mintVideoEmbedHtml(tp.media,tp.media.posterUrl):"")
   +(links.length?'<div class="socials">'+links.map(function(l){return '<a href="'+escapeHtml(l[1])+'" target="_blank" rel="noopener">'+escapeHtml(l[0])+" ↗</a>"}).join("")+'</div>':"")
   +boxes
-  +'<p class="fee" style="margin-top:8px">Claimed Token Page — built by the token creator, verified by a claim payment from the creator wallet, and published after review.</p></div>'}
-/* --- Claim a Token: Token Page $100 for 1 year (claimed from elsewhere);
-   $25 for 1 year at mint if minted on TrenchSwap (2026-11-22 decision,
+  +(typeof tsMintedHereLine==="function"?tsMintedHereLine(mint):"")+'<p class="fee" style="margin-top:8px">Claimed Token Page — built by the token creator, verified by a claim payment from the creator wallet, and published after review.</p></div>'}
+/* --- Claim a Token: Token Page $25 flat, for the life of the project,
+   for tokens that did NOT mint on TrenchSwap (2026-11-27 flat-price ruling).
+   Minted on TrenchSwap = claimed page INCLUDED at mint time, no $25 claim
+   (Jeffrey 2026-12-02: the mint IS the claim). Old tiers ($100/1yr etc.)
+   superseded. (2026-11-22 decision,
    replaces $20/free page pricing). The claim PROOF payment IS the page
    price: exactly the chosen tier amount — v48.1 (2026-11-24, Jeffrey):
    1 year = 100 USDC, 3 years = 289.67 USDC, FTLTTP = 1000.00 USDC.
@@ -12187,7 +12309,7 @@ function renderTokenPageInto(mint){
    third party cannot pay from the creator's wallet, and a payment made
    before the claim started never counts). --- */
 var CLAIM_OPEN_KEY="trenchswap.claims.v1";
-var CLAIM_PAGE_FEE_USDC=25; /* Decided 2026-11-22 ~22:48 EST: $100 covers claim AND page, one price. The proof payment IS the page price ($100 claimed / $25 minted on TrenchSwap, 1 year). The $20 is gone. */
+var CLAIM_PAGE_FEE_USDC=25; /* $25 flat, for the life of the project, for tokens that did NOT mint on TrenchSwap (2026-11-27). Minted on TrenchSwap: claimed page included, no claim payment (Jeffrey 2026-12-02: the mint IS the claim). */
 /* v48.1 (2026-11-24 ~13:15 EST, Jeffrey: "IMMEDIATELY FIX"): Claim a Token
    has three terms. 1 year = 100 USDC, 3 years = 289.67 USDC, FTLTTP (For
    The Life Of The Trenchswap Project) = 1000.00 USDC. The claim window
@@ -12211,10 +12333,9 @@ function loadOpenClaims(){try{var a=JSON.parse(localStorage.getItem(CLAIM_OPEN_K
 function saveOpenClaims(a){try{localStorage.setItem(CLAIM_OPEN_KEY,JSON.stringify(a.slice(0,20)))}catch(e){}}
 function mintedOnTrenchSwap(mint){
  /* v46: no proof payment for a mint this device launched on TrenchSwap —
-    the editor opens directly. Token Page price is $25 for 1 year at mint
-    for TrenchSwap-minted tokens (2026-11-22 decision). PENDING: whether
-    this no-payment claim gate stays, or a $25 claim charge applies after
-    mint — do not change until Jeffrey decides.
+    the editor opens directly. DECIDED 2026-12-02 (Jeffrey): the free gate
+    STAYS — minting on TrenchSwap IS the claim, no $25 claim charge, ever.
+    The $25 claim is only for tokens that did not mint on TrenchSwap.
     The check is an exact mint-address match against the device's own minted
     record (trenchswap.mints.v1), which carries the mint address once the
     launch lands on-chain. Records made before that field exists never match
@@ -12293,14 +12414,13 @@ function showClaimPay(){
 function claimFreeOpen(){
  /* v46: token minted on TrenchSwap — no proof payment, no payment step. The
     editor opens directly; the claim is recorded as free so the reviewer can
-    see why no payment exists. Token Page price is $25 for 1 year at mint
-    (2026-11-22 decision); PENDING whether the no-payment claim gate stays
-    or a $25 claim charge applies after mint. The free gate itself is the
-    exact mint match in mintedOnTrenchSwap, checked before this runs. */
+    see why no payment exists. DECIDED 2026-12-02 (Jeffrey): the mint IS the
+    claim — claimed page included, no $25. The free gate itself is the exact
+    mint match in mintedOnTrenchSwap, checked before this runs. */
  var c=state.claim;if(!c)return;
  c.verified=true;c.paySig=null;c.createdAt=Date.now();
  $("claimStepStart").style.display="none";$("claimStepPay").style.display="none";$("claimStepEditor").style.display="block";
- var n=$("claimEditorNotice");if(n)n.innerHTML="<b>Minted on TrenchSwap — Token Page $25 — for the life of the TrenchSwap project.</b> This claim opens the editor with no proof payment. Build the Token Page below. It goes to the review queue when you submit — it appears in the app only after review, approval and commit. Nothing auto-publishes.";
+ var n=$("claimEditorNotice");if(n)n.innerHTML="<b>Minted on TrenchSwap — your claimed page is included.</b> No 25 USDC claim payment — the mint is the claim. This claim opens the editor with no proof payment. Build the Token Page below. It goes to the review queue when you submit — it appears in the app only after review, approval and commit. Nothing auto-publishes.";
  $("tpName").value=c.name||"";$("tpSubmitStatus").textContent="";
  findMintCreator(c.mint).then(function(creator){c.creator=creator||null;tsTrackPost("claim",{mint:c.mint,symbol:c.symbol||"",name:c.name||"",amount:"0.0000",mintedOnTrenchSwap:true,creatorWallet:c.creator||null,paymentTx:null,submittedAt:new Date().toISOString()},function(){})}).catch(function(){});
  toast("Minted on TrenchSwap — no proof payment for this claim")}
@@ -12311,11 +12431,10 @@ function startClaimAmount(){
  /* Hack-a-thon Lane 5 F-05: createdAt is the claim's lower time bound — a
     payment made before the claim started must not count. */
  if(existing){c.amount=Number(existing.amount);c.tier=existing.tier||"1y";c.expiresAt=existing.expiresAt;c.createdAt=existing.createdAt||existing.ts||Date.now();c.creator=existing.creator||null;if(c.amount===0){claimFreeOpen();return}showClaimPay();return}
- /* v48.1: claim proof payment is the chosen tier amount for a token
-    minted elsewhere (1 year = 100 USDC, 3 years = 289.67 USDC, FTLTTP =
-    1000.00 USDC); no proof payment if this device minted it on
-    TrenchSwap. Token Page: $100 for 1 year claimed, $25 for 1 year at
-    mint on TrenchSwap. */
+ /* v48.1: claim proof payment is $25 flat, for the life of the project,
+    for a token minted elsewhere; no proof payment if this device minted it
+    on TrenchSwap — the mint IS the claim (Jeffrey 2026-12-02). Old tier
+    amounts ($100 / $289.67 / $1000) superseded 2026-11-27. */
  if(mintedOnTrenchSwap(c.mint)){c.amount=0;c.free=true;claimFreeOpen();return}
  var _tier=claimTierById(c.tier||"1y");
  c.amount=_tier.amount;c.expiresAt=Date.now()+30*60*1000;c.createdAt=Date.now();
@@ -15412,7 +15531,7 @@ function tsClaimedHeadHtml(mint,reg){
   +(vids?'<h3 style="margin:20px 0 4px">The show</h3>'+vids:"")
   +(links?'<h3 style="margin:20px 0 4px">Follow '+escapeHtml(reg.name)+'</h3><div class="tsc-links">'+links+"</div>":"")
   +'<div class="tsc-ca"><span class="mono">'+escapeHtml(mint)+'</span><button class="btn small secondary" type="button" id="tscCopyCa">Copy CA</button></div>'
-  +'<p class="fee" style="margin-top:8px">Claimed Token Page — built by the token creator, verified by a claim payment from the creator wallet, and published after review. A claimed page is presentation, not an endorsement of the price.</p>'
+  +(typeof tsMintedHereLine==="function"?tsMintedHereLine(mint):"")+'<p class="fee" style="margin-top:8px">Claimed Token Page — built by the token creator, verified by a claim payment from the creator wallet, and published after review. A claimed page is presentation, not an endorsement of the price.</p>'
   +"</div>"}
 function tsClaimedLoadStats(mint){
  function set(id,v){var el=$(id);if(el)el.textContent=v}
