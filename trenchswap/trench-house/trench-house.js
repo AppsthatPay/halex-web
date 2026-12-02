@@ -663,25 +663,61 @@ function thIntakeSummary(kind, obj){
   return kind;
 }
 function thSendIntake(name, obj, files){
-  var fd = new FormData();
   var kind = obj.type || "submission";
   var who = (obj.handle || "") + (obj.wallet ? " " + thShort(obj.wallet) : "");
-  fd.append("_subject", "[TrenchSwap Review] " + kind + " - " + who.trim() + " - " + new Date().toISOString().slice(0, 10));
-  fd.append("_template", "table");
-  fd.append("summary", thIntakeSummary(kind, obj));
-  fd.append("submission_json", JSON.stringify(obj));
-  (files || []).forEach(function(f, i){ fd.append("media_" + (i + 1), f.file, f.name); });
+  /* Fresh FormData per attempt: reusing one across retries is spec-legal
+     but needlessly doubtful, and a fresh build costs nothing. */
+  function buildFd(){
+    var fd = new FormData();
+    fd.append("_subject", "[TrenchSwap Review] " + kind + " - " + who.trim() + " - " + new Date().toISOString().slice(0, 10));
+    fd.append("_template", "table");
+    fd.append("summary", thIntakeSummary(kind, obj));
+    fd.append("submission_json", JSON.stringify(obj));
+    (files || []).forEach(function(f, i){ fd.append("media_" + (i + 1), f.file, f.name); });
+    return fd;
+  }
+  /* 30 s per attempt: a hung request now fails instead of sitting on
+     "Sending…" forever. Text-first parsing: a Cloudflare challenge / 403 /
+     429 / 5xx HTML page no longer throws inside r.json() looking exactly
+     like a network outage — it becomes a named http-<status> reason. */
   function sendOnce(){
-    return fetch(TH_INTAKE_ENDPOINT, {method:"POST", body:fd}).then(function(r){ return r.json(); }).then(function(d){
-      if(d && (d.success === "true" || d.success === true)) return true;
-      throw new Error("intake rejected");
+    var ctrl = ("AbortController" in window) ? new AbortController() : null;
+    var timer = null;
+    if(ctrl) timer = setTimeout(function(){ try{ ctrl.abort(); }catch(e){} }, 30000);
+    var opts = {method:"POST", body:buildFd()};
+    if(ctrl) opts.signal = ctrl.signal;
+    return fetch(TH_INTAKE_ENDPOINT, opts).then(function(r){
+      return r.text().then(function(t){
+        if(timer) clearTimeout(timer);
+        var d = null;
+        try{ d = JSON.parse(t); }catch(e){}
+        if(d && (d.success === "true" || d.success === true)) return {ok:true};
+        if(!r.ok) return {ok:false, reason:"http-" + r.status};
+        if(!d) return {ok:false, reason:"non-json-response"};
+        return {ok:false, reason:"intake-rejected"};
+      });
+    }).catch(function(err){
+      if(timer) clearTimeout(timer);
+      if(err && err.name === "AbortError") return {ok:false, reason:"timeout-30s"};
+      return {ok:false, reason:"network-error"};
+    }).then(function(res){
+      if(res.ok) return true;
+      throw new Error(res.reason || "send-failed");
     });
   }
-  return sendOnce().catch(function(){
-    return new Promise(function(res){
-      setTimeout(function(){ sendOnce().then(function(){ res(true); }).catch(function(){ res(false); }); }, 2000);
+  /* 3 attempts total, backoff 2 s then 5 s: a blip longer than the old
+     single 2 s retry no longer kills the post. Last reason persisted. */
+  var delays = [2000, 5000], lastReason = "send-failed";
+  function attempt(i){
+    return sendOnce().then(function(){ return true; }).catch(function(err){
+      lastReason = (err && err.message) || "send-failed";
+      if(i < 2) return new Promise(function(res){ setTimeout(function(){ attempt(i + 1).then(res); }, delays[i]); });
+      window._thLastSendFailure = {reason:lastReason, at:new Date().toISOString(), name:name};
+      try{ localStorage.setItem("trenchswap.house.lastSendFailure.v1", JSON.stringify(window._thLastSendFailure)); }catch(e){}
+      return false;
     });
-  });
+  }
+  return attempt(0);
 }
 /* Re-encode one picture on the device: max 1600px long edge, JPEG 0.82.
    This strips EXIF (location included) and shrinks phone photos so four of
@@ -767,10 +803,28 @@ function thPayload(name, obj){
     if(prep && prep.omitted) rec.media_omitted = prep.omitted;
     window._thPayload.txt = JSON.stringify(rec, null, 1);
     return thSendIntake(name, rec, prep ? prep.list : null);
+  }, function(prepErr){
+    /* Media could not be read/re-encoded on this device: no network attempt
+       was made, so say so — it is a different problem from the inbox. */
+    window._thPayload.prepFailed = true;
+    throw new Error("media-prep-failed");
   }).then(function(ok){
-    thPayloadState(ok ? "sent" : "failed", ok ? null : "The review inbox did not answer.");
-  }).catch(function(){
-    thPayloadState("failed", "The review inbox did not answer.");
+    if(ok){
+      try{ localStorage.removeItem("trenchswap.house.draft.v1"); }catch(e){}
+      thPayloadState("sent", null);
+    } else {
+      var r = (window._thLastSendFailure && window._thLastSendFailure.reason) || "send-failed";
+      try{ localStorage.setItem("trenchswap.house.draft.v1", JSON.stringify(window._thPayload.obj)); }catch(e){}
+      thPayloadState("failed", "The review inbox did not answer. (" + r + ") Your post is saved on this device — tap Try sending again, or download the file.");
+    }
+  }).catch(function(err){
+    try{ localStorage.setItem("trenchswap.house.draft.v1", JSON.stringify(window._thPayload.obj)); }catch(e){}
+    if(window._thPayload && window._thPayload.prepFailed){
+      thPayloadState("failed", "The photo or video could not be read on this device. Try the post again without media, or pick a different photo.");
+    } else {
+      var r2 = (window._thLastSendFailure && window._thLastSendFailure.reason) || "send-failed";
+      thPayloadState("failed", "The review inbox did not answer. (" + r2 + ") Your post is saved on this device — tap Try sending again, or download the file.");
+    }
   });
 }
 function thDownloadPayload(){
@@ -1149,7 +1203,15 @@ function thBoot(){
         else thShow("feed");
       }
       else if(a === "download-payload") thDownloadPayload();
-      else if(a === "retry-payload") { if(window._thPayload) thPayload(window._thPayload.name, window._thPayload.obj); }
+      else if(a === "retry-payload") {
+        if(window._thPayload) thPayload(window._thPayload.name, window._thPayload.obj);
+        else {
+          try{
+            var d = JSON.parse(localStorage.getItem("trenchswap.house.draft.v1") || "null");
+            if(d) thPayload("post-" + Date.now() + ".json", d);
+          }catch(e){}
+        }
+      }
       else if(a === "comment-retry") thBuildComment(t.getAttribute("data-th-id"), t);
       else if(a === "reload") thLoad();
       else if(a === "compose") thShow("post");
