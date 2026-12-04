@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "updated_at": "2026-12-03T21:04:39Z",
+  "regions": [
+    {
+      "region": "NC",
+      "file": "states/NC.json",
+      "count": 1,
+      "updated_at": "2026-12-03T21:04:39Z",
+      "center": {
+        "lat": 35.54,
+        "lng": -79.39
+      }
+    }
+  ]
+}
