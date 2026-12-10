@@ -6046,7 +6046,7 @@ function openReport(mint,knownPair){
    step (canvas recording), not this build. */
 var TS_SHARE_BASE="https://appsthatpay.github.io/halex-web/trenchswap/";
 var TS_MINT_RE=/^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
-function tsTokenUrl(mint,replay,ref){var u=TS_SHARE_BASE+"?token="+encodeURIComponent(mint);if(replay==="1h")u+="&replay=1h";if(ref)u+="&ref="+encodeURIComponent(ref);return u}
+function tsTokenUrl(mint,replay,ref){if(replay==="1h"){var u=TS_SHARE_BASE+"?token="+encodeURIComponent(mint)+"&replay=1h";if(ref)u+="&ref="+encodeURIComponent(ref);return u}var v="https://trench-share.vercel.app/t/"+encodeURIComponent(mint);if(ref)v+="?ref="+encodeURIComponent(ref);return v}
 /* ---------- Token share verses (2026-11-22, Jeffrey) ----------
    Three rotating verses for a token share. {TICKER} is "$"+symbol and
    {link} is the sharer's ref-tagged token link. Round-robin through
