@@ -1,0 +1,196 @@
+{
+  "version": 1,
+  "updated": "2026-12-10",
+  "note": "Canonical fee-wallet registry for TrenchSwap, Fire Button and HALEX-M. Same wallets everywhere, set by the Dev.",
+  "feeWallets": {
+    "solana": "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww",
+    "evm": "0xE2CF47E4974484A021A72D50e0A2FC7188E2aA38",
+    "ton": "UQBhajtMMfWDp6taPXXmV9q6gOlORP2wP7FX161jvj0znDCn",
+    "near": "d995392cdd9633f6b91d93d9615a984077e569629e859bd55065712e35ce546b",
+    "sui": "0x59bfb2b7beab3df58b9d4a531642844af668f4b0375eec989c3096aa01435d6b",
+    "starknet": "0x02eb528459a38df359b53b12239177e683a31ee6125616bdbb02e35be8f036d3"
+  },
+  "chains": [
+    {
+      "name": "Solana",
+      "family": "solana",
+      "feeWallet": "solana",
+      "status": "live"
+    },
+    {
+      "name": "Ethereum",
+      "family": "evm",
+      "chainId": 1,
+      "feeWallet": "evm",
+      "status": "live"
+    },
+    {
+      "name": "Base",
+      "family": "evm",
+      "chainId": 8453,
+      "feeWallet": "evm",
+      "status": "live"
+    },
+    {
+      "name": "BNB Chain",
+      "family": "evm",
+      "chainId": 56,
+      "feeWallet": "evm",
+      "status": "live"
+    },
+    {
+      "name": "Arbitrum",
+      "family": "evm",
+      "chainId": 42161,
+      "feeWallet": "evm",
+      "status": "live"
+    },
+    {
+      "name": "Polygon",
+      "family": "evm",
+      "chainId": 137,
+      "feeWallet": "evm",
+      "status": "live"
+    },
+    {
+      "name": "Avalanche",
+      "family": "evm",
+      "chainId": 43114,
+      "feeWallet": "evm",
+      "status": "live"
+    },
+    {
+      "name": "Optimism",
+      "family": "evm",
+      "chainId": 10,
+      "feeWallet": "evm",
+      "status": "live"
+    },
+    {
+      "name": "Elysium",
+      "family": "evm",
+      "chainId": 99901,
+      "feeWallet": "evm",
+      "status": "live"
+    },
+    {
+      "name": "Robinhood Chain",
+      "family": "evm",
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "HyperEVM",
+      "family": "evm",
+      "chainId": 999,
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "Arc",
+      "family": "evm",
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "Monad",
+      "family": "evm",
+      "chainId": 143,
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "Sonic",
+      "family": "evm",
+      "chainId": 146,
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "Mantle",
+      "family": "evm",
+      "chainId": 5000,
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "Sei",
+      "family": "evm",
+      "chainId": 1329,
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "Plasma",
+      "family": "evm",
+      "chainId": 9745,
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "Cronos",
+      "family": "evm",
+      "chainId": 25,
+      "feeWallet": "evm",
+      "status": "config-ready"
+    },
+    {
+      "name": "Ink",
+      "family": "evm",
+      "chainId": 57073,
+      "feeWallet": "evm",
+      "status": "phase-2"
+    },
+    {
+      "name": "MegaETH",
+      "family": "evm",
+      "feeWallet": "evm",
+      "status": "phase-2"
+    },
+    {
+      "name": "X Layer",
+      "family": "evm",
+      "chainId": 196,
+      "feeWallet": "evm",
+      "status": "phase-2"
+    },
+    {
+      "name": "Unichain",
+      "family": "evm",
+      "chainId": 130,
+      "feeWallet": "evm",
+      "status": "phase-2"
+    },
+    {
+      "name": "Berachain",
+      "family": "evm",
+      "chainId": 80094,
+      "feeWallet": "evm",
+      "status": "phase-2"
+    },
+    {
+      "name": "TON",
+      "family": "ton",
+      "feeWallet": "ton",
+      "status": "phase-2"
+    },
+    {
+      "name": "NEAR",
+      "family": "near",
+      "feeWallet": "near",
+      "status": "phase-2"
+    },
+    {
+      "name": "Sui",
+      "family": "sui",
+      "feeWallet": "sui",
+      "status": "phase-2"
+    },
+    {
+      "name": "Starknet",
+      "family": "starknet",
+      "feeWallet": "starknet",
+      "status": "phase-2"
+    }
+  ]
+}

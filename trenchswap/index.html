@@ -1398,7 +1398,7 @@ nav button:active{transform:scale(.96)}
       <p class="stake-note">These are TrenchSwap's own public wallets. Balances are read live from the Solana blockchain each time this tab opens; anything that cannot be read shows NOT READ.</p>
       <div class="team-block">
         <div class="team-wname">Team wallet</div>
-        <div class="team-addr">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</div>
+        <div class="team-addr fee-addr-text"></div>
         <div class="stake-bal">SOL: <span id="teamSolBal">NOT READ</span></div>
         <div class="stake-bal">TRSW: <span id="teamTrswBal">NOT READ</span></div>
       </div>
@@ -1574,6 +1574,16 @@ nav button:active{transform:scale(.96)}
     <div class="kv"><span>Fees go to</span><b id="infoFeeAddr">TrenchSwap</b></div>
     <p class="fee" style="margin-top:8px">How that stacks up: Phantom's in-app swap fee is 0.85%. Solflare publishes no platform fee of its own. TrenchSwap's total is the one line shown on every swap before you confirm — tap “Show me the fee breakdown” there for the full split.</p>
   </div>
+  <div class="card" style="margin-top:12px" id="chainCoverageCard">
+    <h3 style="margin:0">Chain coverage: where TrenchSwap trades</h3>
+    <p class="fee" style="margin-top:8px">Honest status, no fake buttons. One fee wallet family per chain type, shared across TrenchSwap, Fire Button and HALEX-M, set by the Dev.</p>
+    <div class="kv" style="margin-top:8px"><span>Solana</span><b>Live in TrenchSwap now</b></div>
+    <div class="kv"><span>EVM chains in TrenchSwap</span><b>Coming soon</b></div>
+    <p class="fee" style="margin-top:6px">First EVM wave planned: Ethereum, Base, BNB Chain, Arbitrum, Polygon, Avalanche, Optimism and Elysium. Then: Robinhood Chain, HyperEVM, Arc, Monad, Sonic, Mantle, Sei, Plasma and Cronos. Later EVM additions: Ink, MegaETH, X Layer, Unichain and Berachain.</p>
+    <p class="fee" style="margin-top:6px">Need EVM today? <a href="https://appsthatpay.github.io/halex-web/fire-button/" target="_blank" rel="noopener">Fire Button</a> already trades 8+ EVM chains, with the same fee wallet family.</p>
+    <div class="kv" style="margin-top:8px"><span>TON, NEAR, Sui, Starknet</span><b>Phase 2</b></div>
+    <p class="fee" style="margin-top:6px">27 chains on the registry in total. A chain only shows a trade button here once quoting, signing and fee routing are verified end to end on that chain.</p>
+  </div>
   <div class="info-pane on card" id="info-language">
     <h3 style="margin:0" data-i18n="language">Language &amp; Currency</h3>
     <p class="sub" style="margin-top:6px">These are the language and display currency settings, shown under this Language subtab. Set the app language and the currency prices display in.</p>
@@ -1588,7 +1598,7 @@ nav button:active{transform:scale(.96)}
     <p class="sub" style="margin-top:6px">Token creators: prove the token is yours and build its Token Page — the dressed-up page with your description, links and info boxes that everyone sees when they tap your token. Unclaimed tokens keep the plain report.</p>
     <p class="sub">Token Page price: <b>25 USDC — one price, for the life of the TrenchSwap project</b>. No terms, no renewals. Tokens minted on TrenchSwap already include their claimed page — the mint is the claim, so no 25 USDC claim payment. The 25 USDC claim is for tokens that did not mint on TrenchSwap. Your token gets a claimed token page like the $TRSW and $PARK pages: it replaces the plain report whenever anyone opens your token. To claim, prove the token is yours: send a proof payment of exactly 25 USDC, from the wallet that created the token, to this payment address:</p>
     <p class="fee" style="margin-top:6px">A claimed page is 25 USDC, one price for the life of the project. <button type="button" class="linklike" data-adlink="ad-branding">See all prices in Gear, Advertise / Promote.</button></p>
-    <div class="mono" style="background:#0A0614;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px;word-break:break-all">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</div>
+    <div class="mono" style="background:#0A0614;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px;word-break:break-all"><span class="fee-addr-text"></span></div>
     <p class="sub" style="margin-top:6px">The app verifies the payment on-chain (exact amount, creator wallet, inside a 30-minute window), and only then does the page editor open. The payment is the whole claim-plus-page price. USDC is preferred; USDT or another widely accepted stable token is also accepted, and SOL is accepted at the equivalent sum at the SOL price at the time of sending. Wrong wallet or wrong amount: no page, and there is no automatic refund — contact support and it is decided case by case.</p>
     <label class="lbl">TOKEN MINT ADDRESS</label><input type="text" id="claimMintInput" style="margin-top:5px" placeholder="Solana mint address…" autocomplete="off">
     <button class="btn" id="claimStartBtn" type="button" style="margin-top:12px">Start a claim</button>
@@ -1708,8 +1718,8 @@ nav button:active{transform:scale(.96)}
     <h3 style="margin:16px 0 0">Official links — check before you trust a copy</h3>
     <p class="sub" style="margin-top:6px">TrenchSwap lives only at the address below. A copy on any other address is not TrenchSwap — do not import a seed phrase or private key into it, and do not send it funds.</p>
     <div class="kv"><span>Official app</span><b class="mono" style="text-align:right">appsthatpay.github.io/halex-web/trenchswap/</b></div>
-    <div class="kv"><span>Fee wallet (all Solana fees)</span><b class="mono" style="text-align:right">utJ3CPNT…ybHww</b></div>
-    <p class="fee" style="margin-top:6px">All Solana fees collected by TrenchSwap go to <span class="mono">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</span> — verify it on <a href="https://solscan.io/account/utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww" target="_blank" rel="noopener">Solscan</a>. If a copy of this app shows a different fee wallet, it is a clone. Never send deposits to the fee address.</p>
+    <div class="kv"><span>Fee wallet (all Solana fees)</span><b class="mono fee-addr-short" style="text-align:right"></b></div>
+    <p class="fee" style="margin-top:6px">All Solana fees collected by TrenchSwap go to <span class="mono fee-addr-text"></span> — verify it on <a id="feeAddrExplorer" href="https://solscan.io/" target="_blank" rel="noopener">Solscan</a>. If a copy of this app shows a different fee wallet, it is a clone. Never send deposits to the fee address.</p>
     <div class="kv"><span>X</span><b>@TrenchSwapApp · @HALEXApp</b></div>
     <div class="kv"><span>Telegram</span><b><a href="https://t.me/+PVX6h3B4cic0NDEx" target="_blank" rel="noopener">TrenchSwap group</a></b></div>
     <button class="btn secondary" id="replayWalkBtn" type="button" style="margin-top:10px">Replay walkthrough</button>
@@ -1914,7 +1924,7 @@ nav button:active{transform:scale(.96)}
   <p class="fee" id="claimTierNote" style="margin-top:8px">One price: 25 USDC for the life of the TrenchSwap project. No terms, no renewals.</p>
   <p class="sub" style="margin-top:10px">What you get: once the payment is seen and accounted for by our system, you gain access to the token page creation suite and can submit a page for review. Once approved it is added as a full Token Page for your token: socials, X post and feed embed, website snippet and link, bio, a single 500-word post, title blog section, token video links and YouTube video embedding, media image uploads, team linking, LinkedIn profile linking, full white paper section and project PDF download. Blog posts may take 2 hours to post, and the deployer wallet can add another blog post every 2 weeks, up to 12 posts. Token pages are reviewed for safety and all updates take up to 2 hours to process.</p>
   <p class="sub" style="margin-top:8px">To claim, prove this token is yours: send a proof payment of exactly 25 USDC, from the wallet that created this token, to the payment address below. Nothing unlocks until the payment verifies on-chain: exact amount, creator wallet, inside the expiry window. USDC is preferred; USDT or another widely accepted stable token is also accepted, and SOL is accepted at the equivalent sum at the SOL price at the time of sending. Wrong wallet or wrong amount means no page, and there is no automatic refund.</p>
-  <div class="mono" style="background:#0A0614;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px;word-break:break-all">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</div>
+  <div class="mono" style="background:#0A0614;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px;word-break:break-all"><span class="fee-addr-text"></span></div>
   <button class="btn" id="claimGenBtn" type="button" style="margin-top:10px">Start my claim</button>
   <div id="claimStartMsg" class="fee" style="margin-top:8px"></div>
 </div>
@@ -1923,7 +1933,7 @@ nav button:active{transform:scale(.96)}
   <div class="kv"><span>Price</span><b id="claimTermBig">25 USDC — for the life of the TrenchSwap project</b></div>
   <div class="kv"><span>Token</span><b>USDC (Solana)</b></div>
   <p class="sub" style="margin-top:10px"><b id="claimPayLine">Pay this address 25 USDC from the creator wallet</b></p>
-  <div class="mono" id="claimDestAddr" style="background:#0A0614;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px;word-break:break-all">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</div>
+  <div class="mono" id="claimDestAddr" style="background:#0A0614;border:1px solid var(--line);border-radius:12px;padding:11px;margin-top:6px;word-break:break-all"><span class="fee-addr-text"></span></div>
   <div class="row" style="margin-top:6px"><button class="btn small secondary grow" id="claimDestCopy" type="button">Copy payment address</button></div>
   <div class="kv" style="margin-top:8px"><span>Token contract address (not the payment address)</span><b class="mono" style="font-size:11px;text-align:right" id="claimMintAddr">—</b></div>
   <div class="row" style="margin-top:6px"><button class="btn small secondary grow" id="claimMintCopy" type="button">Copy token contract address</button></div>
@@ -4408,7 +4418,13 @@ var FEE_TIER_LOW=0.0001,FEE_TIER_HIGH=0.0002,FEE_TIER_USD=200,FEE_FLAT_SOL=0.000
    Single source of truth in code: swap quotes, the live Jupiter feeAccount, the
    flat-fee transfer, DexStream payments and every "Fees go to" label read this
    exact string. Base58 is case-sensitive — do not retype it anywhere. */
-var FEE_WALLET="utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww";
+/* FEE_REGISTRY: canonical fee-wallet registry (27 chains), mirrored at
+   /fee-wallets.json on this site. Same wallets across TrenchSwap, Fire
+   Button and HALEX-M, set by the Dev. Every fee reference in this app
+   reads from here. Do not retype an address anywhere else. */
+var FEE_REGISTRY={"version":1,"updated":"2026-12-10","note":"Canonical fee-wallet registry for TrenchSwap, Fire Button and HALEX-M. Same wallets everywhere, set by the Dev.","feeWallets":{"solana":"utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww","evm":"0xE2CF47E4974484A021A72D50e0A2FC7188E2aA38","ton":"UQBhajtMMfWDp6taPXXmV9q6gOlORP2wP7FX161jvj0znDCn","near":"d995392cdd9633f6b91d93d9615a984077e569629e859bd55065712e35ce546b","sui":"0x59bfb2b7beab3df58b9d4a531642844af668f4b0375eec989c3096aa01435d6b","starknet":"0x02eb528459a38df359b53b12239177e683a31ee6125616bdbb02e35be8f036d3"},"chains":[{"name":"Solana","family":"solana","feeWallet":"solana","status":"live"},{"name":"Ethereum","family":"evm","chainId":1,"feeWallet":"evm","status":"live"},{"name":"Base","family":"evm","chainId":8453,"feeWallet":"evm","status":"live"},{"name":"BNB Chain","family":"evm","chainId":56,"feeWallet":"evm","status":"live"},{"name":"Arbitrum","family":"evm","chainId":42161,"feeWallet":"evm","status":"live"},{"name":"Polygon","family":"evm","chainId":137,"feeWallet":"evm","status":"live"},{"name":"Avalanche","family":"evm","chainId":43114,"feeWallet":"evm","status":"live"},{"name":"Optimism","family":"evm","chainId":10,"feeWallet":"evm","status":"live"},{"name":"Elysium","family":"evm","chainId":99901,"feeWallet":"evm","status":"live"},{"name":"Robinhood Chain","family":"evm","feeWallet":"evm","status":"config-ready"},{"name":"HyperEVM","family":"evm","chainId":999,"feeWallet":"evm","status":"config-ready"},{"name":"Arc","family":"evm","feeWallet":"evm","status":"config-ready"},{"name":"Monad","family":"evm","chainId":143,"feeWallet":"evm","status":"config-ready"},{"name":"Sonic","family":"evm","chainId":146,"feeWallet":"evm","status":"config-ready"},{"name":"Mantle","family":"evm","chainId":5000,"feeWallet":"evm","status":"config-ready"},{"name":"Sei","family":"evm","chainId":1329,"feeWallet":"evm","status":"config-ready"},{"name":"Plasma","family":"evm","chainId":9745,"feeWallet":"evm","status":"config-ready"},{"name":"Cronos","family":"evm","chainId":25,"feeWallet":"evm","status":"config-ready"},{"name":"Ink","family":"evm","chainId":57073,"feeWallet":"evm","status":"phase-2"},{"name":"MegaETH","family":"evm","feeWallet":"evm","status":"phase-2"},{"name":"X Layer","family":"evm","chainId":196,"feeWallet":"evm","status":"phase-2"},{"name":"Unichain","family":"evm","chainId":130,"feeWallet":"evm","status":"phase-2"},{"name":"Berachain","family":"evm","chainId":80094,"feeWallet":"evm","status":"phase-2"},{"name":"TON","family":"ton","feeWallet":"ton","status":"phase-2"},{"name":"NEAR","family":"near","feeWallet":"near","status":"phase-2"},{"name":"Sui","family":"sui","feeWallet":"sui","status":"phase-2"},{"name":"Starknet","family":"starknet","feeWallet":"starknet","status":"phase-2"}]};
+var FEE_WALLET=FEE_REGISTRY.feeWallets.solana;
+(function(){try{var els=document.querySelectorAll('.fee-addr-text');for(var i=0;i<els.length;i++)els[i].textContent=FEE_WALLET;var sh=document.querySelectorAll('.fee-addr-short');for(var j=0;j<sh.length;j++)sh[j].textContent=FEE_WALLET.slice(0,8)+'\u2026'+FEE_WALLET.slice(-5);var lk=document.getElementById('feeAddrExplorer');if(lk)lk.href='https://solscan.io/account/'+FEE_WALLET;}catch(e){}})();
 /* TrenchSwap Firefox: explicit slippage on every quote, and a hard quote-age
    limit — a quote older than 30 seconds is never signed against; the swap
    re-quotes at confirm time instead. */
@@ -15274,7 +15290,7 @@ function stakeRefresh() {
    from its own transaction history (getSignaturesForAddress +
    getTransaction pre/post token balances). Any read that fails shows
    NOT READ; no figure is ever invented. */
-var TEAM_WALLET = "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww";
+var TEAM_WALLET = FEE_REGISTRY.feeWallets.solana; /* same wallet as the fee wallet, from the registry */
 var DIST_WALLET = "GY1znQ7KwBZCdt6rXUYGXY7ZjmtdNWHxZajQZtxYxe1Q";
 var stakeAcked = false;
 var STAKE_GATED_IDS = ["stakeSolGo", "stakeMsolInstant", "stakeMsolDelayed",
