@@ -1,25 +1,5 @@
 {
   "region": "NC",
-  "updated_at": "2026-12-03T21:04:39Z",
-  "posts": [
-    {
-      "id": "sp-test-murphy-001",
-      "business_name": "TEST - Harbor Lights Kitchen (test post)",
-      "role": "Line Cook",
-      "shift_date": "2026-12-05",
-      "start_time": "17:00",
-      "end_time": "23:00",
-      "pay": "18",
-      "pay_type": "hourly",
-      "phone": "828-555-0119",
-      "notes": "TEST POST - verifies the shared feed merge. Not a real opening.",
-      "address": "1200 US-64",
-      "city": "Murphy",
-      "state": "NC",
-      "lat": 35.09,
-      "lng": -84.03,
-      "posted_at": 1796331879295,
-      "test": true
-    }
-  ]
+  "updated_at": "2026-12-10T18:09:50Z",
+  "posts": []
 }
