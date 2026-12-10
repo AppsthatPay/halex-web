@@ -4,7 +4,7 @@
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
 <meta name="color-scheme" content="dark"/>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' https://appsthatpay.github.io; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-4xb1u9dGF0WxFS2e0QraucJajVH8ELlCZj51RzmiwZ8=' 'sha256-tLnmOQZ1WilhdD4aSh3CG7R+7cIMIjV2Jvlk9IdgfxE=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob:; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; media-src 'self' https://appsthatpay.github.io; script-src 'self' data: 'sha256-yFLAB0UNuxOuS10fZ2xuzKjI+3FcelSK+pSS+lTVYyA=' 'sha256-4xb1u9dGF0WxFS2e0QraucJajVH8ELlCZj51RzmiwZ8=' 'sha256-tLnmOQZ1WilhdD4aSh3CG7R+7cIMIjV2Jvlk9IdgfxE=' 'sha256-dk8+eKBGRRSa4ecfGArDEwWLXAK0hgJxJwKAuzm0xp0=' 'sha256-sEIR7IEnucfA98Zj4uSbStpL/xz1aNJkFNpO4Y0nRSk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' https: data: blob: https://trench-share.vercel.app; connect-src 'self' https://api.dexscreener.com https://quote-api.jup.ag https://api.jup.ag https://lite-api.jup.ag https://api.mainnet-beta.solana.com https://solana-rpc.publicnode.com https://solana.api.onfinality.io https://api.geckoterminal.com https://api.coingecko.com https://frontend-api-v3.pump.fun https://www.forbes.com https://www.cnbc.com https://www.ms.now https://www.coindesk.com https://cointelegraph.com https://www.marketwatch.com https://raw.githubusercontent.com https://open.er-api.com https://formsubmit.co https://www.tiktok.com https://vimeo.com https://api.kamino.finance https://yields.llama.fi https://trench-share.vercel.app; frame-src https://www.youtube-nocookie.com https://www.tiktok.com https://player.vimeo.com https://platform.twitter.com; object-src 'none'; base-uri 'self'"/>
 <link rel="icon" href="data:,"/>
 <title>TrenchSwap</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -11297,6 +11297,14 @@ function tsTrackPost(kind,record,onDone){
     summary:tsTrackSummary(kind,env.record),
     submission_json:JSON.stringify(env)
   };
+  var TS_BACKEND_KINDS={callout:1,house:1,profile:1,rental300:1,rentalstrip:1,banner:1,claim:1,tokenpage:1};
+  function sendBackend(){
+    if(!TS_BACKEND_KINDS[kind])return Promise.resolve(false);
+    return fetch("https://trench-share.vercel.app/api/intake/"+kind,{
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify(env)
+    }).then(function(r){return r.json()}).then(function(d){return !!(d&&d.ok)}).catch(function(){return false});
+  }
   function sendOnce(){
     return fetch(TS_TRACK_ENDPOINT,{
       method:"POST",
@@ -11307,11 +11315,14 @@ function tsTrackPost(kind,record,onDone){
       throw new Error("track rejected");
     });
   }
-  sendOnce().catch(function(){
+  // Backend screens + queues (auto-approve House, pending-review banners/
+  // claims); the email relay still fires from the browser so the Dev gets
+  // every submission today. Success if either lane lands.
+  Promise.all([sendBackend(),sendOnce().catch(function(){
     return new Promise(function(res){
       setTimeout(function(){sendOnce().then(function(){res(true)}).catch(function(){res(false)})},2000);
     });
-  }).then(function(ok){if(onDone)onDone(!!ok)});
+  })]).then(function(r){if(onDone)onDone(!!(r[0]||r[1]))});
 }
 
 function renderRentals(){var q=localQueue("trenchswap.rentals.v1");var c=$("rentList");if(!c)return;c.innerHTML=q.length?q.map(function(r){return '<div class="kv"><span>'+escapeHtml(r.name||"")+' · '+escapeHtml(r.plan)+'</span><b>Pending review'+(r.trackStatus==="sent"?" · sent":r.trackStatus==="failed"?" · send failed":"")+'</b></div>'}).join(""):'<p class="fee">No applications yet on this device.</p>'}
@@ -16978,5 +16989,6 @@ var V50Polish = (function () {
 </script>
 <!-- TRENCH HOUSE v61: House module (external, CSP script hashes untouched) -->
 <script src="trench-house/trench-house.js" defer></script>
+<script>(function(){fetch("https://trench-share.vercel.app/api/banner/approved").then(function(r){return r.json()}).then(function(d){if(!d||!d.banners||!d.banners.length)return;var bar=document.createElement("div");bar.style.cssText="position:sticky;top:0;z-index:50;display:flex;gap:8px;overflow-x:auto;padding:6px;background:#14082b";d.banners.forEach(function(b){var a=document.createElement("a");a.href=b.url||"#";a.target="_blank";a.rel="noopener sponsored";var img=document.createElement("img");img.src=b.image;img.alt=b.alt||"Sponsored";img.style.cssText="height:60px;border-radius:8px";a.appendChild(img);bar.appendChild(a)});document.body.insertBefore(bar,document.body.firstChild)}).catch(function(){})})();</script>
 </body>
 </html>
