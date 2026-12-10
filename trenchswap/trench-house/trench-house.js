@@ -717,7 +717,24 @@ function thSendIntake(name, obj, files){
       return false;
     });
   }
-  return attempt(0);
+  /* Dec 10 2026: dual-submit to the share backend (Option 1 auto-approve
+     + scam screen) alongside the browser email relay, which stays the
+     lane that delivers media and the Dev email today (FormSubmit blocks
+     the backend's IPs). Success if either lane lands. */
+  var backendKind = kind === "callout" ? "callout"
+    : kind === "profile-submission" ? "profile" : "house";
+  var backend = fetch("https://trench-share.vercel.app/api/intake/" + backendKind, {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify({app: "TrenchSwap", kind: backendKind, record: obj})
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.ok){
+      window._thLastBackendReceipt = d;
+      try{ localStorage.setItem("trenchswap.house.lastBackendReceipt.v1", JSON.stringify(d)); }catch(e){}
+      return true;
+    }
+    return false;
+  }).catch(function(){ return false; });
+  return Promise.all([backend, attempt(0)]).then(function(r){ return !!(r[0] || r[1]); });
 }
 /* Re-encode one picture on the device: max 1600px long edge, JPEG 0.82.
    This strips EXIF (location included) and shrinks phone photos so four of

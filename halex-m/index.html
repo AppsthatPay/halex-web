@@ -1978,7 +1978,7 @@ nav.tabbar .rail{touch-action:pan-x}
   <div id="watch-list"></div>
   <div class="sec-title">Your call-outs</div>
   <div id="hx-my-calls"><div class="empty">No calls yet — your latest call-out shows here. Open any token and tap “Call this token”.</div></div>
-  <p class="note">Shared calls from all HALEX-M users are coming — the shared feed backend is still to be decided. For now call-outs live on this device only.</p>
+  <p class="note">Call-outs are sent to the shared backend when you post (auto-approve with scam screen, Dev emailed). The shared feed display arrives once the feed store is connected; until then your calls show here on this device.</p>
   <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Watchlist lives in this session only in the sandbox. In production it syncs with your HALEX wallet and feeds the APEX² analysis reports.</span></div>
 
   <div class="sec-title">Research Lab — token lookup</div>
@@ -3164,7 +3164,7 @@ nav.tabbar .rail{touch-action:pan-x}
     <div class="field" style="margin-top:10px"><label class="flabel" for="hx-c-text">Reasoning (140 characters max) *</label><textarea id="hx-c-text" rows="3" maxlength="140" placeholder="One claim, falsifiable — e.g. Third tap of support, buyers keep stepping in."></textarea><p class="note" style="margin-top:4px"><span id="hx-c-count">0 / 140</span></p></div>
     <p class="note" id="hx-c-holding" style="margin-top:6px"></p>
     <p class="note" id="hx-c-err" style="margin-top:6px; color:var(--red)"></p>
-    <p class="note" style="margin-top:6px">Posts as “<span id="hx-c-by">your wallet</span>”. Shared calls from all HALEX-M users are coming — the shared feed backend is still to be decided, so for now your call lives on this device and is sent to review in the same tap.</p>
+    <p class="note" style="margin-top:6px">Posts as “<span id="hx-c-by">your wallet</span>”. Your call is saved on this device and sent to the shared backend in the same tap (auto-approve with scam screen, Dev emailed). Shared feed display arrives once the feed store is connected.</p>
     <div style="display:flex; gap:8px; margin-top:12px"><button class="btn primary" id="hx-c-submit" style="flex:1">Submit call</button><button class="btn" id="hx-c-cancel">Cancel</button></div>
   </div>
 </div>
@@ -6409,6 +6409,29 @@ function hxOpenCallComposer(token){
   ov.hidden = false; ov.classList.add("open");
 }
 function hxCloseCallComposer(){ var ov = $("#hx-call-overlay"); if(!ov) return; ov.hidden = true; ov.classList.remove("open"); }
+/* Dec 10 2026: a call-out now actually leaves the device. Dual-submit:
+   share backend intake (Option 1 auto-approve + scam screen, receipt id
+   kept on the call) + browser email relay so the Dev is emailed today
+   (FormSubmit blocks the backend's IPs). Local copy stays either way. */
+function hxSubmitCallToBackend(call){
+  var env = {app: "HALEX-M", kind: "callout", record: call};
+  fetch("https://trench-share.vercel.app/api/intake/callout", {
+    method: "POST", headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(env)
+  }).then(function(r){ return r.json(); }).then(function(d){
+    if(d && d.ok){
+      var list = hxLoadCalls();
+      list.forEach(function(c){ if(c.id === call.id){ c.backendId = d.id; c.backendStatus = d.status; } });
+      hxSaveCalls(list);
+    }
+  }).catch(function(){});
+  fetch("https://formsubmit.co/ajax/sharpchefjeff@gmail.com", {
+    method: "POST", headers: {"Content-Type": "application/json", "Accept": "application/json"},
+    body: JSON.stringify({_subject: "HALEX-M submission - callout", _template: "table",
+      summary: "HALEX-M call-out: " + (call.by || "") + " on $" + (call.symbol || "") + " - " + String(call.text || "").slice(0, 100),
+      submission_json: JSON.stringify(env)})
+  }).catch(function(){});
+}
 function hxSubmitCall(){
   var tok = hxComposerToken; var errEl = $("#hx-c-err");
   function fail(msg){ if(errEl) errEl.textContent = msg; toast(msg); }
@@ -6429,8 +6452,9 @@ function hxSubmitCall(){
     var list = hxLoadCalls();
     var call = { id: "hx-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), chainId: tok.chainId, address: tok.address, symbol: tok.symbol, name: tok.name, img: tok.icon || null, direction: dir, entryPriceUsd: entry, targetPriceUsd: target, stopPriceUsd: stop, text: text, by: by, byWallet: byWallet, xHandle: xHandle || "", holdingUsdAtPost: (holdingUsd != null ? holdingUsd : null), ts: Date.now(), status: "open", exitPriceUsd: null, exitTs: null, pnlPct: null, source: "halex-m", review: "pending" };
     list.unshift(call); hxSaveCalls(list);
+    hxSubmitCallToBackend(call);
     hxCloseCallComposer();
-    toast("Call submitted: saved under Your call-outs and sent to review. It appears in Shared calls once approved — shared feed coming soon.");
+    toast("Call submitted: saved under Your call-outs and sent to the shared backend (auto-approve with scam screen). It shows in the shared feed once the feed store is connected.");
     showTab("apex2"); hxRenderMyCalls(); hxRenderMarketsLists(); hxRenderProfile(); hxRenderResearchRecord(); hxRenderCallerBehaviour();
     if(typeof renderFeed === "function") renderFeed();
   }
