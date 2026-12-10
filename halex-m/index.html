@@ -6270,12 +6270,12 @@ function hxCallCard(c, opts){
 function hxShareTextCall(c){
   var rec = c.byWallet ? hxCallerRecord(c.byWallet) : null;
   var recTxt = rec && rec.closed ? ("Record: " + rec.wins + " wins of " + rec.closed + " closed (" + rec.winRate + "%).") : "Record: no closed call-outs yet.";
-  return "HALEX-M Call-Out: $" + (c.symbol || "") + " (" + c.chainId + ") — " + (c.direction || "long") + ", entry " + fmtPrice(c.entryPriceUsd) + " → target " + fmtPrice(c.targetPriceUsd) + (c.stopPriceUsd != null ? ", stop " + fmtPrice(c.stopPriceUsd) : ", no stop set") + ". “" + c.text + "” — " + (c.by || "") + " · Status: " + (c.status || "open").toUpperCase() + ". " + recTxt + " Dump rate: not measured yet. See it live in HALEX-M — call-out " + c.id + ".";
+  return "HALEX-M Call-Out: $" + (c.symbol || "") + " (" + c.chainId + ") — " + (c.direction || "long") + ", entry " + fmtPrice(c.entryPriceUsd) + " → target " + fmtPrice(c.targetPriceUsd) + (c.stopPriceUsd != null ? ", stop " + fmtPrice(c.stopPriceUsd) : ", no stop set") + ". “" + c.text + "” — " + (c.by || "") + " · Status: " + (c.status || "open").toUpperCase() + ". " + recTxt + " Dump rate: not measured yet." + (c.address ? " https://trench-share.vercel.app/t/" + encodeURIComponent(c.address) + "?app=halexm" : " See it live in HALEX-M — call-out " + c.id + ".");
 }
 function hxShareCallById(id){ var c = hxLoadCalls().filter(function(x){ return x.id === id; })[0]; if(!c) return; lkCopyText(hxShareTextCall(c), "Call-out copied — paste it anywhere. The text carries the record, not just the gain."); }
 function hxShareToken(t){
   var calls = hxCallsFor(t.chainId, t.address);
-  var txt = "HALEX-M token: $" + (t.symbol || "") + " (" + t.chainId + ") — " + fmtPrice(t.price) + ", 24h " + fmtPct(t.change24) + ". Contract " + t.address + ". " + (calls.length ? calls.length + " HALEX-M call-out" + (calls.length === 1 ? "" : "s") + " on this token." : "No call-outs on this token yet.") + " Open APEX¹ in HALEX-M and search the contract to see it live.";
+  var txt = "HALEX-M token: $" + (t.symbol || "") + " (" + t.chainId + ") — " + fmtPrice(t.price) + ", 24h " + fmtPct(t.change24) + ". Contract " + t.address + ". " + (calls.length ? calls.length + " HALEX-M call-out" + (calls.length === 1 ? "" : "s") + " on this token." : "No call-outs on this token yet.") + " https://trench-share.vercel.app/t/" + encodeURIComponent(t.address) + "?app=halexm";
   lkCopyText(txt, "Token copied — paste it anywhere.");
 }
 /* Outcomes: a call closes the first time the live price touches target (win)
@@ -17533,5 +17533,6 @@ initGate();
 })();
 </script>
 <footer style="text-align:center;font-size:12px;opacity:.75;padding:8px 0;"><p class="halex-repo-links"><a href="https://github.com/AppsthatPay/halex-web/blob/main/README.md">README</a> &middot; <a href="https://github.com/AppsthatPay/halex-web/tree/main">GitHub main</a></p></footer>
+<script>(function(){try{var q=new URLSearchParams(location.search);var tok=q.get("token");if(!tok)return;try{localStorage.setItem("halexm.landingToken",tok)}catch(e){}var tries=0;var iv=setInterval(function(){tries++;var inp=document.querySelector("#lab-input");if(inp){clearInterval(iv);inp.value=tok;if(typeof runLab==="function")runLab()}else if(tries>20)clearInterval(iv)},500)}catch(e){}})();</script>
 </body>
 </html>
