@@ -1661,7 +1661,7 @@ nav.tabbar .rail{touch-action:pan-x}
     <div class="gate-addr">
       <span class="gate-addr-label">Project wallet · Solana</span>
       <div class="gate-addr-row">
-        <span class="mono">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</span>
+        <span class="mono" id="gate-addr-text"></span>
         <button class="btn" id="gate-copy">Copy</button>
       </div>
     </div>
@@ -2769,9 +2769,9 @@ nav.tabbar .rail{touch-action:pan-x}
     <b style="font-size:15px">Wallet Watch</b>
     <p style="margin:6px 0 2px; font-size:13.5px">We watch the wallets you hunt with. A daily snapshot checks them for new tokens — when a signed-up airdrop lands, you hear about it here.</p>
     <b style="display:block; font-size:13.5px; margin-top:12px">Founder Wallets</b>
-    <div class="kv"><span class="kl">Solana</span><div class="kvv"><span class="mono ca">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</span></div></div>
-    <div class="kv"><span class="kl">EVM</span><div class="kvv"><span class="mono ca">0xE2CF47E4974484A021A72D50e0A2FC7188E2aA38</span></div></div>
-    <p class="note" style="margin-top:10px">Coverage: Solana and all EVM chains are active now, including SEI (same EVM address). Aptos and SUI wallets are now supplied — Aptos fee wallet <span class="mono">0xf10c875521c170abd84647eb58bb010f82b4ae334bc8671e3077df5c4faec2d2</span> and Sui fee wallet <span class="mono">0x59bfb2b7beab3df58b9d4a531642844af668f4b0375eec989c3096aa01435d6b</span>.</p>
+    <div class="kv"><span class="kl">Solana</span><div class="kvv">Fee wallet on file in the shared HALEX registry</div></div>
+    <div class="kv"><span class="kl">EVM</span><div class="kvv">One shared fee wallet for every EVM chain in the registry</div></div>
+    <p class="note" style="margin-top:10px" id="ww-registry-note">Fee coverage follows the shared HALEX registry: Solana, the EVM chains, TON, NEAR, Sui and Starknet. The Swap tab lists every chain with its honest status.</p>
     <div class="kv"><span class="kl">Last snapshot</span><div class="kvv"><b id="ww-snap">—</b></div></div>
     <div class="kv"><span class="kl">Arrivals</span><div class="kvv">No airdrops landed yet — snapshots running daily.</div></div>
     <p class="note" style="margin-top:10px">Watching only — funds never move.</p>
@@ -2873,6 +2873,13 @@ nav.tabbar .rail{touch-action:pan-x}
 
   <div class="sec-title">Chain</div>
   <div class="chainchips" id="swap-chains" style="margin-bottom:14px"></div>
+
+  <div class="sec-title">Chain coverage</div>
+  <div class="card" id="fee-registry-card" style="margin-bottom:14px">
+    <b style="font-size:14.5px">One fee registry across HALEX</b>
+    <p class="note" style="margin-top:4px">The same fee wallets serve TrenchSwap, Fire Button and HALEX-M, set by the Dev in one shared registry. The swap fee is 0.10% where swaps are live. Solana swaps are live here. Chains marked live elsewhere are live in other HALEX apps, with swaps here still coming soon. Config ready and phase 2 chains are wired in the registry only, and no swap is offered on them here yet.</p>
+    <div id="fee-registry-coverage" style="margin-top:10px"></div>
+  </div>
 
   <div id="swap-soon" hidden>
     <div class="empty" id="swap-soon-text"></div>
@@ -3176,6 +3183,46 @@ nav.tabbar .rail{touch-action:pan-x}
 
 <script src="assets/chaintarium-moons.js"></script>
 <script src="assets/chaintarium-cityscapes.js"></script>
+<script>
+/* Shared HALEX fee registry: the same fee wallets serve TrenchSwap,
+   Fire Button and HALEX-M. Canonical copy lives in the fee-registry
+   workspace file; this embedded config is what HALEX-M reads. Fee
+   wallets are collect-only. Addresses stay in code config and are
+   not printed as page text, apart from functional confirm and
+   donation displays that read from this same config. */
+var FEE_REGISTRY = {"version":1,"updated":"2026-12-10","feeWallets":{"solana":"utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww","evm":"0xE2CF47E4974484A021A72D50e0A2FC7188E2aA38","ton":"UQBhajtMMfWDp6taPXXmV9q6gOlORP2wP7FX161jvj0znDCn","near":"d995392cdd9633f6b91d93d9615a984077e569629e859bd55065712e35ce546b","sui":"0x59bfb2b7beab3df58b9d4a531642844af668f4b0375eec989c3096aa01435d6b","starknet":"0x02eb528459a38df359b53b12239177e683a31ee6125616bdbb02e35be8f036d3"},"chains":[{"name":"Solana","family":"solana","feeWallet":"solana","status":"live"},{"name":"Ethereum","family":"evm","chainId":1,"feeWallet":"evm","status":"live"},{"name":"Base","family":"evm","chainId":8453,"feeWallet":"evm","status":"live"},{"name":"BNB Chain","family":"evm","chainId":56,"feeWallet":"evm","status":"live"},{"name":"Arbitrum","family":"evm","chainId":42161,"feeWallet":"evm","status":"live"},{"name":"Polygon","family":"evm","chainId":137,"feeWallet":"evm","status":"live"},{"name":"Avalanche","family":"evm","chainId":43114,"feeWallet":"evm","status":"live"},{"name":"Optimism","family":"evm","chainId":10,"feeWallet":"evm","status":"live"},{"name":"Elysium","family":"evm","chainId":99901,"feeWallet":"evm","status":"live"},{"name":"Robinhood Chain","family":"evm","feeWallet":"evm","status":"config-ready"},{"name":"HyperEVM","family":"evm","chainId":999,"feeWallet":"evm","status":"config-ready"},{"name":"Arc","family":"evm","feeWallet":"evm","status":"config-ready"},{"name":"Monad","family":"evm","chainId":143,"feeWallet":"evm","status":"config-ready"},{"name":"Sonic","family":"evm","chainId":146,"feeWallet":"evm","status":"config-ready"},{"name":"Mantle","family":"evm","chainId":5000,"feeWallet":"evm","status":"config-ready"},{"name":"Sei","family":"evm","chainId":1329,"feeWallet":"evm","status":"config-ready"},{"name":"Plasma","family":"evm","chainId":9745,"feeWallet":"evm","status":"config-ready"},{"name":"Cronos","family":"evm","chainId":25,"feeWallet":"evm","status":"config-ready"},{"name":"Ink","family":"evm","chainId":57073,"feeWallet":"evm","status":"phase-2"},{"name":"MegaETH","family":"evm","feeWallet":"evm","status":"phase-2"},{"name":"X Layer","family":"evm","chainId":196,"feeWallet":"evm","status":"phase-2"},{"name":"Unichain","family":"evm","chainId":130,"feeWallet":"evm","status":"phase-2"},{"name":"Berachain","family":"evm","chainId":80094,"feeWallet":"evm","status":"phase-2"},{"name":"TON","family":"ton","feeWallet":"ton","status":"phase-2"},{"name":"NEAR","family":"near","feeWallet":"near","status":"phase-2"},{"name":"Sui","family":"sui","feeWallet":"sui","status":"phase-2"},{"name":"Starknet","family":"starknet","feeWallet":"starknet","status":"phase-2"}]};
+window.FEE_REGISTRY = FEE_REGISTRY;
+function feeRegistryWalletFor(chainName){
+  if(!chainName) return null;
+  var key = String(chainName).toLowerCase();
+  if(FEE_REGISTRY.feeWallets[key]) return FEE_REGISTRY.feeWallets[key];
+  for(var i = 0; i < FEE_REGISTRY.chains.length; i++){
+    var c = FEE_REGISTRY.chains[i];
+    if(c.name.toLowerCase() === key) return FEE_REGISTRY.feeWallets[c.feeWallet] || null;
+  }
+  return null;
+}
+(function renderFeeRegistryCoverage(){
+  var gate = document.getElementById("gate-addr-text");
+  if(gate) gate.textContent = FEE_REGISTRY.feeWallets.solana;
+  var box = document.getElementById("fee-registry-coverage");
+  if(!box) return;
+  var groups = [
+    { status:"live", label:"Live", note:"Solana swaps live here. The rest are live elsewhere in HALEX." },
+    { status:"config-ready", label:"Config ready", note:"In the registry, swaps here coming soon." },
+    { status:"phase-2", label:"Phase 2", note:"In the registry for phase 2, no swap offered here yet." }
+  ];
+  box.innerHTML = groups.map(function(g){
+    var names = FEE_REGISTRY.chains.filter(function(c){ return c.status === g.status; })
+      .map(function(c){ return c.name; }).join(", ");
+    return '<div class="kv"><span class="kl">' + g.label + '</span><div class="kvv">' + names +
+      '<div class="note" style="font-size:11.5px; margin-top:2px">' + g.note + '</div></div></div>';
+  }).join("");
+  var ww = document.getElementById("ww-registry-note");
+  if(ww) ww.textContent = "Fee coverage follows the shared HALEX registry: " + FEE_REGISTRY.chains.length +
+    " chains, Solana plus the EVM chains plus TON, NEAR, Sui and Starknet. The Swap tab lists every chain with its honest status.";
+})();
+</script>
 <script>
 "use strict";
 /* ============================================================
@@ -7551,8 +7598,8 @@ function renderCommentEngine(){
    viewed: snapshots run daily, so the latest one is never older
    than today. */
 var WATCH_WALLETS = [
-  { chain:"Solana", addr:"utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww" },
-  { chain:"EVM", addr:"0xE2CF47E4974484A021A72D50e0A2FC7188E2aA38" }
+  { chain:"Solana", addr:FEE_REGISTRY.feeWallets.solana },
+  { chain:"EVM", addr:FEE_REGISTRY.feeWallets.evm }
 ];
 function renderWalletWatch(){
   var snap = $("#ww-snap"); if(!snap) return;
@@ -8181,34 +8228,21 @@ var HALEX_FEES = {
     ]
   },
   mint: { flatUsd: 1.00 }, /* $1.00 flat per mint, all chains, + network fee at signing */
-  /* Fee wallets — collect-only, never spend from them. */
-  wallets: {
-    solana: "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww",
-    evm: "0xE2CF47E4974484A021A72D50e0A2FC7188E2aA38",
-    aptos: "0xf10c875521c170abd84647eb58bb010f82b4ae334bc8671e3077df5c4faec2d2",
-    sui: "0x59bfb2b7beab3df58b9d4a531642844af668f4b0375eec989c3096aa01435d6b",
-    bitcoin: "bc1qtpmynhgt0rmc4u3u2hhyvfwau5crns0rv3q3j7",
-    dogecoin: "DMST9BukqagWvRjzPKRUYfCed6q6C76gv7",
-    algorand: "EG3WDK6AZIPUIFLKLOHDPSZJ5XAMGVZZC2OQELWY7GORGKMPA46VK3ILR4"
-    /* Still to ask for: XRP, Tron, Cardano, Cosmos, Polkadot, Sei,
-       Fantom, Ink, Cronos, ThunderCore — no fee wallet, no fee collected. */
-  }
+  /* Fee wallets come from the shared FEE_REGISTRY above: collect-only,
+     never spend from them. Chains outside the registry have no fee
+     wallet here and no fee is collected on them. */
+  wallets: FEE_REGISTRY.feeWallets
 };
 var HALEX_FEE_BPS = HALEX_FEES.swap.solanaBps; /* 0.10% — included in every Solana quote */
-/* EVM chains share one fee wallet. */
-var HALEX_FEE_EVM_CHAINS = ["Ethereum", "Base", "BNB Chain", "Polygon", "Arbitrum", "Avalanche", "Optimism", "INK", "Ink", "Unichain", "HyperEVM", "Sei", "Fantom", "Cronos"];
+/* EVM chains share one fee wallet, per the shared registry. */
+var HALEX_FEE_EVM_CHAINS = FEE_REGISTRY.chains
+  .filter(function(c){ return c.family === "evm"; })
+  .map(function(c){ return c.name; });
 /* Fee-wallet address for a chain (display name as used in SWAP_CHAINS /
-   RUSTY_CHAINS), or null when no wallet has been supplied for it. */
+   RUSTY_CHAINS), read from FEE_REGISTRY, or null when the chain is not
+   in the registry. */
 function halexFeeWalletFor(chainName){
-  if(!chainName) return null;
-  if(chainName === "Solana") return HALEX_FEES.wallets.solana;
-  if(chainName === "Aptos") return HALEX_FEES.wallets.aptos;
-  if(chainName === "Sui") return HALEX_FEES.wallets.sui;
-  if(chainName === "Bitcoin" || chainName === "Bitcoin · Runes") return HALEX_FEES.wallets.bitcoin;
-  if(chainName === "Dogecoin") return HALEX_FEES.wallets.dogecoin;
-  if(chainName === "Algorand") return HALEX_FEES.wallets.algorand;
-  if(HALEX_FEE_EVM_CHAINS.indexOf(chainName) >= 0) return HALEX_FEES.wallets.evm;
-  return null;
+  return feeRegistryWalletFor(chainName);
 }
 /* Flat-dollar send fee for a send value in USD. Returns null for a
    missing / non-positive value AND for values over $10,000 (unconfirmed
@@ -15869,7 +15903,7 @@ function trackWalletEvmHTML(it){
    you're following, plus the HALEX project wallet as a standing
    example of a live wallet read (the same address the entry gate
    verifies donations against). */
-var PROJECT_WALLET_SOL = "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww";
+var PROJECT_WALLET_SOL = FEE_REGISTRY.feeWallets.solana;
 function renderChainQuick(){
   var box = $("#chain-quick"); if(!box) return;
   var html = "";
@@ -16144,7 +16178,7 @@ function lkCopyText(text, doneMsg){
    exception is a Founding 25 email claim, which is saved on the
    visitor's own device so a returning claimant is recognised as a
    founding member (see the Founding 25 section below). */
-var GATE_PROJECT_ADDR = "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww";
+var GATE_PROJECT_ADDR = FEE_REGISTRY.feeWallets.solana;
 var GATE_MIN_LAMPORTS = 50000000;   /* 0.05 SOL */
 var GATE_MAX_LAMPORTS = 500000000;  /* 0.5 SOL */
 var GATE_OWNER_DIGEST = "662184cd8a05765b9394efb24695d270ab2bb749861d10fa819d425589fde106";
