@@ -2636,6 +2636,9 @@ function tokenCard(p){
  var sb=document.createElement("button");sb.type="button";sb.className="sharebtn";sb.textContent="↗ Share";sb.setAttribute("aria-label","Share "+p.baseToken.symbol);sb.addEventListener("click",function(e){e.stopPropagation();tsSharePair(p)});
  var actCol=document.createElement("div");actCol.style.cssText="display:flex;flex-direction:column;gap:6px;align-self:flex-start;flex:none";actCol.appendChild(wb);actCol.appendChild(sb);el.appendChild(actCol);
  el.addEventListener("click",function(){openReport(p.baseToken.address,p)});
+ /* Perf: preemptive gathering on intent — hover/touchstart/focus prefetches this pair's opening timeframe so the tap paints from cache. */
+ var pre=function(){if(typeof prefetchPairChart==="function")prefetchPairChart(p)};
+ el.addEventListener("pointerenter",pre);el.addEventListener("touchstart",pre,{passive:true});el.addEventListener("focus",pre);
  el.addEventListener("keydown",function(e){if(e.key==="Enter")openReport(p.baseToken.address,p)});return el}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function safeUrl(u){if(!u)return"";var s=String(u);if(/^data:image\/(png|jpeg|jpg|gif|webp);base64,/i.test(s))return s;try{var x=new URL(s);if(x.protocol!=="https:")return"";return x.href}catch(e){return""}}
@@ -5850,7 +5853,7 @@ function renderChartShell(mint,first,seq){
   +chartWrapHtml()
   +'<div id="deployerLine" class="fee" style="margin-top:6px"></div>'
   +'<div class="mono" style="color:var(--muted)">'+escapeHtml(mint)+'</div>';
- initChartSection(mint,first.pair,first.createdAt||null,null);
+ initChartSection(mint,first.pair,first.createdAt||null,first.dexId||null);
  state.reportToken={mint:mint,sym:null,name:sym,price:null,ch24:null,img:null};
  var rsb2=$("reportShareBtn");if(rsb2)rsb2.addEventListener("click",function(e){e.stopPropagation();tsShareCurrentToken()});
  tsSyncTokenUrl(mint);}
@@ -5922,7 +5925,9 @@ function openReport(mint,knownPair){
     fetch on 2026-11-14 while GeckoTerminal's token-pools answered in ~6 s
     with the same pair address. The chart starts from whichever source
     yields a pair first; the full report fills in when DexScreener lands. */
- gtTokenPools(mint).then(function(first){
+ /* Perf: a list tap already carries pairAddress + birth + dexId — paint the chart NOW from the known pair instead of waterfalling pair-lookup -> OHLCV. GT pool lookup still runs only when birth is unknown (for age-TF adoption), and is skipped entirely when pair+birth are known, saving GT budget for OHLCV. */
+ if(knownPair&&knownPair.pairAddress)renderChartShell(mint,{pair:knownPair.pairAddress,createdAt:knownPair.pairCreatedAt||null,dexId:knownPair.dexId||null,name:(knownPair.baseToken&&knownPair.baseToken.symbol)||null},seq);
+ if(!(knownPair&&knownPair.pairAddress&&knownPair.pairCreatedAt))gtTokenPools(mint).then(function(first){
   if(!first)return;
   /* Late birth adoption: if the full report already init'd the chart with
      an unknown birth (DexScreener returns pairCreatedAt null for pump.fun
@@ -6003,7 +6008,7 @@ function openReport(mint,knownPair){
   state.reportToken={mint:mint,sym:sym,name:name,price:p.priceUsd,ch24:(p.priceChange&&p.priceChange.h24),img:info.imageUrl||null};
   if(typeof V48TokenBlocks!=="undefined")V48TokenBlocks.renderReportBlock(mint,p);
   tsSyncTokenUrl(mint);
-  if(p.pairAddress){initChartSection(mint,p.pairAddress,p.pairCreatedAt||(state.chart&&state.chart.birth)||null,p.dexId||null)}
+  if(p.pairAddress){if(state.chart&&state.chart.mint===mint&&state.chart.pair===p.pairAddress){/* Perf: chart already live for this exact pair (known-pair / GT shell) — do not re-init: that reset tf/mode, repainted from cache and burned another OHLCV refresh. Adopt birth/dexId only. */if(!state.chart.birth&&p.pairCreatedAt)state.chart.birth=p.pairCreatedAt;if(p.dexId)state.chart.dexId=p.dexId}else initChartSection(mint,p.pairAddress,p.pairCreatedAt||(state.chart&&state.chart.birth)||null,p.dexId||null)}
   var rws=$("reportWatchSlot");if(rws)rws.appendChild(watchBtn({mint:mint,symbol:sym,name:name,img:info.imageUrl||null}));
   $("reportSwapBtn").addEventListener("click",function(){stopReplay();setToken("recv",{mint:mint,symbol:sym,name:name,decimals:6});$("reportOverlay").classList.remove("open");goTab("swap")});
   var rsb=$("reportShareBtn");if(rsb)rsb.addEventListener("click",function(e){e.stopPropagation();tsShareCurrentToken()});
@@ -8502,12 +8507,13 @@ function chartLimitFor(tf,birthMs){if(TF_LIMIT[tf])return TF_LIMIT[tf];var sel=c
 function bucketSeconds(tf){var m=TF_MAP[tf];if(!m)return 60;return m[0]==="minute"?m[1]*60:m[0]==="hour"?m[1]*3600:86400}
 function ohlcvFetch(pair,tf,limit,birthMs,opts){
  var k=ohlcvKey(pair,tf);
- if(ohlcvInflight[k])return ohlcvInflight[k];
+ /* Dedupe only when the inflight request asked for at least as many candles: joining a 30-candle prefetch/sample when the open needs 100 silently shortens the chart. */
+ if(ohlcvInflight[k]&&(ohlcvInflight[k]._lim||0)>=(limit||CHART_LIMIT))return ohlcvInflight[k];
  var m=TF_MAP[tf];if(!m)return Promise.resolve(null);
  var lim=limit||CHART_LIMIT;
  var url="https://api.geckoterminal.com/api/v2/networks/solana/pools/"+encodeURIComponent(pair)+"/ohlcv/"+m[0]+"?aggregate="+m[1]+"&limit="+lim;
  var go=opts||{};
- var p=gtFetchJson(url,{tries:go.prefetch?1:2,timeoutMs:20000,priority:!go.prefetch,prefetch:!!go.prefetch,deadline:go.deadline}).then(function(d){
+ var p=gtFetchJson(url,{tries:go.prefetch?1:2,timeoutMs:go.deadline?Math.max(3000,Math.min(20000,go.deadline-Date.now())):20000,priority:!go.prefetch,prefetch:!!go.prefetch,deadline:go.deadline}).then(function(d){
   var list=d&&d.data&&d.data.attributes&&d.data.attributes.ohlcv_list;
   if(!list||!list.length)return[];
   list=list.slice().sort(function(a,b){return a[0]-b[0]});
@@ -8516,7 +8522,7 @@ function ohlcvFetch(pair,tf,limit,birthMs,opts){
   if(!list.length)return[];
   ohlcvCachePut(pair,tf,list);
   return list}).catch(function(e){if(state.chart)state.chart.lastGtError=e&&e.gtKind?e.gtKind:"failed";return null});
- ohlcvInflight[k]=p;
+ p._lim=lim;ohlcvInflight[k]=p;
  p.then(function(){if(ohlcvInflight[k]===p)delete ohlcvInflight[k]});
  return p}
 function gtFailWords(){var k=state.chart&&state.chart.lastGtError;if(k==="rate-limited")return"the live OHLCV source is rate-limited right now — retry in a minute";if(k==="timeout")return"the live OHLCV source timed out";if(k==="budget")return"the live OHLCV budget for this minute is spent";return"the live OHLCV source did not answer after retries"}
@@ -8540,33 +8546,46 @@ function fetchChart(){
  if(cached&&cached.c.length>=2){
   state.chart.candles=cached.c;state.chart.shownTf=tf;
   drawChart(box,cached.c,tf);
-  chartStampSet(chartModeWord()+": cached "+tf+" candles, saved "+new Date(cached.at).toLocaleTimeString()+" - refreshing live…");
-  refreshChart(pair,tf,true,chartLimitFor(tf,birth));
+  /* Perf: cache younger than the 30s live-refresh cadence needs no network refresh — mode/timeframe taps repaint instantly; startChartRefresh keeps it live. */
+  if(Date.now()-cached.at<30000){chartStampSet(chartModeWord()+": cached "+tf+" candles, saved "+new Date(cached.at).toLocaleTimeString()+" - live refresh on.");startChartRefresh();if(!state.chart.trace)runDeployerTrace()}
+  else{chartStampSet(chartModeWord()+": cached "+tf+" candles, saved "+new Date(cached.at).toLocaleTimeString()+" - refreshing live…");refreshChart(pair,tf,true,chartLimitFor(tf,birth))}
   return}
  if(stale&&stale.c.length>=2){
   state.chart.candles=stale.c;state.chart.shownTf=tf;
   drawChart(box,stale.c,tf);
   chartStampSet(chartModeWord()+": showing stale "+tf+" candles, saved "+new Date(stale.at).toLocaleTimeString()+" - refreshing live…");
+  if(!state.chart.trace)try{runDeployerTrace()}catch(e){}
   refreshChart(pair,tf,true,chartLimitFor(tf,birth));
   return}
+ /* Perf: deployer/minter trace resolves in parallel with OHLCV (pump/RPC leg overlaps the candle fetch) instead of starting only after the full window lands. */
+ if(!state.chart.trace)try{runDeployerTrace()}catch(e){}
+ /* Perf: a prefetched/cached 1m series paints instantly on a cold open of
+    another timeframe — before, this path showed a spinner and re-fetched
+    the 1m sample over the network even when it was already in cache. */
+ var sampleCache=tf!=="1m"?(ohlcvCacheGet(pair,"1m")||ohlcvCacheStaleGet(pair,"1m")):null;
+ if(sampleCache&&sampleCache.c.length>=2){
+  state.chart.candles=sampleCache.c;state.chart.shownTf="1m";
+  drawChart(box,sampleCache.c,"1m");
+  chartStampSet(chartModeWord()+": 1m sample (cached) - loading full "+tf+" history…");
+  refreshChart(pair,tf,false,chartLimitFor(tf,birth));return}
  chartStampSet("Chart: loading "+tf+"…");
  box.innerHTML='<p class="sub" style="padding:14px 4px">Loading live candles…</p>';
  if(tf!=="1m"){
-  /* S1: the 1-minute sample paints first; S2 follows with the full window.
-     In TrenCHART 2 mode the sample paints as volume bars too — minute
-     labels and an honest "last 43m" window header, so the scale is never
-     misread; the 1h series replaces it the moment it lands. */
+  /* Perf: S1 sample and S2 full window fetch IN PARALLEL (was sequential:
+     full history did not even start until the sample landed, so time-to-
+     full-chart paid both round trips). Whichever lands first paints; the
+     sample never overwrites the full window. */
+  refreshChart(pair,tf,false,chartLimitFor(tf,birth));
   ohlcvFetch(pair,"1m",30,birth,{deadline:state.chart.openDeadline}).then(function(sample){
    if(!state.chart||state.chart.mode==="replay"||state.chart.pair!==pair||state.chart.tf!==tf)return;
-   if(sample&&sample.length>=2&&!state.chart.candles){
+   if(sample&&sample.length>=2&&state.chart.shownTf!==tf){
     state.chart.candles=sample;state.chart.shownTf="1m";
     drawChart(box,sample,"1m");
-    chartStampSet(chartModeWord()+": 1m sample - loading full "+tf+" history…")}
-   refreshChart(pair,tf,false,chartLimitFor(tf,birth))});
+    chartStampSet(chartModeWord()+": 1m sample - loading full "+tf+" history…")}});
  }else{
   refreshChart(pair,tf,false,chartLimitFor(tf,birth))}}
 function refreshChart(pair,tf,hadCache,limit){
- ohlcvFetch(pair,tf,limit,state.chart?state.chart.birth:null,{deadline:state.chart?state.chart.openDeadline:null}).then(function(list){
+ return ohlcvFetch(pair,tf,limit,state.chart?state.chart.birth:null,{deadline:state.chart?state.chart.openDeadline:null}).then(function(list){
   if(!state.chart||state.chart.mode==="replay"||state.chart.pair!==pair||state.chart.tf!==tf)return;
   var box=$("chartBox");if(!box)return;
   if(list===null){
@@ -8663,12 +8682,20 @@ function prefetchCharts(){
  if(document.hidden||gtIsSilent())return;
  if(chartReportOpen())return; /* a live chart open owns the GT budget — prefetch never starves it */
  var toks=(state.pairs||[]).slice(0,8).filter(function(p){return p&&p.pairAddress});
- toks.forEach(function(p){
-  if(CHART_PREFETCH_INFLIGHT>=4)return;
-  var k=ohlcvKey(p.pairAddress,"1m");
-  if(ohlcvCacheGet(p.pairAddress,"1m")||ohlcvInflight[k])return;
-  CHART_PREFETCH_INFLIGHT++;
-  ohlcvFetch(p.pairAddress,"1m",30,p.pairCreatedAt||null,{prefetch:true}).then(function(){CHART_PREFETCH_INFLIGHT--}).catch(function(){CHART_PREFETCH_INFLIGHT--})})}
+ toks.forEach(function(p){prefetchPairChart(p)})}
+/* Prefetch the timeframe the token will actually OPEN on (age-selected),
+   not always 1m: an older token opens on 15m/1h/D, so a cached 1m sample
+   still left the opening window a cold network fetch. Young tokens still
+   prefetch 1m. Same caps: max 4 inflight, GT prefetch budget 8/min,
+   never while hidden/silent or while a report chart owns the budget. */
+function prefetchPairChart(p){
+ if(!p||!p.pairAddress||document.hidden||gtIsSilent()||chartReportOpen())return;
+ if(CHART_PREFETCH_INFLIGHT>=4)return;
+ var sel=chartAgeTf(p.pairCreatedAt||null),tf=sel.tf;
+ var k=ohlcvKey(p.pairAddress,tf);
+ if(ohlcvCacheGet(p.pairAddress,tf)||ohlcvInflight[k])return;
+ CHART_PREFETCH_INFLIGHT++;
+ ohlcvFetch(p.pairAddress,tf,Math.max(30,sel.limit||30),p.pairCreatedAt||null,{prefetch:true}).then(function(){CHART_PREFETCH_INFLIGHT--}).catch(function(){CHART_PREFETCH_INFLIGHT--})}
 function schedulePrefetch(){if(typeof requestIdleCallback==="function")requestIdleCallback(prefetchCharts,{timeout:2000});else setTimeout(prefetchCharts,300)}
 /* ---------- 1s view: a live tick line, not a candle ----------
    DexScreener pair price polled once a second; Jupiter Price v3 read every
@@ -8821,10 +8848,20 @@ function volumePanelHtml(list,tf){
    drawn. No trace means no squares, never a guess. */
 function deployerMarkSvg(list,tf,pts,Y){
  var tr=state.chart&&state.chart.trace;if(!tr||!tr.trades||!tr.trades.length)return"";
- var bs=bucketSeconds(tf),first=list[0][0],s="";
+ var bs=bucketSeconds(tf),first=list[0][0],last=list[list.length-1][0],s="";
  tr.trades.forEach(function(t){
-  var idx=Math.floor((t.t-first)/bs);if(idx<0||idx>=list.length)return;
+  /* Nearest-candle placement, not bucket arithmetic: sparse/gappy series
+     (old tokens with quiet stretches) have non-contiguous candle times,
+     and (t-first)/bs landed past the end of the array, silently dropping
+     every minter/bundle mark. Out-of-window trades still draw nothing. */
+  if(t.t<first-bs||t.t>last+bs)return;
+  var lo=0,hi=list.length-1;
+  while(lo<hi){var mid=(lo+hi)>>1;if(list[mid][0]<t.t)lo=mid+1;else hi=mid}
+  var idx=lo;
+  if(idx>0&&Math.abs(list[idx-1][0]-t.t)<Math.abs(list[idx][0]-t.t))idx=idx-1;
   var x=pts[idx][0],y=Y(t.price);
+  /* Bundle mark: when the deployer is bundled (>=BUNDLED_PCT of supply), a glowing purple halo sits behind the minter square; buy stays green, sell stays red. No halo is drawn without the bundled verdict. */
+  if(tr.bundled)s+='<rect x="'+(x-5.5).toFixed(1)+'" y="'+(y-5.5).toFixed(1)+'" width="11" height="11" rx="2.5" fill="#A855F7" opacity="0.45" stroke="#C084FC" stroke-width="1.2"/>';
   s+='<rect x="'+(x-3).toFixed(1)+'" y="'+(y-3).toFixed(1)+'" width="6" height="6" fill="'+(t.kind==="buy"?"#22C55E":"#EF4444")+'" stroke="#0A0614" stroke-width="0.8"/>'});
  return s}
 /* Stamp extras, appended by every candle/line draw: the age note when the
@@ -9033,6 +9070,9 @@ function drawVolBarsChart(box,list,tf){
   s+='<rect x="'+(x+bw*0.78).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+(bw*0.22).toFixed(1)+'" height="'+Math.max(1,vh).toFixed(1)+'" rx="1.5" fill="rgba(10,6,20,.30)"/>';
   s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(y-4).toFixed(1)+'" fill="#E9D5FF" font-size="9" font-family="monospace" text-anchor="middle">'+escapeHtml(fmtVol(c[5]))+'</text>';
   s+='<text x="'+(x+bw/2).toFixed(1)+'" y="'+(H-4)+'" fill="#C9BCE8" font-size="9.5" font-family="monospace" text-anchor="middle">'+escapeHtml(relLbl(n-1-i))+'</text>'}
+ /* Minter/bundle marks on TrenCHART 2 too (was the only mode without them): squares ride the top of the bar area at their bucket; purple halo only when bundled. */
+ var tr2=state.chart&&state.chart.trace;
+ if(tr2&&tr2.trades&&tr2.trades.length&&shown.length){var first2=shown[0][0],last2=shown[n-1][0];tr2.trades.forEach(function(t){if(t.t<first2-bs||t.t>last2+bs)return;var idx=0,bd=Infinity;for(var q=0;q<n;q++){var dd=Math.abs(shown[q][0]-t.t);if(dd<bd){bd=dd;idx=q}}var mx=idx*step+step/2,my=headH+7;if(tr2.bundled)s+='<rect x="'+(mx-5.5).toFixed(1)+'" y="'+(my-5.5).toFixed(1)+'" width="11" height="11" rx="2.5" fill="#A855F7" opacity="0.45" stroke="#C084FC" stroke-width="1.2"/>';s+='<rect x="'+(mx-3).toFixed(1)+'" y="'+(my-3).toFixed(1)+'" width="6" height="6" fill="'+(t.kind==="buy"?"#22C55E":"#EF4444")+'" stroke="#0A0614" stroke-width="0.8"/>'})}
  box.innerHTML=s+'</svg>';
  chartStampSet("TrenCHART 2: GeckoTerminal volume (live) · "+tf+" · "+n+" bars · rendered "+new Date().toLocaleTimeString());chartStampExtras()}
 /* ---------- TrenchAnalytics (§4, deep-charts-apex2-trenchanalytics-20261115.md) ----------
@@ -9517,12 +9557,13 @@ function runDeployerTrace(){
  deployerTraceBusy=true;
  resolveDeployer(mint,pair,state.chart.dexId).then(function(deployer){
   if(!deployer){state.chart.trace={at:Date.now(),state:"notread"};applyDeployerTrace();return}
-  return fetchDeployerTrades(pair,mint,deployer).then(function(trades){
+  /* Perf: trades (GT) and share (RPC) are independent once the deployer is known — fetch in parallel, was sequential. */
+  return Promise.all([fetchDeployerTrades(pair,mint,deployer),fetchDeployerShare(mint,deployer)]).then(function(rs){
+   var trades=rs[0],share=rs[1];
    if(trades===null){state.chart.trace={at:Date.now(),state:"notread"};applyDeployerTrace();return}
-   return fetchDeployerShare(mint,deployer).then(function(share){
-    state.chart.trace={at:Date.now(),state:"ok",deployer:deployer,trades:trades,sharePct:share&&share.pct!=null?share.pct:null,bundled:!!(share&&share.pct!=null&&share.pct>=BUNDLED_PCT)};
-    state.chart.traceCacheKey=mint+"|"+pair;
-    applyDeployerTrace()})})
+   state.chart.trace={at:Date.now(),state:"ok",deployer:deployer,trades:trades,sharePct:share&&share.pct!=null?share.pct:null,bundled:!!(share&&share.pct!=null&&share.pct>=BUNDLED_PCT)};
+   state.chart.traceCacheKey=mint+"|"+pair;
+   applyDeployerTrace()})
  }).catch(function(){if(state.chart)state.chart.trace={at:Date.now(),state:"notread"};applyDeployerTrace()}).then(function(){deployerTraceBusy=false})}
 /* ---------- 1-hour trade replay: real trades only (GeckoTerminal pool trades) ---------- */
 function replayStatus(txt){var el=$("replayStatus");if(el)el.textContent=txt}
@@ -9891,6 +9932,9 @@ function pairRow(p,showVol){
  el.innerHTML=imgTag(p.info&&p.info.imageUrl,p.baseToken.symbol,null,p.baseToken.address)+'<div class="grow">'+(typeof V51Cards !== "undefined" ? V51Cards.nameLine(p.baseToken.name||"", p.baseToken.symbol||"") : '<b>'+escapeHtml(p.baseToken.name||"")+'</b> <span style="color:var(--gloss);font-weight:700">$'+escapeHtml(p.baseToken.symbol||"")+'</span>')+'<div class="fee">'+dispPrice(p.priceUsd,p.baseToken&&p.baseToken.symbol)+" "+(p.priceChange&&p.priceChange.h24!=null?'<span class="'+(Number(p.priceChange.h24)>=0?"up":"down")+'">'+(Number(p.priceChange.h24)>=0?"+":"")+Number(p.priceChange.h24).toFixed(2)+"%</span>":"")+'</div></div><div style="text-align:right"><b>'+fmt$(p.marketCap||p.fdv)+'</b><div class="fee">'+(showVol?fmt$(p.volume&&p.volume.h24):dispPrice(p.priceUsd,p.baseToken&&p.baseToken.symbol))+'</div></div>';
  el.appendChild(watchBtn({mint:p.baseToken.address,symbol:p.baseToken.symbol,name:p.baseToken.name,img:(p.info&&p.info.imageUrl)||null}));
  el.addEventListener("click",function(){openReport(p.baseToken.address,p)});
+ /* Perf: preemptive gathering on intent — hover/touchstart/focus prefetches this pair's opening timeframe so the tap paints from cache. */
+ var pre=function(){if(typeof prefetchPairChart==="function")prefetchPairChart(p)};
+ el.addEventListener("pointerenter",pre);el.addEventListener("touchstart",pre,{passive:true});el.addEventListener("focus",pre);
  el.addEventListener("keydown",function(e){if(e.key==="Enter")openReport(p.baseToken.address,p)});return el}
 
 /* v65 ticker tape: TrenchWire-ranked new tokens, TrenchWire Score 70 or
@@ -9977,6 +10021,9 @@ function fireRow(p){
  el.innerHTML=imgTag(p.info&&p.info.imageUrl,p.baseToken.symbol,null,p.baseToken.address)+'<div class="grow">'+(typeof V51Cards !== "undefined" ? V51Cards.nameLine(p.baseToken.name||"", p.baseToken.symbol||"") : '<b>'+escapeHtml(p.baseToken.name||"")+'</b> <span style="color:var(--gloss);font-weight:700">$'+escapeHtml(p.baseToken.symbol||"")+'</span>')+'<div class="fee">'+boostChip+dispPrice(p.priceUsd,p.baseToken&&p.baseToken.symbol)+' · Liq '+fmt$(p.liquidity&&p.liquidity.usd)+'</div></div><div style="text-align:right"><b>'+fmt$(p.marketCap||p.fdv)+'</b><div class="fee">'+(ch!=null?'<span class="'+(Number(ch)>=0?"up":"down")+'">'+(Number(ch)>=0?"+":"")+Number(ch).toFixed(2)+'% 24h</span> · ':"")+age+'</div></div>';
  el.appendChild(watchBtn({mint:p.baseToken.address,symbol:p.baseToken.symbol,name:p.baseToken.name,img:(p.info&&p.info.imageUrl)||null}));
  el.addEventListener("click",function(){openReport(p.baseToken.address,p)});
+ /* Perf: preemptive gathering on intent — hover/touchstart/focus prefetches this pair's opening timeframe so the tap paints from cache. */
+ var pre=function(){if(typeof prefetchPairChart==="function")prefetchPairChart(p)};
+ el.addEventListener("pointerenter",pre);el.addEventListener("touchstart",pre,{passive:true});el.addEventListener("focus",pre);
  el.addEventListener("keydown",function(e){if(e.key==="Enter")openReport(p.baseToken.address,p)});return el}
 function renderFireWire(rows){
  var c=$("fireList");if(!c)return;c.innerHTML="";
