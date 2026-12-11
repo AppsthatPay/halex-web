@@ -10,7 +10,7 @@
 - [Hub](https://appsthatpay.github.io/halex-web/): All HALEX apps in one place.
 
 ## AI infrastructure
-- [ZINIUM](https://appsthatpay.github.io/halex-web/zinium/): The on-device data-center for AI. A socketed workstation any AI plugs into for storage, knowledge bases, building and creating, with room to grow. Tiers ZINIUM1 to ZINIUM10, encrypted chains, mitosis gate. In daily research and development; the full on-device app is not built yet and there is no public download. Not a crypto project.
+- [ZINIUM](https://appsthatpay.github.io/halex-web/zinium/): The on-device data-center for AI. A socketed workstation any AI plugs into for storage, knowledge bases, building and creating, with room to grow. Tiers ZINIUM1 to ZINIUM10, encrypted chains, mitosis gate. In daily research and development; the full on-device app is not built yet and there is no public download. ZINIUM token page: https://appsthatpay.github.io/halex-web/tokens/zinium/ (contract address announced on mint).
 
 ## News and investigations
 - [TrenchNet News](https://appsthatpay.github.io/halex-web/trenchnet/): Standalone product reviews, token reviews, release news and market coverage tied to TrenchSwap.
@@ -19,6 +19,11 @@
 ## Tokens
 - TRSW (TrenchSwap): 3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump on Solana
 - FIRE (Fire Button): 4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump on Solana
+
+## Token pages
+- [ZINIUM token](https://appsthatpay.github.io/halex-web/tokens/zinium/): Buy on TrenchSwap, contract address announced on mint.
+- [FIRE token](https://appsthatpay.github.io/halex-web/tokens/fire/): Fire Button token page.
+- [TRSW token](https://appsthatpay.github.io/halex-web/tokens/trsw/): TrenchSwap token page.
 
 ## Games
 - [HALEX Games](https://appsthatpay.github.io/halex-web/games/): Index of HALEX games, Godot pushed to its limits.
