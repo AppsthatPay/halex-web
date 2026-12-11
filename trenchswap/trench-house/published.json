@@ -1,4 +1,5 @@
 {
+ "_sample_note": true,
  "comments": [
   {
    "comment_of": "p-000001",
@@ -22,194 +23,194 @@
  "generated_at": "2026-12-02T06:04:05Z",
  "news": [
   {
-   "id": "n-co-3fde749f6f",
-   "headline": "Hedge funds have dumped their bitcoin shorts and its not necessarily bullish",
-   "outlet": "CoinDesk",
-   "ts": "2026-12-02T05:16:57Z",
-   "url": "https://www.coindesk.com/markets/2026/12/02/hedge-funds-have-dumped-their-bitcoin-shorts-and-its-not-necessarily-bullish",
    "article_url": "https://www.coindesk.com/markets/2026/12/02/hedge-funds-have-dumped-their-bitcoin-shorts-and-its-not-necessarily-bullish",
+   "headline": "Hedge funds have dumped their bitcoin shorts and its not necessarily bullish",
+   "id": "n-co-3fde749f6f",
+   "outlet": "CoinDesk",
+   "status": "published",
    "thumb": "https://cdn.sanity.io/images/s3y3vcno/production/254961a3adc7c5698b4ba47d0de96c8605400978-1920x1280.jpg?fm=jpg&w=800&h=450&crop=focalpoint&fit=clip",
-   "status": "published"
+   "ts": "2026-12-02T05:16:57Z",
+   "url": "https://www.coindesk.com/markets/2026/12/02/hedge-funds-have-dumped-their-bitcoin-shorts-and-its-not-necessarily-bullish"
   },
   {
-   "id": "n-th-366496cd91",
-   "headline": "Bitcoin ETFs bleed record $6.2 billion in November, Fidelity confirms Hyperliquid Fund trust, and more",
-   "outlet": "The Block",
-   "ts": "2026-12-02T05:11:00Z",
-   "url": "https://www.theblock.co/newsletters/the-daily/2026-12-02-bitcoin-etfs-record-6-2-billion-outflows-november-fidelity-hyperliquid-fund-trust-more-crypto-news-448336",
    "article_url": "https://www.theblock.co/newsletters/the-daily/2026-12-02-bitcoin-etfs-record-6-2-billion-outflows-november-fidelity-hyperliquid-fund-trust-more-crypto-news-448336",
+   "headline": "Bitcoin ETFs bleed record $6.2 billion in November, Fidelity confirms Hyperliquid Fund trust, and more",
+   "id": "n-th-366496cd91",
+   "outlet": "The Block",
+   "status": "published",
    "thumb": "https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/12/GettyImages-1922217090-scaled.jpg",
-   "status": "published"
+   "ts": "2026-12-02T05:11:00Z",
+   "url": "https://www.theblock.co/newsletters/the-daily/2026-12-02-bitcoin-etfs-record-6-2-billion-outflows-november-fidelity-hyperliquid-fund-trust-more-crypto-news-448336"
   },
   {
-   "id": "n-co-bdaea3e143",
-   "headline": "New York judge bars Kalshi from offering sports contracts to under-21s",
-   "outlet": "Cointelegraph",
-   "ts": "2026-12-02T04:57:34Z",
-   "url": "https://cointelegraph.com/news/new-york-judge-bars-kalshi-from-offering-sports-contracts-to-under-21s",
    "article_url": "https://cointelegraph.com/news/new-york-judge-bars-kalshi-from-offering-sports-contracts-to-under-21s",
+   "headline": "New York judge bars Kalshi from offering sports contracts to under-21s",
+   "id": "n-co-bdaea3e143",
+   "outlet": "Cointelegraph",
+   "status": "published",
    "thumb": "https://s3-images.ctmedia.io/media/article-covers/2026/09/01M3RCTBM6ATW5K6885082AJQ4/kalshi.jpg",
-   "status": "published"
+   "ts": "2026-12-02T04:57:34Z",
+   "url": "https://cointelegraph.com/news/new-york-judge-bars-kalshi-from-offering-sports-contracts-to-under-21s"
   },
   {
-   "id": "n-co-5d9d2ea9a0",
-   "headline": "Bitcoin whipsaws around $60,000 as Nvidia scrutiny stalls the AI rebound",
-   "outlet": "CoinDesk",
-   "ts": "2026-12-02T04:49:30Z",
-   "url": "https://www.coindesk.com/markets/2026/12/02/bitcoin-whipsaws-around-usd60-000-as-nvidia-scrutiny-stalls-the-ai-rebound",
    "article_url": "https://www.coindesk.com/markets/2026/12/02/bitcoin-whipsaws-around-usd60-000-as-nvidia-scrutiny-stalls-the-ai-rebound",
+   "headline": "Bitcoin whipsaws around $60,000 as Nvidia scrutiny stalls the AI rebound",
+   "id": "n-co-5d9d2ea9a0",
+   "outlet": "CoinDesk",
+   "status": "published",
    "thumb": "https://cdn.sanity.io/images/s3y3vcno/production/d0bcf869b837ccf2ce4f7e52ad56475b891e395d-1508x848.png?fm=jpg&w=800&h=450&crop=focalpoint&fit=clip",
-   "status": "published"
+   "ts": "2026-12-02T04:49:30Z",
+   "url": "https://www.coindesk.com/markets/2026/12/02/bitcoin-whipsaws-around-usd60-000-as-nvidia-scrutiny-stalls-the-ai-rebound"
   },
   {
-   "id": "n-co-ce63d61b5d",
-   "headline": "Ripple and XRP Ledger validators pause lending launch after last-minute checks",
-   "outlet": "CoinDesk",
-   "ts": "2026-12-02T04:39:13Z",
-   "url": "https://www.coindesk.com/tech/2026/12/02/ripple-and-xrp-ledger-validators-pause-lending-launch-after-last-minute-checks",
    "article_url": "https://www.coindesk.com/tech/2026/12/02/ripple-and-xrp-ledger-validators-pause-lending-launch-after-last-minute-checks",
-   "thumb": "https://cdn.sanity.io/images/s3y3vcno/production/b870a99b3666942b2ac0a5c20219248585e42b45-6016x4016.jpg?fm=jpg&w=800&h=450&crop=focalpoint&fit=clip",
-   "status": "published"
-  },
-  {
-   "id": "n-th-2b6ef0ee14",
-   "headline": "Paolo Ardoino on Tether’s $20 billion-plus investment portfolio and what’s next",
-   "outlet": "The Block",
-   "ts": "2026-12-02T02:19:17Z",
-   "url": "https://www.theblock.co/newsletters/the-funding/2026-12-01-tether-ceo-paolo-ardoino-20-billion-investment-portfolio-whats-next-447630",
-   "article_url": "https://www.theblock.co/newsletters/the-funding/2026-12-01-tether-ceo-paolo-ardoino-20-billion-investment-portfolio-whats-next-447630",
-   "thumb": "https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/11/Screenshot-195-1.png",
-   "status": "published"
-  },
-  {
-   "id": "n-co-642cd0e050",
-   "headline": "Amazon enters open-weight AI race with first frontier model, Ergo",
-   "outlet": "Cointelegraph",
-   "ts": "2026-12-02T01:42:59Z",
-   "url": "https://cointelegraph.com/news/amazon-enters-open-weight-ai-race-with-first-frontier-model-ergo",
-   "article_url": "https://cointelegraph.com/news/amazon-enters-open-weight-ai-race-with-first-frontier-model-ergo",
-   "thumb": "https://s3-images.ctmedia.io/media/article-covers/2026/12/01M8T632W74DJM1ZHC9JVWEEKZ/hi-will-ai-talent-marketplaces-replace-traditional-employment-models2.jpg",
-   "status": "published"
-  },
-  {
-   "id": "n-co-8ea8118bfe",
-   "headline": "Warren Buffett, billionaire investor and Berkshire icon, dies at 96",
-   "outlet": "Cointelegraph",
-   "ts": "2026-12-01T23:23:33Z",
-   "url": "https://cointelegraph.com/news/warren-buffett-billionaire-investor-dies-at-96",
-   "article_url": "https://cointelegraph.com/news/warren-buffett-billionaire-investor-dies-at-96",
-   "thumb": "https://s3-images.ctmedia.io/media/article-covers/2026/12/01M8SY3M9X109BKKNTB24XM8S0/buffett2.jpg",
-   "status": "published"
-  },
-  {
-   "id": "n-de-96840dd58d",
-   "headline": "OpenAI Wants to Limit How Much Smarter AI Can Get Than Humans",
-   "outlet": "Decrypt",
-   "ts": "2026-12-01T22:36:03Z",
-   "url": "https://decrypt.co/384375/openai-wants-limit-how-much-smarter-ai-than-humans",
-   "article_url": "https://decrypt.co/384375/openai-wants-limit-how-much-smarter-ai-than-humans",
-   "thumb": "https://cdn.decrypt.co/wp-content/uploads/2025/08/Open-AI-decrypt-style-01-gID_7.png",
-   "status": "published"
-  },
-  {
-   "id": "n-co-0616e8fca9",
-   "headline": "Fed’s Bowman warns stablecoin rules may miss GENIUS Act start date",
-   "outlet": "Cointelegraph",
-   "ts": "2026-12-01T22:25:41Z",
-   "url": "https://cointelegraph.com/news/feds-bowman-warns-stablecoin-rules-may-miss-genius-act-start-date",
-   "article_url": "https://cointelegraph.com/news/feds-bowman-warns-stablecoin-rules-may-miss-genius-act-start-date",
-   "thumb": "https://s3-images.ctmedia.io/media/article-covers/2026/12/01M8SSJN3M09RG3S8SJ9YWDDNX/hi-what-is-the-genius-act-how-it-could-reshape-us-stablecoin-regulation-1.jpg",
-   "status": "published"
-  },
-  {
-   "id": "n-co-22d13ef5bd",
-   "headline": "U.S. Senate committee signs off on Trump's SEC picks on way to final confirmation",
+   "headline": "Ripple and XRP Ledger validators pause lending launch after last-minute checks",
+   "id": "n-co-ce63d61b5d",
    "outlet": "CoinDesk",
-   "ts": "2026-12-01T22:21:42Z",
-   "url": "https://www.coindesk.com/policy/2026/12/01/u-s-senate-committee-signs-off-on-trump-s-sec-picks-on-way-to-final-confirmation",
+   "status": "published",
+   "thumb": "https://cdn.sanity.io/images/s3y3vcno/production/b870a99b3666942b2ac0a5c20219248585e42b45-6016x4016.jpg?fm=jpg&w=800&h=450&crop=focalpoint&fit=clip",
+   "ts": "2026-12-02T04:39:13Z",
+   "url": "https://www.coindesk.com/tech/2026/12/02/ripple-and-xrp-ledger-validators-pause-lending-launch-after-last-minute-checks"
+  },
+  {
+   "article_url": "https://www.theblock.co/newsletters/the-funding/2026-12-01-tether-ceo-paolo-ardoino-20-billion-investment-portfolio-whats-next-447630",
+   "headline": "Paolo Ardoino on Tether\u2019s $20 billion-plus investment portfolio and what\u2019s next",
+   "id": "n-th-2b6ef0ee14",
+   "outlet": "The Block",
+   "status": "published",
+   "thumb": "https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/11/Screenshot-195-1.png",
+   "ts": "2026-12-02T02:19:17Z",
+   "url": "https://www.theblock.co/newsletters/the-funding/2026-12-01-tether-ceo-paolo-ardoino-20-billion-investment-portfolio-whats-next-447630"
+  },
+  {
+   "article_url": "https://cointelegraph.com/news/amazon-enters-open-weight-ai-race-with-first-frontier-model-ergo",
+   "headline": "Amazon enters open-weight AI race with first frontier model, Ergo",
+   "id": "n-co-642cd0e050",
+   "outlet": "Cointelegraph",
+   "status": "published",
+   "thumb": "https://s3-images.ctmedia.io/media/article-covers/2026/12/01M8T632W74DJM1ZHC9JVWEEKZ/hi-will-ai-talent-marketplaces-replace-traditional-employment-models2.jpg",
+   "ts": "2026-12-02T01:42:59Z",
+   "url": "https://cointelegraph.com/news/amazon-enters-open-weight-ai-race-with-first-frontier-model-ergo"
+  },
+  {
+   "article_url": "https://cointelegraph.com/news/warren-buffett-billionaire-investor-dies-at-96",
+   "headline": "Warren Buffett, billionaire investor and Berkshire icon, dies at 96",
+   "id": "n-co-8ea8118bfe",
+   "outlet": "Cointelegraph",
+   "status": "published",
+   "thumb": "https://s3-images.ctmedia.io/media/article-covers/2026/12/01M8SY3M9X109BKKNTB24XM8S0/buffett2.jpg",
+   "ts": "2026-12-01T23:23:33Z",
+   "url": "https://cointelegraph.com/news/warren-buffett-billionaire-investor-dies-at-96"
+  },
+  {
+   "article_url": "https://decrypt.co/384375/openai-wants-limit-how-much-smarter-ai-than-humans",
+   "headline": "OpenAI Wants to Limit How Much Smarter AI Can Get Than Humans",
+   "id": "n-de-96840dd58d",
+   "outlet": "Decrypt",
+   "status": "published",
+   "thumb": "https://cdn.decrypt.co/wp-content/uploads/2025/08/Open-AI-decrypt-style-01-gID_7.png",
+   "ts": "2026-12-01T22:36:03Z",
+   "url": "https://decrypt.co/384375/openai-wants-limit-how-much-smarter-ai-than-humans"
+  },
+  {
+   "article_url": "https://cointelegraph.com/news/feds-bowman-warns-stablecoin-rules-may-miss-genius-act-start-date",
+   "headline": "Fed\u2019s Bowman warns stablecoin rules may miss GENIUS Act start date",
+   "id": "n-co-0616e8fca9",
+   "outlet": "Cointelegraph",
+   "status": "published",
+   "thumb": "https://s3-images.ctmedia.io/media/article-covers/2026/12/01M8SSJN3M09RG3S8SJ9YWDDNX/hi-what-is-the-genius-act-how-it-could-reshape-us-stablecoin-regulation-1.jpg",
+   "ts": "2026-12-01T22:25:41Z",
+   "url": "https://cointelegraph.com/news/feds-bowman-warns-stablecoin-rules-may-miss-genius-act-start-date"
+  },
+  {
    "article_url": "https://www.coindesk.com/policy/2026/12/01/u-s-senate-committee-signs-off-on-trump-s-sec-picks-on-way-to-final-confirmation",
+   "headline": "U.S. Senate committee signs off on Trump's SEC picks on way to final confirmation",
+   "id": "n-co-22d13ef5bd",
+   "outlet": "CoinDesk",
+   "status": "published",
    "thumb": "https://cdn.sanity.io/images/s3y3vcno/production/e6a479e8a6bf55e1ed95d1bcac3dfdd338fcd666-1159x805.png?fm=jpg&w=800&h=450&crop=focalpoint&fit=clip",
-   "status": "published"
+   "ts": "2026-12-01T22:21:42Z",
+   "url": "https://www.coindesk.com/policy/2026/12/01/u-s-senate-committee-signs-off-on-trump-s-sec-picks-on-way-to-final-confirmation"
   },
   {
-   "id": "n-cn-3f57880a55",
-   "headline": "Crypto may have grown up, but the Trump token crash shows a Wild West flavor remains",
-   "outlet": "CNBC",
-   "ts": "2026-12-01T22:08:58Z",
-   "url": "https://www.cnbc.com/2026/12/01/crypto-may-have-grown-up-but-the-trump-token-crash-shows-a-wild-west-flavor-remains-.html",
    "article_url": "https://www.cnbc.com/2026/12/01/crypto-may-have-grown-up-but-the-trump-token-crash-shows-a-wild-west-flavor-remains-.html",
+   "headline": "Crypto may have grown up, but the Trump token crash shows a Wild West flavor remains",
+   "id": "n-cn-3f57880a55",
+   "outlet": "CNBC",
+   "status": "published",
    "thumb": "https://appsthatpay.github.io/halex-web/trenchswap/trench-news/assets/thumb-cnbc.svg",
-   "status": "published"
+   "ts": "2026-12-01T22:08:58Z",
+   "url": "https://www.cnbc.com/2026/12/01/crypto-may-have-grown-up-but-the-trump-token-crash-shows-a-wild-west-flavor-remains-.html"
   },
   {
-   "id": "n-de-1e0184c705",
-   "headline": "Amazon Unveils Ergo, a Massive Open AI Model for Agentic Coding",
-   "outlet": "Decrypt",
-   "ts": "2026-12-01T21:46:03Z",
-   "url": "https://decrypt.co/384382/amazon-unveils-ergo-massive-open-ai-model-agentic-coding",
    "article_url": "https://decrypt.co/384382/amazon-unveils-ergo-massive-open-ai-model-agentic-coding",
+   "headline": "Amazon Unveils Ergo, a Massive Open AI Model for Agentic Coding",
+   "id": "n-de-1e0184c705",
+   "outlet": "Decrypt",
+   "status": "published",
    "thumb": "https://cdn.decrypt.co/wp-content/uploads/2025/07/amazon-logo-1-gID_7.png",
-   "status": "published"
+   "ts": "2026-12-01T21:46:03Z",
+   "url": "https://decrypt.co/384382/amazon-unveils-ergo-massive-open-ai-model-agentic-coding"
   },
   {
-   "id": "n-de-d6a88fab34",
-   "headline": "Nvidia’s Jensen Huang Tells Congress He Didn’t Believe Alice Huang Was a Chinese Spy",
-   "outlet": "Decrypt",
-   "ts": "2026-12-01T20:57:25Z",
-   "url": "https://decrypt.co/384379/nvidia-jensen-huang-congress-didnt-believe-alice-huang-was-chinese-spy",
    "article_url": "https://decrypt.co/384379/nvidia-jensen-huang-congress-didnt-believe-alice-huang-was-chinese-spy",
-   "thumb": "https://cdn.decrypt.co/wp-content/uploads/2026/01/decrypt-style-nvidia-jensen-huang-gID_7.png",
-   "status": "published"
-  },
-  {
-   "id": "n-de-a71dac30cc",
-   "headline": "Binance Kept an Executive Who Moved Money Linked to Drug Traffickers for Over a Year: NYT",
+   "headline": "Nvidia\u2019s Jensen Huang Tells Congress He Didn\u2019t Believe Alice Huang Was a Chinese Spy",
+   "id": "n-de-d6a88fab34",
    "outlet": "Decrypt",
-   "ts": "2026-12-01T20:36:03Z",
-   "url": "https://decrypt.co/384377/binance-executive-moved-money-drug-traffickers-nyt",
+   "status": "published",
+   "thumb": "https://cdn.decrypt.co/wp-content/uploads/2026/01/decrypt-style-nvidia-jensen-huang-gID_7.png",
+   "ts": "2026-12-01T20:57:25Z",
+   "url": "https://decrypt.co/384379/nvidia-jensen-huang-congress-didnt-believe-alice-huang-was-chinese-spy"
+  },
+  {
    "article_url": "https://decrypt.co/384377/binance-executive-moved-money-drug-traffickers-nyt",
+   "headline": "Binance Kept an Executive Who Moved Money Linked to Drug Traffickers for Over a Year: NYT",
+   "id": "n-de-a71dac30cc",
+   "outlet": "Decrypt",
+   "status": "published",
    "thumb": "https://cdn.decrypt.co/wp-content/uploads/2025/08/binance-decrypt-syle-01-gID_7.png",
-   "status": "published"
+   "ts": "2026-12-01T20:36:03Z",
+   "url": "https://decrypt.co/384377/binance-executive-moved-money-drug-traffickers-nyt"
   },
   {
-   "id": "n-th-0618623ad8",
-   "headline": "Senate panel advances Trump’s SEC nominees Johnson and Levine to full Senate vote",
-   "outlet": "The Block",
-   "ts": "2026-12-01T20:32:43Z",
-   "url": "https://www.theblock.co/news/regulation/2026-12-01-senate-panel-advances-trump-sec-nominees-johnson-levine-full-senate-vote-448324",
    "article_url": "https://www.theblock.co/news/regulation/2026-12-01-senate-panel-advances-trump-sec-nominees-johnson-levine-full-senate-vote-448324",
-   "thumb": "https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/12/gettyimages-2291186101-594x594-1.jpg",
-   "status": "published"
-  },
-  {
-   "id": "n-th-03f85ecf67",
-   "headline": "Coinbase, Bitget and more react to Anthropic’s quantum research, urge crypto industry to keep testing cryptographic defenses",
+   "headline": "Senate panel advances Trump\u2019s SEC nominees Johnson and Levine to full Senate vote",
+   "id": "n-th-0618623ad8",
    "outlet": "The Block",
-   "ts": "2026-12-01T19:38:00Z",
-   "url": "https://www.theblock.co/news/ecosystems/2026-12-01-coinbase-bitget-anthropic-quantum-research-post-quantum-448317",
+   "status": "published",
+   "thumb": "https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/12/gettyimages-2291186101-594x594-1.jpg",
+   "ts": "2026-12-01T20:32:43Z",
+   "url": "https://www.theblock.co/news/regulation/2026-12-01-senate-panel-advances-trump-sec-nominees-johnson-levine-full-senate-vote-448324"
+  },
+  {
    "article_url": "https://www.theblock.co/news/ecosystems/2026-12-01-coinbase-bitget-anthropic-quantum-research-post-quantum-448317",
+   "headline": "Coinbase, Bitget and more react to Anthropic\u2019s quantum research, urge crypto industry to keep testing cryptographic defenses",
+   "id": "n-th-03f85ecf67",
+   "outlet": "The Block",
+   "status": "published",
    "thumb": "https://www.tbstat.com/cdn-cgi/image/width=1600,height=900,fit=cover,format=jpeg,quality=80/wp/uploads/2026/12/GettyImages-2207685673-scaled.jpg",
-   "status": "published"
+   "ts": "2026-12-01T19:38:00Z",
+   "url": "https://www.theblock.co/news/ecosystems/2026-12-01-coinbase-bitget-anthropic-quantum-research-post-quantum-448317"
   },
   {
-   "id": "n-cn-88c91882d2",
-   "headline": "Black Friday and Cyber Monday spending stays strong despite inflation",
-   "outlet": "CNBC",
-   "ts": "2026-12-01T18:16:10Z",
-   "url": "https://www.cnbc.com/2026/12/01/black-friday-cyber-monday-spending.html",
    "article_url": "https://www.cnbc.com/2026/12/01/black-friday-cyber-monday-spending.html",
+   "headline": "Black Friday and Cyber Monday spending stays strong despite inflation",
+   "id": "n-cn-88c91882d2",
+   "outlet": "CNBC",
+   "status": "published",
    "thumb": "https://appsthatpay.github.io/halex-web/trenchswap/trench-news/assets/thumb-cnbc.svg",
-   "status": "published"
+   "ts": "2026-12-01T18:16:10Z",
+   "url": "https://www.cnbc.com/2026/12/01/black-friday-cyber-monday-spending.html"
   },
   {
-   "id": "n-cn-f424c2b100",
-   "headline": "Comeback quandary: Why this market bounce may have trouble keeping momentum",
-   "outlet": "CNBC",
-   "ts": "2026-12-01T13:19:09Z",
-   "url": "https://www.cnbc.com/2026/12/01/comeback-quandary-why-this-market-bounce-may-have-trouble-keeping-momentum.html",
    "article_url": "https://www.cnbc.com/2026/12/01/comeback-quandary-why-this-market-bounce-may-have-trouble-keeping-momentum.html",
+   "headline": "Comeback quandary: Why this market bounce may have trouble keeping momentum",
+   "id": "n-cn-f424c2b100",
+   "outlet": "CNBC",
+   "status": "published",
    "thumb": "https://appsthatpay.github.io/halex-web/trenchswap/trench-news/assets/thumb-cnbc.svg",
-   "status": "published"
+   "ts": "2026-12-01T13:19:09Z",
+   "url": "https://www.cnbc.com/2026/12/01/comeback-quandary-why-this-market-bounce-may-have-trouble-keeping-momentum.html"
   }
  ],
  "posts": [
