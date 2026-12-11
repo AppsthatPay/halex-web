@@ -1373,9 +1373,9 @@ nav.tabbar button span{letter-spacing:.015em}
 .hx-marketing{border:1px solid var(--gold); border-radius:12px; padding:14px 16px; margin-bottom:12px; background:linear-gradient(180deg,rgba(245,197,66,.07),transparent)}
 .hx-marketing b{font-size:15.5px}
 .hx-marketing p{margin:6px 0 0; font-size:13.5px; color:var(--muted)}
-.hx-ad-slot{width:350px; max-width:100%; margin:14px auto; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel)}
+.hx-ad-slot{width:320px; max-width:100%; margin:14px auto; border:1px solid var(--line); border-radius:12px; overflow:hidden; background:var(--panel)}
 .hx-ad-label{display:block; font-size:10px; letter-spacing:.08em; color:var(--faint); text-transform:uppercase; padding:7px 10px 0}
-.hx-ad-creative{height:250px; margin:8px 10px; border-radius:10px; background:linear-gradient(150deg,#141005,#241c06 55%,#0d0d0d); border:1px solid rgba(245,197,66,.55); display:flex; align-items:center; gap:12px; padding:16px}
+.hx-ad-creative{height:auto; aspect-ratio:1/1; margin:8px 10px; padding:0; overflow:hidden; border-radius:10px; background:linear-gradient(150deg,#141005,#241c06 55%,#0d0d0d); border:1px solid rgba(245,197,66,.55); display:block}
 .hx-ad-shield{flex:none; width:54px; height:54px; display:grid; place-items:center; background:linear-gradient(160deg,#f5c542,#b8860b); color:#181204; font-weight:800; font-size:26px; clip-path:polygon(50% 0,100% 22%,100% 62%,50% 100%,0 62%,0 22%)}
 .hx-ad-copy{flex:1; min-width:0}
 .hx-ad-copy b{display:block; font-size:16px; line-height:1.25}
@@ -6456,12 +6456,12 @@ function hxRenderProfile(){
 }
 /* ---------------- house ads, banner, ticker tape ---------------- */
 var HX_ADS = [
-  { t: "HALEX-M — the whole stack, in one place.", s: "Live firehose · APEX² research · RUSTY mints · Call-Outs on the record." },
-  { t: "Call out a token. Prove it.", s: "Entry, target, stop — on the record, scored on closed trades only." },
-  { t: "Your wallet page is your record.", s: "Link X, post calls, let the ledger speak. No highlight reel without the record." }
-];
+  { id:"house-fire-button", img:"https://appsthatpay.github.io/halex-web/trenchswap/promo/fire-button/square-300x300.svg", alt:"Fire Button - floating one tap trading", link:"https://appsthatpay.github.io/halex-web/fire-button/", end:"indefinite" },
+  { id:"house-zinium", img:"https://appsthatpay.github.io/halex-web/trenchswap/promo/zinium/square-300x300.svg", alt:"ZINIUM5 - the on-device data-center for AI", link:"https://appsthatpay.github.io/halex-web/trenchswap/?token=344NGXNcQcprPySyWz2LnXpnc3bq8urgUvE3atLBpump", end:"indefinite" },
+  { id:"house-trenchswap", img:"https://appsthatpay.github.io/halex-web/trenchswap/promo/trenchswap/square-300x300.svg", alt:"TrenchSwap - trade the trenches, lowest fees", link:"https://appsthatpay.github.io/halex-web/trenchswap/?token=3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump", end:"indefinite" }
+]; /* HALEX-M house 300s: our apps only, indefinite (Dev 2026-12-11). No guest ads here. */
 var hxAdIdx = {};
-function hxAdHTML(i){ var a = HX_ADS[i % HX_ADS.length]; return '<div class="hx-ad-shield">H</div><div class="hx-ad-copy"><b>' + esc(a.t) + '</b><span>' + esc(a.s) + '</span></div><span class="hx-ad-mark">HALEX-M</span>'; }
+function hxAdHTML(i){ var a = HX_ADS[i % HX_ADS.length]; return '<a href="' + esc(a.link) + '" target="_blank" rel="noopener" aria-label="' + esc(a.alt) + '" style="display:block;line-height:0"><img src="' + esc(a.img) + '" alt="' + esc(a.alt) + '" width="300" height="300" style="width:100%;aspect-ratio:1/1;object-fit:cover;display:block;border-radius:10px"></a>'; }
 function hxRenderAds(){ $$("[data-hx-ad]").forEach(function(slot){ var k = slot.getAttribute("data-hx-ad"); if(hxAdIdx[k] == null) hxAdIdx[k] = (k === "home" ? 0 : 1); var host = slot.querySelector(".hx-ad-creative"); if(host) host.innerHTML = hxAdHTML(hxAdIdx[k]); }); }
 var HX_BANNER = [
   "Call-Outs are live — call a token with an entry, a target and a stop, on the record.",
