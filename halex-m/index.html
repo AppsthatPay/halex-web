@@ -1447,8 +1447,6 @@ nav.tabbar .rail{touch-action:pan-x}
   background:linear-gradient(165deg, rgba(13,19,32,.97), rgba(5,8,13,.97));
   border:1px solid rgba(120,220,255,.3); border-radius:13px; padding:10px 12px;
 }
-#detail-chart-lw{width:100%; height:200px; display:block}
-@media (min-width:900px){ #detail-chart-lw{height:228px} }
 
 /* ---------- HALEX-M Chaintarium cleanup pass (2026-11-04, Jeffrey's
    phone verdict): overlay cards closable and collapsed by default,
@@ -3975,10 +3973,10 @@ function closeSheet(){
 $("#sheet-veil").addEventListener("click", closeSheet);
 /* ---------------- charts ----------------
    One candle engine for every token chart on the page: real OHLCV from
-   GeckoTerminal, candles or line, grid + price axis + time axis, volume
-   strip, last-price tag, and a crosshair that reads the candle under your
-   finger. A range with no history stays empty — never drawn from invented
-   data. */
+   GeckoTerminal, four own-canvas modes (Bars, Lines, TrenCHART 1,
+   TrenCHART 2), grid + price axis + time axis, volume strip, last-price
+   tag, and a crosshair that reads the candle under your finger. A range
+   with no history stays empty — never drawn from invented data. */
 var chartMode = "candles", chartHover = -1;
 var labSeries = null, labRange = "1d", labHover = -1, labPairRef = null, labCreatedAt = null;
 /* ---------------- charts — HALEX-M chart rebuild, 2026-11-14 ----------------
@@ -3993,10 +3991,13 @@ var labSeries = null, labRange = "1d", labHover = -1, labPairRef = null, labCrea
    worlds scene (4.4 MB of data + wasm). It is the wrong renderer for
    price charts: a Unity player needs seconds to initialise, and a chart
    must paint its first candle in under 2 seconds cold. So the chart's
-   critical path stays in the fast canvas stack (TradingView Lightweight
-   Charts, already vendored, plus the canvas fallback below), and the
-   look is HALEX-M's own gold HUD — never TrenchSwap's purple, never
-   its bundle marks. Unity's genuine role is the Chaintarium planet
+   critical path is HALEX-M's OWN canvas renderer (paintChart below) —
+   no third-party chart library or service is loaded for it (2026-12-10:
+   the vendored Lightweight Charts path was removed from the chart; the
+   vendor file may still sit on disk, unused). Synchronous canvas also
+   means cached / 1-minute-sample data paints in the same frame it
+   arrives. The look is HALEX-M's own gold HUD in every mode — never
+   TrenchSwap's purple, never its bundle marks. Unity's genuine role is the Chaintarium planet
    upgrade, the next step in sequence; when the Unity player is wired
    into this app for the planets, a "3D" chart mode registers as one
    entry in hxChartModes below and feeds this same OHLCV series to the
@@ -4007,9 +4008,12 @@ var labSeries = null, labRange = "1d", labHover = -1, labPairRef = null, labCrea
    learns what the menu contains. A future "3D" mode registers here once
    the Unity player is wired for the Chaintarium planets (step 2). */
 var hxChartModes = {
-  candles: { label: "Candles" },
-  line: { label: "Line" }
+  candles: { label: "Bars" },
+  line: { label: "Lines" },
+  tren1: { label: "TrenCHART 1" },
+  tren2: { label: "TrenCHART 2" }
 };
+try{ var _savedMode = localStorage.getItem("halexm.chartmode"); if(_savedMode && hxChartModes[_savedMode]) chartMode = _savedMode; }catch(e){}
 function hxRegisterChartMode(id, def){ hxChartModes[id] = def; }
 var HX_RANGES = ["1m", "5m", "15m", "1h", "4h", "1d", "1w"];
 /* Candle size per range button. The button picks the TIMEFRAME; the
@@ -4226,7 +4230,7 @@ function hxIsBonding(t){
   return t.mcap < 7000;
 }
 /* Live ticking (S3): DexScreener pair price, 1 s poll, forming candle
-   updated in place via series.update() — never setData() on a tick.
+   updated in place in portalSeries and repainted on our own canvas.
    Stops when the sheet closes, the tab hides, or a new token opens.
    A 60 s refresh merges the newest candles so a gap never gets
    papered over by a tick. */
@@ -4302,40 +4306,18 @@ function hxRefreshSeries(network, pairAddress){
 }
 function hxDrawTick(){
   if(!portalSeries || portalSeries.length < 2) return;
-  var last = portalSeries[portalSeries.length - 1];
-  if(hxLwActive && lwState && lwState.main){
-    try{
-      if(chartMode === "line"){
-        lwState.main.update({ time: last.t, value: last.v });
-        if(lwState.glow) lwState.glow.update({ time: last.t, value: last.v });
-      } else {
-        lwState.main.update({ time: last.t, open: last.o, high: last.h, low: last.l, close: last.v });
-      }
-      if(lwState.vol) lwState.vol.update({ time: last.t, value: last.vol || 0, color: last.v >= last.o ? "rgba(49,196,141,.5)" : "rgba(255,107,94,.5)" });
-      if(hxChartDirty === "new"){
-        var closes = portalSeries.map(function(p){ return { time: p.t, value: p.v }; });
-        if(lwState.sma) lwState.sma.setData(lwSMA(closes, Math.min(20, closes.length)));
-        if(lwState.ema) lwState.ema.setData(lwEMA(closes, Math.min(50, closes.length)));
-        lwMarkers();
-        hxLwFit();
-      }
-    }catch(e){}
-  } else {
-    drawChartCanvas();
-  }
+  drawChartCanvas();
   var rd = $("#chart-read");
   if(rd) rd.textContent = chartReadText(portalSeries, portalSeries.length - 1, portalRange);
 }
-/* Crosshair hover that does not re-render the whole series: the LW
-   chart only moves its markers; the canvas fallback repaints (throttled). */
+/* Crosshair hover: own-canvas repaint, throttled in drawChartCanvas. */
 function hxChartHover(i){
   if(!portalSeries || i < 0 || i >= portalSeries.length) return;
   if(i === chartHover) return;
   chartHover = i;
   var rd = $("#chart-read");
   if(rd) rd.textContent = chartReadText(portalSeries, i, portalRange);
-  if(hxLwActive){ lwMarkers(); }
-  else { drawChartCanvas(); }
+  drawChartCanvas();
 }
 /* Bonding-curve live-price line: no candles exist yet, so the chart
    is the live DexScreener price itself, drawn as it arrives. Never
@@ -4496,14 +4478,6 @@ function paintTickLine(c, ticks, price){
   ctx.fillText(new Date(t0 * 1000).toTimeString().slice(0, 5), 4, H - 4);
   ctx.fillText(new Date(t1 * 1000).toTimeString().slice(0, 5), Math.max(4, W - 90), H - 4);
 }
-function resetLW(){
-  if(lwState && lwState.div){
-    try{ lwState.chart.remove(); }catch(e){}
-    if(lwState.div.parentNode) lwState.div.parentNode.removeChild(lwState.div);
-  }
-  lwState = null; hxLwActive = false;
-  var cv = $("#detail-chart"); if(cv) cv.style.display = "";
-}
 function fmtClock(ts, range){
   var d = new Date(ts*1000);
   if(range === "7d" || range === "30d" || range === "1w") return (d.getMonth()+1) + "/" + d.getDate();
@@ -4515,8 +4489,57 @@ function chartReadText(series, i, range){
   var forming = (i === series.length - 1 && typeof hxTick !== "undefined" && hxTick.timer) ? " · forming" : "";
   return fmtClock(p.t, range) + " · O " + fmtPrice(p.o) + " · H " + fmtPrice(p.h) + " · L " + fmtPrice(p.l) + " · C " + fmtPrice(p.v) + " · " + (chg >= 0 ? "+" : "") + chg.toFixed(2) + "%" + forming + (p.vol ? " · Vol " + fmtUsd(p.vol) : "");
 }
-function paintChart(c, series, mode, hover, range){
+/* Own-canvas overlays, computed from the same closes on screen. */
+function hxSMAValues(series, period){
+  var out = new Array(series.length).fill(null);
+  if(period < 2 || series.length < period) return out;
+  var sum = 0;
+  for(var i = 0; i < series.length; i++){
+    sum += series[i].v;
+    if(i >= period) sum -= series[i - period].v;
+    if(i >= period - 1) out[i] = sum / period;
+  }
+  return out;
+}
+function hxEMAValues(series, period){
+  var out = new Array(series.length).fill(null);
+  if(!series.length || period < 2) return out;
+  var k = 2 / (period + 1), e = series[0].v;
+  for(var i = 0; i < series.length; i++){
+    e = i === 0 ? series[0].v : series[i].v * k + e * (1 - k);
+    if(i >= period - 1) out[i] = e;
+  }
+  return out;
+}
+/* One TrenCHART 1 flame tongue: a gold/ember teardrop whose TIP sits
+   exactly on the close price, body hanging below it. Deterministic
+   lean (no Math.random) so repaints never jitter. */
+function hxFlame(ctx, cx, tipY, h, w, lean, alpha){
+  if(h < 2 || alpha <= 0) return;
+  var baseY = tipY + h;
+  var grad = ctx.createLinearGradient(0, tipY, 0, baseY);
+  grad.addColorStop(0, "rgba(255,236,170," + (0.95 * alpha) + ")");
+  grad.addColorStop(0.35, "rgba(255,194,75," + (0.85 * alpha) + ")");
+  grad.addColorStop(0.75, "rgba(255,122,26," + (0.55 * alpha) + ")");
+  grad.addColorStop(1, "rgba(180,40,10,0)");
+  ctx.beginPath();
+  ctx.moveTo(cx + lean, tipY);
+  ctx.bezierCurveTo(cx + w, tipY + h * 0.35, cx + w * 0.72, baseY - h * 0.18, cx, baseY);
+  ctx.bezierCurveTo(cx - w * 0.72, baseY - h * 0.18, cx - w, tipY + h * 0.35, cx + lean, tipY);
+  ctx.closePath();
+  ctx.fillStyle = grad; ctx.fill();
+  /* bright core */
+  ctx.beginPath();
+  ctx.moveTo(cx + lean * 0.6, tipY + h * 0.16);
+  ctx.bezierCurveTo(cx + w * 0.42, tipY + h * 0.5, cx + w * 0.3, baseY - h * 0.22, cx, baseY - h * 0.1);
+  ctx.bezierCurveTo(cx - w * 0.3, baseY - h * 0.22, cx - w * 0.42, tipY + h * 0.5, cx + lean * 0.6, tipY + h * 0.16);
+  ctx.closePath();
+  ctx.fillStyle = "rgba(255,248,214," + (0.75 * alpha) + ")"; ctx.fill();
+}
+function paintChart(c, series, mode, hover, range, progress){
   if(!c || !series || series.length < 2) return;
+  if(mode !== "line" && mode !== "tren1" && mode !== "tren2") mode = "candles";
+  var prog = (progress == null || !isFinite(progress)) ? 1 : Math.max(0, Math.min(1, progress));
   var dpr = window.devicePixelRatio || 1;
   var W = c.clientWidth, H = c.clientHeight;
   if(!W || !H) return;
@@ -4545,7 +4568,7 @@ function paintChart(c, series, mode, hover, range){
     c._axisW = axisW;
   })();
   var plotW = W - axisW, plotH = H - axisH;
-  var volH = Math.round(plotH * 0.18), priceH = plotH - volH - 6;
+  var volH = Math.round(plotH * (mode === "tren2" ? 0.40 : 0.18)), priceH = plotH - volH - 6;
   var y = function(v){ return 4 + (1 - (v - min)/(max - min)) * (priceH - 8); };
   var x = function(i){ return (i + 0.5) * (plotW / series.length); };
   /* gridlines + price axis */
@@ -4561,22 +4584,53 @@ function paintChart(c, series, mode, hover, range){
     var label = fmtClock(series[i].t, range);
     ctx.fillText(label, Math.min(Math.max(x(i) - 11, 0), Math.max(plotW - 26, 0)), H - 4);
   });
-  /* volume strip along the bottom — real OHLCV volume, colored by candle */
+  /* Volume — real OHLCV volume. TrenCHART 2 makes it the headline:
+     tall GOLD bars (HALEX-M gold HUD in every mode; purple is
+     TrenchSwap-only), brighter gold on up candles, deep bronze on
+     down candles, with the max labelled. Other modes keep the slim
+     direction-coloured strip. */
   if(vmax > 0){
-    var bw = Math.max(1, (plotW / series.length) * 0.62);
+    var bw = Math.max(1, (plotW / series.length) * (mode === "tren2" ? 0.78 : 0.62));
     series.forEach(function(p, i){
-      var bh = ((p.vol||0) / vmax) * (volH - 2);
-      ctx.fillStyle = p.v >= p.o ? "rgba(49,196,141,.55)" : "rgba(255,107,94,.55)";
-      ctx.fillRect(x(i) - bw/2, plotH - bh, bw, bh);
+      var bh = Math.max((p.vol||0) > 0 ? 1 : 0, ((p.vol||0) / vmax) * (volH - 2));
+      if(mode === "tren2"){
+        var vg = ctx.createLinearGradient(0, plotH - bh, 0, plotH);
+        if(p.v >= p.o){ vg.addColorStop(0, "rgba(255,224,150,.95)"); vg.addColorStop(1, "rgba(255,160,32,.45)"); }
+        else { vg.addColorStop(0, "rgba(196,124,32,.85)"); vg.addColorStop(1, "rgba(120,64,14,.40)"); }
+        ctx.fillStyle = vg;
+        ctx.fillRect(x(i) - bw/2, plotH - bh, bw, bh);
+        ctx.fillStyle = p.v >= p.o ? "#ffe9b0" : "#d99a3a";
+        ctx.fillRect(x(i) - bw/2, plotH - bh, bw, 1.6);
+      } else {
+        ctx.fillStyle = p.v >= p.o ? "rgba(49,196,141,.55)" : "rgba(255,107,94,.55)";
+        ctx.fillRect(x(i) - bw/2, plotH - bh, bw, bh);
+      }
     });
-    ctx.fillStyle = "rgba(150,160,180,.7)"; ctx.fillText("VOL", 2, plotH - volH + 8);
+    ctx.fillStyle = mode === "tren2" ? "rgba(255,217,138,.9)" : "rgba(150,160,180,.7)";
+    ctx.fillText(mode === "tren2" ? "VOLUME · max " + fmtUsd(vmax) : "VOL", 2, plotH - volH + 8);
   }
-  var upC = "#31c48d", dnC = "#ff6b5e";
+  var upC = "#31c48d", dnC = "#ff6b5e", goldC = "#ffd98a";
+  function closePath(){
+    ctx.beginPath();
+    series.forEach(function(p, i){ var px = x(i), py = y(p.v); if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
+  }
+  function goldLine(alpha){
+    closePath();
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    ctx.strokeStyle = goldC; ctx.lineWidth = 2; ctx.lineJoin = "round";
+    ctx.shadowColor = goldC; ctx.shadowBlur = 9; ctx.stroke();
+    ctx.restore();
+    ctx.beginPath(); ctx.arc(x(series.length - 1), y(series[series.length - 1].v), 3, 0, Math.PI * 2);
+    ctx.save(); ctx.globalAlpha = alpha;
+    ctx.fillStyle = goldC; ctx.shadowColor = goldC; ctx.shadowBlur = 10; ctx.fill();
+    ctx.restore(); ctx.shadowBlur = 0;
+  }
   if(mode === "candles"){
     var cw = Math.max(1.5, (plotW / series.length) * 0.62);
     series.forEach(function(p, i){
       var col = p.v >= p.o ? upC : dnC, cx = x(i);
-      if(hxTick.timer && i === series.length - 1) ctx.globalAlpha = 0.6;
+      if(typeof hxTick !== "undefined" && hxTick.timer && i === series.length - 1) ctx.globalAlpha = 0.6;
       ctx.strokeStyle = col; ctx.lineWidth = 1;
       ctx.beginPath(); ctx.moveTo(cx, y(p.h)); ctx.lineTo(cx, y(p.l)); ctx.stroke();
       var yO = y(p.o), yC = y(p.v);
@@ -4584,38 +4638,68 @@ function paintChart(c, series, mode, hover, range){
       ctx.fillRect(cx - cw/2, Math.min(yO, yC), cw, Math.max(1.2, Math.abs(yC - yO)));
       ctx.globalAlpha = 1;
     });
+  } else if(mode === "tren1"){
+    /* TrenCHART 1 — fire graph. Flame tips sit exactly on each close,
+       so the tips themselves form the price line; over ~0.95 s the
+       flames settle (shrink + fade) and the real gold line takes
+       over. prog=1 (ticks, hover, reduced motion) is the settled
+       line with a faint ember underglow — never a fake price. */
+    var settle = Math.max(0, Math.min(1, (prog - 0.55) / 0.45));
+    var rise = 1 - Math.pow(1 - Math.min(1, prog / 0.45), 2);
+    var flameAlpha = (1 - settle) * 0.95;
+    if(flameAlpha > 0.01){
+      var stride = Math.max(1, Math.ceil(series.length / 56));
+      var fw = Math.max(3, Math.min(11, (plotW / series.length) * stride * 0.62));
+      for(var fi = 0; fi < series.length; fi += stride){
+        var fp = series[fi];
+        var volN = vmax > 0 ? (fp.vol || 0) / vmax : 0.3;
+        var fh = (24 + volN * 40 + Math.abs(fp.v - fp.o) / (max - min) * priceH * 0.5) * rise * (1 - settle * 0.85);
+        fh = Math.min(fh, Math.max(8, priceH - y(fp.v) + 18));
+        var lean = Math.sin(fi * 2.39 + prog * 14) * fw * 0.35 * (1 - settle);
+        hxFlame(ctx, x(fi), y(fp.v), fh, fw, lean, flameAlpha);
+      }
+      /* the tips, joined — the line the flames are forming */
+      closePath();
+      ctx.save(); ctx.globalAlpha = 0.55 * (1 - settle);
+      ctx.strokeStyle = "#ffe9b0"; ctx.lineWidth = 1.4; ctx.lineJoin = "round";
+      ctx.shadowColor = "#ff9a2a"; ctx.shadowBlur = 8; ctx.stroke(); ctx.restore();
+    }
+    /* ember underglow + the real line it settles to */
+    closePath();
+    ctx.save(); ctx.globalAlpha = 0.35;
+    ctx.strokeStyle = "#ff7a1a"; ctx.lineWidth = 5; ctx.lineJoin = "round";
+    ctx.shadowColor = "#ff7a1a"; ctx.shadowBlur = 12; ctx.stroke(); ctx.restore();
+    goldLine(0.15 + 0.85 * settle);
   } else {
-    var upTrend = series[series.length-1].v >= series[0].v;
-    var colL = upTrend ? upC : dnC;
-    ctx.beginPath();
-    series.forEach(function(p, i){ var px = x(i), py = y(p.v); if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
-    /* neon HUD line — a soft glow pass under the crisp stroke, and a
-       gradient wash under the curve instead of a flat fill */
-    ctx.save();
-    ctx.strokeStyle = colL; ctx.lineWidth = 2; ctx.lineJoin = "round";
-    ctx.shadowColor = colL; ctx.shadowBlur = 9; ctx.stroke();
-    ctx.restore();
-    ctx.lineTo(x(series.length - 1), priceH + 4); ctx.lineTo(x(0), priceH + 4); ctx.closePath();
-    var grad = ctx.createLinearGradient(0, 0, 0, priceH + 4);
-    if(upTrend){ grad.addColorStop(0, "rgba(49,196,141,.30)"); grad.addColorStop(1, "rgba(49,196,141,0)"); }
-    else { grad.addColorStop(0, "rgba(255,107,94,.30)"); grad.addColorStop(1, "rgba(255,107,94,0)"); }
-    ctx.fillStyle = grad; ctx.fill();
-    /* last point burns bright */
-    ctx.beginPath(); ctx.arc(x(series.length - 1), y(series[series.length - 1].v), 3, 0, Math.PI * 2);
-    ctx.fillStyle = colL; ctx.shadowColor = colL; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
+    /* Lines (and the price line riding TrenCHART 2's volume bars):
+       HALEX-M gold HUD line with gradient wash. */
+    if(mode === "line"){
+      closePath();
+      ctx.lineTo(x(series.length - 1), priceH + 4); ctx.lineTo(x(0), priceH + 4); ctx.closePath();
+      var grad = ctx.createLinearGradient(0, 0, 0, priceH + 4);
+      grad.addColorStop(0, "rgba(255,217,138,.30)"); grad.addColorStop(1, "rgba(255,217,138,0)");
+      ctx.fillStyle = grad; ctx.fill();
+    }
+    goldLine(1);
   }
-  /* moving average of the closes — a trend line computed from this
-     same series, drawn under the crosshair in both modes */
-  var maP = Math.max(3, Math.round(series.length / 6));
-  ctx.beginPath();
-  var maStarted = false;
-  for(var mi = 0; mi < series.length; mi++){
-    if(mi < maP - 1) continue;
-    var msum = 0; for(var mj = mi - maP + 1; mj <= mi; mj++) msum += series[mj].v;
-    var mxp = x(mi), myp = y(msum / maP);
-    if(!maStarted){ ctx.moveTo(mxp, myp); maStarted = true; } else ctx.lineTo(mxp, myp);
+  /* SMA 20 (gold) + EMA 50 (pale blue) of the closes — computed from
+     this same series, under the crosshair. In TrenCHART 1 they fade
+     in as the flames settle. */
+  var maAlpha = mode === "tren1" ? Math.max(0, Math.min(1, (prog - 0.55) / 0.45)) : 1;
+  if(maAlpha > 0.01 && series.length >= 8){
+    [[hxSMAValues(series, Math.min(20, series.length)), "rgba(255,194,75,.55)"],
+     [hxEMAValues(series, Math.min(50, series.length)), "rgba(90,169,255,.50)"]].forEach(function(ov){
+      ctx.beginPath();
+      var started = false;
+      for(var mi = 0; mi < series.length; mi++){
+        if(ov[0][mi] == null) continue;
+        var mxp = x(mi), myp = y(ov[0][mi]);
+        if(!started){ ctx.moveTo(mxp, myp); started = true; } else ctx.lineTo(mxp, myp);
+      }
+      ctx.save(); ctx.globalAlpha = maAlpha;
+      ctx.strokeStyle = ov[1]; ctx.lineWidth = 1; ctx.stroke(); ctx.restore();
+    });
   }
-  ctx.strokeStyle = "rgba(255,194,75,.55)"; ctx.lineWidth = 1; ctx.stroke();
   /* the range's high and low, marked where they happened */
   var hiI = 0, loI = 0;
   series.forEach(function(p, i){ if(p.h > series[hiI].h) hiI = i; if(p.l < series[loI].l) loI = i; });
@@ -4666,242 +4750,57 @@ function bindCrosshair(c, opts){
   c.addEventListener("pointerleave", function(){ opts.setHover(-1); });
 }
 function drawChartCanvas(){
+  hxStopFlameAnim(); /* a tick/hover repaint is the settled chart */
   if(hxCanvasT){ hxCanvasPending = true; return; }
-  hxCanvasPaint();
-  hxCanvasT = setTimeout(function(){ hxCanvasT = null; if(hxCanvasPending){ hxCanvasPending = false; hxCanvasPaint(); } }, 60);
+  hxCanvasPaint(1);
+  hxCanvasT = setTimeout(function(){ hxCanvasT = null; if(hxCanvasPending){ hxCanvasPending = false; hxCanvasPaint(1); } }, 60);
 }
 var hxCanvasT = null, hxCanvasPending = false;
-function hxCanvasPaint(){
+function hxCanvasPaint(progress){
   var c = $("#detail-chart"); if(!c || !portalSeries || portalSeries.length < 2) return;
-  paintChart(c, portalSeries, chartMode, chartHover, portalRange);
+  c.style.display = "";
+  paintChart(c, portalSeries, chartMode, chartHover, portalRange, progress);
   var rd = $("#chart-read");
   if(rd) rd.textContent = chartReadText(portalSeries, chartHover >= 0 ? chartHover : portalSeries.length - 1, portalRange);
   var rr = $("#chart-replay-range"); if(rr && portalSeries) rr.max = portalSeries.length - 1;
 }
-/* ---------------- TradingView Lightweight Charts (Apache 2.0) ----------------
-   The token chart renders with the vendored Lightweight Charts
-   library (vendor/lightweight-charts.standalone.production.js;
-   license at vendor/LIGHTWEIGHT-CHARTS-LICENSE.txt). The library's
-   TradingView attribution stays ON, as the Apache 2.0 terms require.
-   Same GeckoTerminal OHLCV series as the canvas engine, plus SMA 20
-   and EMA 50 overlays computed from those closes, a volume histogram,
-   range high/low markers and a replay-position marker. If the
-   library cannot load, the original canvas engine draws instead —
-   the chart is never left blank. (This is the Lightweight library;
-   TradingView's proprietary Advanced Charts is not used anywhere.) */
-var lwState = null, lwLoad = null, hxLwActive = false;
-function ensureLW(){
-  if(window.LightweightCharts) return Promise.resolve(true);
-  if(!lwLoad) lwLoad = loadScript("assets/vendor/lightweight-charts.standalone.production.js").then(function(){ return !!window.LightweightCharts; }).catch(function(){ return false; });
-  return lwLoad;
+/* TrenCHART 1 settle animation: ~0.95 s of flames, then the real
+   line. Cancelled by any tick/hover/load repaint; skipped entirely
+   for prefers-reduced-motion or a hidden tab. */
+var hxFlameRaf = null;
+function hxStopFlameAnim(){
+  if(hxFlameRaf != null && typeof cancelAnimationFrame === "function") cancelAnimationFrame(hxFlameRaf);
+  hxFlameRaf = null;
 }
-function lwSMA(data, period){
-  var out = [];
-  if(period < 2 || data.length < period) return out;
-  var sum = 0;
-  for(var i = 0; i < data.length; i++){
-    sum += data[i].value;
-    if(i >= period) sum -= data[i - period].value;
-    if(i >= period - 1) out.push({ time: data[i].time, value: sum / period });
-  }
-  return out;
-}
-function lwEMA(data, period){
-  var out = [];
-  if(!data.length || period < 2) return out;
-  var k = 2 / (period + 1), e = data[0].value;
-  for(var i = 0; i < data.length; i++){
-    e = i === 0 ? data[0].value : data[i].value * k + e * (1 - k);
-    if(i >= period - 1) out.push({ time: data[i].time, value: e });
-  }
-  return out;
-}
-function lwMarkers(){
-  if(!lwState || !lwState.main || !portalSeries || portalSeries.length < 2) return;
-  var hiI = 0, loI = 0;
-  portalSeries.forEach(function(p, i){ if(p.h > portalSeries[hiI].h) hiI = i; if(p.l < portalSeries[loI].l) loI = i; });
-  var marks = [
-    { time: portalSeries[hiI].t, position: "aboveBar", color: "#ffd98a", shape: "circle" },
-    { time: portalSeries[loI].t, position: "belowBar", color: "#ffd98a", shape: "circle" }
-  ];
-  if(chartHover >= 0 && chartHover < portalSeries.length){
-    var hp = portalSeries[chartHover], up = hp.v >= hp.o;
-    marks.push({ time: hp.t, position: up ? "aboveBar" : "belowBar", color: up ? "#31c48d" : "#ff6b5e", shape: up ? "arrowUp" : "arrowDown" });
-  }
-  marks.sort(function(a, b){ return a.time - b.time; });
-  try{ lwState.main.setMarkers(marks); }catch(e){}
-}
-/* Price-scale precision (2026-11-15): the chart's price axis defaults
-   to 2 decimals, so a $0.005 token reads "0.00". Pick decimals from
-   the live price so the axis always shows real values. */
-function hxPricePrecision(p){
-  if(!p || !isFinite(p) || p <= 0) return 2;
-  if(p >= 1) return 2;
-  if(p >= 0.01) return 4;
-  var d = -Math.floor(Math.log10(p)) + 2;
-  return Math.max(4, Math.min(12, d));
-}
-/* Price-scale clamp (2026-11-15): on sparse data spanning orders of
-   magnitude the auto scale extends below zero, so the axis shows
-   0.000000 / negative gridlines — impossible for a token price.
-   The right scale reserves 6% top / 20% bottom margins, so the
-   visible range reaches ~27% of the data range below whatever low
-   the provider returns. Back that expansion out: pick the returned
-   low so the VISIBLE low lands at half the lowest low (floored at
-   8% of the high — see below) — above zero, below every candle. The provider must be set on EVERY series on
-   the right scale (main, glow, SMA, EMA): the scale unions their
-   ranges, so one unclamped series would drag the axis negative
-   again. Returns null for a normal range so the default autoscale
-   is untouched there. */
-function hxLwPriceRange(){
-  if(!portalSeries || portalSeries.length < 2) return null;
-  var lo = Infinity, hi = -Infinity;
-  portalSeries.forEach(function(p){ if(p.l < lo) lo = p.l; if(p.h > hi) hi = p.h; });
-  if(!isFinite(lo) || !isFinite(hi) || hi <= lo || lo <= 0) return null;
-  var top = 0.06, bottom = 0.2, span = 1 - top - bottom;
-  /* Only engage when the default autoscale would drop to zero or
-     below: its visible low is lo minus ~27% of the range. A normal
-     tight range stays on the default autoscale, untouched. */
-  var defVisMin = lo - (bottom / span) * (hi - lo);
-  if(defVisMin > lo * 0.5) return null;
-  var hiV = hi + (hi - lo) * 0.02;
-  /* Visible low: half the lowest low — but never below 8% of the
-     high. A visible low within a hair of zero leaves the 0 tick
-     sitting half-clipped on the axis edge (Lightweight draws the
-     tick at 0 just below the visible floor); 8% of the high puts
-     that tick a full label-height below the chart, out of sight,
-     while the range still spans the candles that matter. */
-  var visMin = Math.max(lo * 0.5, hiV * 0.08);
-  var minV = (visMin + (bottom / span) * hiV) / (1 + bottom / span);
-  return { minValue: minV, maxValue: hiV };
-}
-function hxLwClampSeries(s){
-  if(!s) return;
-  /* Margins 0 as well as the range: the series' own autoscale info
-     carries pixel margins for its above/below-bar markers, and the
-     scale adds those on top of the 6%/20% scale margins — which
-     widened the visible range past the compensated floor and put a
-     0.000000 tick back on the axis. Zeroing them makes the visible
-     range exactly the compensated one above. */
-  try{ s.applyOptions({ autoscaleInfoProvider: function(){ var r = hxLwPriceRange(); return r ? { priceRange: r, margins: { above: 0, below: 0 } } : null; } }); }catch(e){}
-}
-/* Fit-to-width (2026-11-15): Lightweight Charts spaces bars at a fixed
-   pixel width, so a handful of candles squeezes into the right edge
-   and the rest of the frame sits empty. Pin the visible logical range
-   to the data so the candles always fill the container, however few.
-   Two subtleties, both measured live (2026-11-15): (a) setVisible-
-   LogicalRange applies on LW's next render, so a synchronous readback
-   still shows the stale window — the fit must be re-checked after
-   layout settles; (b) a fit issued while the chart is still behind
-   the onboarding overlay can be lost entirely. So: size the bars to
-   the container width explicitly (barSpacing), pin the range, then
-   re-check on the next frame and after 350 ms and re-apply only if
-   the range did not take. A newer draw cancels a stale re-check. */
-var hxLwFitTok = 0;
-function hxLwFitOnce(){
-  if(!hxLwActive || !lwState || !lwState.chart || !portalSeries || portalSeries.length < 2) return;
-  var n = portalSeries.length;
-  try{
-    var w = (lwState.div && lwState.div.clientWidth) || 320;
-    lwState.chart.timeScale().applyOptions({ barSpacing: Math.max(4, Math.min(80, w / n)) });
-  }catch(e){}
-  try{ lwState.chart.timeScale().setVisibleLogicalRange({ from: 0, to: n - 1 }); }catch(e){}
-}
-function hxLwFit(){
-  hxLwFitOnce();
-  var tok = ++hxLwFitTok;
-  var recheck = function(){
-    if(tok !== hxLwFitTok) return;
-    try{
-      if(!lwState || !lwState.chart || !portalSeries || portalSeries.length < 2) return;
-      var r = lwState.chart.timeScale().getVisibleLogicalRange();
-      if(!r) return;
-      if(r.from < -0.5 || (r.to - r.from + 1) > portalSeries.length + 0.5) hxLwFitOnce();
-    }catch(e){}
+function hxStartFlameAnim(){
+  hxStopFlameAnim();
+  if(typeof requestAnimationFrame !== "function") return;
+  try{ if(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; }catch(e){}
+  if(typeof document !== "undefined" && document.hidden) return;
+  var t0 = null, DUR = 950;
+  var frame = function(ts){
+    if(t0 == null) t0 = ts;
+    var p = Math.min(1, (ts - t0) / DUR);
+    hxCanvasPaint(p);
+    if(p < 1 && chartMode === "tren1"){ hxFlameRaf = requestAnimationFrame(frame); }
+    else { hxFlameRaf = null; hxCanvasPaint(1); }
   };
-  requestAnimationFrame(recheck);
-  setTimeout(recheck, 350);
+  hxFlameRaf = requestAnimationFrame(frame);
 }
-function drawChartLW(c){
-  var LWC = window.LightweightCharts; if(!LWC) return false;
-  try{
-    if(!lwState || lwState.canvas !== c){
-      if(lwState && lwState.chart){ try{ lwState.chart.remove(); }catch(e){} }
-      var div = document.createElement("div"); div.id = "detail-chart-lw";
-      div.style.height = (c.clientHeight || 200) + "px"; div.style.width = "100%";
-      c.parentNode.insertBefore(div, c);
-      var chart = LWC.createChart(div, {
-        width: div.clientWidth || c.clientWidth || 320,
-        height: div.clientHeight || 200,
-        layout: { background: { type: "solid", color: "transparent" }, textColor: "#8fa0bd", fontFamily: "'IBM Plex Mono', monospace", attributionLogo: true },
-        grid: { vertLines: { color: "rgba(90,169,255,.10)" }, horzLines: { color: "rgba(90,169,255,.10)" } },
-        rightPriceScale: { borderColor: "rgba(120,220,255,.25)" },
-        timeScale: { borderColor: "rgba(120,220,255,.25)", timeVisible: true, secondsVisible: false, rightOffset: 0 },
-        crosshair: { mode: LWC.CrosshairMode.Normal }
-      });
-      lwState = { chart: chart, div: div, canvas: c, main: null, vol: null, sma: null, ema: null, glow: null, mode: null };
-      chart.subscribeCrosshairMove(function(param){
-        if(!param || !param.time || !portalSeries) return;
-        for(var i = 0; i < portalSeries.length; i++){
-          if(portalSeries[i].t === param.time){ hxChartHover(i); break; }
-        }
-      });
-    }
-    var st = lwState, chart = st.chart;
-    chart.resize(st.div.clientWidth || 320, st.div.clientHeight || 200);
-    if(st.mode !== chartMode){
-      if(st.main){ chart.removeSeries(st.main); st.main = null; }
-      if(st.glow){ chart.removeSeries(st.glow); st.glow = null; }
-      if(st.sma){ chart.removeSeries(st.sma); st.sma = null; }
-      if(st.ema){ chart.removeSeries(st.ema); st.ema = null; }
-      if(chartMode === "line"){
-        st.main = chart.addAreaSeries({ lineColor: "#ffd98a", lineWidth: 2, topColor: "rgba(255,217,138,.28)", bottomColor: "rgba(255,217,138,0)", priceLineVisible: true });
-        st.glow = chart.addLineSeries({ color: "rgba(255,217,138,.16)", lineWidth: 6, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-      } else {
-        st.main = chart.addCandlestickSeries({ upColor: "#31c48d", downColor: "#ff6b5e", borderVisible: false, wickUpColor: "#31c48d", wickDownColor: "#ff6b5e", priceLineVisible: true });
-      }
-      st.sma = chart.addLineSeries({ color: "rgba(255,194,75,.75)", lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-      st.ema = chart.addLineSeries({ color: "rgba(90,169,255,.75)", lineWidth: 1, priceLineVisible: false, lastValueVisible: false, crosshairMarkerVisible: false });
-      if(!st.vol){
-        st.vol = chart.addHistogramSeries({ priceScaleId: "vol", priceFormat: { type: "volume" }, lastValueVisible: false, priceLineVisible: false });
-        chart.priceScale("vol").applyOptions({ scaleMargins: { top: 0.84, bottom: 0 } });
-        chart.priceScale("right").applyOptions({ scaleMargins: { top: 0.06, bottom: 0.2 } });
-      }
-      st.mode = chartMode;
-    }
-    var closes = portalSeries.map(function(p){ return { time: p.t, value: p.v }; });
-    if(chartMode === "line"){ st.main.setData(closes); if(st.glow) st.glow.setData(closes); }
-    else st.main.setData(portalSeries.map(function(p){ return { time: p.t, open: p.o, high: p.h, low: p.l, close: p.v }; }));
-    st.vol.setData(portalSeries.map(function(p){ return { time: p.t, value: p.vol || 0, color: p.v >= p.o ? "rgba(49,196,141,.5)" : "rgba(255,107,94,.5)" }; }));
-    st.sma.setData(lwSMA(closes, Math.min(20, closes.length)));
-    st.ema.setData(lwEMA(closes, Math.min(50, closes.length)));
-    /* Real price precision (2026-11-15): the axis and the last-value
-       tag must show the token's actual price, never "0.00". */
-    var prec = hxPricePrecision(portalSeries[portalSeries.length - 1].v);
-    try{ chart.applyOptions({ localization: { precision: prec } }); }catch(e){}
-    try{ if(st.main) st.main.applyOptions({ priceFormat: { type: "price", precision: prec, minMove: Math.pow(10, -prec) } }); }catch(e){}
-    /* Clamped price scale (2026-11-15): see hxLwPriceRange — the
-       axis never drops to 0 or below on wide-ranging sparse data. */
-    hxLwClampSeries(st.main); hxLwClampSeries(st.glow); hxLwClampSeries(st.sma); hxLwClampSeries(st.ema);
-    lwMarkers();
-    hxLwFit();
-    c.style.display = "none";
-    var rd2 = $("#chart-read");
-    if(rd2) rd2.textContent = chartReadText(portalSeries, chartHover >= 0 ? chartHover : portalSeries.length - 1, portalRange);
-    var rr2 = $("#chart-replay-range"); if(rr2) rr2.max = portalSeries.length - 1;
-    hxLwActive = true;
-    hxChartStamp();
-    return true;
-  }catch(e){ hxLwActive = false; return false; }
-}
-function drawChart(){
+/* ---------------- own-canvas chart (2026-12-10) ----------------
+   Jeffrey's order: HALEX-M renders its own charts. No third-party
+   chart library or service is loaded on this path — the vendored
+   Lightweight Charts file is no longer fetched (it may remain on
+   disk, unused). drawChart paints synchronously, so cached candles
+   and the 1-minute sample hit the screen in the frame they arrive;
+   the full window repaints over them when it lands. */
+function drawChart(noAnim){
   var c = $("#detail-chart"); if(!c || !portalSeries || portalSeries.length < 2) return;
-  ensureLW().then(function(ok){
-    if(!ok || !drawChartLW($("#detail-chart"))){
-      var cv = $("#detail-chart"); if(cv) cv.style.display = "";
-      drawChartCanvas();
-    }
-  });
+  hxStopFlameAnim();
+  if(hxCanvasT){ clearTimeout(hxCanvasT); hxCanvasT = null; hxCanvasPending = false; }
+  hxCanvasPaint(chartMode === "tren1" && !noAnim ? 0 : 1);
+  hxChartStamp();
+  if(chartMode === "tren1" && !noAnim) hxStartFlameAnim();
 }
 /* ---------------- HD chart action replay (2026-10-27, staging) ----------------
    Steps are built from the live GeckoTerminal OHLCV candles already on
@@ -5004,7 +4903,7 @@ function loadChart(network, pairAddress){
   hxStopChartTicks();
   hxBondTicks = [];
   portalSeries = null; chartHover = -1;
-  resetLW();
+  hxStopFlameAnim();
   var cv0 = $("#detail-chart"); if(cv0){ cv0.style.display = ""; cv0.style.height = ""; }
   var t = sheetToken, createdAt = t ? t.createdAt : null;
   var tokAddr = t ? t.address : null;
@@ -5995,7 +5894,7 @@ window.addEventListener("DOMContentLoaded", function(){ hxVoiceInit(); });
 var chartRszT = null;
 window.addEventListener("resize", function(){
   clearTimeout(chartRszT);
-  chartRszT = setTimeout(function(){ drawChart(); drawLabChart(); }, 180);
+  chartRszT = setTimeout(function(){ drawChart(true); drawLabChart(); }, 180);
 });
 function openToken(chainId, address){
   openSheet('<div class="skel"></div><div class="skel"></div>');
@@ -6144,6 +6043,7 @@ function renderSheet(){
   $$("#chart-mode-row button").forEach(function(b){
     b.addEventListener("click", function(){
       chartMode = b.getAttribute("data-mode");
+      try{ localStorage.setItem("halexm.chartmode", chartMode); }catch(e){}
       $$("#chart-mode-row button").forEach(function(x){ x.classList.toggle("on", x===b); });
       drawChart();
     });
