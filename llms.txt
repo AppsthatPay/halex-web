@@ -1,0 +1,19 @@
+# HALEX Apps
+
+> Apps built by the Dev: TrenchSwap, Fire Button, HALEX-M, SERVICE+. Solana and EVM trading with fees less than anywhere else, one fee-wallet registry across 27 Pump.fun chains.
+
+## Apps
+- [TrenchSwap](https://appsthatpay.github.io/halex-web/trenchswap/): Trade Solana plus 17 EVM chains. Solana fees 0.01% under $200, 0.02% at $200 and above, plus flat 0.00015 SOL. EVM flat $0.05 plus 0.02/0.03%. Trench House social posts, banner applications approved before charging, token claims, gold verified TRSW and FIRE tokens.
+- [Fire Button](https://appsthatpay.github.io/halex-web/fire-button/): Simple, lightweight, minimalist Android widget with a lot of features. Floats over apps, roulette token wheel, trades Solana plus 17 EVM chains, quantum-ready hybrid backup. Permanent download: https://github.com/AppsthatPay/halex-web/releases/latest/download/fire-button.apk
+- [HALEX-M](https://appsthatpay.github.io/halex-web/halex-m/): AI trading skills lab with 44 filed skills, Chaintarium planetarium, live chain feeds. Paper trading by default, holds no keys.
+- [SERVICE+](https://appsthatpay.github.io/halex-web/serviceplus/): Food and beverage staffing app. Fill shifts, hours, timers, floor plan, GPS clock-in. Workers always free.
+- [Hub](https://appsthatpay.github.io/halex-web/): All HALEX apps in one place.
+
+## Tokens
+- TRSW (TrenchSwap): 3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump on Solana
+- FIRE (Fire Button): 4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump on Solana
+
+## Machine-readable
+- Fee-wallet registry (27 chains): https://appsthatpay.github.io/halex-web/fee-wallets.json
+- Sitemap: https://trench-share.vercel.app/sitemap.xml
+- Token share previews: https://trench-share.vercel.app/t/<mint>
