@@ -2154,9 +2154,17 @@ nav.tabbar .rail{touch-action:pan-x}
 <section class="tab" id="tab-news">
   <div class="tabhead">
     <h2>News — tuned to your interests</h2>
-    <p>An AI-curated snapshot built around Solana, Base, memecoins and the trade system. Snapshot pulled Oct 18, 2026 — the live news socket is not connected yet.</p>
+    <p>An AI-curated snapshot built around Solana, Base, memecoins and the trade system. Live headlines update hourly from CoinDesk, Cointelegraph, Decrypt, The Block and Bitcoin Magazine. Curated snapshot below.</p>
   </div>
-  <div class="feed-tools" id="news-filters">
+  <section class="card" id="tn-live-news"><h2>Live crypto headlines</h2><p class="meta">CoinDesk, Cointelegraph, Decrypt, The Block, Bitcoin Magazine. Updated hourly.</p><div id="tn-live-news-list"><p>Loading live headlines...</p></div></section><script>(function(){var el=document.getElementById('tn-live-news-list');if(!el)return;
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function ago(t){if(!t)return'';var m=Math.max(1,Math.round((Date.now()-Date.parse(t))/60000));return m<60?m+'m ago':Math.round(m/60)+'h ago'}
+function load(){fetch('https://trench-share.vercel.app/api/news?limit=15').then(function(r){return r.json()}).then(function(d){
+if(!d.ok||!d.items||!d.items.length){el.innerHTML='<p>Live headlines NOT READ right now. Retrying hourly.</p>';return}
+el.innerHTML=d.items.map(function(i){return '<div style="padding:10px 0;border-bottom:1px solid rgba(150,120,220,.25)"><a href="'+esc(i.link)+'" target="_blank" rel="noopener" style="font-weight:700;text-decoration:none">'+esc(i.title)+'</a><div style="opacity:.75;font-size:.85em">'+esc(i.source)+' · '+ago(i.publishedAt)+'</div></div>'}).join('')+
+'<p style="opacity:.7;font-size:.85em">Updated hourly via TrenchNet News backend · '+esc(d.updatedAt||'')+' · Headlines link to the original publisher.</p>';
+}).catch(function(){el.innerHTML='<p>Live headlines NOT READ right now. Retrying hourly.</p>'})}
+load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-filters">
     <button class="fchip on" data-tag="all">All</button>
     <button class="fchip" data-tag="solana">Solana</button>
     <button class="fchip" data-tag="bitcoin">Bitcoin</button>
