@@ -30,7 +30,15 @@ var AV_BASE3 = "trench-house/avatars3/";
 var AV_BASE4 = "trench-house/avatars4/";
 var AV_BASE5 = "trench-house/avatars5/";
 var AV_BASE6 = "trench-house/avatars6/";
-var AVATARS6 = ["tough-01-purple","tough-02-cyan","tough-03-emerald","tough-04-ruby","tough-05-gold","tough-06-sapphire","tough-07-magenta","tough-08-obsidian","tough-09-teal","tough-10-violet"];
+var AVATARS6 = ["tough-01-purple","tough-02-cyan","tough-03-emerald","tough-04-ruby","tough-05-gold","tough-06-sapphire","tough-07-magenta","tough-08-obsidian","tough-09-teal","tough-10-violet","tough-f01-amethyst","tough-f02-crimson","tough-f03-ice","tough-f04-gold","tough-f05-emerald"];
+/* Minor PFP customization (cosmetic only): avatar id may carry
+   ~bg-<id>~ring-<id>~badge-<id>; plain ids render as before. */
+var AV_BG={black:"#000",violet:"radial-gradient(circle at 50% 35%,#4c1d95,#000 72%)",ember:"radial-gradient(circle at 50% 35%,#7c2d12,#000 72%)",teal:"radial-gradient(circle at 50% 35%,#134e4a,#000 72%)",midnight:"radial-gradient(circle at 50% 35%,#1e3a8a,#000 72%)"};
+var AV_RING={purple:"#a855f7",orange:"#f97316",cyan:"#22d3ee",gold:"#facc15",magenta:"#e879f9"};
+var AV_BADGES={none:"",flame:'<svg viewBox="0 0 24 24"><path fill="#f97316" d="M12 2c1 4-4 6-4 10a4.5 4.5 0 0 0 9 0c0-2-1-3.5-2-5-.3 1.2-1 2-2 2.5C13.5 6.5 13 4 12 2z"/></svg>',bolt:'<svg viewBox="0 0 24 24"><path fill="#facc15" d="M13 2 4 14h6l-1 8 9-12h-6z"/></svg>',crown:'<svg viewBox="0 0 24 24"><path fill="#facc15" d="M3 18h18l-1.5-9L14 13l-2-7-2 7-5.5-4z"/></svg>',star:'<svg viewBox="0 0 24 24"><path fill="#e879f9" d="m12 2 3 7 7 .8-5.2 4.7L18.2 22 12 18.3 5.8 22l1.4-7.5L2 9.8 9 9z"/></svg>'};
+var pickedCustom={bg:"black",ring:"purple",badge:"none"};
+function thParseAvatar(v){ var p=String(v||"").split("~"),o={id:p[0],bg:"black",ring:"purple",badge:"none"}; p.slice(1).forEach(function(x){var kv=x.split("-"); if(kv[0]==="bg"&&AV_BG[kv[1]])o.bg=kv[1]; if(kv[0]==="ring"&&AV_RING[kv[1]])o.ring=kv[1]; if(kv[0]==="badge"&&AV_BADGES[kv[1]]!==undefined)o.badge=kv[1];}); return o; }
+function thAvatarValue(){ return pickedAvatar+"~bg-"+pickedCustom.bg+"~ring-"+pickedCustom.ring+"~badge-"+pickedCustom.badge; }
 var AVATARS5 = ["trench-01-purple","trench-02-cyan","trench-03-emerald","trench-04-ruby","trench-05-gold","trench-06-sapphire","trench-07-pink","trench-08-obsidian","trench-09-teal","trench-10-violet"];
 var AVATARS4 = ["crystal-amethyst","crystal-emerald","crystal-ruby","crystal-sapphire","crystal-gold","crystal-teal","crystal-pink","crystal-obsidian","crystal-ember","crystal-cyan"];
 var AVNAMES4 = {"crystal-amethyst":"Amethyst Hacker","crystal-emerald":"Emerald Skater","crystal-ruby":"Ruby Mohawk","crystal-sapphire":"Sapphire Gamer","crystal-gold":"Gold Queen","crystal-teal":"Teal Fox","crystal-pink":"Pink Skater","crystal-obsidian":"Obsidian Ninja","crystal-ember":"Ember Chef","crystal-cyan":"Cyan Robot"};
@@ -70,7 +78,7 @@ function thEsc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
 function thShort(w){ return w && w.length>14 ? w.slice(0,6)+"..."+w.slice(-4) : w; }
 function thProf(w){ return (DATA.profiles||[]).filter(function(p){ return p.wallet===w; })[0]; }
 function thById(id){ return (DATA.posts||[]).filter(function(x){ return x.id===id; })[0]; }
-function thAvaImg(p,size){ var base = AVATARS6.indexOf(p.avatar) >= 0 ? AV_BASE6 : (AVATARS5.indexOf(p.avatar) >= 0 ? AV_BASE5 : (AVATARS4.indexOf(p.avatar) >= 0 ? AV_BASE4 : ((AVATARS3.indexOf(p.avatar) >= 0 || AVTEARS.indexOf(p.avatar) >= 0) ? AV_BASE3 : (AVATARS2.indexOf(p.avatar) >= 0 ? AV_BASE2 : AV_BASE)))); return '<img src="'+base+p.avatar+'.svg" alt="" width="'+(size||44)+'" height="'+(size||44)+'">'; }
+function thAvaImg(p,size){ var c=thParseAvatar(p.avatar), id=c.id; var base = AVATARS6.indexOf(id) >= 0 ? AV_BASE6 : (AVATARS5.indexOf(id) >= 0 ? AV_BASE5 : (AVATARS4.indexOf(id) >= 0 ? AV_BASE4 : ((AVATARS3.indexOf(id) >= 0 || AVTEARS.indexOf(id) >= 0) ? AV_BASE3 : (AVATARS2.indexOf(id) >= 0 ? AV_BASE2 : AV_BASE)))); var z=size||44; return '<span class="th-ava-wrap" style="width:'+z+'px;height:'+z+'px;background:'+AV_BG[c.bg]+';box-shadow:inset 0 0 0 2px '+AV_RING[c.ring]+'"><img src="'+base+id+'.svg" alt="" width="'+z+'" height="'+z+'">'+(AV_BADGES[c.badge]?'<span class="th-ava-badge">'+AV_BADGES[c.badge]+'</span>':'')+'</span>'; }
 function thRelTs(ts){
   var now = DATA && DATA.generated_at ? new Date(DATA.generated_at) : new Date();
   var d = Math.max(0,(now - new Date(ts))/1000);
@@ -984,7 +992,7 @@ function thBuildProfile(){
   var links = [];
   ["th-j-link1","th-j-link2"].forEach(function(id){ var u = $(id).value.trim(); if(u) links.push({label:"", url:u, safe_checked:false}); });
   for(var i=0;i<links.length;i++){ if(links[i].url.indexOf("https://")!==0){ $("th-j-out").innerHTML = '<p class="th-err">Links must start with https:// - anything else is dropped at review.</p>'; return; } }
-  var rec = {type:"profile-submission", wallet:w, handle:hd, avatar:pickedAvatar,
+  var rec = {type:"profile-submission", wallet:w, handle:hd, avatar:thAvatarValue(),
     bio:$("th-j-bio").value.trim(), links:links,
     socials:{x:{url:$("th-j-x").value.trim(), verified:false, method:null},
              facebook:{url:$("th-j-fb").value.trim(), verified:false, method:null}},
@@ -1077,16 +1085,34 @@ function thBuildCallout(){
 }
 
 /* ---------- boot ---------- */
+function thCustomRow(label,kind,opts){
+  return '<div class="th-custom-row"><span>'+label+'</span>'+opts.map(function(o){
+    var sw=kind==="bg"?AV_BG[o]:(kind==="ring"?AV_RING[o]:"#120826");
+    var inner=kind==="badge"?(AV_BADGES[o]||'<i>None</i>'):"";
+    return '<button type="button" class="th-custom-opt'+(pickedCustom[kind]===o?" th-sel":"")+'" style="background:'+sw+'" data-th-action="avatar-custom" data-th-kind="'+kind+'" data-th-val="'+o+'" aria-label="'+label+" "+o+'">'+inner+'</button>';
+  }).join("")+'</div>';
+}
 function thInitAvatars(){
   var el = $("th-j-avatars"); if(!el) return;
   el.innerHTML = AVATARS6.map(function(a){
     return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'" aria-label="Use this profile picture"><img src="'+AV_BASE6+a+'.svg" alt="" loading="lazy"></button>';
   }).join("");
+  var box=$("th-j-custom");
+  if(!box){ box=document.createElement("div"); box.id="th-j-custom"; box.className="th-custom"; el.parentNode.insertBefore(box, el.nextSibling); }
+  box.innerHTML='<div class="th-custom-preview" id="th-custom-preview"></div>'
+    +thCustomRow("Background","bg",Object.keys(AV_BG))
+    +thCustomRow("Accent","ring",Object.keys(AV_RING))
+    +thCustomRow("Badge","badge",Object.keys(AV_BADGES));
   thPickAvatar(pickedAvatar);
 }
 function thPickAvatar(a){
   pickedAvatar = a;
-  Array.prototype.forEach.call(document.querySelectorAll("#th-j-avatars button"), function(b){ b.classList.toggle("th-sel", b.getAttribute("data-a")===a); });
+  Array.prototype.forEach.call(document.querySelectorAll("#th-j-avatars > button"), function(b){ b.classList.toggle("th-sel", b.getAttribute("data-a")===a); });
+  var pv=$("th-custom-preview"); if(pv) pv.innerHTML=thAvaImg({avatar:thAvatarValue()},96);
+}
+function thPickCustom(kind,val){
+  if(!pickedCustom.hasOwnProperty(kind)) return;
+  pickedCustom[kind]=val; thInitAvatars();
 }
 /* v63: the author picker is populated from the device's wallets, not from
    the published profiles. One option per real wallet, labelled with its
@@ -1207,6 +1233,7 @@ function thBoot(){
       else if(a === "like") thToggleLike(t.getAttribute("data-th-id"), t);
       else if(a === "share") thSharePost(t.getAttribute("data-th-id"), t);
       else if(a === "avatar") thPickAvatar(t.getAttribute("data-th-a"));
+      else if(a === "avatar-custom") thPickCustom(t.getAttribute("data-th-kind"), t.getAttribute("data-th-val"));
       else if(a === "back-feed"){
         /* v67: from the review panel, consume the pushed history entry so
            a later system back is not swallowed; the popstate handler

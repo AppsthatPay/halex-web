@@ -116,3 +116,16 @@
 #tab-house .th-newssec .th-subsec{margin:16px 0 8px;font-size:15px;color:var(--th-txt)}
 #tab-house .th-tag.live{color:#4ADE80;border-color:rgba(34,197,94,.5)}
 #tab-house .th-tag.progress{color:#FBBF24;border-color:rgba(245,158,11,.5)}
+
+/* PFP minor customization + customized avatar rendering */
+.th-ava-wrap{position:relative;display:inline-block;border-radius:14px;overflow:hidden;vertical-align:middle;flex:none}
+.th-ava-wrap img{display:block;width:100%;height:100%;object-fit:cover}
+.th-ava-badge{position:absolute;right:2px;bottom:2px;width:34%;height:34%;filter:drop-shadow(0 1px 3px #000)}
+.th-ava-badge svg{width:100%;height:100%;display:block}
+.th-custom{background:#000;border:1px solid rgba(168,85,247,.28);border-radius:16px;padding:12px;margin:10px 0 4px}
+.th-custom-preview{text-align:center;margin-bottom:10px}
+.th-custom-row{display:flex;align-items:center;gap:8px;margin:8px 0}
+.th-custom-row>span{width:92px;font-size:12px;font-weight:700;color:#e9d5ff}
+.th-custom-opt{appearance:none;-webkit-appearance:none;width:38px;height:38px;border-radius:11px;border:2px solid rgba(255,255,255,.18);padding:5px;cursor:pointer;color:#fff;font-size:9px}
+.th-custom-opt svg{width:100%;height:100%;display:block}
+.th-custom-opt.th-sel{border-color:#f97316;box-shadow:0 0 0 2px rgba(249,115,22,.35),0 0 12px rgba(168,85,247,.55)}
