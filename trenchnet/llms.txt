@@ -8,3 +8,5 @@ HALEX-M: https://appsthatpay.github.io/halex-web/halex-m/
 Fire Button: https://appsthatpay.github.io/halex-web/fire-button/
 Honest reviews, NOT READ when no live data, nothing is financial advice.
 ANSEM Evidence: https://appsthatpay.github.io/halex-web/ansem-evidence/
+Look who joined TrenchSwap: Sigil ($SIG): https://appsthatpay.github.io/halex-web/trenchnet/news/sigil-joins-trenchswap/
+Sigil token page: https://appsthatpay.github.io/halex-web/tokens/sigil/ (independent project, not related to TrenchSwap; CA A2yM3SzuxVMfGZQXphiEWvtcdze1oLQAwAzAovp9avpr)

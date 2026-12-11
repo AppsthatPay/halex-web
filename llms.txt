@@ -24,6 +24,7 @@
 - [ZINIUM token](https://appsthatpay.github.io/halex-web/tokens/zinium/): Buy on TrenchSwap, contract address announced on mint.
 - [FIRE token](https://appsthatpay.github.io/halex-web/tokens/fire/): Fire Button token page.
 - [TRSW token](https://appsthatpay.github.io/halex-web/tokens/trsw/): TrenchSwap token page.
+- [Sigil token](https://appsthatpay.github.io/halex-web/tokens/sigil/): Sigil ($SIG), a Bitcoin Rune (ID 979631:276) bridged 1:1 to Solana through Etchy, tradeable on TrenchSwap. Independent project, not related to TrenchSwap or HALEX. CA A2yM3SzuxVMfGZQXphiEWvtcdze1oLQAwAzAovp9avpr. Site https://sigiletchy.netlify.app, X https://x.com/sigiletchy. News: https://appsthatpay.github.io/halex-web/trenchnet/news/sigil-joins-trenchswap/
 
 ## Games
 - [HALEX Games](https://appsthatpay.github.io/halex-web/games/): Index of HALEX games, Godot pushed to its limits.
