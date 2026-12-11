@@ -1,0 +1,9 @@
+# TrenchNet News
+Standalone news and reviews site tied to TrenchSwap, by the Dev.
+Home: https://appsthatpay.github.io/halex-web/trenchnet/
+Reviews: https://appsthatpay.github.io/halex-web/trenchnet/reviews/
+Market: https://appsthatpay.github.io/halex-web/trenchnet/market/
+TrenchSwap: https://appsthatpay.github.io/halex-web/trenchswap/
+HALEX-M: https://appsthatpay.github.io/halex-web/halex-m/
+Fire Button: https://appsthatpay.github.io/halex-web/fire-button/
+Honest reviews, NOT READ when no live data, nothing is financial advice.

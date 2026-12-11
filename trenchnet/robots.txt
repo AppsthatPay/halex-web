@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /halex-web/trenchnet/
+Sitemap: https://appsthatpay.github.io/halex-web/trenchnet/sitemap.xml
