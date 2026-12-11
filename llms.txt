@@ -9,6 +9,9 @@
 - [SERVICE+](https://appsthatpay.github.io/halex-web/serviceplus/): Food and beverage staffing app. Fill shifts, hours, timers, floor plan, GPS clock-in. Workers always free.
 - [Hub](https://appsthatpay.github.io/halex-web/): All HALEX apps in one place.
 
+## AI infrastructure
+- [ZINIUM](https://appsthatpay.github.io/halex-web/zinium/): The on-device data-center for AI. A socketed workstation any AI plugs into for storage, knowledge bases, building and creating, with room to grow. Tiers ZINIUM1 to ZINIUM10, encrypted chains, mitosis gate. In daily research and development; the full on-device app is not built yet and there is no public download. Not a crypto project.
+
 ## News and investigations
 - [TrenchNet News](https://appsthatpay.github.io/halex-web/trenchnet/): Standalone product reviews, token reviews, release news and market coverage tied to TrenchSwap.
 - [ANSEM Evidence](https://appsthatpay.github.io/halex-web/ansem-evidence/): Public on-chain evidence page for the 24 November 2026 ANSEM wallet dump, updated with wallet-watch movements. The chain proves flows, not intent.
