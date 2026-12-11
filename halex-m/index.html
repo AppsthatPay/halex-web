@@ -8130,8 +8130,8 @@ var HALEX_FEES = {
     l1Unmeasured: ["Base", "Optimism", "Arbitrum"],
     /* Why each unroutable chain cannot swap yet — shown in the UI. */
     noRouterReason: {
-      "Ethereum": "0x v2 returned \u201cno Route matched\u201d — no router proven yet.",
-      "Base": "0x v2 returned \u201cno Route matched\u201d — no router proven yet.",
+      "Ethereum": "0x v2 returned “no Route matched” — no router proven yet.",
+      "Base": "0x v2 returned “no Route matched” — no router proven yet.",
       "BNB Chain": "No router proven yet — gas alone does not make a chain swappable.",
       "Arbitrum": "No router proven yet — gas alone does not make a chain swappable.",
       "Polygon": "No router proven yet — gas alone does not make a chain swappable.",
@@ -10053,7 +10053,7 @@ function hxwRenderReceive(){
       if(legacy) extra='<p class="note" style="margin-top:6px">Legacy address (m/44\'/0\'/0\'/0/0): <span class="mono" style="word-break:break-all">'+esc(legacy)+'</span> <button class="btn" data-hxw-copy="'+esc(legacy)+'">Copy legacy</button></p>';
     }
     if(c.id==="algorand"){
-      extra='<p class="note" style="margin-top:6px">Ledger\u2019s Algorand app uses a different derivation (m/44\'/283\'/0\'/0/0 via BIP32-Ed25519) and gives a different address from the same phrase — do not claim Ledger/Pera compatibility for this address.</p>';
+      extra='<p class="note" style="margin-top:6px">Ledger’s Algorand app uses a different derivation (m/44\'/283\'/0\'/0/0 via BIP32-Ed25519) and gives a different address from the same phrase — do not claim Ledger/Pera compatibility for this address.</p>';
     }
     var svg=hxwQrSvg(addr);
     h+='<div style="border-top:1px solid var(--line); margin-top:10px; padding-top:10px; display:flex; gap:14px; flex-wrap:wrap; align-items:flex-start">'+
@@ -10274,7 +10274,7 @@ function hxwLoadHoldings(){
   }
   var liveChains=HXW_CHAINS.filter(function(c){ return c.status==="live" || c.status==="address-only"; });
   var h='<div style="display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap"><div style="flex:1; min-width:200px"><b style="font-size:13.5px">HALEX wallet holdings — '+esc(w.name)+'</b>'+
-    '<p class="note" style="margin-top:4px">Read live from each chain for this wallet\u2019s addresses. Dust included. A chain that does not answer shows NOT READ — never a zero, never a guess.</p></div>'+
+    '<p class="note" style="margin-top:4px">Read live from each chain for this wallet’s addresses. Dust included. A chain that does not answer shows NOT READ — never a zero, never a guess.</p></div>'+
     '<button class="btn" id="hxw-holdings-refresh">Refresh</button></div>';
   liveChains.forEach(function(c){
     var addr=hxwAddrFor(w, c.id);
@@ -16556,7 +16556,7 @@ initGate();
       mcOut.textContent = "Searching…";
       window.HalexMApex2Multichain.search(q, window.fetch.bind(window)).then(function(norm){
         var filtered = window.HalexMApex2Multichain.filterByChain(norm, mcChain.value);
-        if(!filtered.results.length){ mcOut.innerHTML = "<p class=\"note\">No pairs found for \u201c" + esc(q) + "\u201d on " + esc(mcChain.value) + " — nothing invented.</p>"; return; }
+        if(!filtered.results.length){ mcOut.innerHTML = "<p class=\"note\">No pairs found for “" + esc(q) + "” on " + esc(mcChain.value) + " — nothing invented.</p>"; return; }
         var first = filtered.results[0];
         var sections = window.HalexMApex2Results.buildDetailSections(
           { chainId: first.chainId, tokenName: first.tokenName, tokenSymbol: first.tokenSymbol,
