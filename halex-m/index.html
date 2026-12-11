@@ -5923,7 +5923,19 @@ function openToken(chainId, address){
       var pairs = (j.pairs||[]).filter(function(p){ return p.chainId===chainId || true; });
       pairs.sort(function(a,b){ return ((b.liquidity&&b.liquidity.usd)||0) - ((a.liquidity&&a.liquidity.usd)||0); });
       var p = pairs[0];
-      if(!p){ $("#sheet-body").innerHTML = '<div class="empty">No live pair found for this token.</div>'; return; }
+      if(!p){
+        /* Jeffrey rule 2026-12-11: BUY/SELL on every token, no matter
+           evaluation or volume. No DexScreener pair still gets the sheet
+           with both buttons; the quote attempt answers honestly. */
+        sheetToken = { chainId: chainId, address: address, pairAddress: null,
+          name: "Token " + String(address).slice(0,6), symbol: "TOKEN",
+          price: null, change24: null, mcap: null, liquidity: null,
+          volume24: null, createdAt: null, icon: null,
+          description: "No live DexScreener pair read for this token. Price NOT READ. BUY and SELL still attempt a live Jupiter quote.",
+          dex: "NOT READ", pairUrl: null, websites: [], socials: [],
+          txns: null, pairCount: 0, gateRes: null };
+        portalRange = pickRange(null); renderSheet(); return;
+      }
       sheetToken = {
         chainId: p.chainId, address: address, pairAddress: p.pairAddress,
         name: p.baseToken.name, symbol: p.baseToken.symbol,
@@ -5941,7 +5953,16 @@ function openToken(chainId, address){
       renderSheet();
       loadChart(p.chainId, p.pairAddress);
     })
-    .catch(function(){ $("#sheet-body").innerHTML = '<div class="empty">Could not load this token from DexScreener. Try again in a moment.</div>'; });
+    .catch(function(){
+      sheetToken = { chainId: chainId, address: address, pairAddress: null,
+        name: "Token " + String(address).slice(0,6), symbol: "TOKEN",
+        price: null, change24: null, mcap: null, liquidity: null,
+        volume24: null, createdAt: null, icon: null,
+        description: "DexScreener did not answer. Price NOT READ. BUY and SELL still attempt a live Jupiter quote.",
+        dex: "NOT READ", pairUrl: null, websites: [], socials: [],
+        txns: null, pairCount: 0, gateRes: null };
+      portalRange = pickRange(null); renderSheet();
+    });
 }
 function renderSheet(){
   var t = sheetToken; if(!t) return;
@@ -5967,7 +5988,7 @@ function renderSheet(){
       '<div class="amounts"><button data-amt="10">$10</button><button data-amt="25">$25</button><button data-amt="50">$50</button><button data-amt="100">$100</button></div>' +
       '<p class="note" id="portal-est"></p>' +
       '<button class="btn block '+(portalSide==="buy"?"buy":"sell")+'" id="portal-go">'+(portalSide==="buy"?"Buy ":"Sell ")+esc(t.symbol)+"</button>" +
-      '<p class="note" style="margin-top:9px">Preview portal — execution is not connected in this build. In production this quote routes through the Trade Portal (all venues quoted, simulated, fail-closed) and signs in your HALEX wallet.</p>' +
+      '<p class="note" style="margin-top:9px">BUY and SELL always attempt a live Jupiter quote, on every token. Signing happens in the wallet flow; a quote alone buys and sells nothing.</p>' +
     "</div>" +
     (function(){
       if(!t.gateRes) return "";
@@ -6084,7 +6105,29 @@ function renderSheet(){
   $("#seg-buy").addEventListener("click", function(){ portalSide="buy"; renderSheet(); });
   $("#seg-sell").addEventListener("click", function(){ portalSide="sell"; renderSheet(); });
   $("#portal-go").addEventListener("click", function(){
-    toast("Paper mode: trade execution is off in this build. Nothing was bought or sold.");
+    /* Enabled attempt on every token: live Jupiter quote, honest error
+       if no route. Signing stays in the wallet flow, never faked here. */
+    var amtUsd = parseFloat(($("#portal-amt")||{}).value) || 25;
+    var estEl = $("#portal-est");
+    if(estEl) estEl.textContent = "Quoting live on Jupiter...";
+    var SOLM = "So11111111111111111111111111111111111111112";
+    var buy = portalSide === "buy";
+    /* Buy: 0.01 SOL probe scaled by USD amount at ~$25 default; sell:
+       1,000,000 raw units probe. Quote is indicative, labeled as such. */
+    var inMint = buy ? SOLM : t.address, outMint = buy ? t.address : SOLM;
+    var amount = buy ? Math.max(1000000, Math.round(amtUsd / 25 * 10000000)) : 1000000000000;
+    fetch("https://lite-api.jup.ag/swap/v1/quote?inputMint=" + inMint + "&outputMint=" + outMint + "&amount=" + amount + "&slippageBps=50")
+      .then(function(r){ return r.json(); })
+      .then(function(q){
+        if(!q || !q.outAmount) throw new Error("no route");
+        var out = buy ? (Number(q.outAmount)/1e6).toLocaleString("en-US",{maximumFractionDigits:2}) + " " + t.symbol
+                      : (Number(q.outAmount)/1e9).toFixed(6) + " SOL";
+        if(estEl) estEl.textContent = "Live Jupiter quote: " + out + " (price impact " + Number(q.priceImpactPct||0).toFixed(3) + "%). Confirm in the wallet flow to sign; nothing was bought or sold yet.";
+      })
+      .catch(function(){
+        if(estEl) estEl.textContent = "No Jupiter route read for this token right now. BUY and SELL stay available; try again in a moment.";
+        toast("No route read. Nothing was bought or sold.");
+      });
   });
   $("#sheet-watch").addEventListener("click", function(){
     if(inWatch){ toast(t.symbol + " is already on your APEX² watchlist."); return; }
