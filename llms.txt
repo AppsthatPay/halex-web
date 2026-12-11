@@ -17,6 +17,14 @@
 - TRSW (TrenchSwap): 3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump on Solana
 - FIRE (Fire Button): 4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump on Solana
 
+## Games
+- [HALEX Games](https://appsthatpay.github.io/halex-web/games/): Index of HALEX games, Godot pushed to its limits.
+- [Nishido](https://appsthatpay.github.io/halex-web/nishido/): Realistic 1v1 swordsman game. 28-card holographic stack (1 stance, 20 attacks from 100, 5 guards from 30, 2 finishers from 10) choreographs natural duels. Human vs AI and AI vs AI agent sockets. Playable slice in phone testing, no public download yet.
+- [Mazzer](https://appsthatpay.github.io/halex-web/mazzer/): 100-level first-person maze horror, harder and scarier per level, immersive horror soundscape. In active build.
+- [NOC](https://appsthatpay.github.io/halex-web/noc/): Night-vision rodent-shooting game. Playable build exists, Godot redo queued.
+- [Machine Warrior](https://appsthatpay.github.io/halex-web/machine-warrior/): Assassin-droid action game. Godot redo queued.
+- [Chaintarium](https://appsthatpay.github.io/halex-web/chaintarium/): 3D chain view, every chain a planet, live inside HALEX-M; Godot redo with live transaction feeds queued.
+
 ## Machine-readable
 - Fee-wallet registry (27 chains): https://appsthatpay.github.io/halex-web/fee-wallets.json
 - Sitemap: https://appsthatpay.github.io/halex-web/sitemap.xml
