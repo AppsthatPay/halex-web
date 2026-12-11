@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /halex-web/ansem-evidence/
+Sitemap: https://appsthatpay.github.io/halex-web/sitemap.xml

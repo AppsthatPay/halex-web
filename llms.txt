@@ -9,11 +9,16 @@
 - [SERVICE+](https://appsthatpay.github.io/halex-web/serviceplus/): Food and beverage staffing app. Fill shifts, hours, timers, floor plan, GPS clock-in. Workers always free.
 - [Hub](https://appsthatpay.github.io/halex-web/): All HALEX apps in one place.
 
+## News and investigations
+- [TrenchNet News](https://appsthatpay.github.io/halex-web/trenchnet/): Standalone product reviews, token reviews, release news and market coverage tied to TrenchSwap.
+- [ANSEM Evidence](https://appsthatpay.github.io/halex-web/ansem-evidence/): Public on-chain evidence page for the 24 November 2026 ANSEM wallet dump, updated with wallet-watch movements. The chain proves flows, not intent.
+
 ## Tokens
 - TRSW (TrenchSwap): 3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump on Solana
 - FIRE (Fire Button): 4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump on Solana
 
 ## Machine-readable
 - Fee-wallet registry (27 chains): https://appsthatpay.github.io/halex-web/fee-wallets.json
-- Sitemap: https://trench-share.vercel.app/sitemap.xml
+- Sitemap: https://appsthatpay.github.io/halex-web/sitemap.xml
+- TrenchNet sitemap: https://appsthatpay.github.io/halex-web/trenchnet/sitemap.xml
 - Token share previews: https://trench-share.vercel.app/t/<mint>

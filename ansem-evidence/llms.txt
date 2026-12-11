@@ -1,0 +1,4 @@
+# ANSEM Evidence
+Public on-chain evidence page, updated 2026-12-10. The chain proves flows, not intent.
+Page: https://appsthatpay.github.io/halex-web/ansem-evidence/
+TrenchNet News: https://appsthatpay.github.io/halex-web/trenchnet/
