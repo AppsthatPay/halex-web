@@ -77,62 +77,64 @@
       "name": "Robinhood Chain",
       "family": "evm",
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live",
+      "chainId": 4663
     },
     {
       "name": "HyperEVM",
       "family": "evm",
       "chainId": 999,
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live"
     },
     {
       "name": "Arc",
       "family": "evm",
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live",
+      "chainId": 5042
     },
     {
       "name": "Monad",
       "family": "evm",
       "chainId": 143,
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live"
     },
     {
       "name": "Sonic",
       "family": "evm",
       "chainId": 146,
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live"
     },
     {
       "name": "Mantle",
       "family": "evm",
       "chainId": 5000,
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live"
     },
     {
       "name": "Sei",
       "family": "evm",
       "chainId": 1329,
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live"
     },
     {
       "name": "Plasma",
       "family": "evm",
       "chainId": 9745,
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live"
     },
     {
       "name": "Cronos",
       "family": "evm",
       "chainId": 25,
       "feeWallet": "evm",
-      "status": "config-ready"
+      "status": "live"
     },
     {
       "name": "Ink",
