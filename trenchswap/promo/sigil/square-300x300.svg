@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+<defs><radialGradient id="g" cx="50%" cy="0%" r="120%"><stop offset="0%" stop-color="#3b0764"/><stop offset="55%" stop-color="#150b26"/><stop offset="100%" stop-color="#07030f"/></radialGradient></defs>
+<rect width="300" height="300" fill="url(#g)"/>
+<image href="https://sigiletchy.netlify.app/logo.webp" x="40" y="14" width="220" height="132" preserveAspectRatio="xMidYMid meet"/><image href="https://sigiletchy.netlify.app/icon.png" x="132" y="118" width="36" height="36" preserveAspectRatio="xMidYMid meet"/>
+<text x="150" y="182" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="34" font-weight="900" fill="#ffffff">SIGIL</text>
+<text x="150" y="210" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="17" font-weight="700" fill="#c084fc">$SIG · Verified on TrenchSwap</text>
+<text x="150" y="238" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="14" fill="#e9d5ff">A Bitcoin Rune, bridged to Solana</text>
+<rect x="75" y="254" width="150" height="30" rx="15" fill="#7c3aed"/>
+<text x="150" y="274" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="14" font-weight="800" fill="#ffffff">TRADE $SIG</text>
+</svg>
