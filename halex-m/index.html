@@ -2049,7 +2049,7 @@ nav.tabbar .rail{touch-action:pan-x}
       <svg class="halex-mark" width="74" height="74" viewBox="0 0 48 48" role="img" aria-label="HALEX gold shield"><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="#e79a10"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 Z" fill="#cf8507"/><path d="M24 2.5 L41.5 8 L24 13.2 L6.5 8 Z" fill="#ffc94d"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="none" stroke="rgba(96,58,0,.6)" stroke-width="1.1"/><path d="M6.5 8 L24 13.2 L41.5 8" fill="none" stroke="rgba(96,58,0,.45)" stroke-width="1"/><path d="M17 16.5 V31.5 M31 16.5 V31.5 M17 24 H31" fill="none" stroke="#150e02" stroke-width="4.4"/></svg>
       <div>
         <h2>RUSTY</h2>
-        <p>The mint. One flow mints the token <i>and</i> its information page, then publishes both to the Launch Feed. RUSTY prepares — your HALEX wallet signs on-device.</p>
+        <p>The mint. One flow mints the token <i>and</i> its information page, then publishes both to the Launch Feed. The mint is the claim — no 25 USDC claim payment (that flat claim is only for tokens minted elsewhere). Creation fee 0.005 SOL. RUSTY prepares — your HALEX wallet signs on-device.</p>
       </div>
     </div>
     <div class="rusty-steps" id="rusty-steps">
@@ -2066,10 +2066,10 @@ nav.tabbar .rail{touch-action:pan-x}
       <div class="chainpick" id="rusty-chains"></div>
       <div class="sec-title">Token configuration</div>
       <div class="rusty-card">
-        <div class="field"><label class="flabel" for="r-name">Token name</label><input id="r-name" type="text" value="Ember Pup" maxlength="32" /></div>
+        <div class="field"><label class="flabel" for="r-name">Token name</label><input id="r-name" type="text" placeholder="e.g. Trench Cat" maxlength="32" /></div>
         <div class="grid c2">
-          <div class="field"><label class="flabel" for="r-sym">Ticker</label><input id="r-sym" type="text" value="EPUP" maxlength="10" /></div>
-          <div class="field"><label class="flabel" for="r-dec">Decimals</label><input id="r-dec" type="number" value="9" min="0" max="18" /></div>
+          <div class="field"><label class="flabel" for="r-sym">Ticker</label><input id="r-sym" type="text" placeholder="e.g. TCAT" maxlength="10" /></div>
+          <div class="field"><label class="flabel" for="r-dec">Decimals</label><input id="r-dec" type="number" value="6" min="6" max="6" readonly /></div>
         </div>
         <div class="field" style="margin-bottom:0"><label class="flabel" for="r-supply">Total supply</label><input id="r-supply" type="text" value="1,000,000,000" /></div>
       </div>
@@ -2078,12 +2078,23 @@ nav.tabbar .rail{touch-action:pan-x}
     <div class="rusty-step" data-step="2">
       <div class="sec-title">Metadata — the token's public identity</div>
       <div class="rusty-card">
-        <div class="field"><label class="flabel" for="r-desc">Description</label><textarea id="r-desc" rows="3">Born at the watering hole. A community ember token minted through RUSTY on HALEX.</textarea></div>
+        <div class="field"><label class="flabel" for="r-desc">Description</label><textarea id="r-desc" rows="3" maxlength="200" placeholder="One or two sentences. Wallets and screeners quote this verbatim."></textarea></div>
         <div class="grid c2">
           <div class="field"><label class="flabel" for="r-web">Website</label><input id="r-web" type="url" placeholder="https://…" /></div>
           <div class="field"><label class="flabel" for="r-x">X / Twitter</label><input id="r-x" type="text" placeholder="https://x.com/…" /></div>
         </div>
-        <div class="field" style="margin-bottom:0"><label class="flabel" for="r-tg">Telegram / community</label><input id="r-tg" type="text" placeholder="https://t.me/…" /></div>
+        <div class="grid c2">
+          <div class="field"><label class="flabel" for="r-tg">Telegram / community</label><input id="r-tg" type="text" placeholder="https://t.me/…" /></div>
+          <div class="field"><label class="flabel" for="r-discord">Discord</label><input id="r-discord" type="text" placeholder="https://discord.gg/…" /></div>
+        </div>
+        <div class="grid c2">
+          <div class="field"><label class="flabel" for="r-tiktok">TikTok</label><input id="r-tiktok" type="text" placeholder="https://www.tiktok.com/@…" /></div>
+          <div class="field"><label class="flabel" for="r-img">Token image link (HTTPS, required)</label><input id="r-img" type="url" placeholder="https://…/token.png" /></div>
+        </div>
+        <div class="grid c2">
+          <div class="field"><label class="flabel" for="r-link1">Extra link 1</label><input id="r-link1" type="url" placeholder="https://…" /></div>
+          <div class="field" style="margin-bottom:0"><label class="flabel" for="r-link2">Extra link 2</label><input id="r-link2" type="url" placeholder="https://…" /></div>
+        </div>
       </div>
       <p class="note" style="margin-top:10px">This metadata is written into the token page and the Launch Feed entry at birth — timestamped, so the original is provable when the clones show up.</p>
     </div>
@@ -2099,7 +2110,7 @@ nav.tabbar .rail{touch-action:pan-x}
     <div class="rusty-step" data-step="4">
       <div class="sec-title">Page design — prompt it</div>
       <div class="rusty-card">
-        <div class="field"><label class="flabel" for="r-prompt">Describe the token page</label><textarea id="r-prompt" rows="2">Dark forge theme, ember orange accents, big bold headline, wolf energy</textarea></div>
+        <div class="field"><label class="flabel" for="r-prompt">Describe the token page</label><textarea id="r-prompt" rows="2" placeholder="Describe the token page look"></textarea></div>
         <div class="preset-row" id="r-presets">
           <button data-preset="forge" class="on">Ember Forge</button>
           <button data-preset="onyx">Black Onyx</button>
@@ -2109,8 +2120,8 @@ nav.tabbar .rail{touch-action:pan-x}
         <p class="note" style="margin:10px 0 12px">Your AI designs with structured design tokens (palette, layout, copy) through the AI socket — never raw code on a public page. The page template itself is fixed and security-gated.</p>
         <div class="page-preview" id="r-preview">
           <span class="chip" style="background:rgba(0,0,0,.35); border-color:rgba(255,255,255,.3); color:#fff">Token page preview</span>
-          <h3 id="pv-name" style="margin-top:12px">Ember Pup</h3>
-          <p id="pv-desc">Born at the watering hole. A community ember token minted through RUSTY on HALEX.</p>
+          <h3 id="pv-name" style="margin-top:12px">Your token</h3>
+          <p id="pv-desc">Your description appears here.</p>
           <p class="ca" id="pv-ca">CA: minted at deploy · chain: Solana</p>
         </div>
       </div>
@@ -2120,13 +2131,13 @@ nav.tabbar .rail{touch-action:pan-x}
       <div class="sec-title">Liquidity</div>
       <div class="rusty-card">
         <div class="grid c2">
-          <div class="field"><label class="flabel" for="r-liq-amt">Seed amount</label><input id="r-liq-amt" type="text" value="5" /></div>
+          <div class="field"><label class="flabel" for="r-liq-amt">Initial buy (optional, same transaction)</label><input id="r-liq-amt" type="number" min="0" step="any" value="0" /></div>
           <div class="field"><label class="flabel" for="r-liq-pair">Paired asset</label>
-            <select id="r-liq-pair"><option>SOL</option><option>USDC</option><option>ETH</option><option>BNB</option></select></div>
+            <select id="r-liq-pair"><option>SOL</option><option>USDC</option></select></div>
         </div>
-        <div class="field" style="margin-bottom:0"><label class="flabel" for="r-liq-pct">Supply into the pool</label>
-          <select id="r-liq-pct"><option>80% of supply</option><option>50% of supply</option><option>100% of supply</option></select></div>
-        <p class="note" style="margin:10px 0 0">Pool creation rides in the same deploy flow. A token with no exit is a donation — RUSTY quotes the sell side before it ever lets you seed.</p>
+        <div class="field" style="margin-bottom:0"><label class="flabel" for="r-liq-pct">Graduation target</label>
+          <select id="r-liq-pct"><option>85 SOL — the standard curve</option><option>42 SOL</option><option>30 SOL</option><option>24 SOL — LaunchLab minimum</option></select></div>
+        <p class="note" style="margin:10px 0 0">Solana launches ride Raydium LaunchLab: 79.31% of supply on the bonding curve, 20.69% held for the pool at graduation to Raydium CPMM. Mint and freeze authority held by LaunchLab until graduation, then revoked. Launch cost estimate: LaunchLab rent ~0.05–0.10 SOL + 0.005 SOL creation fee + your initial buy + network fees.</p>
       </div>
     </div>
 
@@ -2134,7 +2145,7 @@ nav.tabbar .rail{touch-action:pan-x}
       <div class="sec-title">Review &amp; deploy</div>
       <div class="rusty-card" id="r-review"></div>
       <button class="btn primary block" id="r-deploy" style="margin-top:12px">Prepare deploy</button>
-      <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span><b>Honest boundary:</b> RUSTY builds and tests every adapter and prepares the full unsigned transaction. It cannot sign mainnet — your phone wallet signs, you approve. Deploy is a preview in this sandbox; nothing mints here.</span></div>
+      <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/></svg><span><b>Honest boundary:</b> RUSTY builds and tests every adapter and prepares the full unsigned transaction. It cannot sign mainnet — your phone wallet signs, you approve. Live minting is gated on the one-time LaunchLab platform registration. Until it confirms, Prepare saves a complete launch package on this device; nothing is minted and nothing is charged.</span></div>
     </div>
   </div>
 </section>
@@ -8153,7 +8164,7 @@ var HALEX_FEES = {
         feeUsd: function(v){ return 0.80 + 1.00 * (v - 1000) / 9000; } }
     ]
   },
-  mint: { flatUsd: 1.00 }, /* $1.00 flat per mint, all chains, + network fee at signing */
+  mint: { creationSol: 0.005 }, /* 0.005 SOL creation fee to fee wallet, same tx as mint */
   /* Fee wallets come from the shared FEE_REGISTRY above: collect-only,
      never spend from them. Chains outside the registry have no fee
      wallet here and no fee is collected on them. */
@@ -10436,7 +10447,7 @@ hxwInit();
 
 /* ---------------- RUSTY ---------------- */
 var RUSTY_CHAINS = [
-  { id:"solana", name:"Solana", fam:"SPL / Token-2022", fee:"≈ 0.01 SOL network + rent", how:"create-mint → metadata → mintTo, one flow" },
+  { id:"solana", name:"Solana", fam:"SPL / Token-2022", fee:"LaunchLab rent ~0.05–0.10 SOL + network fees", how:"Raydium LaunchLab bonding curve, graduates to Raydium CPMM" },
   { id:"base", name:"Base", fam:"ERC-20 template", fee:"quoted in ETH at signing", how:"one audited ERC-20 template, all EVMs" },
   { id:"ethereum", name:"Ethereum", fam:"ERC-20 template", fee:"quoted in ETH at signing", how:"one audited ERC-20 template, all EVMs" },
   { id:"bsc", name:"BNB Chain", fam:"ERC-20 template", fee:"quoted in BNB at signing", how:"one audited ERC-20 template, all EVMs" },
@@ -10502,25 +10513,28 @@ function renderRustyReview(){
     ["Mint path", rustyChain.how],
     ["Supply", ($("#r-supply").value||"—") + " · " + ($("#r-dec").value||"9") + " decimals"],
     ["Owner metadata", $("#r-owner").value ? "owner-verified: " + $("#r-owner").value : "not attached (optional)"],
-    ["Links", [$("#r-web").value, $("#r-x").value, $("#r-tg").value].filter(Boolean).join(" · ") || "none — the Research Lab will flag this token"],
-    ["Liquidity", ($("#r-liq-amt").value||"—") + " " + $("#r-liq-pair").value + " seed · " + $("#r-liq-pct").value],
+    ["Links", [$("#r-img").value, $("#r-web").value, $("#r-x").value, $("#r-tg").value, $("#r-discord").value, $("#r-tiktok").value, $("#r-link1").value, $("#r-link2").value].filter(Boolean).join(" · ") || "none — the Research Lab will flag this token"],
+    ["Launch", "initial buy " + ($("#r-liq-amt").value||"0") + " " + $("#r-liq-pair").value + " · graduation " + $("#r-liq-pct").value],
     ["Estimated network fee", rustyChain.fee],
-    ["HALEX mint fee", fmtUsd(HALEX_FEES.mint.flatUsd) + " flat, all chains — plus the network fee at signing, collected in the same deploy transaction"],
+    ["Creation fee", HALEX_FEES.mint.creationSol + " SOL — collected in the same transaction as the mint. The mint is the claim; no 25 USDC claim payment (25 USDC flat is only for tokens minted elsewhere)"],
     ["HALEX mint fee goes to", halexFeeWalletFor(rustyChain.name) || ("No HALEX fee wallet supplied for " + rustyChain.name + " yet — no mint fee can be collected there until one is")],
-    ["Ships with it", "Token page (public shareable link) + Launch Feed entry, timestamped at birth"]
+    ["Ships with it", "Claimed token page + project page + listing + Launch Feed entry, timestamped at birth"]
   ];
   $("#r-review").innerHTML = rows.map(function(r){
     return '<div class="kv"><span>'+esc(r[0])+"</span><b>"+esc(r[1])+"</b></div>";
   }).join("");
 }
 $("#r-deploy").addEventListener("click", function(){
-  var btn = $("#r-deploy");
-  btn.disabled = true; btn.textContent = "Preparing unsigned transaction…";
-  setTimeout(function(){
-    btn.textContent = "Ready — awaiting wallet signature (preview)";
-    toast("Preview: unsigned deploy prepared for " + rustyChain.name + ". In production your HALEX wallet signs on-device. Nothing minted.");
-    setTimeout(function(){ btn.disabled = false; btn.textContent = "Prepare deploy"; }, 2600);
-  }, 700);
+  var name=$("#r-name").value.trim(), sym=$("#r-sym").value.trim(), img=$("#r-img").value.trim();
+  if(!name||!sym){ toast("Name and ticker are required before a launch can be prepared."); return; }
+  if(!/^https:\/\//.test(img)){ toast("A hosted token image link (HTTPS) is required. Upload hosting lands with the metadata route; paste a direct image link for now."); return; }
+  var pkg={app:"HALEX-M",chain:rustyChain.name,name:name,symbol:sym.toUpperCase(),decimals:6,supply:$("#r-supply").value,description:$("#r-desc").value,image:img,
+    links:{website:$("#r-web").value,x:$("#r-x").value,telegram:$("#r-tg").value,discord:$("#r-discord").value,tiktok:$("#r-tiktok").value,extra1:$("#r-link1").value,extra2:$("#r-link2").value},
+    owner:$("#r-owner").value,pagePrompt:$("#r-prompt").value,quotePair:$("#r-liq-pair").value,graduationTarget:$("#r-liq-pct").value,initialBuy:$("#r-liq-amt").value,
+    creationFee:"0.005 SOL to TrenchSwap fee wallet, same transaction as mint",claim:"mint is the claim; no 25 USDC claim payment",status:"PREPARED",preparedAt:new Date().toISOString()};
+  try{ var q=JSON.parse(localStorage.getItem("halexm.mints.v1")||"[]"); q.push(pkg); localStorage.setItem("halexm.mints.v1",JSON.stringify(q)); }catch(e){}
+  try{ navigator.clipboard.writeText(JSON.stringify(pkg,null,2)); }catch(e){}
+  toast("Launch package prepared and saved on this device. Live minting is gated on the one-time LaunchLab platform registration; nothing minted, nothing charged.");
 });
 
 /* ---------------- Chaintarium (Three.js) ----------------
