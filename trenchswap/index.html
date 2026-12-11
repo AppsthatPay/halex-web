@@ -9999,11 +9999,18 @@ function fetchFireWire(){
      boosted mints are tagged so the row can say so. */
   (res[1]||[]).forEach(function(m){if(m)boosted[m]=1});
   res.forEach(function(list){list.forEach(function(m){if(m&&!seen[m]){seen[m]=1;mints.push(m)}})});
-  mints=mints.slice(0,24);
+  /* v66 fix: the newest profiles/boosts are mostly pump.fun launches.
+     Slicing to 14 BEFORE the pump.fun filter in renderFireWire left as
+     few as 1 visible token. Widen the pool, chunk DexScreener batches
+     at its 30-mint cap, dedupe by mint, filter pump.fun first, then slice. */
+  mints=mints.slice(0,60);
   if(!mints.length){renderFireWire((state.pairs||[]).slice(0,12));return}
-  fetch(dexTokensUrl(mints.join(","))).then(function(r){return r.json()}).then(function(d){
-   var rows=[],have={};mints.forEach(function(m){var p=bestPair(d.pairs,m);if(p){if(boosted[m])p._boosted=true;rows.push(p);have[p.pairAddress]=1}});
-   (state.pairs||[]).forEach(function(p){if(!have[p.pairAddress]){rows.push(p);have[p.pairAddress]=1}});
+  var chunks=[];for(var ci=0;ci<mints.length;ci+=30)chunks.push(mints.slice(ci,ci+30));
+  Promise.all(chunks.map(function(chunk){return fetch(dexTokensUrl(chunk.join(","))).then(function(r){return r.json()}).then(function(d){return (d&&d.pairs)||[]}).catch(function(){return[]})})).then(function(chunkPairs){
+   var allPairs=[];chunkPairs.forEach(function(x){allPairs=allPairs.concat(x)});
+   var rows=[],have={},haveMint={};mints.forEach(function(m){var p=bestPair(allPairs,m);if(p&&!haveMint[m]){if(boosted[m])p._boosted=true;rows.push(p);have[p.pairAddress]=1;haveMint[m]=1}});
+   (state.pairs||[]).forEach(function(p){if(p&&p.baseToken&&!have[p.pairAddress]&&!haveMint[p.baseToken.address]){rows.push(p);have[p.pairAddress]=1;haveMint[p.baseToken.address]=1}});
+   rows=rows.filter(function(p){return p&&p.dexId!=="pumpfun"});
    rows.sort(function(a,b){return(b.pairCreatedAt||0)-(a.pairCreatedAt||0)});
    renderFireWire(rows.slice(0,14));
   }).catch(function(){renderFireWire((state.pairs||[]).slice(0,12))});
@@ -12763,7 +12770,7 @@ var TrenchWire = (function () {
 
   /* ---------------- constants ---------------- */
   var TW_TTL_MS = 2 * 60 * 60 * 1000;            /* 2 hours, client-side */
-  var TW_CACHE_KEY = "trenchwire.v58";           /* localStorage key */
+  var TW_CACHE_KEY = "trenchwire.v66"; /* v66: DexScreener batch chunking fix; old cache could hold a 1-token list for 2h */           /* localStorage key */
   var TW_SURVIVAL_MS = 2 * 60 * 60 * 1000;       /* must last 2h to rank */
   var TW_TOP_N = 20;
   /* v60v61b: rendered TrenchWire cards are capped at 10 (Jeffrey 2026-11-27).
@@ -13483,12 +13490,24 @@ var TrenchWire = (function () {
         throw new Error("no mints discovered");
       }
       sourceStatus.discovery = "ok (" + mints.length + " mints)";
-      return twFetchJson(DS_TOKENS_URL + mints.map(encodeURIComponent).join(",")).then(function (d) {
-        sourceStatus.dexscreenerPairs = "ok (" + ((d && d.pairs) ? d.pairs.length : 0) + " pairs)";
-        return { pairs: (d && Array.isArray(d.pairs)) ? d.pairs : [], profByMint: profByMint, boostByMint: boostByMint, gtRecords: gtRecords, cgMarkets: cgMarkets };
-      }).catch(function (e) {
-        sourceStatus.dexscreenerPairs = "NOT READ - " + e.message;
-        return { pairs: [], profByMint: profByMint, boostByMint: boostByMint, gtRecords: gtRecords, cgMarkets: cgMarkets };
+      /* v66 fix: DexScreener rejects token batches over 30 mints with
+         HTTP 400. The 60-mint pool was sent as one batch, so every
+         DexScreener pair read failed and TrenchWire ranked from
+         GeckoTerminal alone (often 1 qualifying token). Chunk at 30. */
+      var chunks = [];
+      for (var ci = 0; ci < mints.length; ci += 30) chunks.push(mints.slice(ci, ci + 30));
+      return Promise.all(chunks.map(function (chunk) {
+        return twFetchJson(DS_TOKENS_URL + chunk.map(encodeURIComponent).join(","))
+          .then(function (d) { return (d && Array.isArray(d.pairs)) ? d.pairs : []; })
+          .catch(function () { return null; });
+      })).then(function (chunkPairs) {
+        var okChunks = chunkPairs.filter(function (x) { return x !== null; });
+        var allPairs = [];
+        okChunks.forEach(function (x) { allPairs = allPairs.concat(x); });
+        sourceStatus.dexscreenerPairs = okChunks.length
+          ? "ok (" + allPairs.length + " pairs, " + okChunks.length + "/" + chunks.length + " batches)"
+          : "NOT READ - all DexScreener batches failed";
+        return { pairs: allPairs, profByMint: profByMint, boostByMint: boostByMint, gtRecords: gtRecords, cgMarkets: cgMarkets };
       });
     }).then(function (res) {
       /* One DexScreener record per mint: highest-liquidity pair is the
