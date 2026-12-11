@@ -27,6 +27,9 @@
 var AV_BASE = "trench-house/avatars/";
 var AV_BASE2 = "trench-house/avatars2/";
 var AV_BASE3 = "trench-house/avatars3/";
+var AV_BASE4 = "trench-house/avatars4/";
+var AVATARS4 = ["crystal-amethyst","crystal-emerald","crystal-ruby","crystal-sapphire","crystal-gold","crystal-teal","crystal-pink","crystal-obsidian","crystal-ember","crystal-cyan"];
+var AVNAMES4 = {"crystal-amethyst":"Amethyst Hacker","crystal-emerald":"Emerald Skater","crystal-ruby":"Ruby Mohawk","crystal-sapphire":"Sapphire Gamer","crystal-gold":"Gold Queen","crystal-teal":"Teal Fox","crystal-pink":"Pink Skater","crystal-obsidian":"Obsidian Ninja","crystal-ember":"Ember Chef","crystal-cyan":"Cyan Robot"};
 var AVATARS3 = ["torchie","trenchy-boy","trenchy-girl"];
 var AVNAMES3 = {"torchie":"Torchie","trenchy-boy":"Trenchy Boy","trenchy-girl":"Trenchy Girl"};
 var AVTEARS = ["tear-purple","tear-violet","tear-indigo","tear-magenta","tear-pink","tear-rose","tear-ember","tear-gold","tear-amber","tear-crimson","tear-teal","tear-cyan","tear-ice","tear-blue","tear-green","tear-lime","tear-mint","tear-silver","tear-copper","tear-void"];
@@ -41,7 +44,7 @@ var LIKES_TALLY_KEY = "trenchswap.house.likes.tally.v1";
 var FOLLOWS_KEY = "trenchswap.house.follows.v1";
 var PENDING_COMMENTS_KEY = "trenchswap.house.comments.pending.v1";
 var DATA = null, loaded = false, loadFailed = false;
-var lastView = "feed", pickedAvatar = "torchie", quotingId = null;
+var lastView = "feed", pickedAvatar = "crystal-amethyst", quotingId = null;
 var mediaState = {kind:null, ok:true, info:"", files:[]};
 var liked = {};
 var follows = [];
@@ -63,7 +66,7 @@ function thEsc(s){ return (s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").rep
 function thShort(w){ return w && w.length>14 ? w.slice(0,6)+"..."+w.slice(-4) : w; }
 function thProf(w){ return (DATA.profiles||[]).filter(function(p){ return p.wallet===w; })[0]; }
 function thById(id){ return (DATA.posts||[]).filter(function(x){ return x.id===id; })[0]; }
-function thAvaImg(p,size){ var base = (AVATARS3.indexOf(p.avatar) >= 0 || AVTEARS.indexOf(p.avatar) >= 0) ? AV_BASE3 : (AVATARS2.indexOf(p.avatar) >= 0 ? AV_BASE2 : AV_BASE); return '<img src="'+base+p.avatar+'.svg" alt="" width="'+(size||44)+'" height="'+(size||44)+'">'; }
+function thAvaImg(p,size){ var base = AVATARS4.indexOf(p.avatar) >= 0 ? AV_BASE4 : ((AVATARS3.indexOf(p.avatar) >= 0 || AVTEARS.indexOf(p.avatar) >= 0) ? AV_BASE3 : (AVATARS2.indexOf(p.avatar) >= 0 ? AV_BASE2 : AV_BASE)); return '<img src="'+base+p.avatar+'.svg" alt="" width="'+(size||44)+'" height="'+(size||44)+'">'; }
 function thRelTs(ts){
   var now = DATA && DATA.generated_at ? new Date(DATA.generated_at) : new Date();
   var d = Math.max(0,(now - new Date(ts))/1000);
@@ -1072,20 +1075,9 @@ function thBuildCallout(){
 /* ---------- boot ---------- */
 function thInitAvatars(){
   var el = $("th-j-avatars"); if(!el) return;
-  el.innerHTML = '<div class="th-avhead">Torchie &amp; Trenchy <span class="th-new">NEW</span></div>'
-  + AVATARS3.map(function(a){
-    return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'"><img src="'+AV_BASE3+a+'.svg" alt="">'+AVNAMES3[a]+'</button>';
-  }).join("")
-  + '<div class="th-avhead">Fire Tears</div>'
-  + AVTEARS.map(function(a){
-    return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'"><img src="'+AV_BASE3+a+'.svg" alt="">'+AVTEARNAMES[a]+'</button>';
-  }).join("")
-  + AVATARS.map(function(a){
-    return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'"><img src="'+AV_BASE+a+'.svg" alt="">'+AVNAMES[a]+'</button>';
-  }).join("")
-  + '<div class="th-avhead">3D Trenchers</div>'
-  + AVATARS2.map(function(a){
-    return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'"><img src="'+AV_BASE2+a+'.svg" alt="">'+AVNAMES2[a]+'</button>';
+  el.innerHTML = '<div class="th-avhead">Crystal Punks <span class="th-new">NEW</span></div>'
+  + AVATARS4.map(function(a){
+    return '<button type="button" data-a="'+a+'" data-th-action="avatar" data-th-a="'+a+'" aria-label="Use profile picture: '+AVNAMES4[a]+'"><img src="'+AV_BASE4+a+'.svg" alt="" loading="lazy">'+AVNAMES4[a]+'</button>';
   }).join("");
   thPickAvatar(pickedAvatar);
 }
