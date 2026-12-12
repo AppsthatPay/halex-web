@@ -1624,6 +1624,20 @@ nav.tabbar .rail{touch-action:pan-x}
 <link rel="canonical" href="https://appsthatpay.github.io/halex-web/halex-m/">
 <meta name="robots" content="index, follow">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "HALEX-M", "url": "https://appsthatpay.github.io/halex-web/halex-m/", "applicationCategory": "FinanceApplication", "operatingSystem": "Web, Android", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "the Dev"}}</script>
+<style id="hx-polish-20261211">
+/* clarity pass: bigger tap targets, calmer spacing, readable notes */
+#tabbar button{min-height:52px;padding:7px 10px}
+#tabbar button span{font-size:11px;letter-spacing:.02em}
+.sec-title{margin:22px 0 10px}
+.card{border-radius:16px}
+.note{line-height:1.55}
+.quick{min-height:64px;border-radius:14px}
+.btn{min-height:44px;border-radius:12px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #e7b84b;outline-offset:2px}
+.hero-band{padding:18px}
+.hx-ad-slot{margin:18px 0}
+@media (max-width:640px){.hero-band h2{font-size:22px;line-height:1.25}}
+</style>
 </head>
 <body>
 
@@ -1741,13 +1755,9 @@ nav.tabbar .rail{touch-action:pan-x}
     <button class="hx-banner-dismiss" id="hx-banner-dismiss" aria-label="Dismiss banner">✕</button>
   </div>
   <div class="hx-tape" aria-label="Live ticker tape — pump.fun launches and live Base tokens"><div class="hx-tape-track" id="hx-tape-track"><span class="hx-tape-item">Ticker waiting on the live feed — open APEX¹ and let the firehose connect. Nothing here is filled in meanwhile.</span></div></div>
-  <div class="hx-marketing">
-    <b>HALEX-M is the trading desk in your pocket.</b>
-    <p>Watch live tokens as they launch, research any token before you touch it, mint your own, and call out the ones you believe in — with your entry, target and stop on the record, so anyone can check whether you were right. Everything live is labelled live; everything not yet wired says so on its face.</p>
-  </div>
   <div class="hero-band">
     <h2>The whole HALEX stack, in one place.</h2>
-    <p>Live market firehose, token research, AI trading, APEX² reports and the Chaintarium — live public data where it exists, honestly labeled where it doesn't yet.</p>
+    <p>Live tokens, research, swap and wallet. Live data labeled live; anything not wired says so.</p>
     <div class="mkt-strip" id="mkt-strip"></div>
     <p class="note" style="margin-top:9px" id="mkt-note"><span class="chip info">LOADING</span>&nbsp; Fetching live majors from DexScreener… if the feed cannot be reached, this strip says so and shows no prices rather than stale ones.</p>
   </div>
@@ -1759,10 +1769,10 @@ nav.tabbar .rail{touch-action:pan-x}
   <div id="home-hose"><div class="skel"></div></div>
   <button class="btn block" onclick="showTab('apex1')">Open the full firehose — every chain, live</button>
   <div class="hx-ad-slot" data-hx-ad="home">
-    <span class="hx-ad-label">Advertisement — HALEX house banner · this space is for rent</span>
+    <span class="hx-ad-label">Advertisement</span>
     <div class="hx-ad-creative"></div>
     <button class="btn ghost hx-ad-toggle" type="button">Advertise here</button>
-    <p class="hx-ad-terms" hidden>Ad space: 300×300 — 100 USDC/day. Highlighted week — 300 USDC. Small-strip pricing is not set yet. Ad sales are not open yet. This slot shows a HALEX house banner. No ad runs until payment is received — until then this slot shows a HALEX house banner.</p>
+    <p class="hx-ad-terms" hidden>300×300: 100 USDC/day. Highlighted week: 300 USDC. No ad runs until payment is received.</p>
   </div>
 
   <div class="sec-title">System status</div>
@@ -1778,16 +1788,6 @@ nav.tabbar .rail{touch-action:pan-x}
     <div class="card stat"><span>BCIA council</span><b>Paper-first</b><span>5-agent deliberation layer. Decides, tests, reprograms failing skills.</span></div>
     <div class="card stat"><span>Security gates</span><b class="up" style="font-size:16px">UXSS + SHELL passing</b><span>Every Braintree write passes both gates. Verified Oct 18 — details on the Security tab.</span></div>
   </div>
-
-  <div class="sec-title">Game engine — layered systems</div>
-  <div style="display:grid; gap:8px">
-    <div class="layer"><div class="lnum">L4</div><div><b>World layer — Chaintarium Unity</b><p>The 3D blockchain solar system. Bitcoin is the sun; chains orbit as planets; wallets, pools and tokens live on the surface. The production world is Chaintarium Unity, rendering live chain data; this sandbox shows the same live-data cosmos — open the Chaintarium tab.</p></div></div>
-    <div class="layer"><div class="lnum">L3</div><div><b>Agent layer — BCIA + CIA executors</b><p>Traders run like processes under a central nervous system: every trade reported, tracked, controlled. Winners keep trading; proven losers get reformulated, never mid-position.</p></div></div>
-    <div class="layer"><div class="lnum">L2</div><div><b>Economy layer — RUSTY mints + Launch Feed</b><p>Every launch mints a token and its information page, then publishes to a public launch feed anyone can adopt. Originals are provable from birth — the anti-vamp layer.</p></div></div>
-    <div class="layer"><div class="lnum">L1</div><div><b>Skill layer — Braintree knowledgebase</b><p>Winning trade skills hang categorized in the Braintree, cloned and hot-swapped at decision boundaries. All writes pass the halex-security gates.</p></div></div>
-    <div class="layer"><div class="lnum">L0</div><div><b>Core layer — hardwired HALEX libraries</b><p>Fixed, immutable software. The AI wires components together and operates them through sockets — it never modifies the core. See the AI Sockets tab.</p></div></div>
-  </div>
-  <p class="note" style="margin-top:8px">Layers L0–L3 describe the production architecture. In this sandbox only the Chaintarium (L4) is fully interactive; the rest are status views over real system records.</p>
 
 </section>
 
@@ -1838,7 +1838,7 @@ nav.tabbar .rail{touch-action:pan-x}
 <!-- ================= MARKETS ================= -->
 <section class="tab" id="tab-markets">
   <div class="tabhead">
-    <h2>Markets — everything HALEX serves</h2>
+    <h2>Markets</h2>
     <p>Crypto streams live today. Every other market HALEX will serve is listed here as a working prototype until its live feed connects.</p>
   </div>
 
@@ -1865,10 +1865,10 @@ nav.tabbar .rail{touch-action:pan-x}
     <div id="hx-calling-now"><div class="empty">No tokens calling in this window yet — a token needs 10+ call-outs and a $100K+ market cap read live from DexScreener.</div></div>
   </div>
   <div class="hx-ad-slot" data-hx-ad="markets">
-    <span class="hx-ad-label">Advertisement — HALEX house banner · this space is for rent</span>
+    <span class="hx-ad-label">Advertisement</span>
     <div class="hx-ad-creative"></div>
     <button class="btn ghost hx-ad-toggle" type="button">Advertise here</button>
-    <p class="hx-ad-terms" hidden>Ad space: 300×300 — 100 USDC/day. Highlighted week — 300 USDC. Small-strip pricing is not set yet. Ad sales are not open yet. This slot shows a HALEX house banner. No ad runs until payment is received — until then this slot shows a HALEX house banner.</p>
+    <p class="hx-ad-terms" hidden>300×300: 100 USDC/day. Highlighted week: 300 USDC. No ad runs until payment is received.</p>
   </div>
 
   <div class="sec-title">Verified projects — feed additions, Nov 14, 2026</div>
@@ -1972,7 +1972,7 @@ nav.tabbar .rail{touch-action:pan-x}
 <!-- ================= APEX 2 ================= -->
 <section class="tab" id="tab-apex2">
   <div class="tabhead">
-    <h2>APEX² — Watchlist &amp; Research Lab</h2>
+    <h2>APEX² Watchlist</h2>
     <p>Your watched tokens, plus the research bench. Paste any contract (or watch one from APEX¹) and APEX² builds the full report — price, liquidity, exit, tape, holder and deployer checks, impersonation screening — with the verdict and reasons shown.</p>
   </div>
   <div class="sec-title">Watched tokens</div>
@@ -2017,7 +2017,7 @@ nav.tabbar .rail{touch-action:pan-x}
 
 <section class="tab" id="tab-apex3">
   <div class="tabhead">
-    <h2>APEX³ — theft &amp; stolen-item investigation</h2>
+    <h2>APEX³ Investigations</h2>
     <p>APEX³ traces transfers hop by hop and flags wallets tied to reported theft.</p>
   </div>
   <div class="card" id="apex3-search-card">
@@ -2153,7 +2153,7 @@ nav.tabbar .rail{touch-action:pan-x}
 <!-- ================= NEWS ================= -->
 <section class="tab" id="tab-news">
   <div class="tabhead">
-    <h2>News — tuned to your interests</h2>
+    <h2>News</h2>
     <p>An AI-curated snapshot built around Solana, Base, memecoins and the trade system. Live headlines update hourly from CoinDesk, Cointelegraph, Decrypt, The Block and Bitcoin Magazine. Curated snapshot below.</p>
   </div>
   <section class="card" id="tn-live-news"><h2>Live crypto headlines</h2><p class="meta">CoinDesk, Cointelegraph, Decrypt, The Block, Bitcoin Magazine. Updated hourly.</p><div id="tn-live-news-list"><p>Loading live headlines...</p></div></section><script>(function(){var el=document.getElementById('tn-live-news-list');if(!el)return;
@@ -2651,7 +2651,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 <!-- ================= SECURITY ================= -->
 <section class="tab" id="tab-security">
   <div class="tabhead">
-    <h2>Security — halex-security</h2>
+    <h2>Security</h2>
     <p>Two gates stand between any writer and the Braintree knowledgebase. Nothing reaches a tag except through <span class="mono">braintree.propose()</span>.</p>
   </div>
   <div class="grid c2">
@@ -2696,7 +2696,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 <!-- ================= WAR CHEST ================= -->
 <section class="tab" id="tab-warchest">
   <div class="tabhead">
-    <h2>War Chest — the HALEX tool box</h2>
+    <h2>War Chest</h2>
     <p>Each tool is listed with its real status. In this sandbox you see the true interfaces; execution connects through your HALEX wallet in the production build, and every tool shows its full effect before anything signs.</p>
   </div>
   <div class="card" style="padding-top:4px; padding-bottom:4px" id="warchest-list"></div>
@@ -2821,10 +2821,10 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   </div>
 </section>
 
-<!-- ================= GET TO KNOW HALEX ================= -->
+<!-- ================= About HALEX ================= -->
 <section class="tab" id="tab-know">
   <div class="tabhead">
-    <h2>GET TO KNOW HALEX</h2>
+    <h2>About HALEX</h2>
     <p>What HALEX is and how it works, in plain English. <span class="chip warn">TEMPORARY TAB</span> This orientation page retires once everyone knows the ropes.</p>
   </div>
 
@@ -3290,27 +3290,28 @@ function toast(msg){
 
 /* ---------------- tabs ---------------- */
 var TABS = [
-  {id:"home",   label:"Home",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>'},
-  {id:"apex1",  label:"APEX¹",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>'},
-  {id:"markets",label:"Markets", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>'},
-  {id:"apex2",  label:"APEX²",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>'},
-  {id:"apex3",  label:"APEX³",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 17h8V9"/></svg>'},
-  {id:"rusty",  label:"RUSTY",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c1 3-2 4-2 7a4.5 4.5 0 009 0c0-2-1-3-1-3s3 1 3 5a7 7 0 11-14 0c0-5 4-6 5-9z"/></svg>'},
-  {id:"news",   label:"News",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h13v14H4zM17 9h3v10h-3M7 9h7M7 13h7M7 17h4"/></svg>'},
-  {id:"trading",label:"Trading", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>'},
-  {id:"skills", label:"Skills Lab", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6L4.5 19a2 2 0 001.8 3h11.4a2 2 0 001.8-3L14 9V3"/><path d="M7.5 15h9"/></svg>'},
-  {id:"research",label:"APEX² Research",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>'},
-  {id:"chaintarium",label:"Chaintarium", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-18 12 12)"/></svg>'},
-  {id:"sockets",label:"Sockets", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/></svg>'},
-  {id:"security",label:"Security",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>'},
-  {id:"warchest",label:"War Chest", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4.5 4.5 0 00-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 006-6L14 13l-3-3 3.7-3.7z"/></svg>'},
-  {id:"scout",  label:"Airdrop Scout", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5a8.5 8.5 0 018.5 8.5h-17A8.5 8.5 0 0112 2.5z"/><path d="M4.6 11l5 4.2M19.4 11l-5 4.2M12 11v4.2"/><rect x="9.4" y="15.2" width="5.2" height="5" rx="1"/></svg>'},
-  {id:"know",   label:"Know HALEX", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 012-2h13"/></svg>'},
+{id:"home",   label:"Home",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></svg>'},
   {id:"swap",   label:"Swap",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 7h13M13.5 3.5L17 7l-3.5 3.5M20 17H7M10.5 13.5L7 17l3.5 3.5"/></svg>'},
   {id:"wallet", label:"Wallet",  icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/></svg>'},
+  {id:"markets",label:"Markets", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.7 3.8 9S14.5 18.4 12 21c-2.5-2.6-3.8-5.7-3.8-9S9.5 5.6 12 3z"/></svg>'},
+  {id:"apex1",  label:"APEX¹",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l5-6 4 3 6-8 3 4"/><path d="M3 21h18"/></svg>'},
+  {id:"apex2",  label:"APEX²",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>'},
+  {id:"news",   label:"News",    icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 5h13v14H4zM17 9h3v10h-3M7 9h7M7 13h7M7 17h4"/></svg>'},
+  {id:"trading",label:"Trading", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>'},
+  {id:"research",label:"Research",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.5-4.5"/></svg>'},
+  {id:"apex3",  label:"APEX³",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 17L17 7M9 17h8V9"/></svg>'},
+  {id:"rusty",  label:"RUSTY",   icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3c1 3-2 4-2 7a4.5 4.5 0 009 0c0-2-1-3-1-3s3 1 3 5a7 7 0 11-14 0c0-5 4-6 5-9z"/></svg>'},
   {id:"referral", label:"Referral", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="8" width="18" height="13" rx="2"/><path d="M12 8v13M3 12h18M12 8s-4.5.5-4.5-2.5S12 3 12 8zm0 0s4.5.5 4.5-2.5S12 3 12 8z"/></svg>'},
-  {id:"halexmai", label:"HALEX-M AI", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>'},
+  {id:"scout",  label:"Scout", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2.5a8.5 8.5 0 018.5 8.5h-17A8.5 8.5 0 0112 2.5z"/><path d="M4.6 11l5 4.2M19.4 11l-5 4.2M12 11v4.2"/><rect x="9.4" y="15.2" width="5.2" height="5" rx="1"/></svg>'},
+  {id:"skills", label:"Skills", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3h6M10 3v6L4.5 19a2 2 0 001.8 3h11.4a2 2 0 001.8-3L14 9V3"/><path d="M7.5 15h9"/></svg>'},
+  {id:"chaintarium",label:"Chaintarium", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="10" ry="4.2" transform="rotate(-18 12 12)"/></svg>'},
+  {id:"security",label:"Security",icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7z"/><path d="M9 12l2 2 4-4"/></svg>'},
+  {id:"warchest",label:"War Chest", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14.7 6.3a4.5 4.5 0 00-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 006-6L14 13l-3-3 3.7-3.7z"/></svg>'},
+  {id:"sockets",label:"Sockets", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 2v3M14 2v3M10 19v3M14 19v3M2 10h3M2 14h3M19 10h3M19 14h3"/></svg>'},
+  {id:"halexmai", label:"AI", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/></svg>'},
+  {id:"know",   label:"About", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19V5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 19a2 2 0 012-2h13"/></svg>'},
   {id:"feedback", label:"Feedback", icon:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>'}
+
 ];
 var currentTab = "home";
 /* Infinite looping tab rail: the tab set is rendered three times and the
@@ -3409,7 +3410,7 @@ function showTab(id){
     }
 }
 function quickGrid(){
-  var picks = ["apex1","markets","apex2","rusty","trading","research","chaintarium","sockets","wallet"];
+  var picks = ["swap","wallet","markets","apex1","apex2","news","trading","research","referral"];
   $("#quickgrid").innerHTML = picks.map(function(id){
     var t = TABS.filter(function(x){ return x.id===id; })[0];
     return '<button class="quick" data-go="'+id+'">'+t.icon.replace('width="1.8"','width="1.8" width="22" height="22"')+t.label+"</button>";
