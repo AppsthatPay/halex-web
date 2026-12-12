@@ -94,35 +94,43 @@ function parsePools(json, chain){
   return out;
 }
 
-function fetchJson(url){
+function fetchJson(url, attempt){
   var ctl = (typeof AbortController!=="undefined") ? new AbortController() : null;
-  var timer = ctl ? setTimeout(function(){ctl.abort();},20000) : null;
+  var timer = ctl ? setTimeout(function(){ctl.abort();},12000) : null;
   return fetch(url,{headers:{"Accept":"application/json"},signal:ctl?ctl.signal:undefined}).then(function(r){
     if(timer)clearTimeout(timer);
-    if(!r.ok) throw new Error("HTTP "+r.status);
+    if(!r.ok){
+      if((r.status===429||r.status>=500) && !attempt){
+        return new Promise(function(res){setTimeout(res,1800);}).then(function(){return fetchJson(url,1);});
+      }
+      throw new Error("HTTP "+r.status);
+    }
     return r.json();
   }).catch(function(e){ if(timer)clearTimeout(timer); throw e; });
 }
+function saveCache(){ try{ localStorage.setItem("tsMktCacheV1", JSON.stringify(state.cache)); }catch(e){} }
+function loadCache(){ try{ var raw=localStorage.getItem("tsMktCacheV1"); if(raw) state.cache=JSON.parse(raw)||{}; }catch(e){} }
 
 function load(){
-  if(state.mode === "solana"){ state.loading = false; render(); return; }
   if(state.mode === "mix"){ loadMix(); return; }
-  var chain = state.chain, query = state.query.trim();
+  var chain = state.mode === "solana" ? SOLANA : state.chain, query = state.query.trim();
   var key = chain.net + "|" + query.toLowerCase();
   var hit = state.cache[key];
   if(hit && Date.now()-hit.at < 60000){ state.tokens = hit.tokens; render(); return; }
+  if(hit && hit.tokens && hit.tokens.length){ state.tokens = hit.tokens; }
   state.loading = true; render();
   var url = query
     ? GT+"/search/pools?query="+encodeURIComponent(query)+"&network="+chain.net+"&page=1&include=base_token"
     : GT+"/networks/"+chain.net+"/trending_pools?page=1&include=base_token";
   fetchJson(url).then(function(json){
-    if(state.mode!=="evm" || state.chain!==chain || state.query.trim()!==query) return;
+    if((state.mode==="solana" ? SOLANA : state.chain)!==chain || state.query.trim()!==query) return;
     state.tokens = parsePools(json, chain);
-    state.cache[key] = {at: Date.now(), tokens: state.tokens};
+    state.cache[key] = {at: Date.now(), tokens: state.tokens}; saveCache();
     state.loading = false; render();
   }).catch(function(){
-    if(state.mode!=="evm" || state.chain!==chain) return;
-    state.loading = false; state.tokens = []; render(true);
+    if((state.mode==="solana" ? SOLANA : state.chain)!==chain) return;
+    state.loading = false;
+    if(!state.tokens.length) render(true); else render();
   });
 }
 
@@ -141,20 +149,27 @@ function loadMix(){
     state.tokens = toks; state.loading = false; render();
   }
   if(hit && Date.now()-hit.at < 60000){ apply(hit.tokens); return; }
+  if(hit && hit.tokens && hit.tokens.length){ state.tokens = hit.tokens; }
   state.loading = true; render();
   var allChains = [SOLANA].concat(CHAINS);
-  var jobs = allChains.map(function(c){
+  var lists = [];
+  function batch(i){
+    if(i >= allChains.length) return Promise.resolve(lists);
+    return Promise.all(allChains.slice(i, i+6).map(function(c){ return job(c); }))
+      .then(function(part){ lists = lists.concat(part); return batch(i+6); });
+  }
+  function job(c){
     var ck = c.net + "|";
     var ch = state.cache[ck];
     if(ch && Date.now()-ch.at < 60000) return Promise.resolve(ch.tokens);
     return fetchJson(GT+"/networks/"+c.net+"/trending_pools?page=1&include=base_token")
       .then(function(json){
         var toks = parsePools(json, c);
-        state.cache[ck] = {at: Date.now(), tokens: toks};
+        state.cache[ck] = {at: Date.now(), tokens: toks}; saveCache();
         return toks;
       }).catch(function(){ return []; });
-  });
-  Promise.all(jobs).then(function(lists){
+  }
+  batch(0).then(function(lists){
     if(state.mode !== "mix") return;
     var mixed = [], maxLen = 0;
     lists.forEach(function(l){ if(l.length > maxLen) maxLen = l.length; });
@@ -164,7 +179,7 @@ function loadMix(){
       round.sort(function(a,b){ return (num(b.volume24)||0) - (num(a.volume24)||0); });
       mixed = mixed.concat(round);
     }
-    state.cache[key] = {at: Date.now(), tokens: mixed};
+    state.cache[key] = {at: Date.now(), tokens: mixed}; saveCache();
     apply(mixed);
   });
 }
@@ -191,7 +206,7 @@ function rowHtml(t, i){
   var ch = num(t.change24);
   var chColor = ch===null ? "var(--muted)" : (ch>=0 ? "#4ADE80" : "#F87171");
   var img = t.image
-    ? '<img src="'+esc(t.image)+'" alt="" loading="lazy" style="width:38px;height:38px;border-radius:50%;object-fit:cover;background:#1b1030" onerror="this.style.display=\'none\'">'
+    ? '<img src="'+esc(t.image)+'" alt="" loading="lazy" style="width:38px;height:38px;border-radius:50%;object-fit:cover;background:#1b1030">'
     : '<span style="width:38px;height:38px;border-radius:50%;background:#2A1B42;display:inline-flex;align-items:center;justify-content:center;font-weight:800">'+esc((t.symbol||"?").slice(0,1))+'</span>';
   return '<div class="evm-mkt-row" data-i="'+i+'" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer">'
     + img
@@ -247,14 +262,12 @@ function render(failed){
     b.style.borderColor = on ? "rgba(167,139,250,.8)" : "rgba(124,58,237,.28)";
     b.style.boxShadow = on ? "0 2px 10px rgba(124,58,237,.45)" : "none";
   });
-  if(card) card.style.display = state.mode === "solana" ? "none" : "";
-  if(title) title.textContent = state.mode === "mix" ? "Mix Market" : state.chain.name + " Market";
+  if(card) card.style.display = "";
+  if(title) title.textContent = state.mode === "mix" ? "Mix Market" : state.mode === "solana" ? "Solana Market" : state.chain.name + " Market";
   if(!list) return;
-  if(head) head.textContent = state.mode === "solana" ? "Solana markets"
-    : (state.query ? "Search" : "Trending") + " — " + modeLabel()
+  if(head) head.textContent = (state.query ? "Search" : "Trending") + " — " + modeLabel()
     + (state.loading ? " — loading…" : " — " + state.tokens.length + " tokens live");
-  if(state.mode === "solana") return;
-  if(state.loading){ list.innerHTML = '<p class="sub">Fetching live '+esc(modeLabel())+' tokens…</p>'; return; }
+  if(state.loading && !state.tokens.length){ list.innerHTML = '<p class="sub">Fetching live '+esc(modeLabel())+' tokens…</p>'; return; }
   if(failed){ list.innerHTML = '<p class="sub">Feed NOT READ for '+esc(modeLabel())+' right now. Tap the chain again to retry.</p>'; return; }
   if(!state.tokens.length){ list.innerHTML = '<p class="sub">No tokens read for that search in '+esc(modeLabel())+'.</p>'; return; }
   list.innerHTML = state.tokens.map(rowHtml).join("")
@@ -296,8 +309,8 @@ function applyOrder(scroll){
   var sol = document.getElementById("solanaMarkets");
   if(!menu || !card || !sol) return;
   if(state.mode === "solana"){
-    menu.after(sol);
-    sol.after(card);
+    menu.after(card);
+    card.after(sol);
   } else {
     menu.after(card);
     card.after(sol);
@@ -382,13 +395,14 @@ function build(){
     clearTimeout(timer);
     timer = setTimeout(doSearch, 600);
   });
+  loadCache();
   applyOrder(false);
   load();
   /* Refresh the open chain/Mix market every 60s while Market tab is open. */
   setInterval(function(){
-    if(market.classList.contains("active") && !state.query && state.mode !== "solana"){
+    if(market.classList.contains("active") && !state.query){
       if(state.mode === "mix") delete state.cache["mix|"];
-      else delete state.cache[state.chain.net+"|"];
+      else delete state.cache[(state.mode==="solana" ? "solana" : state.chain.net)+"|"];
       load();
     }
   }, 60000);

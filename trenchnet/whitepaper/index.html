@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrenchSwap White Paper | $TRSW Tokenomics</title>
+<meta name="description" content="The TrenchSwap white paper: multi-chain trading with honest reads, low fees, token safety checks, minting, staking, and the fixed $TRSW tokenomics and allocation lock plan.">
+<link rel="canonical" href="https://appsthatpay.github.io/halex-web/trenchnet/whitepaper/">
+<meta name="robots" content="index,follow">
+<meta property="og:type" content="article"><meta property="og:title" content="TrenchSwap White Paper">
+<meta property="og:description" content="Trade Solana and 17 EVM chains with honest reads. Fixed 1,000,000,000 $TRSW supply, 6,500,000 TrenchSwap-side allocation, public lock plan.">
+<meta property="og:url" content="https://appsthatpay.github.io/halex-web/trenchnet/whitepaper/">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"TrenchSwap White Paper","about":"$TRSW tokenomics","url":"https://appsthatpay.github.io/halex-web/trenchnet/whitepaper/"}</script>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b0614;color:#f3e8ff;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;line-height:1.65}
+nav{position:sticky;top:0;background:rgba(11,6,20,.92);backdrop-filter:blur(10px);border-bottom:1px solid #3b2160;padding:12px 18px;display:flex;gap:16px;flex-wrap:wrap;z-index:5}
+nav a{color:#e9d5ff;text-decoration:none;font-weight:700}nav a.on{color:#fff;background:linear-gradient(90deg,#7c3aed,#db2777);padding:4px 12px;border-radius:999px}
+.hero{padding:72px 20px 48px;text-align:center;background:radial-gradient(900px 420px at 50% -80px,rgba(168,85,247,.45),transparent),radial-gradient(700px 360px at 85% 10%,rgba(219,39,119,.28),transparent)}
+.flame{font-size:54px}.hero h1{font-size:clamp(38px,7vw,68px);margin:8px 0;background:linear-gradient(90deg,#fff,#c084fc,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{max-width:760px;margin:0 auto;color:#d8b4fe;font-size:18px}
+.btn{display:inline-block;margin:22px 6px 0;padding:14px 24px;border-radius:14px;background:linear-gradient(90deg,#7c3aed,#db2777);color:#fff;font-weight:900;text-decoration:none}
+.btn.alt{background:#1e1236;border:1px solid #7c3aed}
+main{max-width:920px;margin:0 auto;padding:10px 20px 70px}
+section{background:linear-gradient(180deg,rgba(124,58,237,.10),rgba(255,255,255,.02));border:1px solid #3b2160;border-radius:20px;padding:26px;margin:22px 0}
+h2{margin-top:0;font-size:28px}h3{color:#e9d5ff}
+table{width:100%;border-collapse:collapse;margin:14px 0}th,td{padding:12px;border-bottom:1px solid #3b2160;text-align:left}td:last-child,th:last-child{text-align:right;font-weight:800;color:#fff}
+.bar{height:18px;border-radius:999px;overflow:hidden;display:flex;margin:16px 0}.bar i{display:block}
+.big{font-size:34px;font-weight:900;color:#fff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}.card{background:#150b26;border:1px solid #3b2160;border-radius:16px;padding:18px}
+code{word-break:break-all;color:#f0abfc}.note{border-left:4px solid #db2777;padding:10px 14px;background:rgba(219,39,119,.08);border-radius:0 12px 12px 0}
+footer{text-align:center;color:#a78bfa;padding:30px}
+</style></head><body>
+<nav>
+<a href="https://appsthatpay.github.io/halex-web/trenchnet/">Latest</a>
+<a href="https://appsthatpay.github.io/halex-web/trenchnet/reviews/">Reviews</a>
+<a href="https://appsthatpay.github.io/halex-web/trenchnet/market/">Market</a>
+<a class="on" href="https://appsthatpay.github.io/halex-web/trenchnet/whitepaper/">White Paper</a>
+<a href="https://appsthatpay.github.io/halex-web/trenchswap/">TrenchSwap</a>
+<a href="https://appsthatpay.github.io/halex-web/halex-m/">HALEX-M</a>
+<a href="https://appsthatpay.github.io/halex-web/fire-button/">Fire Button</a>
+</nav>
+<header class="hero"><div class="flame">🔥</div><h1>TrenchSwap White Paper</h1>
+<p>The trading app that shows its work. Solana plus 17 EVM chains, honest NOT READ instead of invented numbers, fees lower than the big apps, and a fixed-supply token with a public allocation and lock plan.</p>
+<a class="btn" href="https://appsthatpay.github.io/halex-web/trenchswap/">Open TrenchSwap</a>
+<a class="btn alt" href="https://appsthatpay.github.io/halex-web/trenchnet/">TrenchNet News</a>
+<p style="margin-top:18px;font-size:14px">Version 1.0 · December 11, 2026 · $TRSW on Solana</p></header>
+<main>
+<section><h2>1. The problem</h2><p>Memecoin trading is fast, fragmented and full of traps. Traders jump between apps for Solana and EVM chains, pay high in-app swap fees, and too often see prices, liquidity and safety claims that nobody verified. New tokens can hide copycat contracts, thin liquidity and no real exit.</p>
+<p><b>TrenchSwap answers with one app and honest reads.</b> Every token is checked before you trade it: live price and liquidity, an exit test, holder reads and copycat checks. Anything the app cannot verify is shown as <b>NOT READ</b>, never as a made-up number.</p></section>
+
+<section><h2>2. What TrenchSwap is</h2>
+<div class="grid">
+<div class="card"><div class="big">18</div>chains in Markets: Solana first, a Mix feed folding every chain into one, plus 17 EVM chains. Tap a chain and its market pulls to the top.</div>
+<div class="card"><div class="big">BUY / SELL</div>on every token, every chain, no matter the volume. If there is no route, the app says so honestly in the swap.</div>
+<div class="card"><div class="big">Own charts</div>Bars, Lines, TrenCHART 1 flame graph and TrenCHART 2 volume, rendered by TrenchSwap from market data.</div>
+<div class="card"><div class="big">Non-custodial</div>Your keys stay on your device. You sign every transaction. TrenchSwap never holds your funds.</div>
+</div>
+<h3>Markets</h3><p>Solana markets lead, with fresh mints, trending and watchlists. The Mix button folds Solana and all 17 EVM trending feeds into one ranked feed with a chain badge on every row. EVM chain markets list live trending tokens with price, 24h change, volume, liquidity, search by name, ticker or contract, and a detail panel before you trade.</p>
+<h3>Safety first</h3><p>Token reports check price sanity, liquidity, exit routes, holders and copycats. Hard safety blocks refuse at confirm with a stated reason, never silently. Pump.fun Mayhem-mode tokens are never traded: the filter fails closed.</p>
+<h3>Minting</h3><p>Creators can mint on TrenchSwap through Raydium LaunchLab with name, ticker, description, image, socials, quote pair, graduation target and an optional initial buy. A token minted on TrenchSwap receives its full claimed token page as part of the mint. Tokens minted elsewhere can claim a page for a flat $25 USDC.</p>
+<h3>Community</h3><p>Trench House is the social side: wallet profiles, call-outs and posts. TrenchNet News carries hourly headlines and token reviews. Referrals use opaque codes, never wallet addresses in public links.</p></section>
+
+<section><h2>3. Fees: less than anywhere else</h2>
+<table><tr><th>Flow</th><th>TrenchSwap fee</th></tr>
+<tr><td>Solana swaps under $200</td><td>0.01%</td></tr>
+<tr><td>Solana swaps at $200 and over</td><td>0.02%</td></tr>
+<tr><td>Solana flat fee per send / buy / sell</td><td>0.00015 SOL</td></tr>
+<tr><td>EVM swaps</td><td>$0.05 flat + 0.02% under $200 / 0.03% at $200+</td></tr>
+<tr><td>LaunchLab mint platform / creator split</td><td>0.50% / 0.50%</td></tr>
+<tr><td>Claim a token page (not minted on TrenchSwap)</td><td>$25 USDC flat</td></tr></table>
+<p>Fees are shown before you sign, inside the same transaction you approve. One fee registry is shared across TrenchSwap, Fire Button and HALEX-M, so the fee destination is consistent and checkable on-chain.</p></section>
+
+<section><h2>4. $TRSW tokenomics</h2>
+<p><b>Contract:</b> <code>3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump</code><br>
+<b>Supply:</b> 1,000,000,000 TRSW, fixed. <b>Decimals:</b> 6. <b>Mint and freeze authority:</b> null.</p>
+<div class="bar"><i style="width:99.35%;background:#7c3aed"></i><i style="width:.25%;background:#22c55e"></i><i style="width:.2%;background:#f59e0b"></i><i style="width:.1%;background:#ec4899"></i><i style="width:.1%;background:#38bdf8"></i></div>
+<table><tr><th>Allocation</th><th>TRSW</th></tr>
+<tr><td>Public supply</td><td>993,500,000</td></tr>
+<tr><td>Rewards total</td><td>2,500,000</td></tr>
+<tr><td>&nbsp;&nbsp;First 100 users</td><td>1,000,000</td></tr>
+<tr><td>&nbsp;&nbsp;Referrals and giveaways</td><td>1,500,000</td></tr>
+<tr><td>Team (cap)</td><td>2,000,000</td></tr>
+<tr><td>Platform fund</td><td>1,000,000</td></tr>
+<tr><td>Staking + founder</td><td>1,000,000</td></tr>
+<tr><td><b>Total TrenchSwap-side allocation</b></td><td><b>6,500,000</b></td></tr>
+<tr><td><b>Total supply</b></td><td><b>1,000,000,000</b></td></tr></table>
+<p>These are absolute numbers. They do not rescale. The TrenchSwap side is 6,500,000 TRSW, which is 0.65% of supply. The public side is 993,500,000 TRSW, 99.35% of supply.</p>
+<div class="note"><b>No yield is promised.</b> $TRSW is a utility and community token for the TrenchSwap ecosystem. Nothing in this paper is financial advice or a promise of profit.</div></section>
+
+<section><h2>5. Allocated tokens and the lock plan</h2>
+<p>The Stake &amp; Rewards tab in TrenchSwap shows the allocated tokens for locking with live on-chain balances. Status is stated plainly:</p>
+<table><tr><th>Wallet</th><th>Allocated</th><th>Status today</th></tr>
+<tr><td>Founder<br><code>AvSBJ5Pbf3o1MNBPKbExZknemjTZpsw2qe2oGhVn9itd</code></td><td>1,000,000 TRSW</td><td>Direct holding, not locked yet. Planned: 6-month cliff, 18-month vesting.</td></tr>
+<tr><td>Team<br><code>887VPUeU8HdkUSu5vJqbSbKEvPBTADp5eYWpDMUTmGFU</code></td><td>1,000,000 TRSW of the 2,000,000 cap</td><td>Direct holding, not locked yet. Planned: 3-month cliff, 21-month vesting.</td></tr>
+<tr><td>Staking basket<br><code>Cen8Je76UK5722hB2qbizueXTiX7WJykSRXU54s8pwBc</code></td><td>250,000 TRSW tranche</td><td>Direct holding for the staking pool, not locked yet.</td></tr>
+<tr><td>Distribution<br><code>GY1znQ7KwBZCdt6rXUYGXY7ZjmtdNWHxZajQZtxYxe1Q</code></td><td>Rewards dispersal</td><td>Funded only when dispersal begins; every payment is a public on-chain transfer.</td></tr></table>
+<p>Locks are planned through Jupiter Lock escrows with no special permissions. Until a lock transaction is confirmed on-chain and linked from the app, no allocation is described as locked. That is the honesty rule.</p></section>
+
+<section><h2>6. Staking and rewards</h2>
+<p>Stake &amp; Rewards routes SOL, USDC and USDT staking through established protocols from the user's own wallet, with the fee shown before signing. $TRSW staking is designed around a 100,000 TRSW minimum, with rewards paid in $TRSW from the fixed 1,000,000 TRSW staking allocation. Staking opens only when the pool is funded and its audit gate clears; no reward rate is published before the pool is live.</p>
+<p>Referral rewards follow the public terms shown in the app, paid from the rewards allocation, with anti-wash-trading caps so rewards track real fees generated.</p></section>
+
+<section><h2>7. The ecosystem</h2>
+<div class="grid">
+<div class="card"><h3>TrenchSwap</h3>Multi-chain markets, swaps, minting, staking, Trench House.</div>
+<div class="card"><h3>Fire Button</h3>A lightweight trade widget: paste a contract, pin the token, BUY and SELL from the widget.</div>
+<div class="card"><h3>HALEX-M</h3>The research and markets companion: APEX feeds, charts, news and token intelligence.</div>
+<div class="card"><h3>TrenchNet News</h3>Hourly headlines, reviews, market list and this white paper.</div>
+</div></section>
+
+<section><h2>8. Security principles</h2>
+<ul>
+<li>Non-custodial by design. Keys never leave the user's device.</li>
+<li>Exact-amount approvals, dry-run simulation and verify-before-sign on EVM swaps.</li>
+<li>Quantum-ready backup and recovery using hybrid encryption for wallet backups. Solana and EVM accounts cannot be made quantum-proof today, and TrenchSwap does not claim otherwise.</li>
+<li>Honest reads: NOT READ beats a fabricated number, every time.</li>
+<li>Public wallets and public allocations, checkable by anyone on an explorer.</li>
+</ul></section>
+
+<section><h2>9. Roadmap</h2>
+<ul>
+<li><b>Now:</b> Solana + 17 EVM markets live, Mix feed, BUY/SELL everywhere, own charts, hourly news, claimed token pages.</li>
+<li><b>Next:</b> allocation locks confirmed on-chain and linked in-app; staking pool funding and audit gate; deeper EVM market depth per chain.</li>
+<li><b>Then:</b> websocket market feeds, indexed candle history, public API, and wider token review coverage on TrenchNet.</li>
+</ul>
+<p>Roadmap items are intentions, not promises. Each one is called live only when it is verified live.</p></section>
+
+<section><h2>10. Links</h2>
+<p>
+<a class="btn" href="https://appsthatpay.github.io/halex-web/trenchswap/">TrenchSwap app</a>
+<a class="btn alt" href="https://appsthatpay.github.io/halex-web/trenchnet/">TrenchNet News</a>
+<a class="btn alt" href="https://appsthatpay.github.io/halex-web/tokens/trsw/">$TRSW token page</a>
+</p>
+<p>X: <a href="https://x.com/TrenchSwapApp" style="color:#f0abfc">@TrenchSwapApp</a> · <a href="https://x.com/HALEXApp" style="color:#f0abfc">@HALEXApp</a></p>
+<p style="color:#a78bfa">This white paper describes the TrenchSwap product and the $TRSW allocation design as of December 11, 2026. Token prices can go to zero. Do your own research.</p></section>
+</main>
+<footer>TrenchSwap · TrenchNet News · <a href="https://appsthatpay.github.io/halex-web/trenchswap/" style="color:#f0abfc">Back to TrenchSwap</a></footer>
+</body></html>
