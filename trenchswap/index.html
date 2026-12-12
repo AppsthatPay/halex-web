@@ -1160,7 +1160,7 @@ load();setInterval(load,3600000);})();</script></div><div class="section" id="ho
 <!-- ============ MARKET ============ -->
 <section class="tab" id="tab-market">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Market</h2><span class="live" id="marketLive">● CHECKING…</span></div>
-  <p class="sub" style="margin-top:6px">Live prices — Solana tokens.</p>
+  <p class="sub" style="margin-top:6px">Live prices — Solana + 17 EVM chains.</p>
   <!-- Fire Button now runs in the Market 300 rotation (house ad, indefinite) -->
 
   <div class="segtabs market-jump" id="marketJumpTabs" role="tablist" aria-label="Market feeds">
@@ -17174,6 +17174,8 @@ var V50Polish = (function () {
 <script src="trench-house/trench-house.js" defer></script>
 <!-- TrenchSwap EVM trading module (2026-12-10): OpenOcean, flat $0.05 + 0.02/0.03% -->
 <script src="evm/evm.js" defer></script>
+<!-- TrenchSwap EVM Markets (2026-12-11): live listings all 17 EVM chains -->
+<script src="evm/markets.js" defer></script>
 <script>(function(){fetch("https://trench-share.vercel.app/api/banner/approved").then(function(r){return r.json()}).then(function(d){if(!d||!d.banners||!d.banners.length)return;var bar=document.createElement("div");bar.style.cssText="position:sticky;top:0;z-index:50;display:flex;gap:8px;overflow-x:auto;padding:6px;background:#14082b";d.banners.forEach(function(b){var a=document.createElement("a");a.href=b.url||"#";a.target="_blank";a.rel="noopener sponsored";var img=document.createElement("img");img.src=b.image;img.alt=b.alt||"Sponsored";img.style.cssText="height:60px;border-radius:8px";a.appendChild(img);bar.appendChild(a)});document.body.insertBefore(bar,document.body.firstChild)}).catch(function(){})})();</script>
 </body>
 </html>
