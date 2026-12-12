@@ -779,7 +779,7 @@ nav button:active{transform:scale(.96)}
 <!-- ============ HOME ============ -->
 <section class="tab active" id="tab-home">
   <div class="section" style="margin-top:0">
-    <div class="row" style="justify-content:space-between"><span class="live">HOUSE BANNERS</span><span class="stamp" id="dexStamp">TrenchSwap house messages only</span></div>
+    <span class="stamp" id="dexStamp" style="display:none"></span>
     <div class="dexcar" id="dexCarousel">
       <div class="track" id="dexTrack">
         <div class="slide"><div class="dexslot" data-dexslide="listed" role="button" tabindex="0" aria-label="Get your token listed here banner">
@@ -839,31 +839,27 @@ nav button:active{transform:scale(.96)}
     </div>
   </div>
   <div class="section" id="homeTopTrench">
-    <div class="row" style="justify-content:space-between"><h2 style="margin:0">From the Trenches</h2><span class="chip grad">300 × 300 · HOUSE MESSAGES</span></div>
+    <div class="row" style="justify-content:space-between"><h2 style="margin:0">From the Trenches</h2></div>
     <div class="house300" id="house300" role="button" tabindex="0" aria-label="TrenchSwap house message — tap to open Trenching Now on Markets">
       <div class="house-slide on">
         <div><span class="house-fire" aria-hidden="true">🔥</span><h3>Welcome to TrenchSwap, start trenching!</h3></div>
-        <div class="house-small"><p>Call out a token: tap any token, hit Call Out, write your call.</p><p>Watch for Trenching Now tokens: check the Trenching Now list on Markets — tokens with 10+ calls and $100k+ market cap show up there.</p></div>
-      </div>
+        </div>
       <div class="house-slide">
         <div><span class="house-fire" aria-hidden="true">🔥</span><h3>If You're Here, You're in the Trenches Now</h3></div>
-        <div class="house-small"><p>Call out a token: tap any token, hit Call Out, write your call.</p><p>Watch for Trenching Now tokens: check the Trenching Now list on Markets — tokens with 10+ calls and $100k+ market cap show up there.</p></div>
-      </div>
+        </div>
       <div class="house-slide">
         <div><span class="house-fire" aria-hidden="true">🔥</span><h3>Find a Good Token, then Trench it out</h3></div>
-        <div class="house-small"><p>Call out a token: tap any token, hit Call Out, write your call.</p><p>Watch for Trenching Now tokens: check the Trenching Now list on Markets — tokens with 10+ calls and $100k+ market cap show up there.</p></div>
-      </div>
+        </div>
       <div class="house-slide">
         <div><span class="house-fire" aria-hidden="true">🔥</span><h3>Get Your Token Listed Here</h3></div>
-        <div class="house-small"><p>Creators: claim your token under the Info tab, prove it is yours, and build its Token Page — the dressed-up page everyone sees when they tap your token.</p><p>Call out a token: tap any token, hit Call Out, write your call.</p></div>
-      </div>
+        </div>
       <div class="house-slide">
         <div><span class="house-fire" aria-hidden="true">🔥</span><h3>$TRSW — TrenchSwap token</h3></div>
         <div class="house-small"><p>$TRSW is live on Solana. Contract address: 3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump. Any other $TRSW address shown anywhere is not this token.</p><p>1,000,000,000 supply on Solana, with fixed allocations for rewards, team, platform and staking in the tokenomics.</p><p>No yield is promised.</p></div>
       </div>
     </div>
     <div class="house-dots" id="houseDots"></div>
-    <p class="fee" style="text-align:center;margin-top:6px">Tap a banner to open Trenching Now on Markets.</p>
+    
   </div>
 
   <div class="section"><section class="card" id="tn-live-news"><h2>TrenchNet News: live headlines</h2><p class="meta">CoinDesk, Cointelegraph, Decrypt, The Block, Bitcoin Magazine. Updated hourly.</p><div id="tn-live-news-list"><p>Loading live headlines...</p></div><a href="https://appsthatpay.github.io/halex-web/trenchnet/" style="display:block;text-align:center;margin-top:12px;padding:12px 16px;border-radius:12px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;font-weight:800;text-decoration:none">Read more on TrenchNet News</a></section><script>(function(){var el=document.getElementById('tn-live-news-list');if(!el)return;
@@ -1249,10 +1245,10 @@ load();setInterval(load,3600000);})();</script></div><div class="section" id="ho
      Behaviour: trench-house/trench-house.js (external module, no inline script). -->
 <section class="tab" id="tab-house">
   <div class="th-wrap">
-    <div class="th-samplebar" id="th-samplebar">SAMPLE DATA: sample posts and sample news. Nothing here is a real member post yet.</div>
+    <div class="th-samplebar" id="th-samplebar" hidden></div>
     <div class="th-head">
       <div class="th-flame">&#128293;</div>
-      <div><h2>TRENCH HOUSE</h2><p>The social side of TrenchSwap. Post, call out tokens, read the news, and meet the trenchers. Wallet-signature profiles, no keys, no custody.</p></div>
+      <div><h2>TRENCH HOUSE</h2><p>Post. Call out tokens. Meet the trenchers.</p></div>
     </div>
     <div id="th-view-feed" style="margin-top:14px"></div>
     <div id="th-view-callouts" class="th-hidden" style="margin-top:14px"></div>
@@ -1312,7 +1308,7 @@ load();setInterval(load,3600000);})();</script></div><div class="section" id="ho
 <!-- ============ SEARCH — SOLANA TOKENS ============ -->
 <section class="tab" id="tab-search">
   <div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:20px">Search</h2><span class="live">● SOLANA ONLY</span></div>
-  <p class="sub" style="margin-top:6px">Search Solana tokens by name, ticker, or contract address. Results appear as you type.</p>
+  
   <div class="row"><input type="text" id="searchInput" class="grow" placeholder="Search name, ticker, or paste a contract…" autocomplete="off" autocapitalize="off" spellcheck="false"><button class="btn small" id="searchPasteBtn" type="button" style="width:auto">Paste</button></div>
   <div id="searchStatus" class="fee" style="margin-top:8px"></div>
   <div id="searchResults" style="margin-top:10px"></div>
@@ -1566,7 +1562,7 @@ load();setInterval(load,3600000);})();</script></div><div class="section" id="ho
       <a class="btn" style="text-decoration:none;text-align:center;flex:1;min-width:180px" href="https://github.com/AppsthatPay/halex-web/releases/latest/download/fire-button.apk">Download Fire Button APK</a>
       <a class="btn" style="text-decoration:none;text-align:center;flex:1;min-width:180px" href="https://appsthatpay.github.io/halex-web/fire-button/">Fire Button project page</a>
     </div>
-    <p class="fee" style="margin-top:8px">Android. Upgrading from v1.4 or v1.5: install v1.6.0 right over it. From v1.3 or older: save your recovery phrase, then uninstall before installing.</p>
+    <p class="fee" style="margin-top:8px">Android. Upgrading from v1.4 or v1.5: install v1.6.6 right over it. From v1.3 or older: save your recovery phrase, then uninstall before installing.</p>
   </div>
   <div class="card" style="margin-top:12px" id="infoFeesCard">
     <h3 style="margin:0">TrenchSwap Firefox — fees</h3>
