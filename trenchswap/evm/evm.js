@@ -526,6 +526,31 @@ var api={CHAINS:CHAINS,COMING_SOON:COMING_SOON,FEE_WALLET:FEE_WALLET,ROUTER:ROUT
  hexToBytes:hexToBytes,bytesToHex:bytesToHex,executeSwap:executeSwap,ooQuote:ooQuote};
 if(typeof module!=="undefined"&&module.exports){module.exports=api;return;}
 if(typeof window!=="undefined")window.TrenchSwapEVM=api;
+/* Markets hand-off: BUY/SELL from EVM Markets prefill this swap. */
+api.openTrade=function(chainId,tokenAddr,side,symbol){
+ var chain=CHAINS.filter(function(c){return c.id===Number(chainId);})[0];
+ if(!chain||!isAddr(tokenAddr))return false;
+ buildUi();
+ ui.chain=chain;
+ var select=document.getElementById("evmChain");
+ if(select)select.value=String(chain.id);
+ if(side==="sell"){ui.payNative=false;ui.recvNative=true;}
+ else{ui.payNative=true;ui.recvNative=false;}
+ var pa=document.getElementById("evmPayAddr"),ra=document.getElementById("evmRecvAddr");
+ if(pa)pa.value=side==="sell"?tokenAddr:"";
+ if(ra)ra.value=side==="sell"?"":tokenAddr;
+ clearQuote();syncTokenButtons();refreshWalletPanel();refreshBalance();
+ if(typeof window.goTab==="function")window.goTab("evm");
+ else{
+  document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
+  var sec=document.getElementById("tab-evm");if(sec)sec.classList.add("active");
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab==="evm");});
+  window.scrollTo(0,0);
+ }
+ setStatus((side==="sell"?"SELL ":"BUY ")+(symbol||"token")+" on "+chain.name+
+  " - pair prefilled. Unlock your EVM wallet, enter an amount, get a live quote.");
+ return true;
+};
 
 /* ================= UI ================= */
 var session={priv:null,address:null,source:null};

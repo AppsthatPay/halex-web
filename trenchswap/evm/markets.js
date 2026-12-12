@@ -1,0 +1,399 @@
+/* TrenchSwap Chain Markets (2026-12-11): chain menu above the markets.
+   Solana markets first/top by default; tapping a chain button pulls that
+   chain's market to the top (below the menu); Mix folds Solana + all 17
+   EVM feeds into one feed. Data: GeckoTerminal trending pools + pool
+   search (keyless). EVM BUY/SELL hand off to the EVM swap module
+   (OpenOcean) prefilled; Solana BUY/SELL open the token report with its
+   BUY/SELL buttons. Prices are live reads; unreadable = NOT READ. */
+(function () {
+"use strict";
+var CHAINS = [
+ {id:1,name:"Ethereum",sym:"ETH",net:"eth"},
+ {id:8453,name:"Base",sym:"ETH",net:"base"},
+ {id:56,name:"BNB Chain",sym:"BNB",net:"bsc"},
+ {id:42161,name:"Arbitrum",sym:"ETH",net:"arbitrum"},
+ {id:137,name:"Polygon",sym:"POL",net:"polygon_pos"},
+ {id:43114,name:"Avalanche",sym:"AVAX",net:"avax"},
+ {id:10,name:"Optimism",sym:"ETH",net:"optimism"},
+ {id:99901,name:"Elysium",sym:"HYPE",net:"elysium"},
+ {id:4663,name:"Robinhood Chain",sym:"ETH",net:"robinhood"},
+ {id:999,name:"HyperEVM",sym:"HYPE",net:"hyperevm"},
+ {id:5042,name:"Arc",sym:"USDC",net:"arc"},
+ {id:143,name:"Monad",sym:"MON",net:"monad"},
+ {id:146,name:"Sonic",sym:"S",net:"sonic"},
+ {id:5000,name:"Mantle",sym:"MNT",net:"mantle"},
+ {id:1329,name:"Sei",sym:"SEI",net:"sei-network"},
+ {id:9745,name:"Plasma",sym:"XPL",net:"plasma"},
+ {id:25,name:"Cronos",sym:"CRO",net:"cro"}
+];
+var SOLANA = {id:"solana",name:"Solana",sym:"SOL",net:"solana"};
+var GT = "https://api.geckoterminal.com/api/v2";
+var state = {mode: "solana", chain: CHAINS[1], tokens: [], cache: {}, query: "", loading: false, detail: null};
+try {
+  var q = new URLSearchParams(location.search);
+  var want = (q.get("evmchain") || "").toLowerCase();
+  CHAINS.forEach(function (c) {
+    if (want && (c.net === want || c.name.toLowerCase() === want || String(c.id) === want)) { state.chain = c; state.mode = "evm"; }
+  });
+  var mk = (q.get("market") || "").toLowerCase();
+  if (mk === "mix") state.mode = "mix";
+  else if (mk === "solana") state.mode = "solana";
+  else if (mk) CHAINS.forEach(function (c) {
+    if (c.net === mk || c.name.toLowerCase() === mk || String(c.id) === mk) { state.chain = c; state.mode = "evm"; }
+  });
+} catch (e) {}
+
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+function num(v){var n=parseFloat(v);return isFinite(n)?n:null;}
+function fmtUsd(v){
+  var n=num(v); if(n===null) return "NOT READ";
+  if(n>=1e9) return "$"+(n/1e9).toFixed(2)+"B";
+  if(n>=1e6) return "$"+(n/1e6).toFixed(2)+"M";
+  if(n>=1e3) return "$"+(n/1e3).toFixed(1)+"K";
+  return "$"+n.toFixed(2);
+}
+function fmtPrice(v){
+  var n=num(v); if(n===null||n<=0) return "NOT READ";
+  if(n>=1000) return "$"+n.toLocaleString(undefined,{maximumFractionDigits:2});
+  if(n>=1) return "$"+n.toFixed(4);
+  if(n>=0.01) return "$"+n.toFixed(5);
+  return "$"+n.toPrecision(3);
+}
+function fmtPct(v){
+  var n=num(v); if(n===null) return "NOT READ";
+  return (n>=0?"+":"")+n.toFixed(1)+"%";
+}
+
+function parsePools(json, chain){
+  var inc = {};
+  (json.included||[]).forEach(function(i){ inc[i.id]=i.attributes||{}; });
+  var seen = {}, out = [];
+  (json.data||[]).forEach(function(p){
+    var a = p.attributes||{};
+    var rel = (p.relationships&&p.relationships.base_token&&p.relationships.base_token.data)||{};
+    var tok = inc[rel.id]||{};
+    var addr = tok.address || (rel.id?rel.id.split("_").slice(1).join("_"):null);
+    if(!addr || seen[addr.toLowerCase()]) return;
+    seen[addr.toLowerCase()] = 1;
+    out.push({
+      chain: chain || state.chain,
+      address: addr,
+      symbol: tok.symbol || (a.name||"").split("/")[0].trim() || "TOKEN",
+      name: tok.name || tok.symbol || "Token",
+      image: tok.image_url || null,
+      price: a.base_token_price_usd,
+      change24: a.price_change_percentage && a.price_change_percentage.h24,
+      change1: a.price_change_percentage && a.price_change_percentage.h1,
+      volume24: a.volume_usd && a.volume_usd.h24,
+      liquidity: a.reserve_in_usd,
+      fdv: a.fdv_usd,
+      mcap: a.market_cap_usd,
+      pool: a.address, poolName: a.name
+    });
+  });
+  return out;
+}
+
+function fetchJson(url){
+  var ctl = (typeof AbortController!=="undefined") ? new AbortController() : null;
+  var timer = ctl ? setTimeout(function(){ctl.abort();},20000) : null;
+  return fetch(url,{headers:{"Accept":"application/json"},signal:ctl?ctl.signal:undefined}).then(function(r){
+    if(timer)clearTimeout(timer);
+    if(!r.ok) throw new Error("HTTP "+r.status);
+    return r.json();
+  }).catch(function(e){ if(timer)clearTimeout(timer); throw e; });
+}
+
+function load(){
+  if(state.mode === "solana"){ state.loading = false; render(); return; }
+  if(state.mode === "mix"){ loadMix(); return; }
+  var chain = state.chain, query = state.query.trim();
+  var key = chain.net + "|" + query.toLowerCase();
+  var hit = state.cache[key];
+  if(hit && Date.now()-hit.at < 60000){ state.tokens = hit.tokens; render(); return; }
+  state.loading = true; render();
+  var url = query
+    ? GT+"/search/pools?query="+encodeURIComponent(query)+"&network="+chain.net+"&page=1&include=base_token"
+    : GT+"/networks/"+chain.net+"/trending_pools?page=1&include=base_token";
+  fetchJson(url).then(function(json){
+    if(state.mode!=="evm" || state.chain!==chain || state.query.trim()!==query) return;
+    state.tokens = parsePools(json, chain);
+    state.cache[key] = {at: Date.now(), tokens: state.tokens};
+    state.loading = false; render();
+  }).catch(function(){
+    if(state.mode!=="evm" || state.chain!==chain) return;
+    state.loading = false; state.tokens = []; render(true);
+  });
+}
+
+/* Mix: Solana + all 17 EVM trending feeds folded into one feed.
+   Round-robin by per-chain rank (volume order inside each round) so
+   every chain is represented, not drowned by Ethereum/Solana volume. */
+function loadMix(){
+  var query = state.query.trim().toLowerCase();
+  var key = "mix|";
+  var hit = state.cache[key];
+  function apply(all){
+    var toks = all;
+    if(query) toks = toks.filter(function(t){
+      return (t.symbol+" "+t.name+" "+t.address+" "+t.chain.name).toLowerCase().indexOf(query) >= 0;
+    });
+    state.tokens = toks; state.loading = false; render();
+  }
+  if(hit && Date.now()-hit.at < 60000){ apply(hit.tokens); return; }
+  state.loading = true; render();
+  var allChains = [SOLANA].concat(CHAINS);
+  var jobs = allChains.map(function(c){
+    var ck = c.net + "|";
+    var ch = state.cache[ck];
+    if(ch && Date.now()-ch.at < 60000) return Promise.resolve(ch.tokens);
+    return fetchJson(GT+"/networks/"+c.net+"/trending_pools?page=1&include=base_token")
+      .then(function(json){
+        var toks = parsePools(json, c);
+        state.cache[ck] = {at: Date.now(), tokens: toks};
+        return toks;
+      }).catch(function(){ return []; });
+  });
+  Promise.all(jobs).then(function(lists){
+    if(state.mode !== "mix") return;
+    var mixed = [], maxLen = 0;
+    lists.forEach(function(l){ if(l.length > maxLen) maxLen = l.length; });
+    for(var rank = 0; rank < Math.min(maxLen, 4); rank++){
+      var round = [];
+      lists.forEach(function(l){ if(l[rank]) round.push(l[rank]); });
+      round.sort(function(a,b){ return (num(b.volume24)||0) - (num(a.volume24)||0); });
+      mixed = mixed.concat(round);
+    }
+    state.cache[key] = {at: Date.now(), tokens: mixed};
+    apply(mixed);
+  });
+}
+
+function trade(side, t){
+  if(!t) return;
+  var c = t.chain || state.chain;
+  if(c.net === "solana"){
+    if(typeof window.openReport === "function"){
+      window.openReport(t.address, null);
+      setTimeout(function(){
+        var b = document.getElementById(side === "buy" ? "reportBuyBtn" : "reportSellBtn");
+        if(b) b.scrollIntoView({behavior:"smooth",block:"center"});
+      }, 700);
+    }
+    return;
+  }
+  if(window.TrenchSwapEVM && window.TrenchSwapEVM.openTrade){
+    window.TrenchSwapEVM.openTrade(c.id, t.address, side, t.symbol);
+  }
+}
+
+function rowHtml(t, i){
+  var ch = num(t.change24);
+  var chColor = ch===null ? "var(--muted)" : (ch>=0 ? "#4ADE80" : "#F87171");
+  var img = t.image
+    ? '<img src="'+esc(t.image)+'" alt="" loading="lazy" style="width:38px;height:38px;border-radius:50%;object-fit:cover;background:#1b1030" onerror="this.style.display=\'none\'">'
+    : '<span style="width:38px;height:38px;border-radius:50%;background:#2A1B42;display:inline-flex;align-items:center;justify-content:center;font-weight:800">'+esc((t.symbol||"?").slice(0,1))+'</span>';
+  return '<div class="evm-mkt-row" data-i="'+i+'" style="display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);cursor:pointer">'
+    + img
+    + '<div style="flex:1;min-width:0"><div style="font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+esc(t.symbol)
+    + ' <span style="background:rgba(124,58,237,.25);color:#D8CCF5;border-radius:999px;padding:1px 7px;font-size:10px;font-weight:800;vertical-align:middle">'+esc((t.chain||state.chain).name)+'</span>'
+    + ' <span style="color:var(--muted);font-weight:600;font-size:12px">'+esc(t.name)+'</span></div>'
+    + '<div class="fee">Vol '+fmtUsd(t.volume24)+' · Liq '+fmtUsd(t.liquidity)+'</div></div>'
+    + '<div style="text-align:right"><div style="font-weight:800">'+fmtPrice(t.price)+'</div>'
+    + '<div style="font-size:12px;font-weight:700;color:'+chColor+'">'+fmtPct(t.change24)+' 24h</div></div>'
+    + '<div style="display:flex;flex-direction:column;gap:4px">'
+    + '<button type="button" class="evm-buy" data-i="'+i+'" style="background:#16A34A;color:#fff;border:0;border-radius:9px;padding:6px 14px;font-weight:800;cursor:pointer">BUY</button>'
+    + '<button type="button" class="evm-sell" data-i="'+i+'" style="background:#DC2626;color:#fff;border:0;border-radius:9px;padding:6px 14px;font-weight:800;cursor:pointer">SELL</button>'
+    + '</div></div>';
+}
+
+function detailHtml(t){
+  var ch = num(t.change24);
+  var chColor = ch===null ? "var(--muted)" : (ch>=0 ? "#4ADE80" : "#F87171");
+  return '<div style="border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:10px;background:rgba(124,58,237,.08)">'
+    + '<div class="row" style="justify-content:space-between"><b style="font-size:17px">'+esc(t.symbol)+' on '+esc((t.chain||state.chain).name)+'</b>'
+    + '<button type="button" id="evmDetailClose" class="btn small ghost" style="width:auto">Close</button></div>'
+    + '<div class="fee">'+esc(t.name)+' · '+esc(t.poolName||"")+'</div>'
+    + '<div class="kv"><span>Price</span><b>'+fmtPrice(t.price)+'</b></div>'
+    + '<div class="kv"><span>24h change</span><b style="color:'+chColor+'">'+fmtPct(t.change24)+'</b></div>'
+    + '<div class="kv"><span>1h change</span><b>'+fmtPct(t.change1)+'</b></div>'
+    + '<div class="kv"><span>24h volume</span><b>'+fmtUsd(t.volume24)+'</b></div>'
+    + '<div class="kv"><span>Liquidity</span><b>'+fmtUsd(t.liquidity)+'</b></div>'
+    + '<div class="kv"><span>Market cap</span><b>'+fmtUsd(t.mcap)+'</b></div>'
+    + '<div class="kv"><span>FDV</span><b>'+fmtUsd(t.fdv)+'</b></div>'
+    + '<div class="fee" style="word-break:break-all;margin-top:6px">Contract: '+esc(t.address)+'</div>'
+    + '<div style="display:flex;gap:8px;margin-top:10px">'
+    + '<button type="button" id="evmDetailBuy" style="flex:1;background:#16A34A;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;cursor:pointer">BUY '+esc(t.symbol)+'</button>'
+    + '<button type="button" id="evmDetailSell" style="flex:1;background:#DC2626;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;cursor:pointer">SELL '+esc(t.symbol)+'</button>'
+    + '</div></div>';
+}
+
+function modeLabel(){
+  if(state.mode === "solana") return "Solana";
+  if(state.mode === "mix") return "Mix — Solana + 17 EVM chains";
+  return state.chain.name;
+}
+
+function render(failed){
+  var list = document.getElementById("evmMktList");
+  var head = document.getElementById("evmMktHead");
+  var card = document.getElementById("evmMarkets");
+  var title = document.getElementById("evmMktTitle");
+  document.querySelectorAll(".chain-mkt-pill").forEach(function(b){
+    var m = b.dataset.mode;
+    var on = (m === state.mode) && (m !== "evm" || Number(b.dataset.chain) === state.chain.id);
+    b.style.background = on ? "linear-gradient(180deg,#8B5CF6,#6D28D9)" : "rgba(30,20,51,.55)";
+    b.style.color = on ? "#fff" : "var(--muted,#9B8FB8)";
+    b.style.borderColor = on ? "rgba(167,139,250,.8)" : "rgba(124,58,237,.28)";
+    b.style.boxShadow = on ? "0 2px 10px rgba(124,58,237,.45)" : "none";
+  });
+  if(card) card.style.display = state.mode === "solana" ? "none" : "";
+  if(title) title.textContent = state.mode === "mix" ? "Mix Market" : state.chain.name + " Market";
+  if(!list) return;
+  if(head) head.textContent = state.mode === "solana" ? "Solana markets"
+    : (state.query ? "Search" : "Trending") + " — " + modeLabel()
+    + (state.loading ? " — loading…" : " — " + state.tokens.length + " tokens live");
+  if(state.mode === "solana") return;
+  if(state.loading){ list.innerHTML = '<p class="sub">Fetching live '+esc(modeLabel())+' tokens…</p>'; return; }
+  if(failed){ list.innerHTML = '<p class="sub">Feed NOT READ for '+esc(modeLabel())+' right now. Tap the chain again to retry.</p>'; return; }
+  if(!state.tokens.length){ list.innerHTML = '<p class="sub">No tokens read for that search in '+esc(modeLabel())+'.</p>'; return; }
+  list.innerHTML = state.tokens.map(rowHtml).join("")
+    + (state.detail ? detailHtml(state.detail) : "");
+  list.querySelectorAll(".evm-buy").forEach(function(b){
+    b.addEventListener("click",function(ev){ ev.stopPropagation(); trade("buy", state.tokens[Number(b.dataset.i)]); });
+  });
+  list.querySelectorAll(".evm-sell").forEach(function(b){
+    b.addEventListener("click",function(ev){ ev.stopPropagation(); trade("sell", state.tokens[Number(b.dataset.i)]); });
+  });
+  list.querySelectorAll(".evm-mkt-row").forEach(function(r){
+    r.addEventListener("click",function(){
+      state.detail = state.tokens[Number(r.dataset.i)]; render();
+      var d = document.getElementById("evmDetailBuy");
+      if(d) d.scrollIntoView({behavior:"smooth",block:"center"});
+    });
+  });
+  var close = document.getElementById("evmDetailClose");
+  if(close) close.addEventListener("click",function(){ state.detail=null; render(); });
+  var db = document.getElementById("evmDetailBuy"), ds = document.getElementById("evmDetailSell");
+  if(db) db.addEventListener("click",function(){ trade("buy", state.detail); });
+  if(ds) ds.addEventListener("click",function(){ trade("sell", state.detail); });
+}
+
+function pillHtml(mode, chain, label){
+  return '<button type="button" class="chain-mkt-pill" data-mode="'+mode+'"'
+    + (chain ? ' data-chain="'+chain.id+'"' : '')
+    + ' style="border:1px solid var(--line);background:var(--raised);color:var(--muted);'
+    + 'border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;white-space:nowrap">'
+    + esc(label)+'</button>';
+}
+
+/* Pull the selected market to the top, directly under the chain menu.
+   Solana: Solana sections first, chain card hidden. Chain/Mix: that
+   market card first, Solana markets below it. */
+function applyOrder(scroll){
+  var menu = document.getElementById("chainMarketMenu");
+  var card = document.getElementById("evmMarkets");
+  var sol = document.getElementById("solanaMarkets");
+  if(!menu || !card || !sol) return;
+  if(state.mode === "solana"){
+    menu.after(sol);
+    sol.after(card);
+  } else {
+    menu.after(card);
+    card.after(sol);
+  }
+  if(scroll) menu.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
+function selectMode(mode, chain, scroll){
+  state.mode = mode;
+  if(chain) state.chain = chain;
+  state.detail = null;
+  applyOrder(scroll);
+  load();
+}
+
+function build(){
+  var market = document.getElementById("tab-market");
+  if(!market || document.getElementById("chainMarketMenu")) return;
+
+  /* Chain menu — above the Solana markets. Solana first, then Mix,
+     then every EVM chain. */
+  var menu = document.createElement("div");
+  menu.id = "chainMarketMenu";
+  menu.style.marginTop = "12px";
+  menu.innerHTML =
+    '<div style="display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none">'
+    + pillHtml("solana", null, "Solana")
+    + pillHtml("mix", null, "Mix")
+    + CHAINS.map(function(c){ return pillHtml("evm", c, c.name); }).join("")
+    + '</div>';
+
+  /* Chain/Mix market card (hidden while Solana is selected). */
+  var card = document.createElement("div");
+  card.className = "section card";
+  card.id = "evmMarkets";
+  card.style.marginTop = "8px";
+  card.innerHTML =
+    '<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px" id="evmMktTitle">Mix Market</h2>'
+    + '<span class="live">● LIVE</span></div>'
+    + '<p class="sub" style="margin-top:6px">Pick a chain above and its market pulls to the top. '
+    + 'Mix folds Solana and all 17 EVM feeds into one feed. BUY / SELL on every row.</p>'
+    + '<div class="row"><input type="text" id="evmMktSearch" class="grow" placeholder="Search this market — name, ticker, or contract…">'
+    + '<button class="btn small" id="evmMktSearchBtn" style="width:auto" type="button">Search</button></div>'
+    + '<div class="row" style="justify-content:space-between;margin-top:12px"><span class="lbl" id="evmMktHead">Trending</span>'
+    + '<span class="stamp">GeckoTerminal live</span></div>'
+    + '<div id="evmMktList"><p class="sub">Fetching live tokens…</p></div>';
+
+  /* Wrap the existing Solana market sections so they move as one block.
+     Everything from the feed jump tabs through the watchlist. */
+  var sol = document.createElement("div");
+  sol.id = "solanaMarkets";
+  var jump = document.getElementById("marketJumpTabs");
+  var watch = document.getElementById("mktWatchSection");
+  if(jump && watch){
+    var nodes = [], n = jump;
+    while(n){ nodes.push(n); if(n === watch) break; n = n.nextSibling; }
+    jump.before(menu);
+    menu.after(sol);
+    nodes.forEach(function(node){ sol.appendChild(node); });
+    sol.after(card);
+  } else {
+    market.appendChild(menu);
+    market.appendChild(sol);
+    market.appendChild(card);
+  }
+
+  menu.querySelectorAll(".chain-mkt-pill").forEach(function(b){
+    b.addEventListener("click",function(){
+      var mode = b.dataset.mode;
+      var chain = mode === "evm"
+        ? CHAINS.filter(function(c){return c.id===Number(b.dataset.chain);})[0]
+        : null;
+      selectMode(mode, chain, true);
+    });
+  });
+  var input = document.getElementById("evmMktSearch");
+  var timer = null;
+  function doSearch(){ state.query = input.value; state.detail = null; load(); }
+  document.getElementById("evmMktSearchBtn").addEventListener("click", doSearch);
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter") doSearch(); });
+  input.addEventListener("input",function(){
+    clearTimeout(timer);
+    timer = setTimeout(doSearch, 600);
+  });
+  applyOrder(false);
+  load();
+  /* Refresh the open chain/Mix market every 60s while Market tab is open. */
+  setInterval(function(){
+    if(market.classList.contains("active") && !state.query && state.mode !== "solana"){
+      if(state.mode === "mix") delete state.cache["mix|"];
+      else delete state.cache[state.chain.net+"|"];
+      load();
+    }
+  }, 60000);
+}
+
+if(document.readyState==="loading") document.addEventListener("DOMContentLoaded",build);
+else build();
+})();
