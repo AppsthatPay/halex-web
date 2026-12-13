@@ -342,14 +342,20 @@ function thUpdateCard(u){
 /* v67: TrenchNet News renders as its own section AFTER the House Feed
    (Jeffrey 2026-11-30: the social feed is #1 and the rest follows).
    News renders only here, never mixed into the algorithmic feed. */
+function thLoadLiveNews(){
+  var lane=document.getElementById('th-news-lane'); if(!lane) return;
+  fetch('https://trench-share.vercel.app/api/news?limit=8').then(function(r){return r.json()}).then(function(d){
+    if(!d||!d.ok||!d.items||!d.items.length) throw new Error('empty');
+    lane.innerHTML=d.items.slice(0,8).map(function(i,idx){return thNewsCard({id:'live-'+idx,outlet:i.source||'News',headline:i.title,article_url:i.link,ts:i.publishedAt})}).join('');
+    var note=document.getElementById('th-news-note'); if(note) note.textContent='Updated hourly';
+  }).catch(function(){ lane.innerHTML='<div class="th-card"><p class="th-empty">Live headlines NOT READ right now. Retrying shortly.</p></div>'; setTimeout(thLoadLiveNews,60000); });
+}
 function thNewsSectionHtml(){
   var news = (DATA && DATA.news) || [];
-  var h = '<div class="th-newssec"><h2 class="th-sec">News';
-  if(DATA && DATA.generated_at){ h += ' <span class="th-note">Updated '+thRelTs(DATA.generated_at)+'</span>'; }
-  h += '</h2><div class="th-newslane" id="th-news-lane">';
-  if(!news.length){ h += '<div class="th-card"><p class="th-empty">No headlines yet today. Check back after the morning update.</p></div>'; }
-  else { h += news.map(thNewsCard).join(""); }
-  h += '</div><div class="th-adfoot">Headlines refresh daily. The article itself lives at the outlet.</div></div>';
+  var h = '<div class="th-newssec"><h2 class="th-sec">News <span class="th-note" id="th-news-note">Live headlines</span></h2><div class="th-newslane" id="th-news-lane">';
+  h += news.length ? news.map(thNewsCard).join("") : '<div class="th-card"><p class="th-empty">Loading live headlines...</p></div>';
+  h += '</div><div class="th-adfoot">Headlines refresh hourly from CoinDesk, Cointelegraph, Decrypt, The Block and Bitcoin Magazine. The article itself lives at the outlet.</div></div>';
+  setTimeout(thLoadLiveNews,0);
   return h;
 }
 /* v67: TrenchNet Updates (the blog lane) renders after News. */
