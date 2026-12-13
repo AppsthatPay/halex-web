@@ -1,0 +1,329 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TrenchSwap Boost Packages — Ad Space From 5 USDC a Day</title>
+<meta name="description" content="Rent existing TrenchSwap Home ad space: 1200 x 200 strip from 5 USDC a day, Top Trench 300 x 300 from 10 USDC a day, or both slots together. Pick your tier and duration. Every ad is reviewed by a person before it runs.">
+<meta property="og:title" content="TrenchSwap Boost Packages — From 5 USDC a Day">
+<meta property="og:description" content="Pick your tier and duration: 1200 x 200 strip, Top Trench 300 x 300, or both Home slots. Reviewed by a person. Nothing runs until approved and payment is confirmed.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://appsthatpay.github.io/halex-web/trenchswap/boost/">
+<meta property="og:image" content="https://appsthatpay.github.io/halex-web/trenchswap/og-card.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://appsthatpay.github.io/halex-web/trenchswap/boost/">
+<style>
+:root{--bg:#050308;--panel:#150826;--panel2:#1d0b38;--line:rgba(192,132,252,.35);--txt:#f5f0ff;--mut:#c4b5e3;--acc:#a855f7;--acc2:#d8b4fe;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(900px 500px at 50% -10%,#3b1470 0%,var(--bg) 60%);color:var(--txt);font-family:Arial,Helvetica,sans-serif;line-height:1.55}
+a{color:var(--acc2)} .wrap{max-width:980px;margin:0 auto;padding:20px 16px 64px}
+header{display:flex;align-items:center;gap:12px;padding:10px 0 18px}.brand{font-weight:900;font-size:22px;letter-spacing:.02em}.brand span{color:var(--acc2)}
+.hero{text-align:center;padding:18px 6px 8px}h1{font-size:clamp(30px,6vw,52px);line-height:1.08;margin:8px 0}h2{font-size:26px;margin:34px 0 12px}h3{margin:0 0 6px}
+.sub{color:var(--mut);max-width:680px;margin:0 auto;font-size:17px}.pill{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:5px 14px;color:var(--acc2);font-weight:700;font-size:13px;letter-spacing:.08em}
+.cta{display:inline-block;margin-top:20px;background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;font-weight:900;text-decoration:none;padding:15px 30px;border-radius:999px;box-shadow:0 10px 28px rgba(168,85,247,.35)}
+.samples{display:grid;grid-template-columns:300px 1fr;gap:18px;align-items:center;margin:28px 0}
+.samples img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:16px;background:#0a0614}
+.cap{color:var(--mut);font-size:13px;text-align:center;margin-top:7px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px}
+.card.hot{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc),0 14px 34px rgba(168,85,247,.25)}
+.price{font-size:36px;font-weight:900}.price small{font-size:15px;color:var(--mut);font-weight:700}
+.card ul{margin:12px 0 0;padding-left:18px;color:var(--mut)} .tag{color:var(--acc2);font-weight:800;font-size:12px;letter-spacing:.08em}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+th,td{padding:11px 12px;border-bottom:1px solid rgba(192,132,252,.18);text-align:left}th{color:var(--acc2)}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}.num{width:34px;height:34px;border-radius:50%;background:var(--acc);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+form{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:22px}
+label{display:block;font-weight:800;font-size:13px;letter-spacing:.05em;margin:18px 0 6px;color:var(--acc2)}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0a0614;color:var(--txt);font-size:16px}
+textarea{min-height:74px}.hint{color:var(--mut);font-size:13px;margin-top:5px}.err{color:var(--bad);font-size:14px;margin-top:5px;min-height:1em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.choice{border:1px solid var(--line);border-radius:14px;padding:14px;cursor:pointer;background:#0a0614}.choice input{width:auto;margin-right:8px}
+.choice.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)} .choice b{display:block;font-size:16px;color:var(--txt)} .choice span{color:var(--mut);font-size:14px}
+.total{background:#0a0614;border:1px solid var(--acc);border-radius:14px;padding:16px;margin-top:20px;font-size:18px}
+.mono{font-family:ui-monospace,Menlo,Consolas,monospace;word-break:break-all;background:#0a0614;border:1px solid var(--line);border-radius:12px;padding:12px}
+button{background:linear-gradient(90deg,#7c3aed,#a855f7);color:#fff;border:0;border-radius:999px;padding:14px 26px;font-weight:900;font-size:16px;cursor:pointer}
+button.ghost{background:#0a0614;border:1px solid var(--line);color:var(--acc2);padding:9px 16px;font-size:14px}
+button:disabled{opacity:.55;cursor:wait}.prev{position:relative;margin-top:10px;border:1px dashed var(--line);border-radius:14px;padding:10px;text-align:center;background:#0a0614}
+.prev img{max-width:100%;height:auto;border-radius:8px}.adchip{position:absolute;top:16px;left:16px;background:rgba(5,3,8,.85);border:1px solid var(--acc2);color:#fff;font-size:11px;font-weight:900;padding:3px 8px;border-radius:6px}
+.status{margin-top:16px;padding:14px;border-radius:12px;display:none}.status.ok{display:block;background:rgba(74,222,128,.12);border:1px solid var(--ok)}
+.status.bad{display:block;background:rgba(248,113,113,.12);border:1px solid var(--bad)}
+.warnbox{background:rgba(251,191,36,.1);border:1px solid var(--warn);border-radius:14px;padding:14px;margin-top:16px}
+footer{color:var(--mut);font-size:13px;text-align:center;margin-top:44px}
+@media(max-width:680px){.samples{grid-template-columns:1fr}.samples .sq{max-width:300px;margin:0 auto;width:100%}.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><div class="brand">Trench<span>Swap</span></div><div style="margin-left:auto"><a href="https://appsthatpay.github.io/halex-web/trenchswap/">Open the app</a></div></header>
+
+<section class="hero">
+<span class="pill">BOOST PACKAGES &middot; EXISTING HOME AD SPACE</span>
+<h1>Your token on TrenchSwap Home, from 5 USDC a day.</h1>
+<p class="sub">Pick your tier and your duration. Rent the wide strip, the Top Trench square, or both slots together. Every application is reviewed by a person before anything runs &mdash; no auto boosts, no surprises.</p>
+<a class="cta" href="#apply">Apply for a boost</a>
+</section>
+
+<section class="samples" aria-label="Sample ad slots">
+<div class="sq"><img src="../promo/boost/square-300x300.svg" width="300" height="300" alt="Sample Top Trench 300 by 300 ad slot"><div class="cap">Top Trench square &middot; 300 &times; 300</div></div>
+<div><img src="../promo/boost/banner-1200x200.svg" width="1200" height="200" alt="Sample wide banner strip 1200 by 200"><div class="cap">Wide strip &middot; 1200 &times; 200 &middot; Home banner rotation</div></div>
+</section>
+
+<h2>Pick your tier</h2>
+<div class="grid">
+<div class="card"><div class="tag">STARTER STRIP</div><h3>1200 &times; 200 banner</h3><div class="price">5 USDC <small>/ day</small></div>
+<ul><li>Wide strip in the Home banner rotation</li><li>About 5.5 seconds per showing</li><li>Best first test for a small budget</li></ul></div>
+<div class="card"><div class="tag">TOP TRENCH</div><h3>300 &times; 300 square</h3><div class="price">10 USDC <small>/ day</small></div>
+<ul><li>The large square on Home, under the strip</li><li>Your logo, name and call to action, big</li><li>AD chip added by the app, top-left</li></ul></div>
+<div class="card hot"><div class="tag">BOOST &middot; BOTH SLOTS</div><h3>Strip + square together</h3><div class="price">15 USDC <small>/ day</small></div>
+<ul><li>Both existing Home slots, same run</li><li>One application, one payment, one review</li><li>Maximum Home presence for the money</li></ul></div>
+</div>
+
+<h2>Pick your duration</h2>
+<table>
+<tr><th>Tier</th><th>1 day</th><th>3 days</th><th>7 days</th></tr>
+<tr><td>Starter Strip 1200 &times; 200</td><td>5 USDC</td><td>15 USDC</td><td>35 USDC</td></tr>
+<tr><td>Top Trench 300 &times; 300</td><td>10 USDC</td><td>30 USDC</td><td>70 USDC</td></tr>
+<tr><td><b>Boost &mdash; both slots</b></td><td><b>15 USDC</b></td><td><b>45 USDC</b></td><td><b>105 USDC</b></td></tr>
+</table>
+<p class="hint">Simple maths, no hidden tiers: the daily rate times the days you choose. The form below totals your exact package before you apply.</p>
+
+<h2>How it works</h2>
+<div class="steps">
+<div class="card"><div class="num">1</div><h3>Apply with your art</h3><p class="sub" style="text-align:left;margin:0">Choose tier and duration, upload art at the exact size, preview it here at phone width, and submit.</p></div>
+<div class="card"><div class="num">2</div><h3>A person reviews it</h3><p class="sub" style="text-align:left;margin:0">TrenchSwap scans the token and the art, then approves or declines. Nothing is charged and nothing runs before approval.</p></div>
+<div class="card"><div class="num">3</div><h3>Pay, then it runs</h3><p class="sub" style="text-align:left;margin:0">After approval, pay the exact USDC total on Solana to the payment wallet below and send the transaction signature. Your run starts once payment is confirmed.</p></div>
+</div>
+
+<h2>Art rules (the same for every ad)</h2>
+<div class="card">
+<ul style="color:var(--mut);margin:0;padding-left:18px">
+<li><b style="color:var(--txt)">Exact sizes:</b> square 300 &times; 300, strip 1200 &times; 200. PNG, JPG, WebP or GIF, up to 3 MB each.</li>
+<li><b style="color:var(--txt)">Safe margins:</b> keep text and logos inside 20 px on the square, 24 px on the strip. Cut-off text is a failed ad.</li>
+<li><b style="color:var(--txt)">Logo:</b> contain, never cropped or stretched. Dark background matching the app works best.</li>
+<li><b style="color:var(--txt)">AD chip:</b> the app adds it at the top-left of the square &mdash; keep that corner clear of important art.</li>
+<li><b style="color:var(--txt)">Honest copy only:</b> no guaranteed-profit claims, no impersonation, no links that do not belong to your project.</li>
+</ul>
+</div>
+
+<h2 id="apply">Apply for your boost</h2>
+<form id="boostForm" novalidate>
+<label>1 &middot; TIER</label>
+<div class="choices" id="tierChoices">
+<label class="choice"><input type="radio" name="tier" value="strip"><b>Starter Strip</b><span>1200 &times; 200 &middot; 5 USDC/day</span></label>
+<label class="choice"><input type="radio" name="tier" value="square"><b>Top Trench Square</b><span>300 &times; 300 &middot; 10 USDC/day</span></label>
+<label class="choice sel"><input type="radio" name="tier" value="both" checked><b>Boost &mdash; Both Slots</b><span>Strip + square &middot; 15 USDC/day</span></label>
+</div>
+
+<label>2 &middot; DURATION</label>
+<div class="choices" id="durChoices">
+<label class="choice sel"><input type="radio" name="days" value="1" checked><b>1 day</b><span>Test the waters</span></label>
+<label class="choice"><input type="radio" name="days" value="3"><b>3 days</b><span>Build momentum</span></label>
+<label class="choice"><input type="radio" name="days" value="7"><b>7 days</b><span>A full week on Home</span></label>
+</div>
+
+<div class="total" id="totalBox" aria-live="polite"></div>
+
+<div class="two">
+<div><label for="name">TOKEN / PROJECT NAME *</label><input id="name" maxlength="60" autocomplete="off" placeholder="e.g. Example Token"><div class="err" id="e-name"></div></div>
+<div><label for="ticker">TICKER</label><input id="ticker" maxlength="12" autocomplete="off" placeholder="e.g. EXMPL"></div>
+</div>
+<div class="two">
+<div><label for="mint">TOKEN MINT / CONTRACT (OPTIONAL)</label><input id="mint" maxlength="44" autocomplete="off" placeholder="Solana mint or 0x address"><div class="err" id="e-mint"></div></div>
+<div><label for="contact">CONTACT *</label><input id="contact" maxlength="80" autocomplete="off" placeholder="@Xhandle, Telegram, or email"><div class="err" id="e-contact"></div></div>
+</div>
+<label for="link">DESTINATION LINK *</label>
+<input id="link" maxlength="200" autocomplete="off" placeholder="https://x.com/yourproject">
+<div class="hint">Where the ad sends people. Links to X, Telegram, DexScreener, Pump.fun, Jupiter, Solscan, YouTube, Facebook or Instagram pass the intake screen cleanly; other hosts are held for manual review.</div>
+<div class="err" id="e-link"></div>
+<label for="tagline">TAGLINE (OPTIONAL, SHOWN IN REVIEW)</label>
+<input id="tagline" maxlength="90" autocomplete="off" placeholder="One short honest line about the project">
+
+<div id="squareBox">
+<label for="squareFile">SQUARE ART &middot; EXACTLY 300 &times; 300 *</label>
+<input type="file" id="squareFile" accept="image/png,image/jpeg,image/webp,image/gif">
+<div class="prev" id="squarePrev" hidden><span class="adchip">AD</span><img id="squareImg" alt="Your 300 by 300 ad preview" style="width:300px;max-width:100%"><div class="cap" id="squareCap"></div></div>
+<div class="err" id="e-square"></div>
+</div>
+
+<div id="bannerBox">
+<label for="bannerFile">STRIP ART &middot; EXACTLY 1200 &times; 200 *</label>
+<input type="file" id="bannerFile" accept="image/png,image/jpeg,image/webp,image/gif">
+<div class="prev" id="bannerPrev" hidden><img id="bannerImg" alt="Your 1200 by 200 banner preview"><div class="cap" id="bannerCap"></div></div>
+<div class="err" id="e-banner"></div>
+</div>
+
+<label for="graphicLink">PUBLIC LINK TO YOUR ART FILES (OPTIONAL)</label>
+<input id="graphicLink" maxlength="200" autocomplete="off" placeholder="https://x.com/yourproject/status/...">
+<div class="hint">Your preview stays on your device &mdash; the intake receives the file name, exact dimensions and a fingerprint, not the image itself. Keep the original files ready: on approval the Dev will ask for them, or use a public link above.</div>
+
+<label style="text-transform:none;letter-spacing:0;color:var(--txt);font-weight:400">
+<input type="checkbox" id="agree" style="width:auto;margin-right:8px">I own or represent this project, the art and link are mine to use, and the copy makes no guaranteed-profit claims. *
+</label>
+<div class="err" id="e-agree"></div>
+
+<div class="warnbox"><b>Do not pay yet.</b> Apply first. A person reviews your token and art and approves or declines. Only after approval do you pay the exact total shown above &mdash; nothing is charged or published from this form alone.</div>
+
+<p style="margin-top:20px"><button type="submit" id="submitBtn">Submit boost application</button></p>
+<div class="status" id="status" role="status"></div>
+</form>
+
+<h2>Payment instructions (after approval)</h2>
+<div class="card">
+<p style="margin-top:0">Pay the <b>exact USDC total</b> for your tier and duration, on <b>Solana</b>, to the TrenchSwap payment wallet:</p>
+<div class="mono" id="payWallet">utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww</div>
+<p><button type="button" class="ghost" id="copyBtn">Copy payment wallet</button> <span class="hint" id="copyMsg"></span></p>
+<ul style="color:var(--mut);padding-left:18px">
+<li>Send USDC on Solana only &mdash; not SOL, not another chain, not another token.</li>
+<li>Pay from a wallet you control, and keep the transaction signature.</li>
+<li>Send the signature and your payer wallet to the Dev through your contact channel so the run can be activated.</li>
+<li>Never send a seed phrase or private key to anyone. TrenchSwap will never ask for one.</li>
+</ul>
+</div>
+
+<h2>Straight answers</h2>
+<div class="card">
+<p><b>Is this a DexScreener boost?</b><br><span style="color:var(--mut)">No. This is TrenchSwap's own Home ad space &mdash; the strip and the Top Trench square that already run in the app.</span></p>
+<p><b>Does paying guarantee placement?</b><br><span style="color:var(--mut)">No &mdash; and that is why you apply first and pay only after approval. Scam, impersonation and guaranteed-profit ads are declined.</span></p>
+<p><b>What if my art is the wrong size?</b><br><span style="color:var(--mut)">The form checks exact pixels before you submit and shows you a preview. Resize to 300 &times; 300 and/or 1200 &times; 200 with text inside the safe margins.</span></p>
+<p style="margin-bottom:0"><b>When does my run start?</b><br><span style="color:var(--mut)">Once approval and payment are both confirmed. Your duration counts from activation, not from application.</span></p>
+</div>
+
+<footer>TrenchSwap boost packages &middot; Existing Home ad space only &middot; Every ad reviewed by a person &middot; <a href="https://appsthatpay.github.io/halex-web/trenchswap/">appsthatpay.github.io/halex-web/trenchswap</a></footer>
+</div>
+
+<script>
+"use strict";
+var PAY_WALLET="utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww";
+var TIERS={
+ strip:{label:"Starter Strip 1200 x 200",daily:5,kind:"rentalstrip",square:false,banner:true},
+ square:{label:"Top Trench Square 300 x 300",daily:10,kind:"rental300",square:true,banner:false},
+ both:{label:"Boost - Both Slots (1200 x 200 + 300 x 300)",daily:15,kind:"banner",square:true,banner:true}
+};
+var ALLOWED=["x.com","twitter.com","t.me","telegram.me","appsthatpay.github.io","trench-share.vercel.app","dexscreener.com","pump.fun","jup.ag","solscan.io","youtube.com","youtu.be","facebook.com","instagram.com"];
+var files={square:null,banner:null};
+function $(id){return document.getElementById(id)}
+function tier(){return document.querySelector('input[name="tier"]:checked').value}
+function days(){return parseInt(document.querySelector('input[name="days"]:checked').value,10)}
+function total(){return TIERS[tier()].daily*days()}
+function refresh(){
+ var t=TIERS[tier()],d=days();
+ $("totalBox").innerHTML="<b>"+t.label+"</b> &middot; "+d+(d===1?" day":" days")+" &middot; <b>"+total()+" USDC total</b><br><span class='hint'>"+t.daily+" USDC/day &times; "+d+". Pay only after approval, exact amount, USDC on Solana.</span>";
+ $("squareBox").style.display=t.square?"":"none";
+ $("bannerBox").style.display=t.banner?"":"none";
+ document.querySelectorAll("#tierChoices .choice,#durChoices .choice").forEach(function(c){
+   c.classList.toggle("sel",c.querySelector("input").checked);
+ });
+}
+document.querySelectorAll('input[name="tier"],input[name="days"]').forEach(function(r){r.addEventListener("change",refresh)});
+refresh();
+
+$("copyBtn").addEventListener("click",function(){
+ function done(){$("copyMsg").textContent="Copied."}
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(PAY_WALLET).then(done,function(){$("copyMsg").textContent="Copy failed - select the address above manually."})}
+ else{$("copyMsg").textContent="Select the address above and copy it manually."}
+});
+
+function fingerprint(buf){
+ if(!(window.crypto&&crypto.subtle))return Promise.resolve("");
+ return crypto.subtle.digest("SHA-256",buf).then(function(h){
+   return Array.prototype.map.call(new Uint8Array(h),function(b){return b.toString(16).padStart(2,"0")}).join("").slice(0,16);
+ }).catch(function(){return ""});
+}
+function handleFile(which,w,h){
+ var input=$(which+"File"),err=$("e-"+which);
+ input.addEventListener("change",function(){
+   err.textContent="";files[which]=null;$(which+"Prev").hidden=true;
+   var f=input.files&&input.files[0];if(!f)return;
+   if(["image/png","image/jpeg","image/webp","image/gif"].indexOf(f.type)<0){err.textContent="Use a PNG, JPG, WebP or GIF file.";return}
+   if(f.size>3*1024*1024){err.textContent="File is over 3 MB. Compress it and try again.";return}
+   var url=URL.createObjectURL(f),img=new Image();
+   img.onload=function(){
+     if(img.naturalWidth!==w||img.naturalHeight!==h){
+       err.textContent="Wrong size: this file is "+img.naturalWidth+" x "+img.naturalHeight+". It must be exactly "+w+" x "+h+".";
+       URL.revokeObjectURL(url);return;
+     }
+     $(which+"Img").src=url;$(which+"Prev").hidden=false;
+     $(which+"Cap").textContent=f.name+" - "+w+" x "+h+" - "+Math.max(1,Math.round(f.size/1024))+" KB - preview at phone width. Check text stays inside the margins"+(which==="square"?" and clear of the AD chip":"")+".";
+     f.arrayBuffer().then(fingerprint).then(function(fp){
+       files[which]={name:f.name.slice(0,80),width:w,height:h,bytes:f.size,type:f.type,fingerprint:fp};
+     });
+   };
+   img.onerror=function(){err.textContent="That file could not be read as an image.";URL.revokeObjectURL(url)};
+   img.src=url;
+ });
+}
+handleFile("square",300,300);
+handleFile("banner",1200,200);
+
+function setErr(id,msg){$(id).textContent=msg||"";return !msg}
+function validate(){
+ var ok=true,t=TIERS[tier()];
+ ok=setErr("e-name",$("name").value.trim()?"":"Project name is required.")&&ok;
+ ok=setErr("e-contact",$("contact").value.trim()?"":"A contact is required so the Dev can reach you.")&&ok;
+ var mint=$("mint").value.trim();
+ ok=setErr("e-mint",(!mint||/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)||/^0x[0-9a-fA-F]{40}$/.test(mint))?"":"That does not look like a Solana mint or an EVM contract address.")&&ok;
+ var link=$("link").value.trim(),linkErr="";
+ try{var u=new URL(link);if(u.protocol!=="https:")linkErr="Destination link must start with https://";}
+ catch(e){linkErr="Enter a full https:// destination link."}
+ ok=setErr("e-link",linkErr)&&ok;
+ if(t.square)ok=setErr("e-square",files.square?"":"Upload square art at exactly 300 x 300.")&&ok;
+ if(t.banner)ok=setErr("e-banner",files.banner?"":"Upload strip art at exactly 1200 x 200.")&&ok;
+ ok=setErr("e-agree",$("agree").checked?"":"Please confirm ownership and honest copy.")&&ok;
+ return ok;
+}
+
+$("boostForm").addEventListener("submit",function(ev){
+ ev.preventDefault();
+ var st=$("status");st.className="status";st.textContent="";
+ if(!validate()){st.className="status bad";st.textContent="Fix the highlighted fields, then submit again. Nothing was sent.";return}
+ var t=TIERS[tier()],d=days();
+ var record={
+   name:$("name").value.trim(),ticker:$("ticker").value.trim(),mint:$("mint").value.trim()||null,
+   contact:$("contact").value.trim(),link:$("link").value.trim(),tagline:$("tagline").value.trim(),
+   plan:t.label+" - "+d+(d===1?" day":" days")+" - "+total()+" USDC",
+   tier:tier(),days:d,dailyUsdc:t.daily,totalUsdc:total(),payWallet:PAY_WALLET,
+   graphic:$("graphicLink").value.trim()||null,
+   squareArt:t.square?files.square:null,bannerArt:t.banner?files.banner:null,
+   source:"trenchswap-boost-page"
+ };
+ var btn=$("submitBtn");btn.disabled=true;btn.textContent="Submitting...";
+ var intakeP=fetch("https://trench-share.vercel.app/api/intake/"+t.kind,{
+   method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(record)
+ }).then(function(r){return r.json().catch(function(){return null}).then(function(j){return{status:r.status,json:j}})})
+ .catch(function(){return{status:0,json:null}});
+ // Browser email relay: the delivery lane the apps already use, because
+ // FormSubmit blocks the backend's server IPs.
+ var emailP=fetch("https://formsubmit.co/ajax/sharpchefjeff@gmail.com",{
+   method:"POST",headers:{"Content-Type":"application/json",accept:"application/json"},
+   body:JSON.stringify({
+     _subject:"TrenchSwap boost application - "+record.plan+" - "+record.name,
+     _template:"table",
+     summary:"Boost application: "+record.name+" - "+record.plan+". Contact "+record.contact+". Link "+record.link+". Pay only after approval: "+total()+" USDC to "+PAY_WALLET+".",
+     submission_json:JSON.stringify(record)
+   })
+ }).then(function(r){return r.json().catch(function(){return null})})
+ .then(function(j){return !!(j&&(j.success==="true"||j.success===true))})
+ .catch(function(){return false});
+ Promise.all([intakeP,emailP]).then(function(res){
+   btn.disabled=false;btn.textContent="Submit boost application";
+   var intake=res[0],emailed=res[1];
+   if(intake.json&&intake.json.ok){
+     st.className="status ok";
+     st.innerHTML="<b>Application received.</b> Reference <b>"+intake.json.id+"</b> - status: "+intake.json.status+".<br>"+
+       (intake.json.status==="held_scam_screen"
+         ?"The intake screen held this for manual review ("+((intake.json.screen&&intake.json.screen.reasons||[]).join("; "))+"). A person will still see it."
+         :"Queued for Dev review. Nothing is charged or published until approval.")+
+       "<br>Next: wait for approval through your contact, then pay exactly <b>"+total()+" USDC</b> on Solana to the payment wallet above and send the transaction signature. Keep your original art files ready."+
+       (emailed?"":"<br>Note: the email relay did not confirm delivery; your intake reference above is your receipt - keep it.");
+   }else if(emailed){
+     st.className="status ok";
+     st.innerHTML="<b>Application sent by email relay.</b> The intake API did not confirm ("+(intake.status||"network error")+"), but the Dev email lane delivered. Wait for approval before paying exactly <b>"+total()+" USDC</b>. Keep your original art files ready.";
+   }else{
+     st.className="status bad";
+     st.textContent="Submission did not go through (intake "+(intake.status||"network error")+", email relay unconfirmed). Nothing was charged. Check your connection and try again.";
+   }
+   st.scrollIntoView({behavior:"smooth",block:"center"});
+ });
+});
+</script>
+</body>
+</html>
