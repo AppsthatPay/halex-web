@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ZINIUM Workstation — Proof Slice | HALEX</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0a0a0c;color:#f2ead8}
+header{padding:20px 16px 8px;text-align:center}
+h1{margin:0;font-size:30px;letter-spacing:2px;color:#e8c15a}
+.sub{color:#b8ab8a;font-size:14px;margin:6px auto;max-width:640px;line-height:1.45}
+.honest{max-width:760px;margin:12px auto;padding:12px 14px;border:1px solid #8a6d1f;border-radius:12px;background:#171307;font-size:13.5px;line-height:1.5}
+main{max-width:760px;margin:0 auto;padding:8px 14px 40px;display:grid;gap:14px}
+section{border:1px solid #333;border-radius:14px;padding:14px;background:#121216}
+h2{margin:0 0 8px;font-size:17px;color:#e8c15a}
+p{font-size:14px;line-height:1.5;color:#ddd2b8}
+input,textarea,select{width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid #444;background:#0a0a0c;color:#fff;font-size:15px}
+button{padding:11px 16px;margin:6px 6px 6px 0;border:0;border-radius:9px;background:#e8c15a;color:#111;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:#26262c;color:#e8c15a;border:1px solid #8a6d1f}
+.out{white-space:pre-wrap;word-break:break-word;background:#0a0a0c;border:1px solid #2c2c33;border-radius:9px;padding:10px;font-size:13.5px;line-height:1.5;min-height:20px}
+.pill{display:inline-block;padding:2px 9px;border:1px solid #8a6d1f;border-radius:99px;font-size:12px;color:#e8c15a;margin:2px}
+footer{text-align:center;color:#8a7f63;font-size:12.5px;padding:0 16px 30px;line-height:1.6}
+</style></head><body>
+<header><h1>ZINIUM⁵ WORKSTATION</h1>
+<div class="sub">The on-device data-center station for AI. An AI sockets in, gets a workspace, deposits knowledge on its chain, and runs real tasks locally. Cloudless.</div></header>
+<div class="honest"><b>Honest status: working proof slice, running entirely in your browser right now.</b>
+Socket-in with owner-approved pairing, Processing Heads, hash-chained knowledge, cited retrieval tasks, chain verification and export all work below, locally, with no server.
+Not yet: a native APK/desktop daemon, a live LLM inside, or any outside AI connected. No funds, no keys, no seed phrases are ever asked for or held. Processing Heads are assignment records only.</div>
+<main>
+<section><h2>1. Socket an AI client in</h2>
+<p>HALEX-AI is the first client. Pairing code is shown once; the owner approves it. Nothing connects without approval.</p>
+<input id="clientName" value="HALEX-AI" aria-label="AI client name">
+<button id="socketBtn">Request socket-in</button>
+<div class="out" id="pairOut">No client socketed yet.</div>
+<input id="pairCode" inputmode="numeric" placeholder="Owner: enter the pairing code to approve" aria-label="Pairing code">
+<button id="approveBtn" class="ghost">Approve pairing</button></section>
+
+<section><h2>2. Processing Heads</h2>
+<p>Heads are modules by assignment: chain, purpose, function. They hold no funds and no keys.</p>
+<button id="headsBtn">Register standard heads</button>
+<div class="out" id="headsOut">No heads registered yet.</div></section>
+
+<section><h2>3. Deposit knowledge on the chain</h2>
+<textarea id="depositText" rows="3">ZINIUM is an on-device workstation for AI. Knowledge deposited on the chain becomes the AI working memory, retrieved with citations, never fetched from a cloud.</textarea>
+<input id="depositSource" value="owner deposit" aria-label="Source label">
+<button id="depositBtn">Deposit to chain</button>
+<div class="out" id="chainOut">Chain height: 0</div></section>
+
+<section><h2>4. Run a real task</h2>
+<p>The socketed AI asks. The Retrieval Head ranks chain records, the Verifier Head checks every citation and number, the answer is filed back to the chain. Deterministic composition, labeled honestly: no live LLM in this slice.</p>
+<input id="question" value="What is ZINIUM and where does its knowledge live?" aria-label="Question">
+<button id="taskBtn">Run task end to end</button>
+<div class="out" id="taskOut">No task run yet.</div></section>
+
+<section><h2>5. Verify and export</h2>
+<button id="verifyBtn">Verify hash chain</button>
+<button id="exportBtn" class="ghost">Export chain JSON</button>
+<button id="selfBtn" class="ghost">Run self-test</button>
+<div class="out" id="verifyOut">Not verified yet.</div></section>
+</main>
+<footer>ZINIUM¹ to ZINIUM¹⁰: same architecture, sized by deployment. This page is the ZINIUM⁵ profile proof slice.<br>
+Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</footer>
+<script src="zinium-core.js"></script>
+<script>
+var ws=new ZiniumCore.Workstation({tier:'ZINIUM5'}), pairing=null, client=null;
+function $(id){return document.getElementById(id)}
+function save(){try{localStorage.setItem('zinium-proof-chain',ws.exportChain())}catch(e){}}
+function showChain(){$('chainOut').textContent='Chain height: '+ws.records.length+'\n'+ws.records.map(function(r){return r.id+' ['+r.kind+'] '+r.text.slice(0,110)+'  #'+r.hash.slice(0,12)}).join('\n')}
+(async function(){try{var saved=localStorage.getItem('zinium-proof-chain');if(saved){await ws.importChain(saved);showChain();$('verifyOut').textContent='Restored saved local chain and verified it. Height '+ws.records.length+'.'}}catch(e){}})();
+$('socketBtn').onclick=function(){try{pairing=ws.socketIn({name:$('clientName').value,capabilities:['think','remember','work']});
+$('pairOut').textContent='Pairing requested for '+pairing.client+'.\nPairing code (shown once): '+pairing.code+'\nStatus: '+pairing.status+' — owner approval required below.'}catch(e){$('pairOut').textContent=e.message}};
+$('approveBtn').onclick=function(){try{if(!pairing)throw new Error('Request socket-in first.');
+client=ws.approvePairing(pairing.id,$('pairCode').value.trim());
+$('pairOut').textContent='Socketed in: '+client.name+' ('+client.id+') at '+client.socketedAt+'\nCapabilities: '+client.capabilities.join(', ')}catch(e){$('pairOut').textContent=e.message}};
+$('headsBtn').onclick=function(){try{['Memory Head|knowledge|store and file records','Retrieval Head|knowledge|rank records for a question','Task Head|work|run workstation tasks','Verifier Head|knowledge|check citations and numbers'].forEach(function(s){var p=s.split('|');if(!ws.heads.some(function(h){return h.name===p[0]}))ws.registerHead({name:p[0],chain:p[1],purpose:p[2],function:p[2]})});
+$('headsOut').innerHTML=ws.heads.map(function(h){return '<span class="pill">'+h.name+'</span> '+h.purpose+' · holdsFunds='+h.holdsFunds+' holdsKeys='+h.holdsKeys}).join('<br>')}catch(e){$('headsOut').textContent=e.message}};
+$('depositBtn').onclick=async function(){try{var r=await ws.deposit({text:$('depositText').value,provenance:'owner via workstation page',source:$('depositSource').value,client:client?client.name:'local'});
+save();showChain()}catch(e){$('chainOut').textContent=e.message}};
+$('taskBtn').onclick=async function(){try{if(!client)throw new Error('Socket an AI client in and approve pairing first (step 1).');
+var t=await ws.runTask(client.id,$('question').value);save();showChain();
+$('taskOut').textContent='Client: '+t.client+'\nAnswer: '+t.answer+'\nCitations: '+(t.citations.join(', ')||'none')+'\nVerifier: citationsResolve='+t.verdict.citationsResolve+' numbersGrounded='+t.verdict.numbersGrounded+' PASS='+t.verdict.pass+'\nModel lane: '+t.verdict.modelLane+'\nFiled to chain as: '+t.filedRecord}catch(e){$('taskOut').textContent=e.message}};
+$('verifyBtn').onclick=async function(){var v=await ws.verifyChain();$('verifyOut').textContent=v.ok?('Chain verified. Height '+v.height+'. Head hash '+v.head.slice(0,24)+'…'):('CHAIN BROKEN at '+v.at+': '+v.reason)};
+$('exportBtn').onclick=function(){var blob=new Blob([ws.exportChain()],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zinium-chain.json';a.click()};
+$('selfBtn').onclick=async function(){var lines=[],ok=0,n=0;function t(name,cond){n++;if(cond)ok++;lines.push((cond?'PASS':'FAIL')+' '+name)}
+try{var w=new ZiniumCore.Workstation({tier:'ZINIUM5'});
+var p=w.socketIn({name:'HALEX-AI'});t('socket-in issues pairing code',!!p.code);
+var refused=false;try{w.approvePairing(p.id,'000000')}catch(e){refused=true}t('wrong pairing code refused',refused);
+var p2=w.socketIn({name:'HALEX-AI'});var c=w.approvePairing(p2.id,p2.code);t('owner approval sockets client in',c.status==='connected');
+var h=w.registerHead({name:'Memory Head',chain:'knowledge',purpose:'store',function:'store'});t('head holds no funds/keys',!h.holdsFunds&&!h.holdsKeys);
+var secret=false;try{w.registerHead({name:'x',purpose:'y',function:'z',seedPhrase:'nope'})}catch(e){secret=true}t('seed field refused',secret);
+await w.deposit({text:'The robin is a small bird with a red breast.',provenance:'self-test',source:'self-test'});
+var task=await w.runTask(c.id,'What bird has a red breast?');t('task answer cites chain record',task.citations.length>0&&task.verdict.pass);
+var v=await w.verifyChain();t('hash chain verifies',v.ok);
+w.records[0].text='tampered';var v2=await w.verifyChain();t('tamper detected',!v2.ok);
+}catch(e){lines.push('ERROR '+e.message)}
+$('verifyOut').textContent='Self-test: '+ok+'/'+n+' passed\n'+lines.join('\n')};
+</script></body></html>
