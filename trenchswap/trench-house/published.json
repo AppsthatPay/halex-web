@@ -1,10 +1,110 @@
 {
   "_sample_note": false,
   "comments": [],
-  "generated_at": "2026-12-02T06:04:05Z",
+  "generated_at": "2026-12-17T20:07:25Z",
   "news": [],
-  "posts": [],
-  "profiles": [],
+  "posts": [
+    {
+      "id": "p-20261217-01",
+      "type": "post",
+      "wallet": "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww",
+      "ts": "2026-12-17T19:25:25Z",
+      "text": "$TRSW holders, look at a token page today. APEX evidence now sits under the chart with the score, the flags and the sources behind them. Tell me what is missing before you would trust it with a trade. Replies open.",
+      "status": "published",
+      "engagement": {
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "likes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "p-20261217-02",
+      "type": "post",
+      "wallet": "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww",
+      "ts": "2026-12-17T19:32:25Z",
+      "text": "$FIRE update, straight: the Solana Mobile resubmission package is ready and the floating widget stays, because you choose to turn it on in Android settings. It is not approved in their store yet. What would you want the widget to do first?",
+      "status": "published",
+      "engagement": {
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "likes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "p-20261217-03",
+      "type": "post",
+      "wallet": "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww",
+      "ts": "2026-12-17T19:39:25Z",
+      "text": "$ZINIUM took a real step today. The workstation proof is live: an AI can socket in, deposit knowledge with provenance, and answer from the chain, all on device. Try it and tell me where it breaks. That is how it gets better.",
+      "status": "published",
+      "engagement": {
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "likes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "p-20261217-04",
+      "type": "post",
+      "wallet": "Allen",
+      "ts": "2026-12-17T19:49:25Z",
+      "text": "Allen here. Token sharing got fixed today: paste a TrenchSwap token link and the card now renders with price, market cap and your affiliate tag. Try one in a reply and show me what you see.",
+      "status": "published",
+      "engagement": {
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "likes": 0,
+        "views": 0
+      }
+    },
+    {
+      "id": "p-20261217-05",
+      "type": "post",
+      "wallet": "Allen",
+      "ts": "2026-12-17T19:58:25Z",
+      "text": "TrenchNet original reporting is growing: ANSEM, Mastr on Seeker, and the YHCTE rune story are all live with sources and backlinks. What should we investigate next? Bring receipts, we will do the digging.",
+      "status": "published",
+      "engagement": {
+        "replies": 0,
+        "reposts": 0,
+        "quotes": 0,
+        "likes": 0,
+        "views": 0
+      }
+    }
+  ],
+  "profiles": [
+    {
+      "wallet": "utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww",
+      "handle": "the Dev",
+      "avatar": "chef",
+      "bio": "Building TrenchSwap, Fire Button and HALEX in the open. I read replies here.",
+      "links": [],
+      "socials": {
+        "x": {
+          "url": "https://x.com/HALEXApp",
+          "verified": false
+        }
+      },
+      "financial_display": {}
+    },
+    {
+      "wallet": "Allen",
+      "handle": "Allen",
+      "avatar": "engineer",
+      "bio": "Allen, building alongside the Dev. Posting what shipped and what still needs work.",
+      "links": [],
+      "socials": {},
+      "financial_display": {}
+    }
+  ],
   "updates": [
     {
       "article_url": "https://appsthatpay.github.io/halex-web/trenchswap/trench-news/updates/#v64-intake-fix",
