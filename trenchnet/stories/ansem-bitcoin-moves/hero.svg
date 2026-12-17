@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630" font-family="Inter,Arial,sans-serif"><rect width="1200" height="630" fill="#0b0614"/>
+<rect width="1200" height="630" fill="#120826"/>
+<circle cx="980" cy="120" r="230" fill="#2a1454"/><circle cx="150" cy="560" r="180" fill="#1d0d3d"/>
+<text x="60" y="92" font-size="30" font-weight="800" fill="#a78bfa" letter-spacing="4">TRENCHNET NEWS · ORIGINAL REPORTING</text>
+<text x="60" y="205" font-size="76" font-weight="900" fill="#ffffff">THE BITCOIN</text>
+<text x="60" y="292" font-size="76" font-weight="900" fill="#ffffff">FINALLY MOVED</text>
+<text x="60" y="372" font-size="40" font-weight="700" fill="#f7931a">43.8696 BTC spent in five transactions</text>
+<text x="60" y="432" font-size="30" fill="#cdbcf5">Dec 16 to 17, 2026 · 333 satoshis left behind</text>
+<text x="60" y="540" font-size="26" fill="#8f7cc4">The ANSEM dump trail, traced step by step. Flows only. No intent claimed.</text>
+<g stroke="#f7931a" stroke-width="5" fill="none" opacity="0.85"><path d="M760 470 L900 400 L1010 440 L1130 330"/></g>
+<g fill="#f7931a"><circle cx="760" cy="470" r="11"/><circle cx="900" cy="400" r="11"/><circle cx="1010" cy="440" r="11"/><circle cx="1130" cy="330" r="13"/></g>
+</svg>

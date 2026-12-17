@@ -2,8 +2,16 @@
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
  "updated": "2026-12-17",
- "count": 14,
+ "count": 15,
  "items": [
+  {
+   "title": "The Bitcoin finally moved: 43.87 BTC tied to the ANSEM dump empties out in five transactions",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ansem-bitcoin-moves/",
+   "date": "2026-12-17",
+   "section": "stories",
+   "summary": "After three quiet weeks, the Bitcoin consolidation address from the November ANSEM selloff spent 43.8696 BTC on Dec 16 and 17. TrenchNet traced every step. The chain shows the flows. It does not show who moved it, or why.",
+   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ansem-bitcoin-moves/hero.svg"
+  },
   {
    "title": "TrenchNet News goes multi page, with a public feed other apps can pull",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/trenchnet-relaunch/",
