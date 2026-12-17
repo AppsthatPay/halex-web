@@ -1,0 +1,56 @@
+{
+ "site": "TrenchNet News",
+ "feed": "trending-events",
+ "updated": "2026-12-17",
+ "items": [
+  {
+   "title": "South Park fires America, Season 30 set for 2027",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/south-park-season-30-skydance/",
+   "category": "TV",
+   "summary": "Ten episodes, spring and fall, and a merger joke with a $6 billion punchline.",
+   "date": "2026-12-17"
+  },
+  {
+   "title": "Stonks Park stages the Satoshi reveal",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/stonks-park-satoshi-reveal/",
+   "category": "Animation",
+   "summary": "Crypto's rudest cartoon turns 17 years of myth into tomatoes and a course pitch.",
+   "date": "2026-12-17"
+  },
+  {
+   "title": "Bitcoin bounces, ETF money keeps leaving",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bitcoin-etf-outflows-rebound/",
+   "category": "Markets",
+   "summary": "$45K reclaimed, five sessions of outflows, fear at 5. Bounce or trap?",
+   "date": "2026-12-17"
+  },
+  {
+   "title": "SEC draws a line through DeFi lending",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/sec-defi-lending-pools/",
+   "category": "Regulation",
+   "summary": "The admin key test: who can change what lenders earn?",
+   "date": "2026-12-17"
+  },
+  {
+   "title": "One key can freeze your coins: the WLFI fight",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/wlfi-freeze-key/",
+   "category": "Investigations",
+   "summary": "Governance token, blacklist function, frozen backer, courtroom.",
+   "date": "2026-12-17"
+  },
+  {
+   "title": "The Bitcoin finally moved: 43.87 BTC empties out",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ansem-bitcoin-moves/",
+   "category": "Onchain",
+   "summary": "Five transactions after three quiet weeks. Flows traced step by step.",
+   "date": "2026-12-17"
+  },
+  {
+   "title": "The rune that would not stay buried",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/yhcte-rune-redemption/",
+   "category": "Tokens",
+   "summary": "YHCTE, the original, and the crowd of lookalikes.",
+   "date": "2026-12-17"
+  }
+ ]
+}
