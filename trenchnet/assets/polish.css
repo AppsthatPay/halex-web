@@ -39,3 +39,15 @@ footer{border-top:1px solid var(--tn-line)!important;margin-top:56px!important;p
 code{background:rgba(9,3,24,.8)!important;border:1px solid rgba(167,139,250,.25)}
 @media(max-width:560px){.wrap{padding:18px 14px 44px!important}nav{top:6px;border-radius:14px}nav a{padding:7px 10px;font-size:.9rem}.card{padding:19px!important;border-radius:17px!important}p{font-size:1rem}}
 img.hero{min-height:180px;background:linear-gradient(120deg,#2a1454,#7c3aed 55%,#f97316)}
+/* TrenchNet nav swipe fix 2026-12-17: menu scrolls, page does not. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{max-width:100%;overflow-x:clip}
+body{position:relative}
+.wrap{width:100%;max-width:960px;margin-left:auto;margin-right:auto}
+img,svg,video,iframe,table,pre{max-width:100%}
+pre{overflow-x:auto}
+nav{display:flex!important;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden!important;max-width:100%;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;-ms-overflow-style:none;touch-action:pan-x pan-y}
+nav::-webkit-scrollbar{display:none;width:0;height:0}
+nav a{flex:0 0 auto!important;white-space:nowrap!important;scroll-snap-align:start;margin-right:0!important}
+@media(max-width:560px){nav{scroll-padding-left:8px}nav a{min-height:40px;display:inline-flex;align-items:center}}
+p,li,td,th,h1,h2,h3,.card{overflow-wrap:anywhere}
