@@ -185,6 +185,11 @@ function loadMix(){
 }
 
 function trade(side, t){
+  if(t && (t.chain||state.chain).net !== "solana" && state.detail !== t){
+    state.detail = t; render();
+    var d0=document.getElementById("evmDetailChart"); if(d0) d0.scrollIntoView({behavior:"smooth",block:"center"});
+    return;
+  }
   if(!t) return;
   var c = t.chain || state.chain;
   if(c.net === "solana"){
@@ -229,6 +234,8 @@ function detailHtml(t){
     + '<div class="row" style="justify-content:space-between"><b style="font-size:17px">'+esc(t.symbol)+' on '+esc((t.chain||state.chain).name)+'</b>'
     + '<button type="button" id="evmDetailClose" class="btn small ghost" style="width:auto">Close</button></div>'
     + '<div class="fee">'+esc(t.name)+' · '+esc(t.poolName||"")+'</div>'
+    + '<canvas id="evmDetailChart" width="640" height="260" style="width:100%;height:180px;background:#120826;border:1px solid var(--line);border-radius:12px;margin-top:10px"></canvas>'
+    + '<div class="fee" id="evmDetailChartNote">Loading live chart…</div>'
     + '<div class="kv"><span>Price</span><b>'+fmtPrice(t.price)+'</b></div>'
     + '<div class="kv"><span>24h change</span><b style="color:'+chColor+'">'+fmtPct(t.change24)+'</b></div>'
     + '<div class="kv"><span>1h change</span><b>'+fmtPct(t.change1)+'</b></div>'
@@ -249,6 +256,26 @@ function modeLabel(){
   return state.chain.name;
 }
 
+function loadDetailChart(t){
+  var cv=document.getElementById("evmDetailChart"), note=document.getElementById("evmDetailChartNote");
+  if(!cv||!t||!t.pool){ if(note)note.textContent="Chart: NOT READ — no pool address."; return; }
+  var net=(t.chain||state.chain).net;
+  fetchJson(GT+"/networks/"+net+"/pools/"+encodeURIComponent(t.pool)+"/ohlcv/minute?aggregate=15&limit=96").then(function(j){
+    var rows=(j&&j.data&&j.data.attributes&&j.data.attributes.ohlcv_list)||[];
+    var pts=rows.map(function(r){return num(r[4]);}).filter(function(v){return v!==null&&v>0;}).reverse();
+    if(pts.length<2){ if(note)note.textContent="Chart: NOT READ — GeckoTerminal returned no candles for this pool yet."; return; }
+    var ctx=cv.getContext("2d"), W=cv.width,H=cv.height,pad=18;
+    var mn=Math.min.apply(null,pts),mx=Math.max.apply(null,pts); if(mx===mn){mx=mn*1.01+1e-12;}
+    ctx.clearRect(0,0,W,H); ctx.strokeStyle="rgba(167,139,250,.25)"; ctx.lineWidth=1;
+    for(var g=1;g<4;g++){ctx.beginPath();ctx.moveTo(pad,H*g/4);ctx.lineTo(W-pad,H*g/4);ctx.stroke();}
+    ctx.beginPath();
+    pts.forEach(function(v,i){var x=pad+(W-2*pad)*i/(pts.length-1),y=H-pad-(H-2*pad)*(v-mn)/(mx-mn); i?ctx.lineTo(x,y):ctx.moveTo(x,y);});
+    ctx.strokeStyle=pts[pts.length-1]>=pts[0]?"#4ADE80":"#F87171"; ctx.lineWidth=3; ctx.stroke();
+    ctx.lineTo(W-pad,H-pad);ctx.lineTo(pad,H-pad);ctx.closePath();
+    ctx.fillStyle=pts[pts.length-1]>=pts[0]?"rgba(74,222,128,.15)":"rgba(248,113,113,.15)";ctx.fill();
+    if(note)note.textContent="Live chart · GeckoTerminal 15m candles · "+pts.length+" points · low "+fmtPrice(mn)+" · high "+fmtPrice(mx);
+  }).catch(function(){ if(note)note.textContent="Chart: NOT READ — GeckoTerminal did not answer. Tap token again to retry."; });
+}
 function render(failed){
   var list = document.getElementById("evmMktList");
   var head = document.getElementById("evmMktHead");
@@ -280,7 +307,9 @@ function render(failed){
   });
   list.querySelectorAll(".evm-mkt-row").forEach(function(r){
     r.addEventListener("click",function(){
-      state.detail = state.tokens[Number(r.dataset.i)]; render();
+      var tok=state.tokens[Number(r.dataset.i)];
+      if(tok && (tok.chain||state.chain).net==="solana" && typeof window.openReport==="function"){ window.openReport(tok.address,null); return; }
+      state.detail = tok; render();
       var d = document.getElementById("evmDetailBuy");
       if(d) d.scrollIntoView({behavior:"smooth",block:"center"});
     });
@@ -290,6 +319,7 @@ function render(failed){
   var db = document.getElementById("evmDetailBuy"), ds = document.getElementById("evmDetailSell");
   if(db) db.addEventListener("click",function(){ trade("buy", state.detail); });
   if(ds) ds.addEventListener("click",function(){ trade("sell", state.detail); });
+  if(state.detail) loadDetailChart(state.detail);
 }
 
 function pillHtml(mode, chain, label){
