@@ -2,8 +2,32 @@
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
  "updated": "2026-12-17",
- "count": 21,
+ "count": 24,
  "items": [
+  {
+   "title": "Crypto bounced hard. The ETF money still has not come back.",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/crypto-bounce-etf-exodus-dec17/",
+   "date": "2026-12-17",
+   "section": "stories",
+   "summary": "Bitcoin, Ether and Solana ripped higher with tech stocks on Thursday, but five straight days of spot Bitcoin ETF outflows say the institutional bid is still missing.",
+   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/crypto-bounce-etf-exodus-dec17/hero.svg"
+  },
+  {
+   "title": "Chips dragged Wall Street uphill and the Nasdaq did the heavy lifting",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/chips-drag-wall-street-dec17/",
+   "date": "2026-12-17",
+   "section": "stories",
+   "summary": "The S&amp;P 500 jumped 3.19 percent and the Nasdaq 4.14 percent on Thursday as semiconductors exploded for a second day, even while Treasury yields pushed toward 5 percent.",
+   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/chips-drag-wall-street-dec17/hero.svg"
+  },
+  {
+   "title": "Central banks split in public: ECB hikes, England holds, Japan is next",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/central-banks-split-dec17/",
+   "date": "2026-12-17",
+   "section": "stories",
+   "summary": "Europe raised, England held by one vote, oil and gold jumped, and crypto traders now have to price a Bank of Japan decision with fear still in the basement.",
+   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/central-banks-split-dec17/hero.svg"
+  },
   {
    "title": "South Park fires America, mocks the Skydance merger, and confirms Season 30 for 2027",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/south-park-season-30-skydance/",
