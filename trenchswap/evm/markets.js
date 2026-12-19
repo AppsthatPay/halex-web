@@ -338,13 +338,12 @@ function applyOrder(scroll){
   var card = document.getElementById("evmMarkets");
   var sol = document.getElementById("solanaMarkets");
   if(!menu || !card || !sol) return;
-  if(state.mode === "solana"){
-    menu.after(card);
-    card.after(sol);
-  } else {
-    menu.after(card);
-    card.after(sol);
-  }
+  /* Wire feeds first: tabs + feeds render at the top of Market,
+     chain menu and chain card below them. */
+  var market = document.getElementById("tab-market");
+  if(market) market.insertBefore(sol, market.firstChild);
+  sol.after(menu);
+  menu.after(card);
   if(scroll) menu.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
