@@ -1798,6 +1798,11 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 <meta name="ai:permissions" content="read,paper,propose; sign=user-only"/>
 <script src="../ai/agent.js" defer></script>
 <script src="../ai/inapp.js" defer></script>
+<style id="fee-mini-css">
+/* Fee disclosure: minuscule, rate only (Jeffrey 2026-12-24) */
+.costbox .kv{font-size:10px !important;padding:2px 0 !important;line-height:1.3}
+#swap-rate,#swap-quote-time,#swap-status{font-size:10px !important;line-height:1.35 !important}
+</style>
 </head>
 <body>
 
@@ -3095,7 +3100,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     <div class="sec-title">How a HALEX swap is built</div>
     <div class="card" style="padding-top:4px; padding-bottom:4px">
       <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>One quote, every pool</b><p>A router searches nearly every Solana pool at once and returns the best route — sometimes splitting your trade across pools for a better price. The quote is that live answer, not an estimate.</p></div></div>
-      <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>The fee rides inside the trade</b><p>HALEX charges 0.10%, taken inside the same transaction as the swap — one approval moves everything. If any part fails, the whole transaction unwinds and nothing moves, fee included.</p></div></div>
+      <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>The fee rides inside the trade</b><p style="font-size:10px">Fee 0.10%</p></div></div>
       <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>Everything is priced before you confirm</b><p>The quote shows the full cost up front — network fee, HALEX fee, net amount — as one all-in number, re-checked when you confirm.</p></div></div>
       <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>Straight to your wallet</b><p>When swap signing goes live, received tokens will settle directly into your wallet — HALEX never holds them. The fee is collected on-chain as part of the transaction.</p></div></div>
       <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>Fail-closed, on purpose</b><p>Before anything is signed, the trade is simulated. If the price moved beyond your slippage tolerance, the swap stops rather than filling worse.</p></div></div>
@@ -8942,7 +8947,7 @@ function selectSwapChain(name){
       (feeText ? "The approved HALEX fee for " + esc(name) + " is <b>" + esc(feeText) + "</b>. " : "No HALEX swap fee has been set for " + esc(name) + " yet, so nothing is quoted here. ") +
       (reason ? esc(reason) : "No swap router has returned a real route for this chain yet.") + l1Note +
       " " + esc(name) + " joins when its routing can quote, show every cost and settle exactly the way Solana does today. Until then, nothing here pretends otherwise." +
-      (dest ? "<br><span class=\"note\">When it goes live, the HALEX fee goes to <span class=\"mono\" style=\"word-break:break-all\">" + esc(dest) + "</span></span>" : "<br><span class=\"note\">No HALEX fee wallet has been supplied for this chain yet — no fee can be collected there until one is.</span>") +
+      (dest ? "<br><span class=\"note\">When it goes live, the Fee to <span class=\"mono\" style=\"word-break:break-all\">" + esc(dest) + "</span></span>" : "<br><span class=\"note\">No HALEX fee wallet has been supplied for this chain yet — no fee can be collected there until one is.</span>") +
       "<br><br><button class=\"btn primary\" onclick=\"selectSwapChain('Solana')\">Swap on Solana instead</button>";
     $("#swap-soon-text").innerHTML = soonHtml;
   } else {
@@ -9066,8 +9071,8 @@ function requestSwapQuote(){
     var now = new Date();
     $("#swap-quote-time").textContent = "Quoted " + String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0") + ":" + String(now.getSeconds()).padStart(2, "0");
     box.innerHTML = '<div class="costbox">' +
-      '<div class="kv"><span>HALEX fee (0.10%) — taken inside the swap itself</span><b>' + fmtAmt(feeUi) + " " + esc(toTok.sym) + (feeUsd != null ? " · " + fmtUsd(feeUsd) : "") + "</b></div>" +
-      '<div class="kv"><span>Network fee — paid to Solana, not to HALEX</span><b>≈ 0.000005 SOL' + (netFeeUsd != null ? " · " + fmtUsd(netFeeUsd) : "") + "</b></div>" +
+      '<div class="kv"><span>Fee 0.10%</span><b>' + fmtAmt(feeUi) + " " + esc(toTok.sym) + (feeUsd != null ? " · " + fmtUsd(feeUsd) : "") + "</b></div>" +
+      '<div class="kv"><span>Gas</span><b>≈ 0.000005 SOL' + (netFeeUsd != null ? " · " + fmtUsd(netFeeUsd) : "") + "</b></div>" +
       '<div class="kv"><span>Price impact of this trade\'s size</span><b>' + (impact < 0.01 ? "<0.01%" : impact.toFixed(2) + "%") + "</b></div>" +
       '<div class="kv"><span>Minimum you receive (slippage ' + (slip / 100) + '%)</span><b>' + fmtAmt(minUi) + " " + esc(toTok.sym) + "</b></div>" +
       '<div class="allin"><span>You receive — all-in, after the HALEX fee</span><b>' + fmtAmt(outUi) + " " + esc(toTok.sym) + "</b>" +
@@ -9083,11 +9088,11 @@ function requestSwapQuote(){
         inUsd: null, netUsd: null, feeUsd: null, netFeeUsd: null, impact: 0, venues: 1, slip: slip, pumpPortal: true };
       swapQuoteKey = key; swapQuoteAt = Date.now();
       out.value = fmtAmt(pp.outUi);
-      $("#swap-rate").textContent = "1 " + fromTok.sym + " \u2248 " + fmtAmt(pp.outUi / amt) + " " + toTok.sym + " \u00b7 PumpPortal route (Jupiter will not route this mint; live pool $" + Math.round(pp.liq).toLocaleString() + ")";
-      box.innerHTML = '<div class="costbox"><div class="kv"><span>HALEX fee (0.10%)</span><b>' + fmtAmt(pp.feeUi) + " " + esc(toTok.sym) + '</b></div>' +
+      $("#swap-rate").textContent = "1 " + fromTok.sym + " \u2248 " + fmtAmt(pp.outUi / amt) + " " + toTok.sym + " \u00b7 PumpPortal 0.5%";
+      box.innerHTML = '<div class="costbox"><div class="kv"><span>Fee 0.10%</span><b>' + fmtAmt(pp.feeUi) + " " + esc(toTok.sym) + '</b></div>' +
         '<div class="kv"><span>Minimum you receive (slippage ' + (slip / 100) + '%)</span><b>' + fmtAmt(pp.minUi) + " " + esc(toTok.sym) + '</b></div>' +
-        '<div class="allin"><span>You receive \u2014 PumpPortal estimate, after HALEX fee</span><b>' + fmtAmt(pp.outUi) + " " + esc(toTok.sym) + '</b></div></div>';
-      status.textContent = "Live PumpPortal quote \u2014 Jupiter refused this mint (TOKEN_NOT_TRADABLE), pool is live. Reviewing moves nothing.";
+        '<div class="allin"><span>You receive</span><b>' + fmtAmt(pp.outUi) + " " + esc(toTok.sym) + '</b></div></div>';
+      status.textContent = "PumpPortal 0.5%";
     }).catch(function(){
     box.innerHTML = '<div class="tag-note" style="margin-top:12px"><span>The quote didn\'t come back — the routing service didn\'t answer, or no pool route exists for this pair at this size. Nothing was changed. <button class="btn" style="margin-left:auto; flex:none" onclick="requestSwapQuote()">Try again</button></span></div>';
     status.textContent = "No quote right now.";
@@ -9108,8 +9113,8 @@ function renderSwapConfirm(){
     '<b style="font-size:16px">Confirm your swap</b>' +
     '<div style="margin-top:10px">' +
       '<div class="kv"><span>You pay</span><b>' + fmtAmt(v.amt) + " " + esc(v.fromTok.sym) + (v.inUsd != null ? " · " + fmtUsd(v.inUsd) : "") + "</b></div>" +
-      '<div class="kv"><span>HALEX fee (0.10%)</span><b>' + fmtAmt(v.feeUi) + " " + esc(v.toTok.sym) + (v.feeUsd != null ? " · " + fmtUsd(v.feeUsd) : "") + "</b></div>" +
-      '<div class="kv"><span>HALEX fee goes to</span><b class="mono" style="word-break:break-all; font-size:11.5px">' + esc(HALEX_FEES.wallets.solana) + "</b></div>" +
+      '<div class="kv"><span>Fee 0.10%</span><b>' + fmtAmt(v.feeUi) + " " + esc(v.toTok.sym) + (v.feeUsd != null ? " · " + fmtUsd(v.feeUsd) : "") + "</b></div>" +
+      '<div class="kv"><span>Fee to</span><b class="mono" style="word-break:break-all; font-size:11.5px">' + esc(HALEX_FEES.wallets.solana) + "</b></div>" +
       '<div class="kv"><span>Network fee</span><b>≈ 0.000005 SOL' + (v.netFeeUsd != null ? " · " + fmtUsd(v.netFeeUsd) : "") + "</b></div>" +
       '<div class="kv"><span>Minimum you receive</span><b>' + fmtAmt(v.minUi) + " " + esc(v.toTok.sym) + "</b></div>" +
       '<div class="kv"><span>Settles into</span><b>' + (balancesFor ? esc(shortAddr(balancesFor)) : "Your connected wallet") + "</b></div>" +
@@ -9199,7 +9204,7 @@ function renderSendFeePreview(){
     '<div class="kv"><span>Send value</span><b>' + fmtUsd(v) + "</b></div>" +
     '<div class="kv"><span>Band</span><b>' + esc(f.bandLabel) + " · effective " + f.pct.toFixed(3) + "%</b></div>" +
     '<div class="kv"><span>HALEX fee</span><b>' + fmtUsd(f.feeUsd) + "</b></div>" +
-    '<div class="kv"><span>HALEX fee goes to</span><b class="mono" style="word-break:break-all; font-size:11.5px">' + (dest ? esc(dest) : "No HALEX fee wallet supplied for " + esc(chain) + " yet") + "</b></div>";
+    '<div class="kv"><span>Fee to</span><b class="mono" style="word-break:break-all; font-size:11.5px">' + (dest ? esc(dest) : "No HALEX fee wallet supplied for " + esc(chain) + " yet") + "</b></div>";
 }
 function initSendFeePreview(){
   var usd = $("#send-fee-usd"), ch = $("#send-fee-chain");
@@ -10689,7 +10694,7 @@ function hxwRenderSendFee(){
     h+='<div class="kv"><span>Send value</span><b>'+fmtUsd(usd)+"</b></div>"+
       '<div class="kv"><span>Band</span><b>'+esc(f.bandLabel)+" · effective "+f.pct.toFixed(3)+"%</b></div>"+
       '<div class="kv"><span>HALEX fee</span><b>'+fmtUsd(f.feeUsd)+"</b></div>"+
-      '<div class="kv"><span>HALEX fee goes to</span><b class="mono" style="word-break:break-all; font-size:11.5px">'+(dest?esc(dest):"No HALEX fee wallet supplied for "+esc(chainName)+" yet")+"</b></div>";
+      '<div class="kv"><span>Fee to</span><b class="mono" style="word-break:break-all; font-size:11.5px">'+(dest?esc(dest):"No HALEX fee wallet supplied for "+esc(chainName)+" yet")+"</b></div>";
   }
   out.innerHTML=h;
 }
@@ -10757,7 +10762,7 @@ function hxwShowSendReview(){
     problems.push("Send fees over $10,000 are not set yet — Jeffrey has not confirmed whether the fee extends past $1.80 or caps there. No fee is wired above $10,000.");
   } else if(fee){
     rows+='<div class="kv"><span>HALEX fee</span><b>'+fmtUsd(fee.feeUsd)+" ("+esc(fee.bandLabel)+")</b></div>";
-    rows+='<div class="kv"><span>HALEX fee goes to</span><b class="mono" style="word-break:break-all; font-size:11.5px">'+(dest?esc(dest):"No HALEX fee wallet supplied for "+esc(chainName)+" yet")+"</b></div>";
+    rows+='<div class="kv"><span>Fee to</span><b class="mono" style="word-break:break-all; font-size:11.5px">'+(dest?esc(dest):"No HALEX fee wallet supplied for "+esc(chainName)+" yet")+"</b></div>";
     rows+='<div class="kv"><span>Total (amount + fee)</span><b>'+fmtUsd(usd+fee.feeUsd)+"</b></div>";
   } else {
     rows+='<div class="kv"><span>HALEX fee</span><b>—</b></div>';
