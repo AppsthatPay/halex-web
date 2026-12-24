@@ -3,7 +3,17 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
+<meta name="color-scheme" content="light" />
+<!-- CSP (2026-12-24): permissive-but-real. Inline scripts/styles/handlers
+     are load-bearing in this single-file app (13 inline scripts, inline
+     onclick + style attributes), so unsafe-inline stays for now; script
+     sources are still pinned to self + the two CDNs the code itself
+     names (cdnjs three.js fallback, jsdelivr WalletConnect import).
+     connect-src allows https/wss because RPC + market-data endpoints are
+     numerous and partly user-configurable; http, objects, plugins and
+     foreign base/form targets are blocked. Token icons are arbitrary
+     https images, hence img-src https:. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https: wss:; media-src 'self' data: blob: https:; worker-src 'self' blob:; frame-src 'self' https:; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co" />
 <link rel="icon" href="data:," />
 <title>HALEX-M | HALEX</title>
 <link rel="stylesheet" href="assets/halex-m-phase1-chrome.css" />
@@ -1636,6 +1646,127 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media (max-width:640px){.hero-band h2{font-size:22px;line-height:1.25}}
 </style>
 <link rel="stylesheet" href="../assets/fonts-halexm.css">
+<style id="hx-coinbase-20261224">
+/* HALEX-M recolor 2026-12-24: Coinbase-like blue / white / charcoal / black.
+   Override-only block: variables first (most surfaces read them), then the
+   hard-coded dark surfaces. Intentionally dark islands (Chaintarium stage,
+   charts, unity) stay charcoal/black with light text forced back on, so no
+   dark-on-dark or light-on-white text is created. */
+:root{
+  --bg:#ffffff; --bg2:#f7f9fc; --panel:#ffffff; --panel2:#f7f9fc; --panel3:#eef2f7;
+  --line:#e3e8ef; --line2:#ccd6e4;
+  --text:#0a0b0d; --muted:#5b616e; --faint:#7d8590;
+  --orange:#0052ff; --gold:#0052ff; --blue:#0052ff; --teal:#0052ff; --base:#0052ff;
+  --green:#098551; --red:#cf202f;
+  --rust-bg:#ffffff; --rust-panel:#ffffff; --rust-panel2:#f7f9fc; --rust-line:#ccd6e4;
+  --rust:#0052ff; --ember:#0052ff; --rust-text:#0a0b0d; --rust-muted:#5b616e;
+  --nav-h:74px; --radius:16px; color-scheme:light;
+}
+html{background:#fff}
+body{background:#fff; color:#0a0b0d; line-height:1.55;
+  padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 32px)}
+::selection{background:rgba(0,82,255,.18)}
+a{color:#0052ff}
+.wrap{padding:0 16px}
+section.tab{padding:22px 0 30px}
+.tabhead{margin-bottom:18px}
+.tabhead h2{font-size:24px; letter-spacing:-.02em}
+.tabhead p{color:#5b616e}
+.sec-title{color:#0a0b0d; margin:28px 0 12px}
+.sec-title::before{background:#0052ff; box-shadow:none}
+.note{color:#5b616e; line-height:1.6}
+.topstrip{background:rgba(255,255,255,.92); border-bottom:1px solid #e3e8ef; box-shadow:none}
+.brandmark .glyph{background:#0a0b0d; border-color:#0a0b0d}
+.pill{background:#f7f9fc; border-color:#e3e8ef; color:#5b616e}
+.card,.layer,.quick,.tokencard,.hose-row{background:#fff; border:1px solid #e3e8ef; color:#0a0b0d;
+  box-shadow:0 1px 2px rgba(10,11,13,.04)}
+.card{border-radius:16px; padding:16px}
+.grid{gap:12px}
+.hero-band{background:linear-gradient(160deg,#eef4ff,#ffffff 70%); border:1px solid #d6e4ff; color:#0a0b0d; padding:20px}
+.hero-band p{color:#5b616e}
+.mkt{background:#fff; border-color:#e3e8ef}
+.mkt b{text-shadow:none}
+.quick svg{color:#0052ff}
+.chip{background:#f7f9fc; border-color:#e3e8ef; color:#5b616e}
+.tag-note{background:#eef4ff; border-color:#d6e4ff; color:#3c4351}
+.empty{background:#f7f9fc; border-color:#ccd6e4; color:#5b616e; padding:24px 16px}
+.hx-notread{font-size:11px; font-weight:700; letter-spacing:.06em; color:#7d8590}
+.btn{background:#fff; border:1px solid #ccd6e4; color:#0a0b0d; border-radius:999px;
+  min-height:44px; padding:9px 16px; box-shadow:none}
+.btn:hover{border-color:#0052ff; color:#0052ff}
+.btn.primary,.launch .btn.primary,.rusty-zone .btn.primary{
+  background:#0052ff; border-color:#0052ff; color:#fff; box-shadow:none}
+.btn.primary:hover,.launch .btn.primary:hover{color:#fff; background:#0043d6}
+.btn.buy{background:#098551; border-color:#098551; color:#fff}
+.btn.sell{background:#cf202f; border-color:#cf202f; color:#fff}
+.btn.ghost{background:transparent; color:#0052ff}
+.fchip,.deep-tabs button,.chain-ctl button{background:#fff; border-color:#ccd6e4; color:#5b616e}
+.fchip.on,.deep-tabs button.on,.chain-ctl button.on,.rusty-steps button.on{
+  background:#0052ff; border-color:#0052ff; color:#fff}
+input,select,textarea{background:#fff; border:1.5px solid #ccd6e4; color:#0a0b0d;
+  border-radius:12px; min-height:46px; padding:10px 12px}
+input::placeholder,textarea::placeholder{color:#7d8590}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,82,255,.45);
+  border-color:#0052ff; box-shadow:0 0 0 3px rgba(0,82,255,.14)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
+  outline:2px solid #0052ff; outline-offset:2px}
+label.flabel{color:#5b616e}
+nav.tabbar{background:rgba(255,255,255,.97); border-top:1px solid #e3e8ef;
+  box-shadow:0 -4px 18px rgba(10,11,13,.07); backdrop-filter:blur(12px)}
+nav.tabbar .rail{padding:8px 8px 2px}
+nav.tabbar button{color:#5b616e; min-height:58px; text-shadow:none}
+nav.tabbar button svg{background:#f7f9fc; border-color:#e3e8ef}
+nav.tabbar button.on{color:#0052ff; text-shadow:none}
+nav.tabbar button.on svg{color:#0052ff; background:#eef4ff; border-color:#b9d2ff; filter:none}
+nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
+.footer-note{color:#7d8590; padding-bottom:18px}
+.toast{background:#0a0b0d; color:#fff; border-color:#0a0b0d;
+  bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px)}
+.hw-panel{background:#fff; border-color:#e3e8ef; box-shadow:0 14px 34px rgba(10,11,13,.14)}
+.launch{background:linear-gradient(170deg,#eef4ff,#ffffff 60%)}
+.launch-card{background:#fff; border-color:#e3e8ef; color:#0a0b0d;
+  box-shadow:0 18px 44px rgba(10,11,13,.12)}
+.launch-note,.lock input{background:#f7f9fc; color:#0a0b0d}
+.agent-status,.gate-addr{background:#f7f9fc}
+.deep-narr{background:#f7f9fc; border-color:#e3e8ef}
+.deep-narr .transcript{color:#0a0b0d}
+.hd-card{background:#fff; border-color:#e3e8ef; color:#0a0b0d; box-shadow:0 1px 2px rgba(10,11,13,.04)}
+.surf-layers{background:#f7f9fc; color:#0a0b0d; border-color:#e3e8ef}
+.surf-layers .layer-btns button{background:#fff; color:#5b616e}
+.surf-layers .layer-btns button.on{background:#0052ff; color:#fff}
+.chain-suggest{background:#fff; border-color:#e3e8ef; box-shadow:0 18px 40px rgba(10,11,13,.14)}
+.chain-suggest button{color:#0a0b0d}
+.chain-suggest button:hover{background:#eef4ff}
+.chain-suggest small{color:#5b616e}
+/* dark islands: charts + Chaintarium keep charcoal/black, text forced light */
+#detail-chart,#lab-chart{border-color:#ccd6e4; box-shadow:none}
+#chain-stage .surface-card,#chain-stage .chain-engine-note,#chain-stage .feat-card,
+#chain-stage .surf-activity-tick,#chain-stage .pop-actions .btn,
+#chain-stage .chain-tools .btn,#chain-stage .chain-screenbar .btn,
+#chain-stage .chain-toolbar .btn,#chain-stage #surface-back,
+#chain-stage #chain-info-btn,#chain-stage .chain-sysbar .btn{color:#fff}
+#chain-stage .surface-card .sstats,#chain-stage .chain-engine-note,
+#chain-stage .feat-card .note,#chain-stage #surface-moon-note{color:#c9d4e6}
+#chain-stage .surface-card .sstats b{color:#fff}
+#chain-stage .moon-chips button{background:rgba(8,10,16,.8); color:#fff; border-color:rgba(255,255,255,.25)}
+#chain-stage .moon-chips button.on{color:#9fc2ff; border-color:#9fc2ff}
+#surf-suggest{background:rgba(8,10,16,.94)}
+#surf-suggest button{color:#fff}
+#surf-suggest button:hover{background:rgba(0,82,255,.35)}
+#surf-suggest small{color:#c9d4e6}
+.hx-banner{background:#eef4ff; border-color:#b9d2ff; color:#0a0b0d}
+.hx-banner-dismiss{color:#5b616e}
+.hx-marketing{background:#f7f9fc; border-color:#e3e8ef}
+.hx-ad-slot{background:#fff; border-color:#e3e8ef}
+.hx-ad-creative{background:#f7f9fc; border-color:#e3e8ef}
+/* HALEX-M AI sheet is appended to <head> at runtime, after this block:
+   id selectors outrank it, and the pill clears the bottom tab bar. */
+#halex-m-ai-button{background:#0052ff !important; color:#fff !important;
+  border:1px solid #0052ff !important;
+  bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px) !important}
+#halex-m-ai-panel{background:#fff !important; color:#0a0b0d !important; border-color:#e3e8ef !important}
+@media (max-width:640px){ section.tab{padding:18px 0 28px} .card{padding:14px} }
+</style>
 </head>
 <body>
 
@@ -3249,28 +3380,69 @@ function feeRegistryWalletFor(chainName){
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+/* NOT READ handling (2026-12-24): a figure that was not read says so in
+   words, never an empty dash that reads as zero or as a pass. A real read
+   of 0 still prints $0. Small prices print expanded / subscript-zero
+   ($0.00000123, $0.0\u2087123) instead of scientific notation. */
+function hxSmallUsd(n){
+  var zeros = Math.ceil(-Math.log10(n)) - 1; /* zeros after the point before first digit */
+  var digits = String(Math.round(n * Math.pow(10, zeros + 4)));
+  if(digits.length > 4){ digits = "1000"; zeros = Math.max(0, zeros - 1); } /* rounding carry */
+  digits = digits.replace(/0+$/, "") || "0";
+  if(zeros < 4) return "$0." + new Array(zeros + 1).join("0") + digits;
+  var sub = String(zeros).split("").map(function(d){ return "\u2080\u2081\u2082\u2083\u2084\u2085\u2086\u2087\u2088\u2089"[Number(d)]; }).join("");
+  return "$0.0" + sub + digits;
+}
 function fmtUsd(n){
-  if(n==null || isNaN(n)) return "—";
+  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n))) return "NOT READ";
   n = Number(n);
+  if(n < 0) return "-$" + fmtUsd(-n).slice(1);
   if(n >= 1e9) return "$" + (n/1e9).toFixed(2) + "B";
   if(n >= 1e6) return "$" + (n/1e6).toFixed(2) + "M";
   if(n >= 1e3) return "$" + (n/1e3).toFixed(1) + "K";
   if(n >= 1) return "$" + n.toFixed(2);
   if(n >= 0.01) return "$" + n.toFixed(4);
   if(n === 0) return "$0";
-  return "$" + n.toPrecision(3);
+  return hxSmallUsd(n);
 }
 function fmtPrice(n){
-  if(n==null || isNaN(n)) return "—";
+  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n)) || Number(n) < 0) return "NOT READ";
   n = Number(n);
-  if(n >= 1) return "$" + n.toLocaleString("en-US",{maximumFractionDigits:2});
+  if(n === 0) return "$0";
+  if(n >= 1) return "$" + n.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
   if(n >= 0.01) return "$" + n.toFixed(4);
-  return "$" + n.toPrecision(3);
+  return hxSmallUsd(n);
 }
 function fmtPct(n){
-  if(n==null || isNaN(n)) return "—";
+  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n))) return "NOT READ";
   var v = Number(n);
   return (v>=0?"+":"") + v.toFixed(1) + "%";
+}
+/* Canonical token ranking (2026-12-24): exact ticker/name first so the real
+   token leads its look-alikes, then deepest liquidity, then 24h volume,
+   then market cap. Inside the exact-match group liquidity decides, which
+   is what separates the canonical contract from same-ticker mimics. */
+function hxCanonRank(pairs, q){
+  var needle = String(q || "").trim().toLowerCase().replace(/^\$/, "");
+  function score(p){
+    var sym = String((p.baseToken && p.baseToken.symbol) || "").toLowerCase();
+    var name = String((p.baseToken && p.baseToken.name) || "").toLowerCase();
+    if(!needle) return 0;
+    if(sym === needle) return 100;
+    if(name === needle) return 90;
+    if(sym.indexOf(needle) === 0) return 70;
+    if(name.indexOf(needle) === 0) return 60;
+    if(sym.indexOf(needle) >= 0) return 40;
+    if(name.indexOf(needle) >= 0) return 30;
+    return 0;
+  }
+  function num(v){ v = Number(v); return isFinite(v) ? v : 0; }
+  return (pairs || []).slice().sort(function(a, b){
+    return (score(b) - score(a)) ||
+      (num(b.liquidity && b.liquidity.usd) - num(a.liquidity && a.liquidity.usd)) ||
+      (num(b.volume && b.volume.h24) - num(a.volume && a.volume.h24)) ||
+      (num(b.marketCap || b.fdv) - num(a.marketCap || a.fdv));
+  });
 }
 function ageStr(ts){
   if(!ts) return "—";
@@ -3578,14 +3750,14 @@ function renderHomeHose(){
     mSeen[k] = 1; merged.push(t);
   });
   if(!merged.length){
-    box.innerHTML = '<div class="empty">The firehose has not answered yet — open APEX¹ to retry the stream.</div>';
+    box.innerHTML = '<div class="empty"><b>NOT READ</b> — the firehose has not answered yet. Open APEX¹ to retry the stream.</div>';
     return;
   }
   box.innerHTML = merged.map(function(t){
     var cls = (t.change24||0) >= 0 ? "up" : "down";
     return '<button class="hose-row" data-open-token="'+esc(t.chainId)+"|"+esc(t.address)+'">' +
       '<span class="nm">'+esc(t.name||t.symbol||"Unknown")+'</span><span class="sym">$'+esc(t.symbol||"")+'</span><span class="chain">'+esc(t.chainId)+"</span>" + (isPumpToken(t) ? '<span class="pumpchip">PUMP.FUN</span>' : "") +
-      '<span class="pr">'+(t.price!=null ? fmtPrice(t.price) : "—")+'<br><i class="'+cls+'">'+fmtPct(t.change24)+"</i></span></button>";
+      '<span class="pr">'+fmtPrice(t.price)+'<br><i class="'+cls+'">'+fmtPct(t.change24)+"</i></span></button>";
   }).join("");
   bindTokenCards(box);
   hxRenderTape();
@@ -3625,7 +3797,7 @@ function tokenCard(t, opts){
       (t.volume24!=null ? "<div><span>Vol 24h</span><b>"+fmtUsd(t.volume24)+"</b></div>" : "") +
       (t.createdAt ? "<div><span>Age</span><b>"+ageStr(t.createdAt)+"</b></div>" : "") +
     "</div></div>" +
-    (t.price!=null ? '<div class="tok-side"><div class="price">'+fmtPrice(t.price)+'</div><div class="chg '+chgCls+'">'+fmtPct(t.change24)+"</div></div>" : "") +
+    '<div class="tok-side"><div class="price'+(t.price!=null ? "" : " hx-notread")+'">'+fmtPrice(t.price)+'</div><div class="chg '+chgCls+'">'+fmtPct(t.change24)+"</div></div>" +
   "</button>";
 }
 function bindTokenCards(root){
@@ -3641,7 +3813,7 @@ function renderFeed(){
   var list = feedTokens.filter(function(t){ return (feedChainFilter==="all" || t.chainId===feedChainFilter) && (!pumpMode || isPumpToken(t)); });
   var box = $("#apex1-feed");
   if(!feedTokens.length){
-    box.innerHTML = '<div class="empty">The live feed did not answer. Check your connection and tap retry.<br><br><button class="btn" onclick="loadFeed()">Retry feed</button></div>';
+    box.innerHTML = '<div class="empty"><b>NOT READ</b> — the live feed did not answer. Check your connection and tap retry.<br><br><button class="btn" onclick="loadFeed()">Retry feed</button></div>';
     renderHomeHose();
     updateHoseBar();
     return;
@@ -3664,7 +3836,7 @@ function renderFeed(){
 function renderPump(){
   var box = $("#apex1-pump"); if(!box) return;
   if(!pumpTokens.length){
-    box.innerHTML = '<div class="empty">The pump.fun launch stream has not answered yet — it retries with the firehose every 30 seconds, and nothing is filled in meanwhile.</div>';
+    box.innerHTML = '<div class="empty"><b>NOT READ</b> — the pump.fun launch stream has not answered yet — it retries with the firehose every 30 seconds, and nothing is filled in meanwhile.</div>';
     return;
   }
   box.innerHTML = pumpTokens.slice(0, 20).map(function(t){ return tokenCard(t, { fresh: feedPrimed && !feedSeen[feedKey(t)] }); }).join("");
@@ -14718,13 +14890,13 @@ function renderSuggest(){
             if(!seen[a] || ((p.liquidity && p.liquidity.usd) || 0) > ((seen[a].liquidity && seen[a].liquidity.usd) || 0)) seen[a] = p;
           });
           var toks = Object.keys(seen).map(function(a){ return seen[a]; });
-          toks.sort(function(a, b){ return ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0); });
+          toks = hxCanonRank(toks, q);
           var all = entries.concat(toks.slice(0, 5).map(function(p){ return { type:"token", pair: p, world: DS_CHAIN_WORLD[p.chainId] || null }; }));
           renderSuggestList(all, all.length ? "" : "No chain, token or wallet matches that yet.");
         })
         .catch(function(){
           if(mySeq !== chainSugSeq) return;
-          renderSuggestList(entries, entries.length ? "" : "No matches — and live token search didn't answer. Try again in a moment.");
+          renderSuggestList(entries, entries.length ? "NOT READ — live token search didn't answer; showing local matches only." : "NOT READ — live token search didn't answer. Try again in a moment.");
         });
     }, 320);
   } else {
@@ -14837,11 +15009,15 @@ function renderSurfSuggest(){
             if(!seen[a] || ((p.liquidity && p.liquidity.usd) || 0) > ((seen[a].liquidity && seen[a].liquidity.usd) || 0)) seen[a] = p;
           });
           var toks = Object.keys(seen).map(function(a){ return seen[a]; });
-          toks.sort(function(a, b){ return ((b.liquidity && b.liquidity.usd) || 0) - ((a.liquidity && a.liquidity.usd) || 0); });
+          toks = hxCanonRank(toks, q);
           surfSugAll = surfSugAll.concat(toks.slice(0, 5).map(function(p){ return { kind:"token", pair: p, world: DS_CHAIN_WORLD[p.chainId] || null }; }));
           paintSurfSuggest(surfSugAll);
         })
-        .catch(function(){});
+        .catch(function(){
+          if(mySeq !== surfSugSeq || surfSugAll.length) return;
+          box.innerHTML = '<div style="padding:10px 12px; font-size:12.5px; color:#c9d4e6"><b>NOT READ</b> — live token search didn\'t answer. Try again in a moment.</div>';
+          box.classList.add("open");
+        });
     }, 320);
   }
 }
@@ -16613,14 +16789,14 @@ initGate();
             pairs: filtered.results.map(function(r){ return { dex: r.dexId, priceUsd: r.priceUsd, liquidityUsd: r.liquidityUsd, volume24h: r.volume24h }; }) },
           window.HalexMApex3 || null);
         var h = filtered.results.map(function(r){
-          return '<div class="socket-row"><div style="flex:1; min-width:0"><b>' + esc(r.tokenName) + " (" + esc(r.tokenSymbol) + ')</b><p>Chain: ' + esc(r.chainId) + " · " + esc(r.dexId) + " · price $" + esc(String(r.priceUsd)) + " · liquidity $" + esc(String(r.liquidityUsd)) + "</p></div></div>";
+          return '<div class="socket-row"><div style="flex:1; min-width:0"><b>' + esc(r.tokenName) + " (" + esc(r.tokenSymbol) + ')</b><p>Chain: ' + esc(r.chainId) + " · " + esc(r.dexId) + " · price " + esc(fmtPrice(r.priceUsd)) + " · liquidity " + esc(fmtUsd(r.liquidityUsd)) + "</p></div></div>";
         }).join("");
         h += sections.map(function(s){
           return '<div class="card" style="margin-top:10px"><b>' + esc(s.title) + '</b><pre style="white-space:pre-wrap">' + esc(s.body) + "</pre></div>";
         }).join("");
         h += '<p class="note">Movement record: no transfer records have been supplied on this page, so the movement record is empty and hop playback has no hops to play. Nothing is shown until real records arrive.</p>';
         mcOut.innerHTML = h;
-      }).catch(function(e){ mcOut.textContent = "Search failed: " + e.message; });
+      }).catch(function(e){ mcOut.textContent = "NOT READ — search failed: " + e.message; });
     });
   }
   /* APEX³ trace v2 (2026-11-04): Solana TRANSFERS traced client-side
