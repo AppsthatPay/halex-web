@@ -1,0 +1,42 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HALEX-M AI Trading Lab</title><meta name="description" content="AI-friendly interface for TrenchSwap and HALEX-M: research tokens, charts, risk, quotes, paper trading lab, strategy builder. Signing is user-only.">
+<link rel="alternate" type="application/json" href="/halex-web/ai/manifest.json" title="HALEX AI manifest">
+<style>body{font-family:Inter,system-ui,sans-serif;background:#0b0b12;color:#f2f2f7;margin:0;padding:20px;line-height:1.55}
+.wrap{max-width:880px;margin:auto}h1{font-size:28px}h2{margin-top:28px}a{color:#b79cff}
+.card{background:#171724;border:1px solid #2c2c44;border-radius:14px;padding:16px;margin:14px 0}
+code,pre{background:#10101c;border-radius:8px}code{padding:2px 6px}pre{padding:12px;overflow:auto;font-size:12px;max-height:420px}
+button{background:#6d28d9;color:#fff;border:0;border-radius:10px;padding:10px 14px;margin:4px;cursor:pointer;font-weight:600}
+button.alt{background:#262640}input,select{background:#10101c;color:#fff;border:1px solid #2c2c44;border-radius:10px;padding:10px;margin:4px}
+.warn{border-color:#8a6d1a;background:#221d0e}.ok{color:#4ade80}.bad{color:#f87171}small{color:#a7a7c2}</style></head><body><div class="wrap">
+<h1>HALEX-M AI Trading Lab</h1>
+<p>Paper trading + strategy builder. No funds move. Strategies export as <code>halex.strategy/1</code> JSON
+for an AI or human to review; live trading stays disabled until a human enables and signs in the app.</p>
+<div class="card"><h2>Paper ledger</h2>
+<select id="mint">
+<option value="3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump">TRSW</option>
+<option value="4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump" selected>FIRE</option>
+<option value="344NGXNcQcprPySyWz2LnXpnc3bq8urgUvE3atLBpump">ZINIUM</option></select>
+<input id="sol" type="number" value="0.05" step="0.01" min="0" aria-label="SOL">
+<button onclick="paper('buy')">Paper buy</button>
+<button onclick="paper('sell')">Paper sell all</button>
+<button class="alt" onclick="show()">Show ledger</button>
+<pre id="out">Ready. Starting paper cash: 10 SOL (simulated).</pre></div>
+<div class="card"><h2>Strategy builder</h2>
+<input id="sname" value="House momentum v1" aria-label="Strategy name">
+<button onclick="strategy()">Build + export strategy JSON</button>
+<button class="alt" onclick="audit()">Export audit log</button>
+<pre id="sout"></pre></div>
+<p><a href="../">AI interface docs</a> · <a href="../../halex-m/">HALEX-M</a> · <a href="../../trenchswap/">TrenchSwap</a></p>
+<script>
+const o=document.getElementById('out');
+async function paper(side){o.textContent='Running…';try{
+const r=await HalexAI.paperTrade({mint:document.getElementById('mint').value,side:side,sol:+document.getElementById('sol').value});
+o.textContent=JSON.stringify(r.paper,null,2);}catch(e){o.textContent=String(e);}}
+function show(){o.textContent=JSON.stringify(HalexAI.paperState(),null,2);}
+function dl(name,obj){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(obj,null,2)],{type:'application/json'}));a.download=name;a.click();}
+function strategy(){const s=HalexAI.buildStrategy({name:document.getElementById('sname').value});
+document.getElementById('sout').textContent=JSON.stringify(s,null,2);dl('halex-strategy.json',s);}
+function audit(){const l=HalexAI.getAuditLog();document.getElementById('sout').textContent=JSON.stringify(l,null,2);dl('halex-ai-audit.json',l);}
+</script></div>
+<script src="/halex-web/ai/agent.js"></script></body></html>

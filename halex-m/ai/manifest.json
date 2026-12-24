@@ -1,0 +1,74 @@
+{
+  "schema": "halex.ai-manifest/1",
+  "name": "HALEX AI Interface — TrenchSwap + HALEX-M",
+  "version": "1.0.0",
+  "description": "AI agents can connect in the browser to research tokens, read charts/risk/quotes, run paper-trading labs and build strategies. Signing is user-only; AI holds no keys.",
+  "apps": {
+    "trenchswap": {
+      "url": "https://appsthatpay.github.io/halex-web/trenchswap/",
+      "ai": "https://appsthatpay.github.io/halex-web/trenchswap/ai/",
+      "role": "trade, search, charts, token reports, social, mint (human-signed)"
+    },
+    "halex_m": {
+      "url": "https://appsthatpay.github.io/halex-web/halex-m/",
+      "ai": "https://appsthatpay.github.io/halex-web/halex-m/ai/",
+      "role": "AI trading lab, strategy builder, research, Chaintarium"
+    }
+  },
+  "entry_points": {
+    "docs": "https://appsthatpay.github.io/halex-web/ai/",
+    "lab": "https://appsthatpay.github.io/halex-web/ai/lab/",
+    "llms_txt": "https://appsthatpay.github.io/halex-web/llms.txt",
+    "sdk": "https://appsthatpay.github.io/halex-web/ai/agent.js",
+    "mcp_tools": "https://appsthatpay.github.io/halex-web/ai/mcp-tools.json",
+    "openapi": "https://appsthatpay.github.io/halex-web/ai/openapi.json",
+    "manifest": "https://appsthatpay.github.io/halex-web/ai/manifest.json"
+  },
+  "browser_global": "window.HalexAI",
+  "permissions": {
+    "read": "allowed",
+    "paper_trade": "allowed_local_only",
+    "propose_trade": "human_confirm_unsigned_intent",
+    "sign": "user_only_denied_for_ai",
+    "execute": "user_only_denied_for_ai",
+    "mint": "user_only_denied_for_ai",
+    "transfer": "user_only_denied_for_ai",
+    "keys": "ai_never_holds_or_requests_keys_or_seeds"
+  },
+  "house_tokens": [
+    {
+      "symbol": "TRSW",
+      "name": "TrenchSwap",
+      "mint": "3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump",
+      "chain": "solana",
+      "verified": true
+    },
+    {
+      "symbol": "FIRE",
+      "name": "Fire Button",
+      "mint": "4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump",
+      "chain": "solana",
+      "verified": true
+    },
+    {
+      "symbol": "ZINIUM",
+      "name": "ZINIUM⁵",
+      "mint": "344NGXNcQcprPySyWz2LnXpnc3bq8urgUvE3atLBpump",
+      "chain": "solana",
+      "verified": true
+    }
+  ],
+  "data_sources": [
+    "DexScreener public API",
+    "GeckoTerminal public API (fallback)",
+    "Jupiter lite quote API (dry quotes)"
+  ],
+  "honesty": {
+    "not_read": "Unread data is labelled NOT READ, never shown as a pass or zero.",
+    "stale": "Cached/stale data carries source + fetched_at stamps.",
+    "copycats": "Exact mint match only; same symbol + different mint = copycat warning."
+  },
+  "audit": "Every SDK action appends to a local audit log (localStorage halex_ai_audit, exportable from the lab).",
+  "app": "halex-m",
+  "role": "AI trading lab. Paper trading, strategy builder/export, research."
+}

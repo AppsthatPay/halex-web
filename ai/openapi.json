@@ -1,0 +1,75 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "HALEX AI Interface",
+    "version": "1.0.0",
+    "description": "Static manifest describing browser-SDK tools and the public data endpoints they call. No server-side trading; signing user-only."
+  },
+  "servers": [
+    {
+      "url": "https://appsthatpay.github.io/halex-web"
+    }
+  ],
+  "paths": {
+    "/ai/manifest.json": {
+      "get": {
+        "summary": "AI manifest",
+        "responses": {
+          "200": {
+            "description": "JSON manifest"
+          }
+        }
+      }
+    },
+    "/ai/mcp-tools.json": {
+      "get": {
+        "summary": "MCP-style tool schemas",
+        "responses": {
+          "200": {
+            "description": "Tool list"
+          }
+        }
+      }
+    },
+    "/ai/agent.js": {
+      "get": {
+        "summary": "Browser SDK (window.HalexAI)",
+        "responses": {
+          "200": {
+            "description": "JavaScript SDK"
+          }
+        }
+      }
+    },
+    "/llms.txt": {
+      "get": {
+        "summary": "llms.txt agent index",
+        "responses": {
+          "200": {
+            "description": "Plain text index"
+          }
+        }
+      }
+    }
+  },
+  "x-tools": [
+    "search_tokens",
+    "get_token",
+    "get_chart",
+    "get_risk",
+    "get_quote",
+    "paper_trade",
+    "build_strategy",
+    "propose_trade"
+  ],
+  "x-permissions": {
+    "read": "allowed",
+    "paper_trade": "allowed_local_only",
+    "propose_trade": "human_confirm_unsigned_intent",
+    "sign": "user_only_denied_for_ai",
+    "execute": "user_only_denied_for_ai",
+    "mint": "user_only_denied_for_ai",
+    "transfer": "user_only_denied_for_ai",
+    "keys": "ai_never_holds_or_requests_keys_or_seeds"
+  }
+}

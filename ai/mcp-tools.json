@@ -1,0 +1,179 @@
+{
+  "schema": "halex.mcp-tools/1",
+  "server": {
+    "name": "halex-ai",
+    "version": "1.0.0",
+    "transport": "browser_sdk_and_static_manifest",
+    "sdk": "https://appsthatpay.github.io/halex-web/ai/agent.js",
+    "note": "Static GitHub Pages cannot host a live MCP server; this manifest + browser SDK expose identical tool names/schemas. A hosted MCP server can wrap the same tools 1:1."
+  },
+  "permissions": {
+    "read": "allowed",
+    "paper_trade": "allowed_local_only",
+    "propose_trade": "human_confirm_unsigned_intent",
+    "sign": "user_only_denied_for_ai",
+    "execute": "user_only_denied_for_ai",
+    "mint": "user_only_denied_for_ai",
+    "transfer": "user_only_denied_for_ai",
+    "keys": "ai_never_holds_or_requests_keys_or_seeds"
+  },
+  "tools": [
+    {
+      "name": "search_tokens",
+      "description": "Search tokens by symbol/name or exact mint. House verified tokens rank first; copycats flagged.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      }
+    },
+    {
+      "name": "get_token",
+      "description": "Structured token identity/price/liquidity/volume/mcap with source stamp. DexScreener with GeckoTerminal fallback.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mint"
+        ]
+      }
+    },
+    {
+      "name": "get_chart",
+      "description": "OHLCV candles for a mint. timeframe: 1m,5m,15m,1h,4h,1d.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mint": {
+            "type": "string"
+          },
+          "timeframe": {
+            "type": "string",
+            "enum": [
+              "1m",
+              "5m",
+              "15m",
+              "1h",
+              "4h",
+              "1d"
+            ]
+          }
+        },
+        "required": [
+          "mint"
+        ]
+      }
+    },
+    {
+      "name": "get_risk",
+      "description": "Risk verdict 0-100 with flags from public pool data.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "mint"
+        ]
+      }
+    },
+    {
+      "name": "get_quote",
+      "description": "Jupiter swap quote (dry, unsigned). amount in smallest units.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputMint": {
+            "type": "string"
+          },
+          "outputMint": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          },
+          "slippageBps": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "outputMint",
+          "amount"
+        ]
+      }
+    },
+    {
+      "name": "paper_trade",
+      "description": "Simulated trade in local paper ledger. No funds move.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "mint": {
+            "type": "string"
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "buy",
+              "sell"
+            ]
+          },
+          "sol": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "mint",
+          "side"
+        ]
+      }
+    },
+    {
+      "name": "build_strategy",
+      "description": "Build/export a halex.strategy/1 JSON for the HALEX-M trading lab (paper mode).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "propose_trade",
+      "description": "Create UNSIGNED trade intent + human confirm URL. AI never signs.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "inputMint": {
+            "type": "string"
+          },
+          "outputMint": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "outputMint",
+          "amount"
+        ]
+      }
+    }
+  ]
+}

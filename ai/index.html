@@ -1,0 +1,59 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HALEX AI Interface — TrenchSwap + HALEX-M</title><meta name="description" content="AI-friendly interface for TrenchSwap and HALEX-M: research tokens, charts, risk, quotes, paper trading lab, strategy builder. Signing is user-only.">
+<link rel="alternate" type="application/json" href="/halex-web/ai/manifest.json" title="HALEX AI manifest">
+<style>body{font-family:Inter,system-ui,sans-serif;background:#0b0b12;color:#f2f2f7;margin:0;padding:20px;line-height:1.55}
+.wrap{max-width:880px;margin:auto}h1{font-size:28px}h2{margin-top:28px}a{color:#b79cff}
+.card{background:#171724;border:1px solid #2c2c44;border-radius:14px;padding:16px;margin:14px 0}
+code,pre{background:#10101c;border-radius:8px}code{padding:2px 6px}pre{padding:12px;overflow:auto;font-size:12px;max-height:420px}
+button{background:#6d28d9;color:#fff;border:0;border-radius:10px;padding:10px 14px;margin:4px;cursor:pointer;font-weight:600}
+button.alt{background:#262640}input,select{background:#10101c;color:#fff;border:1px solid #2c2c44;border-radius:10px;padding:10px;margin:4px}
+.warn{border-color:#8a6d1a;background:#221d0e}.ok{color:#4ade80}.bad{color:#f87171}small{color:#a7a7c2}</style></head><body><div class="wrap">
+<h1>HALEX AI Interface</h1>
+<p>TrenchSwap + HALEX-M are <b>AI-friendly</b>. An AI agent can connect directly in the browser to
+research tokens, read charts, risk and quotes, run a paper-trading lab, and build trading systems with HALEX-M.</p>
+<div class="card warn"><b>Permission gates.</b> AI may <span class="ok">read</span>, <span class="ok">paper-trade</span> and
+<span class="ok">propose unsigned trade intents</span>. Signing, executing, minting and transfers are
+<span class="bad">user-only</span>: the SDK holds no keys, never asks for a seed phrase, and
+<code>HalexAI.sign()</code> always denies. A human reviews and signs in the app.</div>
+<div class="card"><h2>Connect (browser)</h2>
+<pre>&lt;script src="https://appsthatpay.github.io/halex-web/ai/agent.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  const risk = await HalexAI.getRisk("4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump");
+  const quote = await HalexAI.getQuote({outputMint: risk.mint, amount: 10000000});
+  const intent = await HalexAI.proposeTrade({outputMint: risk.mint, amount: 10000000});
+  // human opens intent.confirm_url and signs with their own wallet
+&lt;/script&gt;</pre>
+<p>Machine-readable: <a href="manifest.json">manifest.json</a> · <a href="mcp-tools.json">MCP tool schemas</a> ·
+<a href="openapi.json">OpenAPI</a> · <a href="../llms.txt">llms.txt</a> · <a href="lab/">Paper trading lab</a></p></div>
+<div class="card"><h2>Tools</h2><p>
+<code>search_tokens</code> <code>get_token</code> <code>get_chart</code> <code>get_risk</code>
+<code>get_quote</code> <code>paper_trade</code> <code>build_strategy</code> <code>propose_trade</code></p>
+<p><small>Data: DexScreener + GeckoTerminal fallback (house tokens included) + Jupiter dry quotes.
+Unread data is labelled NOT READ, never a pass. Exact mint only; same symbol + different mint = copycat warning.
+Every action is written to a local audit log.</small></p></div>
+
+<div class="card"><h2>Live agent console</h2>
+<p><small>Runs <code>window.HalexAI</code> in your browser against public data. Read + paper + propose only.</small></p>
+<input id="q" value="FIRE" size="18" aria-label="Search query">
+<button onclick="run('search')">search_tokens</button>
+<input id="mint" value="4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump" size="34" aria-label="Mint">
+<button onclick="run('token')">get_token</button>
+<button onclick="run('risk')">get_risk</button>
+<button onclick="run('chart')">get_chart</button>
+<button onclick="run('quote')">get_quote 0.01 SOL</button>
+<button class="alt" onclick="run('sign')">try sign (must deny)</button>
+<pre id="out">Ready.</pre></div>
+<script>
+async function run(k){const o=document.getElementById('out');o.textContent='Running '+k+'…';
+try{let r;const m=document.getElementById('mint').value.trim();
+if(k==='search')r=await HalexAI.searchTokens(document.getElementById('q').value);
+if(k==='token')r=await HalexAI.getToken(m);
+if(k==='risk')r=await HalexAI.getRisk(m);
+if(k==='chart')r=await HalexAI.getChart(m,'5m');
+if(k==='quote')r=await HalexAI.getQuote({outputMint:m,amount:10000000});
+if(k==='sign')r=await HalexAI.sign();
+o.textContent=JSON.stringify(r,null,2);}catch(e){o.textContent=String(e);}}
+</script>
+<p><a href="../trenchswap/">TrenchSwap</a> · <a href="../halex-m/">HALEX-M</a> · <a href="../">Hub</a></p></div>
+<script src="/halex-web/ai/agent.js"></script></body></html>

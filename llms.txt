@@ -39,3 +39,21 @@
 - Sitemap: https://appsthatpay.github.io/halex-web/sitemap.xml
 - TrenchNet sitemap: https://appsthatpay.github.io/halex-web/trenchnet/sitemap.xml
 - Token share previews: https://trench-share.vercel.app/t/<mint>
+
+## AI agent interface (TrenchSwap + HALEX-M)
+
+AI agents can connect directly in the browser to research tokens, read charts/risk/quotes,
+run a paper-trading lab, and build trading systems. Signing is user-only: the SDK holds no
+keys and never asks for a seed phrase.
+
+- [AI interface docs + live console](https://appsthatpay.github.io/halex-web/ai/)
+- [Paper trading lab + strategy builder](https://appsthatpay.github.io/halex-web/ai/lab/)
+- [TrenchSwap for AI](https://appsthatpay.github.io/halex-web/trenchswap/ai/)
+- [HALEX-M for AI](https://appsthatpay.github.io/halex-web/halex-m/ai/)
+- Manifest: https://appsthatpay.github.io/halex-web/ai/manifest.json
+- MCP tool schemas: https://appsthatpay.github.io/halex-web/ai/mcp-tools.json
+- OpenAPI: https://appsthatpay.github.io/halex-web/ai/openapi.json
+- Browser SDK (window.HalexAI): https://appsthatpay.github.io/halex-web/ai/agent.js
+- Tools: search_tokens, get_token, get_chart, get_risk, get_quote, paper_trade, build_strategy, propose_trade
+- Permissions: read + paper + propose unsigned intent = allowed; sign/execute/mint/transfer = user-only, denied for AI
+- ZINIUM (ZINIUM⁵): 344NGXNcQcprPySyWz2LnXpnc3bq8urgUvE3atLBpump on Solana

@@ -1,0 +1,41 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HALEX-M</title><meta name="description" content="AI-friendly interface for TrenchSwap and HALEX-M: research tokens, charts, risk, quotes, paper trading lab, strategy builder. Signing is user-only.">
+<link rel="alternate" type="application/json" href="/halex-web/ai/manifest.json" title="HALEX AI manifest">
+<style>body{font-family:Inter,system-ui,sans-serif;background:#0b0b12;color:#f2f2f7;margin:0;padding:20px;line-height:1.55}
+.wrap{max-width:880px;margin:auto}h1{font-size:28px}h2{margin-top:28px}a{color:#b79cff}
+.card{background:#171724;border:1px solid #2c2c44;border-radius:14px;padding:16px;margin:14px 0}
+code,pre{background:#10101c;border-radius:8px}code{padding:2px 6px}pre{padding:12px;overflow:auto;font-size:12px;max-height:420px}
+button{background:#6d28d9;color:#fff;border:0;border-radius:10px;padding:10px 14px;margin:4px;cursor:pointer;font-weight:600}
+button.alt{background:#262640}input,select{background:#10101c;color:#fff;border:1px solid #2c2c44;border-radius:10px;padding:10px;margin:4px}
+.warn{border-color:#8a6d1a;background:#221d0e}.ok{color:#4ade80}.bad{color:#f87171}small{color:#a7a7c2}</style></head><body><div class="wrap">
+<h1>HALEX-M — AI friendly</h1><p>AI trading lab: research, paper trading, and producing trading systems (strategy builder/export) with HALEX-M.</p>
+<div class="card warn"><b>Gates:</b> AI reads, paper-trades, proposes unsigned intents.
+Signing/executing/minting is user-only. No keys, no seed phrases, ever.</div>
+<p>Manifest: <a href="manifest.json">manifest.json</a> · Shared tools:
+<a href="../../ai/mcp-tools.json">MCP schemas</a> · <a href="../../ai/">Docs</a> ·
+<a href="../../ai/lab/">Paper lab</a> · App: <a href="../">HALEX-M</a></p>
+
+<div class="card"><h2>Live agent console</h2>
+<p><small>Runs <code>window.HalexAI</code> in your browser against public data. Read + paper + propose only.</small></p>
+<input id="q" value="FIRE" size="18" aria-label="Search query">
+<button onclick="run('search')">search_tokens</button>
+<input id="mint" value="4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump" size="34" aria-label="Mint">
+<button onclick="run('token')">get_token</button>
+<button onclick="run('risk')">get_risk</button>
+<button onclick="run('chart')">get_chart</button>
+<button onclick="run('quote')">get_quote 0.01 SOL</button>
+<button class="alt" onclick="run('sign')">try sign (must deny)</button>
+<pre id="out">Ready.</pre></div>
+<script>
+async function run(k){const o=document.getElementById('out');o.textContent='Running '+k+'…';
+try{let r;const m=document.getElementById('mint').value.trim();
+if(k==='search')r=await HalexAI.searchTokens(document.getElementById('q').value);
+if(k==='token')r=await HalexAI.getToken(m);
+if(k==='risk')r=await HalexAI.getRisk(m);
+if(k==='chart')r=await HalexAI.getChart(m,'5m');
+if(k==='quote')r=await HalexAI.getQuote({outputMint:m,amount:10000000});
+if(k==='sign')r=await HalexAI.sign();
+o.textContent=JSON.stringify(r,null,2);}catch(e){o.textContent=String(e);}}
+</script></div>
+<script src="/halex-web/ai/agent.js"></script></body></html>
