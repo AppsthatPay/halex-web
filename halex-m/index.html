@@ -231,7 +231,7 @@ label.flabel{display:block; font-size:12px; font-weight:600; color:var(--muted);
 
 /* ---------- charts ---------- */
 #lab-chart{width:100%; height:200px; display:block; cursor:crosshair; touch-action:pan-y}
-.chart-read{font-size:11.5px; color:var(--muted); min-height:16px; margin-top:4px; white-space:normal; line-height:1.5}
+.chart-read{font-size:12.5px; color:var(--muted); min-height:16px; margin-top:4px; white-space:normal; line-height:1.5}
 .tokencard{
   display:flex; gap:12px; width:100%; text-align:left; align-items:flex-start;
   background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); padding:13px; margin-bottom:9px; color:var(--text);
@@ -280,15 +280,20 @@ label.flabel{display:block; font-size:12px; font-weight:600; color:var(--muted);
 .portal .seg button.on-sell{background:var(--red); border-color:var(--red); color:#1c0503}
 .portal .amounts{display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin:8px 0}
 .portal .amounts button{padding:7px 0; font-size:12.5px; border-radius:8px; border:1px solid var(--line2); background:var(--panel2); color:var(--text); font-family:"IBM Plex Mono",monospace}
-.range-row{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 2px}
-.range-row button{font-size:11.5px; padding:5px 10px; border-radius:99px; border:1px solid var(--line2); background:var(--panel); color:var(--muted); font-weight:600}
-.range-row button.on{background:var(--text); color:var(--bg)}
+.range-row{display:flex; gap:6px; flex-wrap:wrap; margin:10px 0 2px; position:relative; z-index:2}
+.range-row button{font-size:13px; padding:8px 12px; min-height:44px; border-radius:99px; border:1px solid var(--line2); background:var(--panel); color:var(--muted); font-weight:700; cursor:pointer; touch-action:manipulation; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; pointer-events:auto; position:relative; z-index:1}
+.range-row button:active{transform:scale(.96)}
+.range-row button.on,.range-row button[aria-pressed="true"]{background:var(--text); color:var(--bg); border-color:var(--text)}
+/* timeframe rows: all seven on one phone row, every tap target >=44px tall */
+#range-row,#lab-range-row{display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:5px}
+#range-row button,#lab-range-row button{min-width:0; padding:8px 2px}
+#lab-range-row .note{grid-column:1/-1; margin-left:0 !important}
 #detail-chart{width:100%; height:200px; display:block; cursor:crosshair; touch-action:pan-y}
 
 /* ---------- APEX² AI deep chart (2026-11-15, design §3) ----------
    Canvas + SVG only. The animated 3D wallet-flow view is labelled
    honestly as "in build" — this canvas chart is the working version. */
-#deep-chart{width:100%; height:280px; display:block; cursor:crosshair; touch-action:pan-y; background:linear-gradient(160deg, rgba(20,26,38,.95), rgba(8,12,20,.95) 55%, rgba(10,22,26,.95)); border:1px solid rgba(255,194,75,.38); border-radius:16px; padding:8px; box-sizing:border-box}
+#deep-chart{width:100%; height:280px; display:block; cursor:crosshair; touch-action:pan-y; background:linear-gradient(160deg, rgba(20,26,38,.95), rgba(8,12,20,.95) 55%, rgba(10,22,26,.95)); border:1px solid rgba(255,194,75,.38); border-radius:16px; padding:0; box-sizing:border-box}
 .deep-strip{display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; margin-top:10px}
 .deep-strip b{color:var(--gold)}
 .deep-tabs{display:flex; gap:6px; margin:12px 0 8px; flex-wrap:wrap}
@@ -313,7 +318,9 @@ label.flabel{display:block; font-size:12px; font-weight:600; color:var(--muted);
   border:1px solid rgba(255,194,75,.38);
   border-radius:16px;
   box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
-  padding:8px;
+  /* padding:0 — canvas bitmap must map 1:1 (x DPR) onto the content box;
+     padding squeezed the bitmap and offset the crosshair/axis */
+  padding:0;
 }
 .hd-card{
   background:linear-gradient(160deg, rgba(24,32,48,.96), rgba(9,13,22,.96) 60%, rgba(8,24,28,.96));
@@ -4233,6 +4240,7 @@ $("#sheet-veil").addEventListener("click", closeSheet);
    with no history stays empty — never drawn from invented data. */
 var chartMode = "candles", chartHover = -1;
 var labSeries = null, labRange = "1d", labHover = -1, labPairRef = null, labCreatedAt = null;
+var labShownRange = null, labChartReq = 0; /* shown timeframe + load generation (rapid taps) */
 /* ---------------- charts — HALEX-M chart rebuild, 2026-11-14 ----------------
    One candle engine for every token chart on the page: real OHLCV from
    GeckoTerminal, candles or line, grid + price axis + time axis, volume
@@ -4268,12 +4276,12 @@ function ohlcvAgg(range, createdAt){
   var map = {
     "1m": ["minute", 1], "5m": ["minute", 5], "15m": ["minute", 15],
     "1h": ["hour", 1], "4h": ["hour", 4], "1d": ["day", 1],
-    "1w": ["hour", 4],
+    "1w": ["day", 7],
     "24h": ["hour", 1], "7d": ["hour", 4], "30d": ["day", 1]
   };
   var m = map[range] || map["1d"];
   var limit = 100;
-  if(range === "1w") limit = 42;
+  if(range === "1w") limit = 52;
   else if(range === "24h") limit = 24;
   else if(range === "7d") limit = 42;
   else if(range === "30d") limit = 30;
@@ -4284,9 +4292,141 @@ function ohlcvAgg(range, createdAt){
   }
   return [m[0], m[1], limit];
 }
+var HX_BUCKET_SEC = { "1m":60, "5m":300, "15m":900, "1h":3600, "4h":14400, "1d":86400, "1w":604800, "24h":3600, "7d":14400, "30d":86400, "90d":86400 };
 function hxBucketSec(range){
+  if(HX_BUCKET_SEC[range]) return HX_BUCKET_SEC[range];
   var a = ohlcvAgg(range, null);
   return a[0] === "minute" ? 60 * a[1] : a[0] === "hour" ? 3600 * a[1] : 86400 * a[1];
+}
+/* Bucket start (epoch s, UTC). Weeks align to Monday 00:00 UTC
+   (1970-01-05 = 345600), everything else to the epoch grid the
+   OHLCV sources already use. */
+function hxBucketStart(t, range){
+  var b = hxBucketSec(range);
+  if(range === "1w") return Math.floor((t - 345600) / b) * b + 345600;
+  return Math.floor(t / b) * b;
+}
+/* Aggregate finer candles into a coarser timeframe, client-side:
+   open = first, high = max, low = min, close = last, volume = sum.
+   Returns [] when the source is not finer than the target (never
+   disaggregates / invents candles) or nothing usable survives. */
+function hxAggregateCandles(series, range){
+  var bucket = hxBucketSec(range);
+  if(!series || !series.length || !bucket) return [];
+  var rows = series.filter(function(p){
+    return p && isFinite(p.t) && p.t > 0 && isFinite(p.o) && isFinite(p.h) &&
+           isFinite(p.l) && isFinite(p.v) && p.h >= p.l;
+  }).slice().sort(function(a, b){ return a.t - b.t; });
+  if(rows.length < 2) return [];
+  var minGap = Infinity;
+  for(var i = 1; i < rows.length; i++){
+    var gap = rows[i].t - rows[i - 1].t;
+    if(gap > 0 && gap < minGap) minGap = gap;
+  }
+  if(minGap > bucket) return []; /* source already coarser than target */
+  var out = [], cur = null;
+  rows.forEach(function(p){
+    var bt = hxBucketStart(p.t, range);
+    if(!cur || cur.t !== bt){
+      cur = { t: bt, o: p.o, h: p.h, l: p.l, v: p.v, vol: p.vol || 0, n: 1 };
+      out.push(cur);
+    } else {
+      if(p.h > cur.h) cur.h = p.h;
+      if(p.l < cur.l) cur.l = p.l;
+      cur.v = p.v;
+      cur.vol += p.vol || 0;
+      cur.n++;
+    }
+  });
+  return out.length >= 2 ? out : [];
+}
+/* Best aggregated series from any finer timeframe already in cache.
+   Prefers the most resulting candles (widest real coverage), then
+   the freshest source. Null when no finer cache can build it. */
+function hxCacheAggregated(network, pair, range){
+  var target = hxBucketSec(range), best = null;
+  HX_RANGES.forEach(function(src){
+    if(hxBucketSec(src) >= target) return;
+    var e = hxCacheGet(network, pair, src);
+    if(!e) return;
+    var agg = hxAggregateCandles(e.series, range);
+    if(agg.length < 2) return;
+    var cand = { series: agg, fromRange: src, savedAt: e.savedAt, stale: !!e.stale };
+    if(!best || agg.length > best.series.length ||
+       (agg.length === best.series.length && e.savedAt > best.savedAt)) best = cand;
+  });
+  return best;
+}
+/* Active timeframe button: class + aria-pressed always in sync,
+   including when a fallback changes the timeframe actually shown. */
+function hxSyncRangeButtons(rowSel, range){
+  $$(rowSel + " button[data-range]").forEach(function(x){
+    var on = x.getAttribute("data-range") === range;
+    x.classList.toggle("on", on);
+    x.setAttribute("aria-pressed", on ? "true" : "false");
+  });
+}
+/* One delegated handler for every timeframe row, bound once on the
+   document: rows are re-rendered (sheet re-renders, lab re-runs), so
+   per-button bindings kept dying with the old DOM. Click is what a
+   touch tap fires; touch-action:manipulation (CSS) kills the tap
+   delay without pointerup firing mid-scroll. */
+var hxRangeDelegated = false;
+function hxBindRangeDelegation(){
+  if(hxRangeDelegated || typeof document === "undefined") return;
+  hxRangeDelegated = true;
+  document.addEventListener("click", function(ev){
+    var btn = ev.target && ev.target.closest ? ev.target.closest("button[data-range]") : null;
+    if(!btn) return;
+    var row = btn.closest("#range-row, #lab-range-row");
+    if(!row) return;
+    var range = btn.getAttribute("data-range");
+    if(HX_RANGES.indexOf(range) < 0) return;
+    ev.preventDefault();
+    if(row.id === "lab-range-row"){
+      labRange = range;
+      hxSyncRangeButtons("#lab-range-row", range);
+      loadLabChart();
+    } else {
+      if(!sheetToken) return;
+      portalRange = range;
+      hxSyncRangeButtons("#range-row", range);
+      loadChart(sheetToken.chainId, sheetToken.pairAddress);
+    }
+  });
+  /* Rotation / resize: repaint at the new CSS size x DPR instead of
+     leaving a stretched bitmap. */
+  var rzT = null;
+  window.addEventListener("resize", function(){
+    if(rzT) clearTimeout(rzT);
+    rzT = setTimeout(function(){
+      if(portalSeries && portalSeries.length >= 2 && $("#detail-chart")) drawChart(true);
+      if(labSeries && labSeries.length >= 2 && $("#lab-chart")) drawLabChart();
+      if(typeof hxDeep !== "undefined" && hxDeep.data && document.getElementById("deep-chart")) hxDeepPaint();
+    }, 120);
+  });
+}
+hxBindRangeDelegation();
+/* Crisp canvas: bitmap = CSS size x devicePixelRatio (capped at 3),
+   integer pixels, resized only when the size actually changes
+   (resetting width every tick flickers and drops state). All
+   drawing stays in CSS pixels via setTransform. */
+function hxFitCanvas(c, cssH){
+  if(!c) return null;
+  var r = c.getBoundingClientRect ? c.getBoundingClientRect() : null;
+  var W = Math.round((r && r.width) || c.clientWidth || 0);
+  var H = Math.round(cssH || (r && r.height) || c.clientHeight || 0);
+  if(!W || !H) return null;
+  var dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 1));
+  var bw = Math.round(W * dpr), bh = Math.round(H * dpr);
+  if(c.width !== bw) c.width = bw;
+  if(c.height !== bh) c.height = bh;
+  var ctx = c.getContext("2d");
+  if(!ctx) return null;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  c._cssW = W; c._cssH = H; c._dpr = dpr;
+  return { ctx: ctx, W: W, H: H, dpr: dpr };
 }
 /* Age-aware initial range (design §5.1): the finest timeframe that
    yields at least 20 complete candles for the token's life. */
@@ -4302,19 +4442,21 @@ function pickRange(createdAt){
 }
 /* The honesty stamp: source, timeframe actually shown, candle count,
    freshness, live state, age note. Written into #chart-note. */
-var hxChartMeta = { source: null, rangeShown: null, count: 0, freshness: "", live: false, ageNote: "" };
+var hxChartMeta = { source: null, rangeShown: null, count: 0, freshness: "", live: false, ageNote: "", aggFrom: "" };
 function hxChartStamp(){
   var n = $("#chart-note"); if(!n) return;
   var m = hxChartMeta;
   if(!m.source){ n.style.display = ""; n.textContent = "Loading live price history…"; return; }
   if(m.source === "bonding"){
     n.style.display = "";
-    n.textContent = "Bonding curve — live price line. Candles start when the pool opens." + (m.live ? " · live" : "");
+    n.textContent = "Bonding curve — live price line, no " + (m.rangeShown || portalRange) + " candles yet. Candles start when the pool opens." + (m.live ? " · live" : "");
     return;
   }
   var parts = [];
   if(m.source === "cache") parts.push("Cached candles");
   else if(m.source === "cache-stale") parts.push("STALE cached candles — not live");
+  else if(m.source === "cache-agg") parts.push("Cached candles aggregated from " + (m.aggFrom || "finer") + " on this device");
+  else if(m.source === "cache-agg-stale") parts.push("STALE cached candles aggregated from " + (m.aggFrom || "finer") + " — not live");
   else if(m.source === "birdeye") parts.push("Live OHLCV · Birdeye");
   else parts.push("Live OHLCV · GeckoTerminal" + (m.source === "geckoterminal:top-pool" ? " (top pool)" : ""));
   if(m.rangeShown) parts.push(m.rangeShown + " · " + m.count + " candles");
@@ -4520,7 +4662,7 @@ function hxApplyTick(price){
   var nowSec = Math.floor(Date.now() / 1000);
   var bucket = hxBucketSec(hxTick.range);
   var last = portalSeries[portalSeries.length - 1];
-  var bStart = Math.floor(nowSec / bucket) * bucket;
+  var bStart = hxBucketStart(nowSec, hxTick.range);
   if(bStart < last.t) return;
   if(bStart - last.t > 2 * bucket) return;
   if(bStart === last.t){
@@ -4574,7 +4716,8 @@ function hxStartBondingLine(network, pairAddress){
   hxStopChartTicks();
   hxBondTicks = [];
   hxChartMeta.source = "bonding";
-  hxChartMeta.rangeShown = null;
+  hxChartMeta.rangeShown = portalRange;
+  hxChartMeta.aggFrom = "";
   hxChartMeta.count = 0;
   hxChartMeta.freshness = "";
   hxChartMeta.live = true;
@@ -4638,18 +4781,13 @@ function hxChartPrefetch(list){
    never a giant empty box, never invented data. */
 function paintChartEmpty(c, msg){
   if(!c) return;
-  c.style.height = "46px";
-  var dpr = window.devicePixelRatio || 1;
-  var W = c.clientWidth, H = 46;
-  if(!W) return;
-  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-  var ctx = c.getContext("2d"); if(!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  ctx.font = "12px 'IBM Plex Sans', sans-serif";
-  ctx.fillStyle = "rgba(170,182,205,.92)";
+  c.style.height = "64px";
+  var fit = hxFitCanvas(c, 64); if(!fit) return;
+  var ctx = fit.ctx, W = fit.W, H = fit.H;
+  ctx.font = "13px 'IBM Plex Sans', sans-serif";
+  ctx.fillStyle = "rgba(203,214,232,.95)";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
-  ctx.fillText(msg, W / 2, H / 2);
+  ctx.fillText(msg, W / 2, H / 2, Math.max(80, W - 24));
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 }
 /* S0 — instant first paint: the last known price is already in hand
@@ -4657,24 +4795,20 @@ function paintChartEmpty(c, msg){
    blank box while the network answers. */
 function paintChartLoading(c, price, label){
   if(!c) return;
-  var dpr = window.devicePixelRatio || 1;
-  var W = c.clientWidth, H = c.clientHeight || 200;
-  if(!W) return;
-  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
-  var ctx = c.getContext("2d"); if(!ctx) return;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
+  c.style.height = "";
+  var fit = hxFitCanvas(c); if(!fit) return;
+  var ctx = fit.ctx, W = fit.W, H = fit.H;
   var midY = Math.round(H / 2);
   ctx.setLineDash([4, 4]);
   ctx.strokeStyle = "rgba(255,194,75,.5)"; ctx.lineWidth = 1;
   ctx.beginPath(); ctx.moveTo(8, midY); ctx.lineTo(W - 8, midY); ctx.stroke();
   ctx.setLineDash([]);
-  ctx.font = "11px 'IBM Plex Sans', sans-serif";
+  ctx.font = "600 13px 'IBM Plex Sans', sans-serif";
   ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffd98a";
   ctx.fillText((price != null ? fmtPrice(price) + "  ·  " : "") + (label || "Loading candles…"), W / 2, midY - 14);
-  ctx.fillStyle = "rgba(170,182,205,.85)";
-  ctx.fillText("last known price — candles loading", W / 2, midY + 14);
+  ctx.fillStyle = "rgba(203,214,232,.92)"; ctx.font = "12px 'IBM Plex Sans', sans-serif";
+  ctx.fillText("last known price — candles loading", W / 2, midY + 16);
   ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 }
 /* Bonding-curve live-price line painter: gold glowing line through the
@@ -4682,13 +4816,10 @@ function paintChartLoading(c, price, label){
    candle chart, but honest about what it is (ticks, not candles). */
 function paintTickLine(c, ticks, price){
   if(!c) return;
-  var dpr = window.devicePixelRatio || 1;
-  var W = c.clientWidth, H = c.clientHeight || 200;
-  if(!W || !H) return;
-  c.width = W * dpr; c.height = H * dpr;
-  var ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  ctx.clearRect(0, 0, W, H);
-  ctx.font = "9.5px 'IBM Plex Mono', monospace";
+  c.style.height = "";
+  var fit = hxFitCanvas(c); if(!fit) return;
+  var ctx = fit.ctx, W = fit.W, H = fit.H;
+  ctx.font = "600 11px 'IBM Plex Mono', monospace";
   if(!ticks || ticks.length < 2){
     ctx.fillStyle = "rgba(170,182,205,.85)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("Bonding curve — collecting the live price…", W / 2, H / 2);
@@ -4700,13 +4831,13 @@ function paintTickLine(c, ticks, price){
   if(max - min < 1e-12){ max = min + 1; }
   var pad = (max - min) * 0.12; min -= pad; max += pad;
   var span = Math.max(1, t1 - t0);
-  var x = function(tt){ return 4 + ((tt - t0) / span) * (W - 58); };
+  var x = function(tt){ return 4 + ((tt - t0) / span) * (W - 76); };
   var y = function(v){ return 6 + (1 - (v - min) / (max - min)) * (H - 28); };
-  ctx.strokeStyle = "rgba(90,169,255,.15)"; ctx.lineWidth = 1; ctx.setLineDash([3, 4]);
-  for(var g = 0; g <= 4; g++){ var gy = 6 + (H - 28) * g / 4; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W - 54, gy); ctx.stroke(); }
-  ctx.setLineDash([]);
-  ctx.fillStyle = "rgba(150,160,180,.85)";
-  for(var g2 = 0; g2 <= 4; g2++){ var gv = min + (max - min) * g2 / 4; ctx.fillText(fmtPrice(gv), W - 50, 6 + (H - 28) * g2 / 4 + 3); }
+  ctx.strokeStyle = "rgba(148,178,225,.28)"; ctx.lineWidth = 1;
+  for(var g = 0; g <= 4; g++){ var gy = Math.round(6 + (H - 28) * g / 4) + 0.5; ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W - 72, gy); ctx.stroke(); }
+  ctx.fillStyle = "#c3cede"; ctx.textBaseline = "middle";
+  for(var g2 = 0; g2 <= 4; g2++){ var gv = min + (max - min) * g2 / 4; ctx.fillText(fmtPrice(gv), W - 66, Math.max(8, Math.min(H - 24, 6 + (H - 28) * g2 / 4))); }
+  ctx.textBaseline = "alphabetic";
   ctx.beginPath();
   ticks.forEach(function(p, i){ var px = x(p.t), py = y(p.v); if(i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
   ctx.save();
@@ -4719,13 +4850,16 @@ function paintTickLine(c, ticks, price){
   ctx.fillStyle = grad; ctx.fill();
   ctx.beginPath(); ctx.arc(x(t1), y(ticks[ticks.length - 1].v), 3, 0, Math.PI * 2);
   ctx.fillStyle = "#ffd98a"; ctx.shadowColor = "#ffd98a"; ctx.shadowBlur = 10; ctx.fill(); ctx.shadowBlur = 0;
-  ctx.fillStyle = "rgba(150,160,180,.75)";
-  ctx.fillText(new Date(t0 * 1000).toTimeString().slice(0, 5), 4, H - 4);
-  ctx.fillText(new Date(t1 * 1000).toTimeString().slice(0, 5), Math.max(4, W - 90), H - 4);
+  ctx.fillStyle = "#aebbd2";
+  ctx.fillText(new Date(t0 * 1000).toTimeString().slice(0, 5), 4, H - 5);
+  ctx.fillText(new Date(t1 * 1000).toTimeString().slice(0, 5), Math.max(4, W - 108), H - 5);
 }
 function fmtClock(ts, range){
   var d = new Date(ts*1000);
-  if(range === "7d" || range === "30d" || range === "1w") return (d.getMonth()+1) + "/" + d.getDate();
+  if(range === "7d" || range === "30d" || range === "90d" || range === "1w" || range === "1d")
+    return (d.getMonth()+1) + "/" + d.getDate();
+  if(range === "4h")
+    return (d.getMonth()+1) + "/" + d.getDate() + " " + String(d.getHours()).padStart(2,"0") + ":00";
   return String(d.getHours()).padStart(2,"0") + ":" + String(d.getMinutes()).padStart(2,"0");
 }
 function chartReadText(series, i, range){
@@ -4785,12 +4919,11 @@ function paintChart(c, series, mode, hover, range, progress){
   if(!c || !series || series.length < 2) return;
   if(mode !== "line" && mode !== "tren1" && mode !== "tren2") mode = "candles";
   var prog = (progress == null || !isFinite(progress)) ? 1 : Math.max(0, Math.min(1, progress));
-  var dpr = window.devicePixelRatio || 1;
-  var W = c.clientWidth, H = c.clientHeight;
-  if(!W || !H) return;
-  c.width = W*dpr; c.height = H*dpr;
-  var ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  var axisH = 16;
+  var fit = hxFitCanvas(c); if(!fit) return;
+  var ctx = fit.ctx, W = fit.W, H = fit.H;
+  var axisH = 20;
+  var axisFontPx = W < 420 ? 11 : 11.5;
+  var axisFont = "600 " + axisFontPx + "px 'IBM Plex Mono', monospace";
   var min = Infinity, max = -Infinity, vmax = 0;
   series.forEach(function(p){ if(p.l < min) min = p.l; if(p.h > max) max = p.h; if((p.vol||0) > vmax) vmax = p.vol || 0; });
   var lo0 = min;
@@ -4803,31 +4936,48 @@ function paintChart(c, series, mode, hover, range, progress){
   /* Axis gutter wide enough for the longest price label (2026-11-15):
      an 8-decimal price is 11 characters, wider than the old fixed
      54px gutter, so right-edge labels were clipped to "$0.00000…". */
-  ctx.font = "9.5px 'IBM Plex Mono', monospace";
-  var axisW = 54;
+  ctx.font = axisFont;
+  var axisW = 62;
   (function(){
     var mw = 0, g, w;
     for(g = 0; g <= 4; g++){ w = ctx.measureText(fmtPrice(min + (max - min) * g / 4)).width; if(w > mw) mw = w; }
     w = ctx.measureText(fmtPrice(series[series.length - 1].v)).width; if(w > mw) mw = w;
-    axisW = Math.max(54, Math.ceil(mw) + 10);
+    /* wide enough for the longest label, capped so the plot keeps
+       at least ~62% of a phone-width chart */
+    axisW = Math.min(Math.max(62, Math.ceil(mw) + 12), Math.max(62, Math.floor(W * 0.38)));
     c._axisW = axisW;
   })();
   var plotW = W - axisW, plotH = H - axisH;
   var volH = Math.round(plotH * (mode === "tren2" ? 0.40 : 0.18)), priceH = plotH - volH - 6;
   var y = function(v){ return 4 + (1 - (v - min)/(max - min)) * (priceH - 8); };
   var x = function(i){ return (i + 0.5) * (plotW / series.length); };
-  /* gridlines + price axis */
+  /* gridlines + price axis — solid, higher-contrast, pixel-aligned
+     so they stay crisp (not dashed mush) at phone size */
+  ctx.font = axisFont;
   for(var g = 0; g <= 4; g++){
-    var gv = min + (max - min) * g / 4, gy = y(gv);
-    ctx.strokeStyle = "rgba(90,169,255,.15)"; ctx.lineWidth = 1;
-    ctx.setLineDash([3,4]); ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "rgba(150,160,180,.85)"; ctx.fillText(fmtPrice(gv), plotW + 5, gy + 3);
+    var gv = min + (max - min) * g / 4, gy = Math.round(y(gv)) + 0.5;
+    ctx.strokeStyle = "rgba(148,178,225,.28)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke();
+    ctx.fillStyle = "#c3cede"; ctx.textBaseline = "middle";
+    ctx.fillText(fmtPrice(gv), plotW + 6, Math.max(8, Math.min(priceH - 2, y(gv))));
   }
-  /* time axis — first, middle, last */
-  ctx.fillStyle = "rgba(150,160,180,.75)";
-  [0, Math.floor((series.length - 1)/2), series.length - 1].forEach(function(i){
+  ctx.textBaseline = "alphabetic";
+  /* vertical gridlines + time axis — up to 4 labels, measured and
+     clamped so none clip or collide on a narrow screen */
+  var timeIdx = [0, Math.floor((series.length - 1) / 3),
+                 Math.floor(2 * (series.length - 1) / 3), series.length - 1];
+  var lastLabelEnd = -Infinity;
+  timeIdx.forEach(function(i){
+    var gx = Math.round(x(i)) + 0.5;
+    ctx.strokeStyle = "rgba(148,178,225,.14)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, plotH); ctx.stroke();
     var label = fmtClock(series[i].t, range);
-    ctx.fillText(label, Math.min(Math.max(x(i) - 11, 0), Math.max(plotW - 26, 0)), H - 4);
+    var lw = ctx.measureText(label).width;
+    var lx = Math.min(Math.max(x(i) - lw / 2, 0), Math.max(plotW - lw, 0));
+    if(lx < lastLabelEnd + 8) return;
+    lastLabelEnd = lx + lw;
+    ctx.fillStyle = "#aebbd2";
+    ctx.fillText(label, lx, H - 5);
   });
   /* Volume — real OHLCV volume. TrenCHART 2 makes it the headline:
      tall GOLD bars (HALEX-M gold HUD in every mode; purple is
@@ -4851,7 +5001,7 @@ function paintChart(c, series, mode, hover, range, progress){
         ctx.fillRect(x(i) - bw/2, plotH - bh, bw, bh);
       }
     });
-    ctx.fillStyle = mode === "tren2" ? "rgba(255,217,138,.9)" : "rgba(150,160,180,.7)";
+    ctx.fillStyle = mode === "tren2" ? "rgba(255,217,138,.95)" : "#aebbd2";
     ctx.fillText(mode === "tren2" ? "VOLUME · max " + fmtUsd(vmax) : "VOL", 2, plotH - volH + 8);
   }
   var upC = "#31c48d", dnC = "#ff6b5e", goldC = "#ffd98a";
@@ -4951,18 +5101,21 @@ function paintChart(c, series, mode, hover, range, progress){
   [[hiI, series[hiI].h, -7], [loI, series[loI].l, 13]].forEach(function(mk){
     var pxp = x(mk[0]), pyp = y(mk[1]);
     ctx.beginPath(); ctx.arc(pxp, pyp, 2.4, 0, Math.PI * 2); ctx.fillStyle = "#ffd98a"; ctx.fill();
-    ctx.fillStyle = "rgba(255,217,138,.85)";
-    ctx.fillText(fmtPrice(mk[1]), Math.max(0, Math.min(pxp - 12, Math.max(plotW - 42, 0))), Math.max(9, Math.min(priceH - 1, pyp + mk[2])));
+    ctx.fillStyle = "rgba(255,217,138,.95)"; ctx.font = axisFont;
+    var _hlw = ctx.measureText(fmtPrice(mk[1])).width;
+    ctx.fillText(fmtPrice(mk[1]), Math.max(0, Math.min(pxp - _hlw / 2, Math.max(plotW - _hlw, 0))), Math.max(11, Math.min(priceH - 1, pyp + mk[2])));
   });
   /* last price — gold tag in the axis */
-  var last = series[series.length - 1], ly = y(last.v);
-  ctx.fillStyle = "rgba(255,194,75,.28)"; ctx.fillRect(plotW + 1, ly - 7, axisW - 2, 14);
-  ctx.strokeStyle = "rgba(255,194,75,.65)"; ctx.lineWidth = 1; ctx.strokeRect(plotW + 1.5, ly - 6.5, axisW - 3, 13);
-  ctx.fillStyle = "#ffd98a"; ctx.fillText(fmtPrice(last.v), plotW + 5, ly + 3);
+  var last = series[series.length - 1], ly = Math.max(10, Math.min(priceH - 2, y(last.v)));
+  ctx.fillStyle = "rgba(255,194,75,.30)"; ctx.fillRect(plotW + 1, ly - 9, axisW - 2, 18);
+  ctx.strokeStyle = "rgba(255,194,75,.75)"; ctx.lineWidth = 1; ctx.strokeRect(plotW + 1.5, ly - 8.5, axisW - 3, 17);
+  ctx.fillStyle = "#ffd98a"; ctx.font = "700 " + axisFontPx + "px 'IBM Plex Mono', monospace";
+  ctx.textBaseline = "middle"; ctx.fillText(fmtPrice(last.v), plotW + 6, ly);
+  ctx.textBaseline = "alphabetic"; ctx.font = axisFont;
   if(hxTick.timer){
-    ctx.fillStyle = "#31c48d"; ctx.font = "bold 10px 'IBM Plex Mono', monospace";
-    ctx.fillText("● LIVE", Math.max(0, plotW - 40), 12);
-    ctx.font = "9.5px 'IBM Plex Mono', monospace";
+    ctx.fillStyle = "#31c48d"; ctx.font = "700 11px 'IBM Plex Mono', monospace";
+    ctx.fillText("● LIVE", Math.max(0, plotW - 46), 14);
+    ctx.font = axisFont;
   }
   /* crosshair */
   if(hover >= 0 && hover < series.length){
@@ -4986,8 +5139,10 @@ function bindCrosshair(c, opts){
     var s = opts.series(); if(!s || s.length < 2) return;
     var r = c.getBoundingClientRect();
     var cx = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
-    var plotW = r.width - (c._axisW || 54);
-    var i = Math.floor(((cx - r.left) / plotW) * s.length);
+    var contentW = c.clientWidth || r.width;
+    var borderX = Math.max(0, (r.width - contentW) / 2);
+    var plotW = contentW - (c._axisW || 62);
+    var i = Math.floor(((cx - r.left - borderX) / plotW) * s.length);
     opts.setHover(Math.max(0, Math.min(s.length - 1, i)));
   }
   c.addEventListener("pointermove", pos);
@@ -5003,7 +5158,7 @@ function drawChartCanvas(){
 var hxCanvasT = null, hxCanvasPending = false;
 function hxCanvasPaint(progress){
   var c = $("#detail-chart"); if(!c || !portalSeries || portalSeries.length < 2) return;
-  c.style.display = "";
+  c.style.display = ""; c.style.height = "";
   paintChart(c, portalSeries, chartMode, chartHover, portalRange, progress);
   var rd = $("#chart-read");
   if(rd) rd.textContent = chartReadText(portalSeries, chartHover >= 0 ? chartHover : portalSeries.length - 1, portalRange);
@@ -5145,6 +5300,11 @@ function hxSparseStepDown(network, pairAddress, range, tokAddr, createdAt, serie
 }
 function loadChart(network, pairAddress){
   var myReq = ++hxChartReq;
+  /* Capture the on-screen series before clearing: switching to a
+     coarser timeframe aggregates it (or finer cached candles)
+     client-side and paints instantly, no fetch wait, no blank. */
+  var prevSeries = (hxTick.key === network + "|" + pairAddress) ? portalSeries : null;
+  var prevRange = hxChartMeta.rangeShown === "1m sample" ? "1m" : hxChartMeta.rangeShown;
   hxStopChartTicks();
   hxBondTicks = [];
   portalSeries = null; chartHover = -1;
@@ -5152,41 +5312,83 @@ function loadChart(network, pairAddress){
   var cv0 = $("#detail-chart"); if(cv0){ cv0.style.display = ""; cv0.style.height = ""; }
   var t = sheetToken, createdAt = t ? t.createdAt : null;
   var tokAddr = t ? t.address : null;
-  hxChartMeta = { source: null, rangeShown: null, count: 0, freshness: "", live: false, ageNote: createdAt ? ("pool " + ageStr(createdAt)) : "" };
-  /* S0 — instant: the last known price is already in hand. */
-  if(t && t.price != null) paintChartLoading($("#detail-chart"), t.price, "Loading candles…");
-  hxChartStamp();
+  var range = portalRange;
+  hxSyncRangeButtons("#range-row", range);
+  hxChartMeta = { source: null, rangeShown: null, count: 0, freshness: "", live: false, aggFrom: "", ageNote: createdAt ? ("pool " + ageStr(createdAt)) : "" };
   /* Bonding curve: no pool, no candles — live-price line, no OHLCV burn. */
   if(t && hxIsBonding(t)){ hxStartBondingLine(network, pairAddress); return; }
-  var range = portalRange;
-  /* Warm path: cache paints in milliseconds, then a merge refresh. */
+  /* Warm path: exact cache first, else aggregate finer cached /
+     on-screen candles into the tapped timeframe. Either paints in
+     milliseconds, stamped as what it is, then refreshes live. */
   var cached = hxCacheGet(network, pairAddress, range);
-  if(cached){
-    portalSeries = cached.series.slice();
-    hxChartMeta.source = cached.stale ? "cache-stale" : "cache";
+  var agg = null;
+  if(!cached){
+    agg = hxCacheAggregated(network, pairAddress, range);
+    if(prevSeries && prevRange && hxBucketSec(prevRange) < hxBucketSec(range)){
+      var prevAgg = hxAggregateCandles(prevSeries, range);
+      if(prevAgg.length >= 2 && (!agg || prevAgg.length >= agg.series.length))
+        agg = { series: prevAgg, fromRange: prevRange, savedAt: Date.now(), stale: false };
+    }
+  }
+  if(cached || agg){
+    var warm = cached || agg;
+    portalSeries = warm.series.slice();
+    if(cached){
+      hxChartMeta.source = cached.stale ? "cache-stale" : "cache";
+      hxChartMeta.freshness = "saved " + new Date(cached.savedAt).toTimeString().slice(0, 5);
+    } else {
+      hxChartMeta.source = agg.stale ? "cache-agg-stale" : "cache-agg";
+      hxChartMeta.aggFrom = agg.fromRange;
+      hxChartMeta.freshness = "saved " + new Date(agg.savedAt).toTimeString().slice(0, 5) + " · refreshing…";
+    }
     hxChartMeta.rangeShown = range; hxChartMeta.count = portalSeries.length;
-    hxChartMeta.freshness = "saved " + new Date(cached.savedAt).toTimeString().slice(0, 5);
     drawChart(); hxChartStamp();
-    fetchOhlcv(network, pairAddress, range, tokAddr, { createdAt: createdAt, limit: cached.stale ? undefined : 5 }).then(function(r){
+    var warmStale = cached ? cached.stale : agg.stale;
+    fetchOhlcv(network, pairAddress, range, tokAddr, { createdAt: createdAt, limit: (cached && !cached.stale) ? 5 : undefined }).then(function(r){
       if(myReq !== hxChartReq) return;
-      if(r.series.length < 2) return;
-      if(cached.stale){ portalSeries = r.series; hxCachePut(network, pairAddress, range, r.series); }
-      else { portalSeries = hxCacheMerge(network, pairAddress, range, r.series); }
-      hxChartMeta.source = r.source; hxChartMeta.freshness = ""; hxChartMeta.count = portalSeries.length;
+      if(r.series.length < 2){
+        /* Honest: the refresh found nothing — what is on screen is
+           still the saved/aggregated candles, live tick only. */
+        hxChartMeta.freshness = "saved " + new Date(warm.savedAt).toTimeString().slice(0, 5) + " · refresh returned no candles";
+        hxChartStamp();
+        return;
+      }
+      if(cached && !cached.stale){ portalSeries = hxCacheMerge(network, pairAddress, range, r.series); }
+      else { portalSeries = r.series; hxCachePut(network, pairAddress, range, r.series); }
+      hxChartMeta.source = r.source; hxChartMeta.aggFrom = ""; hxChartMeta.freshness = ""; hxChartMeta.count = portalSeries.length;
       drawChart(); hxChartStamp();
-    }).catch(function(){});
+    }).catch(function(){
+      if(myReq !== hxChartReq) return;
+      hxChartMeta.freshness = "saved " + new Date(warm.savedAt).toTimeString().slice(0, 5) + " · refresh failed";
+      hxChartStamp();
+    });
     hxStartChartTicks(network, pairAddress, range);
     return;
   }
+  /* S0 — instant: the last known price is already in hand. */
+  if(t && t.price != null) paintChartLoading($("#detail-chart"), t.price, "Loading " + range + " candles…");
+  hxChartStamp();
   /* Cold path: S1 1-minute sample and S2 full window fire in parallel;
-     whichever lands first paints; the full window wins when it lands. */
+     whichever lands first paints; the full window wins when it lands.
+     The sample is aggregated into the tapped timeframe when it can
+     build at least 2 real candles — stamped as aggregated. */
   var fullLanded = false;
   if(range !== "1m"){
     fetchOhlcv(network, pairAddress, "1m", tokAddr, { createdAt: createdAt, limit: 30 }).then(function(r){
       if(myReq !== hxChartReq) return;
       if(!fullLanded && r.series.length >= 2 && !portalSeries){
-        portalSeries = r.series;
-        hxChartMeta.source = r.source; hxChartMeta.rangeShown = "1m sample"; hxChartMeta.count = r.series.length; hxChartMeta.freshness = "loading full history…";
+        var sampleAgg = hxAggregateCandles(r.series, range);
+        if(sampleAgg.length >= 2){
+          portalSeries = sampleAgg;
+          hxChartMeta.source = "cache-agg"; hxChartMeta.aggFrom = "1m sample";
+          hxChartMeta.rangeShown = range; hxChartMeta.count = sampleAgg.length;
+          hxChartMeta.freshness = "loading full history…";
+        } else {
+          portalSeries = r.series;
+          hxChartMeta.source = r.source; hxChartMeta.aggFrom = "";
+          hxChartMeta.rangeShown = "1m sample"; hxChartMeta.count = r.series.length;
+          hxChartMeta.freshness = "loading full history…";
+        }
         drawChart(); hxChartStamp();
       }
     }).catch(function(){});
@@ -5199,26 +5401,28 @@ function loadChart(network, pairAddress){
         if(myReq !== hxChartReq) return;
         if(res.rangeShown !== range){
           portalRange = res.rangeShown;
-          $$("#range-row button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-range") === res.rangeShown); });
+          hxSyncRangeButtons("#range-row", res.rangeShown);
         }
         portalSeries = res.series;
         hxCachePut(network, pairAddress, res.rangeShown, res.series);
-        hxChartMeta.source = res.source; hxChartMeta.rangeShown = res.rangeShown; hxChartMeta.count = res.series.length; hxChartMeta.freshness = "";
+        hxChartMeta.source = res.source; hxChartMeta.aggFrom = ""; hxChartMeta.rangeShown = res.rangeShown; hxChartMeta.count = res.series.length; hxChartMeta.freshness = "";
         if(res.ageNote) hxChartMeta.ageNote = res.ageNote;
         drawChart(); hxChartStamp();
         hxStartChartTicks(network, pairAddress, res.rangeShown);
       });
       return;
     }
-    /* Step down: the chosen range has no candles yet. If the 1m
-       sample already painted, promote it instead of re-fetching. */
+    /* Step down: the chosen range has no candles yet. If a sample
+       already painted, promote what is actually on screen. */
     if(portalSeries && portalSeries.length >= 2){
-      portalRange = "1m";
-      $$("#range-row button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-range") === "1m"); });
-      hxChartMeta.rangeShown = "1m"; hxChartMeta.freshness = "";
-      hxChartMeta.ageNote = range + " has no candles yet — showing 1m";
+      var shown = hxChartMeta.rangeShown === range ? range : "1m";
+      portalRange = shown;
+      hxSyncRangeButtons("#range-row", shown);
+      hxChartMeta.rangeShown = shown;
+      hxChartMeta.freshness = "";
+      hxChartMeta.ageNote = range + " has no full candle history yet — showing " + shown;
       drawChart(); hxChartStamp();
-      hxStartChartTicks(network, pairAddress, "1m");
+      hxStartChartTicks(network, pairAddress, shown);
       return;
     }
     if(range === "1m"){ hxChartEmpty(); return; }
@@ -5226,9 +5430,9 @@ function loadChart(network, pairAddress){
       if(myReq !== hxChartReq) return;
       if(r2.series.length >= 2){
         portalRange = "1m";
-        $$("#range-row button").forEach(function(x){ x.classList.toggle("on", x.getAttribute("data-range") === "1m"); });
+        hxSyncRangeButtons("#range-row", "1m");
         portalSeries = r2.series;
-        hxChartMeta.source = r2.source; hxChartMeta.rangeShown = "1m"; hxChartMeta.count = r2.series.length; hxChartMeta.freshness = "";
+        hxChartMeta.source = r2.source; hxChartMeta.aggFrom = ""; hxChartMeta.rangeShown = "1m"; hxChartMeta.count = r2.series.length; hxChartMeta.freshness = "";
         hxChartMeta.ageNote = range + " has no candles yet — showing 1m";
         drawChart(); hxChartStamp();
         hxStartChartTicks(network, pairAddress, "1m");
@@ -5242,12 +5446,16 @@ function hxChartEmpty(){
   portalSeries = null;
   var t = sheetToken;
   if(t && hxIsBonding(t)){ hxStartBondingLine(t.chainId, t.pairAddress); return; }
-  var n = $("#chart-note"); if(n) n.style.display = "none";
-  paintChartEmpty($("#detail-chart"), "No price history returned for this range — nothing invented.");
+  hxChartMeta = { source: null, rangeShown: portalRange, count: 0, freshness: "", live: false, aggFrom: "", ageNote: "" };
+  var n = $("#chart-note");
+  if(n){ n.style.display = ""; n.textContent = "No " + portalRange + " price history returned — nothing invented. Try a finer timeframe."; }
+  var rd = $("#chart-read"); if(rd) rd.textContent = "";
+  paintChartEmpty($("#detail-chart"), "No " + portalRange + " candles returned — nothing invented.");
 }
 /* ---------------- Research Lab chart ---------------- */
 function drawLabChart(){
   var c = $("#lab-chart"); if(!c || !labSeries || labSeries.length < 2) return;
+  c.style.height = "";
   paintChart(c, labSeries, "candles", labHover, labRange);
   var rd = $("#lab-read");
   if(rd) rd.textContent = chartReadText(labSeries, labHover >= 0 ? labHover : labSeries.length - 1, labRange);
@@ -5255,72 +5463,97 @@ function drawLabChart(){
 }
 function loadLabChart(){
   if(!labPairRef) return;
-  var note = $("#lab-chart-note");
-  if(note){ note.style.display = ""; note.textContent = "Loading live price history…"; }
-  var cv0 = $("#lab-chart"); if(cv0) cv0.style.height = "";
+  var myReq = ++labChartReq;
   var range = labRange;
+  hxSyncRangeButtons("#lab-range-row", range);
+  var prevSeries = labSeries, prevRange = labShownRange;
+  var note = $("#lab-chart-note");
+  var cv0 = $("#lab-chart"); if(cv0) cv0.style.height = "";
+  function setNote(txt){ var n = $("#lab-chart-note"); if(n){ n.style.display = ""; n.textContent = txt; } }
+  /* Warm: exact cache, else aggregate finer cached / on-screen
+     candles into the tapped timeframe and paint instantly. */
   var cached = hxCacheGet(labPairRef.network, labPairRef.pair, range);
-  if(cached){
-    labSeries = cached.series.slice();
-    var n0 = $("#lab-chart-note");
-    if(n0){ n0.style.display = ""; n0.textContent = (cached.stale ? "Cached candles — stale · " : "Cached candles · ") + range + " · " + labSeries.length + " candles · saved " + new Date(cached.savedAt).toTimeString().slice(0, 5); }
-    if(cv0) cv0.style.height = "";
+  var agg = null;
+  if(!cached){
+    agg = hxCacheAggregated(labPairRef.network, labPairRef.pair, range);
+    if(prevSeries && prevRange && hxBucketSec(prevRange) < hxBucketSec(range)){
+      var prevAgg = hxAggregateCandles(prevSeries, range);
+      if(prevAgg.length >= 2 && (!agg || prevAgg.length >= agg.series.length))
+        agg = { series: prevAgg, fromRange: prevRange, savedAt: Date.now(), stale: false };
+    }
+  }
+  if(cached || agg){
+    var warm = cached || agg;
+    labSeries = warm.series.slice(); labShownRange = range; labHover = -1;
+    setNote((cached
+      ? (cached.stale ? "STALE cached candles — not live · " : "Cached candles · ")
+      : ((agg.stale ? "STALE cached candles aggregated from " : "Cached candles aggregated from ") + agg.fromRange + " on this device · "))
+      + range + " · " + labSeries.length + " candles · saved " + new Date(warm.savedAt).toTimeString().slice(0, 5)
+      + (cached ? "" : " · refreshing…"));
     drawLabChart();
-    fetchOhlcv(labPairRef.network, labPairRef.pair, range, labPairRef.token || null, { createdAt: labCreatedAt, limit: cached.stale ? undefined : 5 }).then(function(r){
-      if(r.series.length < 2) return;
-      if(cached.stale){ labSeries = r.series; hxCachePut(labPairRef.network, labPairRef.pair, range, r.series); }
-      else { labSeries = hxCacheMerge(labPairRef.network, labPairRef.pair, range, r.series); }
-      var n1 = $("#lab-chart-note");
-      if(n1){ n1.style.display = ""; n1.textContent = "Live OHLCV · " + hxOhlcvSourceLabel(r.source) + " · " + range + " · " + labSeries.length + " candles"; }
+    fetchOhlcv(labPairRef.network, labPairRef.pair, range, labPairRef.token || null, { createdAt: labCreatedAt, limit: (cached && !cached.stale) ? 5 : undefined }).then(function(r){
+      if(myReq !== labChartReq) return;
+      if(r.series.length < 2){
+        setNote("Saved " + range + " candles · " + labSeries.length + " · refresh returned no candles — not live");
+        return;
+      }
+      if(cached && !cached.stale){ labSeries = hxCacheMerge(labPairRef.network, labPairRef.pair, range, r.series); }
+      else { labSeries = r.series; hxCachePut(labPairRef.network, labPairRef.pair, range, r.series); }
+      labShownRange = range;
+      setNote("Live OHLCV · " + hxOhlcvSourceLabel(r.source) + " · " + range + " · " + labSeries.length + " candles");
       drawLabChart();
-    }).catch(function(){});
+    }).catch(function(){
+      if(myReq !== labChartReq) return;
+      setNote("Saved " + range + " candles · " + labSeries.length + " · refresh failed — not live");
+    });
     return;
   }
+  if(note){ note.style.display = ""; note.textContent = "Loading " + range + " price history…"; }
   fetchOhlcv(labPairRef.network, labPairRef.pair, range, labPairRef.token || null, { createdAt: labCreatedAt })
     .then(function(r){
-      labSeries = r.series;
-      var n = $("#lab-chart-note"), cv = $("#lab-chart");
-      if(labSeries.length >= 2){
+      if(myReq !== labChartReq) return;
+      var cv = $("#lab-chart");
+      if(r.series.length >= 2){
+        labSeries = r.series; labShownRange = range; labHover = -1;
         hxCachePut(labPairRef.network, labPairRef.pair, range, labSeries);
-        if(n){ n.style.display = ""; n.textContent = "Live OHLCV · " + hxOhlcvSourceLabel(r.source) + " · " + range + " · " + labSeries.length + " candles"; }
+        setNote("Live OHLCV · " + hxOhlcvSourceLabel(r.source) + " · " + range + " · " + labSeries.length + " candles");
         if(cv) cv.style.height = "";
         drawLabChart();
       } else if(range !== "1m"){
         return fetchOhlcv(labPairRef.network, labPairRef.pair, "1m", labPairRef.token || null, { createdAt: labCreatedAt }).then(function(r2){
-          labSeries = r2.series;
-          var n2 = $("#lab-chart-note"), cv2 = $("#lab-chart");
-          if(labSeries.length >= 2){
-            if(n2){ n2.style.display = ""; n2.textContent = "Live OHLCV · " + hxOhlcvSourceLabel(r2.source) + " · " + range + " has no candles yet — showing 1m · " + labSeries.length + " candles"; }
+          if(myReq !== labChartReq) return;
+          var cv2 = $("#lab-chart");
+          if(r2.series.length >= 2){
+            /* Fallback is honest: active button moves to 1m too. */
+            labSeries = r2.series; labRange = "1m"; labShownRange = "1m"; labHover = -1;
+            hxSyncRangeButtons("#lab-range-row", "1m");
+            setNote("Live OHLCV · " + hxOhlcvSourceLabel(r2.source) + " · " + range + " has no candles yet — showing 1m · " + labSeries.length + " candles");
             if(cv2) cv2.style.height = "";
             drawLabChart();
           } else {
-            if(n2) n2.style.display = "none";
-            paintChartEmpty(cv2, "No price history returned for this range — nothing invented.");
+            labSeries = null; labShownRange = null;
+            setNote("No " + range + " price history returned — nothing invented. Try a finer timeframe.");
+            paintChartEmpty(cv2, "No " + range + " candles returned — nothing invented.");
           }
         });
       } else {
-        if(n) n.style.display = "none";
-        paintChartEmpty(cv, "No price history returned for this range — nothing invented.");
+        labSeries = null; labShownRange = null;
+        setNote("No " + range + " price history returned — nothing invented.");
+        paintChartEmpty(cv, "No " + range + " candles returned — nothing invented.");
       }
     })
     .catch(function(){
-      labSeries = null;
-      var n = $("#lab-chart-note");
-      if(n) n.style.display = "none";
-      paintChartEmpty($("#lab-chart"), "Price history unavailable from GeckoTerminal right now.");
+      if(myReq !== labChartReq) return;
+      labSeries = null; labShownRange = null;
+      setNote("Price history unavailable right now — nothing invented. Tap the timeframe to retry.");
+      paintChartEmpty($("#lab-chart"), "Price history unavailable right now.");
     });
 }
 function initLabChart(main){
   labPairRef = { network: main.chainId, pair: main.pairAddress, token: main.baseToken ? main.baseToken.address : null };
   labCreatedAt = main.pairCreatedAt || null;
-  labRange = pickRange(labCreatedAt); labSeries = null; labHover = -1;
-  $$("#lab-range-row button").forEach(function(b){
-    b.addEventListener("click", function(){
-      labRange = b.getAttribute("data-range");
-      $$("#lab-range-row button").forEach(function(x){ x.classList.toggle("on", x === b); });
-      loadLabChart();
-    });
-  });
+  labRange = pickRange(labCreatedAt); labSeries = null; labShownRange = null; labHover = -1;
+  hxSyncRangeButtons("#lab-range-row", labRange); /* taps handled by the delegated handler */
   var c = $("#lab-chart");
   if(c) bindCrosshair(c, { series: function(){ return labSeries; }, setHover: function(i){ if(i !== labHover){ labHover = i; drawLabChart(); } } });
   loadLabChart();
@@ -5328,7 +5561,7 @@ function initLabChart(main){
 }
 function labChartHTML(){
   return '<div class="range-row" id="lab-range-row" style="margin-top:14px">' +
-      HX_RANGES.map(function(r){ return '<button data-range="'+r+'" class="'+(r === labRange ? "on" : "")+'">'+r+"</button>"; }).join("") +
+      HX_RANGES.map(function(r){ return '<button type="button" data-range="'+r+'" aria-pressed="'+(r === labRange ? "true" : "false")+'" aria-label="'+r+' timeframe" class="'+(r === labRange ? "on" : "")+'">'+r+"</button>"; }).join("") +
       '<span class="note" style="margin-left:auto; align-self:center">Live OHLCV · multi-source</span></div>' +
     '<canvas id="lab-chart"></canvas>' +
     '<div class="chart-read mono" id="lab-read"></div>' +
@@ -5669,12 +5902,11 @@ function hxDeepPaint(){
   var d = hxDeep.data; if(!d || !d.series || d.series.length < 2) return;
   var c = document.getElementById("deep-chart"); if(!c) return;
   var series = d.series;
-  var dpr = window.devicePixelRatio || 1;
-  var W = c.clientWidth, H = c.clientHeight;
-  if(!W || !H) return;
-  c.width = W * dpr; c.height = H * dpr;
-  var ctx = c.getContext("2d"); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  var axisH = 16;
+  var fit = hxFitCanvas(c); if(!fit) return;
+  var ctx = fit.ctx, W = fit.W, H = fit.H;
+  var axisH = 20;
+  var axisFontPx = W < 420 ? 11 : 11.5;
+  var axisFont = "600 " + axisFontPx + "px 'IBM Plex Mono', monospace";
   var min = Infinity, max = -Infinity, vmax = 0;
   series.forEach(function(p){ if(p.l < min) min = p.l; if(p.h > max) max = p.h; if((p.vol || 0) > vmax) vmax = p.vol || 0; });
   var lo0 = min;
@@ -5687,28 +5919,32 @@ function hxDeepPaint(){
   /* Axis gutter wide enough for the longest price label (2026-11-15):
      an 8-decimal price is 11 characters, wider than the old fixed
      54px gutter, so right-edge labels were clipped to "$0.00000…". */
-  ctx.font = "9.5px 'IBM Plex Mono', monospace";
-  var axisW = 54;
+  ctx.font = axisFont;
+  var axisW = 62;
   (function(){
     var mw = 0, g, w;
     for(g = 0; g <= 4; g++){ w = ctx.measureText(fmtPrice(min + (max - min) * g / 4)).width; if(w > mw) mw = w; }
     w = ctx.measureText(fmtPrice(series[series.length - 1].v)).width; if(w > mw) mw = w;
-    axisW = Math.max(54, Math.ceil(mw) + 10);
+    axisW = Math.min(Math.max(62, Math.ceil(mw) + 12), Math.max(62, Math.floor(W * 0.38)));
     c._axisW = axisW;
   })();
   var plotW = W - axisW, plotH = H - axisH;
   var volH = Math.round(plotH * 0.18), priceH = plotH - volH - 6;
   var y = function(v){ return 4 + (1 - (v - min) / (max - min)) * (priceH - 8); };
   var x = function(i){ return (i + 0.5) * (plotW / series.length); };
+  ctx.font = axisFont;
   for(var g = 0; g <= 4; g++){
-    var gv = min + (max - min) * g / 4, gy = y(gv);
-    ctx.strokeStyle = "rgba(90,169,255,.15)"; ctx.lineWidth = 1;
-    ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = "rgba(150,160,180,.85)"; ctx.fillText(fmtPrice(gv), plotW + 5, gy + 3);
+    var gv = min + (max - min) * g / 4, gy = Math.round(y(gv)) + 0.5;
+    ctx.strokeStyle = "rgba(148,178,225,.28)"; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(plotW, gy); ctx.stroke();
+    ctx.fillStyle = "#c3cede"; ctx.textBaseline = "middle";
+    ctx.fillText(fmtPrice(gv), plotW + 6, Math.max(8, Math.min(priceH - 2, y(gv))));
   }
-  ctx.fillStyle = "rgba(150,160,180,.75)";
+  ctx.textBaseline = "alphabetic";
+  ctx.fillStyle = "#aebbd2";
   [0, Math.floor((series.length - 1) / 2), series.length - 1].forEach(function(i){
-    ctx.fillText(hxDeepShortDate(series[i].t * 1000), Math.min(Math.max(x(i) - 11, 0), Math.max(plotW - 26, 0)), H - 4);
+    var _dl = hxDeepShortDate(series[i].t * 1000), _dw = ctx.measureText(_dl).width;
+    ctx.fillText(_dl, Math.min(Math.max(x(i) - _dw / 2, 0), Math.max(plotW - _dw, 0)), H - 5);
   });
   if(vmax > 0){
     var bw = Math.max(1, (plotW / series.length) * 0.62);
@@ -5717,7 +5953,7 @@ function hxDeepPaint(){
       ctx.fillStyle = p.v >= p.o ? "rgba(49,196,141,.55)" : "rgba(255,107,94,.55)";
       ctx.fillRect(x(i) - bw / 2, plotH - bh, bw, bh);
     });
-    ctx.fillStyle = "rgba(150,160,180,.7)"; ctx.fillText("VOL", 2, plotH - volH + 8);
+    ctx.fillStyle = "#aebbd2"; ctx.fillText("VOL", 2, plotH - volH + 8);
   }
   var upTrend = series[series.length - 1].v >= series[0].v;
   var colL = upTrend ? "#31c48d" : "#ff6b5e";
@@ -5754,7 +5990,7 @@ function hxDeepPaint(){
     while(tries < 4 && labelSlots[col] != null && Math.abs(labelSlots[col] - ly) < 18){ ly += 18; tries++; }
     labelSlots[col] = ly;
     ctx.fillText(ev.label, lx, ly);
-    ctx.font = "9.5px 'IBM Plex Mono', monospace";
+    ctx.font = axisFont;
     hxDeep.pins.push({ x: px, y: py - stem - 6, ev: ev });
   });
   /* High / low as small diamonds + labels (no filled circles). */
@@ -5765,10 +6001,12 @@ function hxDeepPaint(){
     ctx.fillStyle = "rgba(255,217,138,.85)";
     ctx.fillText(fmtPrice(mk[1]), Math.max(0, Math.min(pxp - 12, Math.max(plotW - 42, 0))), Math.max(9, Math.min(priceH - 1, pyp + mk[2])));
   });
-  var last = series[series.length - 1], ly = y(last.v);
-  ctx.fillStyle = "rgba(255,194,75,.28)"; ctx.fillRect(plotW + 1, ly - 7, axisW - 2, 14);
-  ctx.strokeStyle = "rgba(255,194,75,.65)"; ctx.lineWidth = 1; ctx.strokeRect(plotW + 1.5, ly - 6.5, axisW - 3, 13);
-  ctx.fillStyle = "#ffd98a"; ctx.fillText(fmtPrice(last.v), plotW + 5, ly + 3);
+  var last = series[series.length - 1], ly = Math.max(10, Math.min(priceH - 2, y(last.v)));
+  ctx.fillStyle = "rgba(255,194,75,.30)"; ctx.fillRect(plotW + 1, ly - 9, axisW - 2, 18);
+  ctx.strokeStyle = "rgba(255,194,75,.75)"; ctx.lineWidth = 1; ctx.strokeRect(plotW + 1.5, ly - 8.5, axisW - 3, 17);
+  ctx.fillStyle = "#ffd98a"; ctx.font = "700 " + axisFontPx + "px 'IBM Plex Mono', monospace";
+  ctx.textBaseline = "middle"; ctx.fillText(fmtPrice(last.v), plotW + 6, ly);
+  ctx.textBaseline = "alphabetic"; ctx.font = axisFont;
   if(hxDeep.hover >= 0 && hxDeep.hover < series.length){
     var hx = x(hxDeep.hover);
     ctx.strokeStyle = "rgba(45,212,191,.5)"; ctx.lineWidth = 1;
@@ -6225,12 +6463,12 @@ function renderSheet(){
         '<p class="note" style="font-size:12.5px; margin:7px 0 0">'+(top ? "<b style='color:var(--text)'>"+esc(top.name)+".</b> "+esc(top.d) : "")+' First-pass read from live pair data — the full grouped report is in the Research Lab.</p></div>';
     })() +
     '<div class="range-row" id="range-row">' +
-      HX_RANGES.map(function(r){ return '<button data-range="'+r+'" class="'+(r===portalRange?"on":"")+'">'+r+"</button>"; }).join("") +
+      HX_RANGES.map(function(r){ return '<button type="button" data-range="'+r+'" aria-pressed="'+(r===portalRange?"true":"false")+'" aria-label="'+r+' timeframe" class="'+(r===portalRange?"on":"")+'">'+r+"</button>"; }).join("") +
     "</div>" +
     '<canvas id="detail-chart"></canvas>' +
     '<div class="chart-read mono" id="chart-read"></div>' +
     '<div class="range-row" id="chart-mode-row" style="margin-top:6px">' +
-      Object.keys(hxChartModes).map(function(m){ return '<button data-mode="'+m+'" class="'+(m===chartMode?"on":"")+'">'+hxChartModes[m].label+"</button>"; }).join("") +
+      Object.keys(hxChartModes).map(function(m){ return '<button type="button" data-mode="'+m+'" aria-pressed="'+(m===chartMode?"true":"false")+'" class="'+(m===chartMode?"on":"")+'">'+hxChartModes[m].label+"</button>"; }).join("") +
       '<span class="note" style="margin-left:auto; align-self:center">Drag across the chart to read each candle</span>' +
     "</div>" +
     '<p class="note" id="chart-note" style="margin-top:2px">Loading live price history…</p>' +
@@ -6298,18 +6536,12 @@ function renderSheet(){
       '<button class="btn" id="sheet-lab" style="flex:1">Research Lab checks</button>' +
       '<button class="btn" id="sheet-call" style="flex:1">📣 Call this token</button>' +
     "</div>";
-  $$("#range-row button").forEach(function(b){
-    b.addEventListener("click", function(){
-      portalRange = b.getAttribute("data-range");
-      $$("#range-row button").forEach(function(x){ x.classList.toggle("on", x===b); });
-      loadChart(t.chainId, t.pairAddress);
-    });
-  });
+  hxSyncRangeButtons("#range-row", portalRange); /* taps handled by the delegated handler */
   $$("#chart-mode-row button").forEach(function(b){
     b.addEventListener("click", function(){
       chartMode = b.getAttribute("data-mode");
       try{ localStorage.setItem("halexm.chartmode", chartMode); }catch(e){}
-      $$("#chart-mode-row button").forEach(function(x){ x.classList.toggle("on", x===b); });
+      $$("#chart-mode-row button").forEach(function(x){ x.classList.toggle("on", x===b); x.setAttribute("aria-pressed", x===b ? "true" : "false"); });
       drawChart();
     });
   });
