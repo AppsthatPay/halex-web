@@ -15,6 +15,26 @@ h1{font-size:clamp(34px,7vw,58px);margin:22px 0 6px;letter-spacing:.5px}h1 b{col
 .card h3{margin:0 0 8px;color:#ffb03a}.card p,.note p{color:#c9c9d3;line-height:1.55;margin:0}
 .note{margin-top:16px;background:#101016;border:1px solid #2c2c36;border-radius:18px;padding:18px}
 .note h3{margin:0 0 8px}code{word-break:break-all;color:#ffd9ae}footer{text-align:center;color:#8b8b96;margin-top:34px;font-size:13px}
+
+/* dec24-polish */
+.v17{margin-top:18px;background:#0d0d12;border:1px solid rgba(255,140,40,.55);border-radius:18px;padding:18px}
+.v17 h2{margin:0 0 6px;font-size:24px}.v17 .lede{color:#c9c9d3;line-height:1.55;margin:0 0 12px}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800;letter-spacing:.4px;vertical-align:middle}
+.badge.now{background:#17351c;color:#8be89b;border:1px solid #2c6b3a}
+.badge.next{background:#3a2408;color:#ffb03a;border:1px solid rgba(255,140,40,.7)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.tabs button{flex:1 1 120px;padding:12px 8px;border-radius:12px;border:1px solid #3a3a46;background:#17171f;color:#f4f4f6;font-weight:800;font-size:15px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#ffb03a,#ff6a00);color:#fff;border-color:#ff8c28}
+.tabs button:focus-visible,.v17 button:focus-visible,.v17 input:focus-visible{outline:3px solid #ffb03a;outline-offset:2px}
+.panel{color:#d7d7df;line-height:1.6}.panel[hidden]{display:none}.panel ul{margin:8px 0;padding-left:20px}
+.panel input[type=text]{width:100%;padding:12px;border-radius:10px;border:1px solid #3a3a46;background:#050507;color:#fff;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row button{padding:11px 16px;border-radius:10px;border:1px solid rgba(255,140,40,.7);background:#221407;color:#ffb03a;font-weight:800;cursor:pointer}
+.row button:disabled{opacity:.5;cursor:wait}
+.watch{list-style:none;padding:0;margin:12px 0}.watch li{display:flex;gap:8px;align-items:center;justify-content:space-between;background:#15151d;border:1px solid #2c2c36;border-radius:10px;padding:9px 12px;margin:6px 0;word-break:break-all}
+.watch button{background:none;border:1px solid #4a4a58;color:#ffb03a;border-radius:8px;padding:5px 10px;cursor:pointer;flex:none}
+.honest{font-size:13px;color:#9d9daa}.status{font-size:14px;color:#ffb03a;min-height:1.4em}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <meta name="description" content="Fire Button floats over your apps. Roulette token wheel with oval lens, slide to change chains, skins, share cards and quantum-ready backup. Trades Solana plus Ethereum, Base, BNB Chain, Arbitrum, Polygon, Avalanche, Optimism, Elysium, Robinhood, HyperEVM, Arc, Monad, Sonic, Mantle, Sei, Plasma and Cronos from one passphrase.">
 <meta property="og:title" content="Fire Button v1.6.7 - Powered by TrenchSwap">
@@ -52,6 +72,72 @@ h1{font-size:clamp(34px,7vw,58px);margin:22px 0 6px;letter-spacing:.5px}h1 b{col
 <div class="card"><h3>One passphrase</h3><p>One recovery phrase for your Solana wallet, with your Trades Solana plus Ethereum, Base, BNB Chain, Arbitrum, Polygon, Avalanche, Optimism, Elysium, Robinhood, HyperEVM, Arc, Monad, Sonic, Mantle, Sei, Plasma and Cronos from one passphrase. Slide on the roulette wheel to change chains.</p></div>
 <div class="card"><h3>Blind by design</h3><p>Fire Button never sees your keys and never reads your display. Your wallet lives on your device.</p></div>
 </section>
+
+<section class="v17" aria-labelledby="v17h">
+<h2 id="v17h">Inside v1.7: the four tabs <span class="badge next">v1.7 PREVIEW</span> <span class="badge now">DOWNLOAD TODAY: v1.6.7</span></h2>
+<p class="lede">Straight talk on versions: the APK linked on this page is <strong>v1.6.7</strong>. The Wallet, Watchlist, Trade Fire and Gear tabs below are the <strong>v1.7 build in progress</strong>. They are not in the v1.6.7 download yet, and this page will say so until the v1.7 APK is the one the download button serves. Tap a tab to see exactly what each one does.</p>
+<div class="tabs" role="tablist" aria-label="Fire Button v1.7 tabs">
+<button role="tab" id="tab-wallet" aria-controls="panel-wallet" aria-selected="true">Wallet</button>
+<button role="tab" id="tab-watch" aria-controls="panel-watch" aria-selected="false" tabindex="-1">Watchlist</button>
+<button role="tab" id="tab-fire" aria-controls="panel-fire" aria-selected="false" tabindex="-1">Trade Fire</button>
+<button role="tab" id="tab-gear" aria-controls="panel-gear" aria-selected="false" tabindex="-1">Gear</button>
+</div>
+<div class="panel" role="tabpanel" id="panel-wallet" aria-labelledby="tab-wallet">
+<p><strong>Wallet</strong> is home base: your loaded token, price and percent move up top, Buy and Sell armed underneath, amounts you set yourself.</p>
+<ul><li>One recovery phrase covers Solana plus the EVM chains listed on this page. It lives on your device.</li>
+<li>Never type your recovery phrase into this web page, or any web page. Fire Button will never ask for it here.</li>
+<li>Tap any token in the wallet for its graph, info and Biopsy before you trade it.</li></ul>
+</div>
+<div class="panel" role="tabpanel" id="panel-watch" aria-labelledby="tab-watch" hidden>
+<p><strong>Watchlist</strong>: star a token once, keep it one tap away, no hunting for the contract again. Tap a watched token for graph, info, Biopsy, then Buy or Sell.</p>
+<p class="honest">Try the flow here. This is a browser-only demo: entries save in this browser only, nothing is sent anywhere, and it is not connected to your app wallet.</p>
+<label for="watchIn">Token name or contract address</label>
+<input type="text" id="watchIn" placeholder="e.g. TRSW, or paste a contract address" autocomplete="off">
+<div class="row"><button id="watchAdd" type="button">Star to Watchlist</button><button id="watchClear" type="button">Clear demo list</button></div>
+<p class="status" id="watchStatus" role="status" aria-live="polite"></p>
+<ul class="watch" id="watchList"></ul>
+</div>
+<div class="panel" role="tabpanel" id="panel-fire" aria-labelledby="tab-fire" hidden>
+<p><strong>Trade Fire</strong> is an hourly list of living tokens, ranked hottest first. A token only makes the list if it passes every gate:</p>
+<ul><li>Survived launch: at least 75 minutes old.</li>
+<li>Still moving in the last hour, with real liquidity.</li>
+<li>Not collapsed. Dead charts do not get dressed up as hot.</li>
+<li>Tap any row for graph, info and Biopsy, then Buy or Sell.</li></ul>
+<p class="honest">Honest limit: this web page does not show a live Trade Fire list. The hourly list lives in the v1.7 app, where it can be checked against the chain. Any list printed on a static page would be stale the minute it loaded, so we do not print one.</p>
+</div>
+<div class="panel" role="tabpanel" id="panel-gear" aria-labelledby="tab-gear" hidden>
+<p><strong>Gear</strong> holds the settings, in plain sight:</p>
+<ul><li>Skins: Dark Fire, Moonshot, Trending, Crystal Punk, Metallic, Animated Fire, Purple Trench, Midnight, Ember, or your own photo.</li>
+<li>Widget presets: compact, standard or full display.</li>
+<li>Wallet tools and backup, labelled quantum-ready, not quantum-proof.</li>
+<li>The float-over-apps switch. Off by default, granted by you in Android Settings, revocable any time. The widget reads nothing and sees nothing.</li></ul>
+</div>
+<p class="honest">Biopsy note: the APEX evidence reader at the bottom of this page works today. In v1.7 that same read sits behind every token tap. Unreadable data shows NOT READ, never clean by default. Advisory only, not financial advice.</p>
+</section>
+<script>
+(function(){
+var tabs=[].slice.call(document.querySelectorAll('.v17 [role=tab]'));
+function select(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on?'true':'false');x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});if(focus)t.focus();}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){select(t,false);});
+t.addEventListener('keydown',function(e){var j=null;if(e.key==='ArrowRight')j=(i+1)%tabs.length;if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;if(e.key==='Home')j=0;if(e.key==='End')j=tabs.length-1;if(j!==null){e.preventDefault();select(tabs[j],true);}});});
+var KEY='fire-watchlist-demo-v1',list=document.getElementById('watchList'),inp=document.getElementById('watchIn'),st=document.getElementById('watchStatus');
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'[]');}catch(e){return[];}}
+function save(a){try{localStorage.setItem(KEY,JSON.stringify(a));}catch(e){}}
+function render(){var a=load();list.innerHTML='';if(!a.length){st.textContent='Demo watchlist is empty. Star a token to try it.';return;}
+st.textContent=a.length+(a.length===1?' token':' tokens')+' on your demo watchlist (this browser only).';
+a.forEach(function(v){var li=document.createElement('li'),span=document.createElement('span');span.textContent='★ '+v;
+var b=document.createElement('button');b.type='button';b.textContent='Remove';b.setAttribute('aria-label','Remove '+v);
+b.onclick=function(){save(load().filter(function(x){return x!==v;}));render();};
+li.appendChild(span);li.appendChild(b);list.appendChild(li);});}
+document.getElementById('watchAdd').onclick=function(){var v=inp.value.trim();if(!v){st.textContent='Type a token name or contract address first.';inp.focus();return;}
+if(v.length>80){st.textContent='That is too long for a token name or address. Check what you pasted.';return;}
+var a=load();if(a.indexOf(v)>-1){st.textContent=v+' is already on the demo watchlist.';return;}
+a.unshift(v);save(a.slice(0,25));inp.value='';render();};
+inp.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();document.getElementById('watchAdd').click();}});
+document.getElementById('watchClear').onclick=function(){save([]);render();};
+render();
+})();
+</script>
 <section class="note" style="border-color:rgba(255,140,40,.55)"><h3>Trade Fire, Watchlist and Biopsy are landing in v1.7.0</h3><p>The v1.7.0 build adds the Wallet / Watchlist / Trade 🔥 Fire / ⚙ Gear tabs, token info and Biopsy on every token tap, and the hourly Trade Fire living-token list. The floating widget stays in the full app, exactly as it is. The permanent download link on this page always serves the latest official APK: <a href="https://github.com/AppsthatPay/halex-web/releases/latest/download/fire-button.apk">Download Fire Button APK</a></p></section>
 <section class="note"><h3>Install note</h3><p>Upgrading from v1.4 or v1.5? Install v1.6.0 right over it. Coming from v1.3 or older? Save your recovery phrase first, then uninstall the old version before installing v1.6.0. Keep your phrase somewhere safe and never share it with anyone.</p></section>
 <section class="note"><h3>Permanent download</h3><p><code>https://github.com/AppsthatPay/halex-web/releases/latest/download/fire-button.apk</code></p></section>
@@ -59,4 +145,16 @@ h1{font-size:clamp(34px,7vw,58px);margin:22px 0 6px;letter-spacing:.5px}h1 b{col
 <section class="note" style="border-color:rgba(255,140,40,.55)"><h3>Solana Mobile update, straight talk</h3><p>Fire Button was submitted to the Solana Mobile dApp Store. The first submission was not approved. The reviewer flagged the display over other apps permission, the one that lets the Fire Button widget float over your feed. We are keeping the widget. It is the whole point of Fire Button. The float is off by default and only turns on when you personally grant that permission in Android Settings. Your choice, always, and you can revoke it any time. Fire Button never reads your screen or clipboard. We have prepared a resubmission that explains the widget clearly. Fire Button is not live in the Solana Mobile store yet, and we will say so plainly when that changes. Until then, the official download on this page is the full app, floating widget included.</p></section>
 <section class="note" style="text-align:center;border-color:rgba(168,85,247,.6);background:linear-gradient(160deg,#1b1030,#0e0e13 65%)"><h3 style="color:#c084fc;font-size:24px">Trade the full market in TrenchSwap</h3><p>Fire Button is the fast trigger. TrenchSwap is the full trading floor: Solana and EVM markets in one app, BUY and SELL on every row, claimed token pages, and boost ads from $5 a day. Built in the trenches, for the trenches.</p><a href="https://appsthatpay.github.io/halex-web/trenchswap/" style="display:inline-block;margin:20px 0 6px;padding:16px 38px;border-radius:16px;background:linear-gradient(180deg,#c084fc,#9333ea 55%,#6b21a8);color:#fff;font-weight:900;font-size:19px;text-decoration:none;box-shadow:0 10px 28px rgba(147,51,234,.5),inset 0 1px 0 rgba(255,255,255,.55)">Open TrenchSwap</a></section>
 <nav aria-label="Legal and support" style="display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin:28px 0 12px;font-size:1.05rem"><a href="https://appsthatpay.github.io/halex-web/fire-button/terms/">Terms of Use</a><a href="https://appsthatpay.github.io/halex-web/fire-button/privacy/">Privacy Policy</a><a href="https://appsthatpay.github.io/halex-web/fire-button/support/">Support</a></nav><footer>Fire Button, powered by TrenchSwap. Built by the Dev.</footer>
-<section><h2>APEX² evidence, in Fire Button</h2><p>Fire Button reads the same APEX² evidence lane as TrenchSwap: score, CLEAR / WATCH / SUSPECT level, mint and freeze authority, RugCheck risks, creator wallet, and source honesty. TrenCHART 3 Signal Depth in TrenchSwap adds volume shelves, buy/sell pressure, and holder concentration. Advisory only, paper-first, Mayhem fail-closed. NOT READ stays NOT READ.</p><label>Solana mint <input id="apexMint" style="width:100%;padding:10px" placeholder="Paste a Solana mint"></label><button id="apexBtn" style="padding:10px 16px;margin-top:8px">Read APEX² evidence</button><pre id="apexOut" style="white-space:pre-wrap"></pre></section><script>document.getElementById("apexBtn").onclick=function(){var m=document.getElementById("apexMint").value.trim(),o=document.getElementById("apexOut");o.textContent="Reading…";fetch("https://trench-share.vercel.app/api/apex/token?mint="+encodeURIComponent(m)).then(function(r){return r.json()}).then(function(j){if(!j.ok){o.textContent="NOT READ";return}var t=j.token;o.textContent="Score "+t.score+" · "+t.level+"\nFlags: "+(t.flags.join(", ")||"none")+"\nMayhem: "+(t.mayhem==null?"NOT READ (fail-closed, paper only)":t.mayhem)+"\n"+t.evidence.map(function(e){return e.check+": "+e.verdict+" "+(e.value==null?"none":e.value)}).join("\n")}).catch(function(){o.textContent="NOT READ - source did not answer"})};<\/script></main></body></html>
+<section><h2>APEX² evidence, in Fire Button</h2><p>Fire Button reads the same APEX² evidence lane as TrenchSwap: score, CLEAR / WATCH / SUSPECT level, mint and freeze authority, RugCheck risks, creator wallet, and source honesty. TrenCHART 3 Signal Depth in TrenchSwap adds volume shelves, buy/sell pressure, and holder concentration. Advisory only, paper-first, Mayhem fail-closed. NOT READ stays NOT READ.</p><label for="apexMint">Solana mint</label><input id="apexMint" style="width:100%;padding:10px" placeholder="Paste a Solana mint (32 to 44 characters)" autocomplete="off" spellcheck="false"><button id="apexBtn" style="padding:10px 16px;margin-top:8px">Read APEX² evidence (Biopsy)</button><pre id="apexOut" style="white-space:pre-wrap" role="status" aria-live="polite">Paste a mint and run the read. No result is shown until the source answers: NOT READ means not read, never clean.</pre></section><script>
+document.getElementById("apexBtn").onclick=function(){
+var m=document.getElementById("apexMint").value.trim(),o=document.getElementById("apexOut"),b=this;
+if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(m)){o.textContent="NOT READ - that does not look like a Solana mint (32 to 44 base58 characters). Check the address and try again.";return;}
+b.disabled=true;o.textContent="Reading the evidence lane...";
+fetch("https://trench-share.vercel.app/api/apex/token?mint="+encodeURIComponent(m))
+.then(function(r){if(!r.ok)throw new Error("http "+r.status);return r.json();})
+.then(function(j){if(!j||!j.ok||!j.token){o.textContent="NOT READ - the source returned no verdict for this mint. That is not a clean bill of health.";return;}
+var t=j.token,flags=Array.isArray(t.flags)?t.flags:[],ev=Array.isArray(t.evidence)?t.evidence:[];
+o.textContent="Read at "+new Date().toLocaleString()+"\nScore "+(t.score==null?"NOT READ":t.score)+" \u00b7 "+(t.level||"NOT READ")+"\nFlags: "+(flags.join(", ")||"none reported")+"\nMayhem: "+(t.mayhem==null?"NOT READ (fail-closed, paper only)":t.mayhem)+(ev.length?"\n"+ev.map(function(e){return e.check+": "+e.verdict+" "+(e.value==null?"none":e.value);}).join("\n"):"\nEvidence detail: NOT READ")+"\nAdvisory only, not financial advice.";})
+.catch(function(){o.textContent="NOT READ - source did not answer. Try again in a minute; do not trade on a blank read.";})
+.then(function(){b.disabled=false;});};
+</script></main></body></html>

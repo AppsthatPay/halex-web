@@ -30,22 +30,114 @@ ul{padding-left:20px}
 .btn{display:inline-block;margin:6px 8px 0 0;padding:13px 22px;border-radius:14px;font-weight:900;text-decoration:none;color:#fff;background:linear-gradient(180deg,#ffb03a,#ff6a00 55%,#e04e00);box-shadow:0 6px 16px rgba(255,106,0,.4)}
 .btn.alt{background:linear-gradient(180deg,#3d3d49,#14141b);color:#ffb03a;border:1px solid rgba(255,140,40,.6)}
 .foot{color:#6d6d78;font-size:12px;margin-top:30px;text-align:center}
+
+/* dec24-polish */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 0}
+.tabs button{flex:1 1 130px;padding:13px 8px;border-radius:12px;border:1px solid #3a3a46;background:#14141b;color:#f4f4f6;font-weight:800;font-size:15px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:linear-gradient(180deg,#ffb03a,#ff6a00);color:#fff;border-color:#ff8c28}
+.tabs button:focus-visible,.panel button:focus-visible,.panel input:focus-visible,.panel select:focus-visible,.panel textarea:focus-visible{outline:3px solid #ffb03a;outline-offset:2px}
+.panel{margin-top:14px}.panel[hidden]{display:none}
+.panel label{display:block;margin:12px 0 4px;font-weight:700}
+.panel input,.panel select,.panel textarea{width:100%;padding:12px;border-radius:10px;border:1px solid #3a3a46;background:#0b0b10;color:#fff;font-size:16px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.grid2{grid-template-columns:1fr}}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.row button{padding:12px 18px;border-radius:10px;border:1px solid rgba(255,140,40,.7);background:#221407;color:#ffb03a;font-weight:800;cursor:pointer}
+.status{color:#ffb03a;min-height:1.4em}.honest{font-size:13px;color:#9d9daa;line-height:1.55}
+.check{list-style:none;padding:0}.check li{padding:8px 0;border-bottom:1px solid #26262f;line-height:1.55}
+.tag2{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.tag2.yes{background:#17351c;color:#8be89b;border:1px solid #2c6b3a}
+.tag2.no{background:#3a2408;color:#ffb03a;border:1px solid rgba(255,140,40,.7)}
 </style>
 </head>
 <body>
 <div class="wrap">
 <h1><b>SERVICE+</b></h1>
 <p class="sub">The food and beverage industry app. Fill shifts when employees call out, or get help in a staffing emergency for events. Track your employees or event staff hours with this app.</p>
-<div class="card"><h2>For businesses</h2>
+
+<div class="tabs" role="tablist" aria-label="SERVICE+ sections">
+<button role="tab" id="tab-biz" aria-controls="panel-biz" aria-selected="true">For businesses</button>
+<button role="tab" id="tab-work" aria-controls="panel-work" aria-selected="false" tabindex="-1">For workers</button>
+<button role="tab" id="tab-post" aria-controls="panel-post" aria-selected="false" tabindex="-1">Post a shift</button>
+<button role="tab" id="tab-gear" aria-controls="panel-gear" aria-selected="false" tabindex="-1">Bluetooth and gear</button>
+</div>
+<div class="panel card" role="tabpanel" id="panel-biz" aria-labelledby="tab-biz">
+<h2>Running the floor</h2>
 <ul>
-<li>Post help-needed shifts and fill call-outs fast</li>
-<li>GPS clock-in with hours and earnings export</li>
-<li>Up to 100 station timers, alarms speak the timer name</li>
-<li>Draggable floor plan with a fire button per table</li>
-<li>Voice commands, bar overservice rules, kitchen reference</li>
-</ul></div>
-<div class="card"><h2>For workers</h2>
-<p>Always free. Build a profile, set your hourly wage, find and claim shifts near you. Pay handles stay yours: the app never touches money, pay buttons deep-link out to Cash App, Venmo, PayPal or Zelle.</p></div>
+<li>Post help-needed shifts and fill call-outs fast.</li>
+<li>GPS clock-in with hours and earnings export, so payroll stops being guesswork.</li>
+<li>Up to 100 station timers, and alarms speak the timer name out loud.</li>
+<li>Draggable floor plan with a fire button per table.</li>
+<li>Voice commands, bar overservice rules, kitchen reference.</li>
+</ul>
+<p class="honest">Pro is $19.99 per year per location, unlimited help-needed posts, 3-day free trial. Full terms are in Pricing below.</p>
+</div>
+<div class="panel card" role="tabpanel" id="panel-work" aria-labelledby="tab-work" hidden>
+<h2>Picking up shifts</h2>
+<p>Always free. Build a profile, set your hourly wage, find and claim shifts near you.</p>
+<ul>
+<li>Your pay handles stay yours. The app never touches money.</li>
+<li>Pay buttons deep-link out to Cash App, Venmo, PayPal or Zelle.</li>
+<li>Hours are tracked in the app, so what you worked is written down.</li>
+</ul>
+</div>
+<div class="panel card" role="tabpanel" id="panel-post" aria-labelledby="tab-post" hidden>
+<h2>Draft a help-needed post</h2>
+<p class="honest">Draft builder only: this page sends nothing and posts nothing. Fill it in, copy the finished post, then paste it into SERVICE+ (or your group chat) yourself. A clear post gets claimed faster: role, date, hours, pay, headcount.</p>
+<label for="spRole">Role needed</label>
+<select id="spRole"><option>Server</option><option>Bartender</option><option>Line cook</option><option>Dishwasher</option><option>Host</option><option>Barback</option><option>Event staff</option><option>Other</option></select>
+<div class="grid2">
+<div><label for="spDate">Date</label><input id="spDate" type="date"></div>
+<div><label for="spCount">People needed</label><input id="spCount" type="number" min="1" max="50" value="1"></div>
+<div><label for="spStart">Start time</label><input id="spStart" type="time"></div>
+<div><label for="spEnd">End time</label><input id="spEnd" type="time"></div>
+<div><label for="spPay">Pay per hour (USD)</label><input id="spPay" type="number" min="0" step="0.25" placeholder="e.g. 18"></div>
+<div><label for="spPlace">Place / area</label><input id="spPlace" type="text" placeholder="e.g. Murphy, NC" autocomplete="off"></div>
+</div>
+<label for="spNotes">Notes (uniform, experience, parking)</label>
+<input id="spNotes" type="text" placeholder="Optional" autocomplete="off">
+<div class="row"><button id="spBuild" type="button">Build my post</button><button id="spCopy" type="button">Copy post</button></div>
+<p class="status" id="spStatus" role="status" aria-live="polite"></p>
+<label for="spOut">Your post</label>
+<textarea id="spOut" rows="5" readonly placeholder="Your finished post will appear here."></textarea>
+<p class="honest" id="spChars"></p>
+</div>
+<div class="panel card" role="tabpanel" id="panel-gear" aria-labelledby="tab-gear" hidden>
+<h2>Bluetooth and gear, straight talk</h2>
+<ul class="check">
+<li><span class="tag2 yes">IN THE APP</span> Station timers that speak the timer name, voice commands, GPS clock-in. These run on the phone itself.</li>
+<li><span class="tag2 no">NOT CLAIMED</span> Bluetooth printers, beacons, headsets or wearables are not in the v1.3.0 feature list on this page. Do not buy Bluetooth hardware expecting SERVICE+ to drive it today.</li>
+<li><span class="tag2 yes">WORKS TODAY</span> A loud phone speaker or any ordinary Bluetooth speaker for timer alarms: that is your phone playing audio, and it works with the speaking timers as-is.</li>
+<li><span class="tag2 no">NOT CLAIMED</span> No Bluetooth clock-in. Clock-in is GPS based, as listed above.</li>
+</ul>
+<p class="honest">If Bluetooth gear support ships, it will be listed here by name and version, the same way everything else on this page is. Until then, this is the honest list.</p>
+</div>
+<script>
+(function(){
+var tabs=[].slice.call(document.querySelectorAll('.tabs [role=tab]'));
+function select(t,focus){tabs.forEach(function(x){var on=x===t;x.setAttribute('aria-selected',on?'true':'false');x.tabIndex=on?0:-1;document.getElementById(x.getAttribute('aria-controls')).hidden=!on;});if(focus)t.focus();}
+tabs.forEach(function(t,i){t.addEventListener('click',function(){select(t,false);});
+t.addEventListener('keydown',function(e){var j=null;if(e.key==='ArrowRight')j=(i+1)%tabs.length;if(e.key==='ArrowLeft')j=(i-1+tabs.length)%tabs.length;if(e.key==='Home')j=0;if(e.key==='End')j=tabs.length-1;if(j!==null){e.preventDefault();select(tabs[j],true);}});});
+function v(id){return document.getElementById(id).value.trim();}
+var out=document.getElementById('spOut'),st=document.getElementById('spStatus'),chars=document.getElementById('spChars');
+document.getElementById('spBuild').onclick=function(){
+ var role=v('spRole'),date=v('spDate'),start=v('spStart'),end=v('spEnd'),pay=parseFloat(v('spPay')),count=parseInt(v('spCount'),10),place=v('spPlace'),notes=v('spNotes');
+ if(!date||!start||!end){st.textContent='Add the date, start time and end time first. Workers cannot claim a shift with no hours.';return;}
+ if(end<=start){st.textContent='End time is not after start time. If this runs past midnight, say so in Notes and set the end time for the same evening.';return;}
+ if(!(pay>0)){st.textContent='Add the pay per hour. Posts with no pay get skipped.';return;}
+ if(!(count>=1)){st.textContent='How many people do you need? At least 1.';return;}
+ var d=new Date(date+'T12:00:00'),when=d.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+ var lines=['HELP NEEDED: '+role+(count>1?' x'+count:''),when+', '+start+' to '+end,'$'+pay.toFixed(2)+'/hr'+(place?' - '+place:'')];
+ if(notes)lines.push(notes);
+ lines.push('Claim it in SERVICE+ or reply here.');
+ out.value=lines.join('\n');chars.textContent=out.value.length+' characters. Copy it into SERVICE+ to post for real; this page posted nothing.';
+ st.textContent='Post built. Check it, then copy.';};
+document.getElementById('spCopy').onclick=function(){
+ if(!out.value){st.textContent='Build the post first, then copy it.';return;}
+ out.select();
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(out.value).then(function(){st.textContent='Copied. Paste it into SERVICE+ to post.';},function(){st.textContent='Copy was blocked by the browser. The text is selected: copy it manually.';});}
+ else{try{document.execCommand('copy');st.textContent='Copied. Paste it into SERVICE+ to post.';}catch(e){st.textContent='Copy was blocked. The text is selected: copy it manually.';}}};
+})();
+</script>
 <div class="card"><h2>Pricing</h2>
 <p>SERVICE+ Pro is $19.99 per year per location with unlimited help-needed posts and a 3-day free trial. Workers always free.</p>
 <a class="btn" href="https://github.com/AppsthatPay/halex-web/releases/download/serviceplus-v1.3.0/ChefClock-SERVICEPLUS-v1.3.0-debug.apk">Download SERVICE+ v1.3.0 APK</a>

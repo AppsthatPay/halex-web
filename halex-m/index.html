@@ -286,8 +286,8 @@ label.flabel{display:block; font-size:12px; font-weight:600; color:var(--muted);
 #detail-chart{width:100%; height:200px; display:block; cursor:crosshair; touch-action:pan-y}
 
 /* ---------- APEX² AI deep chart (2026-11-15, design §3) ----------
-   Canvas + SVG only. The Unity scene is Phase 2 and is labelled
-   honestly as "in build" — this canvas chart is never Unity. */
+   Canvas + SVG only. The animated 3D wallet-flow view is labelled
+   honestly as "in build" — this canvas chart is the working version. */
 #deep-chart{width:100%; height:280px; display:block; cursor:crosshair; touch-action:pan-y; background:linear-gradient(160deg, rgba(20,26,38,.95), rgba(8,12,20,.95) 55%, rgba(10,22,26,.95)); border:1px solid rgba(255,194,75,.38); border-radius:16px; padding:8px; box-sizing:border-box}
 .deep-strip{display:flex; gap:14px; flex-wrap:wrap; font-size:12.5px; margin-top:10px}
 .deep-strip b{color:var(--gold)}
@@ -302,7 +302,7 @@ label.flabel{display:block; font-size:12px; font-weight:600; color:var(--muted);
 .deep-narr .transcript{font-size:13.5px; line-height:1.55; color:#d5dbe8; margin-top:10px; white-space:pre-wrap}
 .deep-voice-row{display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:10px}
 .deep-voice-row select{flex:1; min-width:180px; background:var(--panel); color:var(--text); border:1px solid var(--line2); border-radius:8px; padding:7px 9px; font-size:13px}
-.deep-unity{border:1px dashed var(--gold); border-radius:10px; padding:10px; font-size:12.5px; color:var(--gold); margin-top:12px}
+.deep-note{border:1px dashed var(--gold); border-radius:10px; padding:10px; font-size:12.5px; color:var(--gold); margin-top:12px}
 .deep-flow{width:100%; height:auto; display:block}
 .deep-flow .node{cursor:pointer}
 .deep-flow .node.sel rect{stroke-width:3}
@@ -1326,10 +1326,6 @@ nav.tabbar button span{letter-spacing:.015em}
 /* token / wallet planetarium (moon system) overlay */
 #moon-view{position:absolute; inset:0; z-index:40; background:radial-gradient(120% 120% at 50% 30%, #0d1524 0%, #04060b 78%); display:none}
 #moon-view.open{display:block}
-#unity-view{position:absolute; inset:0; z-index:41; background:#04060b; display:none}
-#unity-view.open{display:block}
-#unity-frame{position:absolute; inset:0; width:100%; height:100%; border:0; background:#04060b}
-#unity-close{pointer-events:auto; flex:none}
 #moon-canvas{position:absolute; inset:0; width:100%; height:100%; touch-action:none; cursor:grab}
 #moon-labels{position:absolute; inset:0; overflow:hidden; pointer-events:none}
 .moon-head{
@@ -1650,7 +1646,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* HALEX-M recolor 2026-12-24: Coinbase-like blue / white / charcoal / black.
    Override-only block: variables first (most surfaces read them), then the
    hard-coded dark surfaces. Intentionally dark islands (Chaintarium stage,
-   charts, unity) stay charcoal/black with light text forced back on, so no
+   charts, Chaintarium) stay charcoal/black with light text forced back on, so no
    dark-on-dark or light-on-white text is created. */
 :root{
   --bg:#ffffff; --bg2:#f7f9fc; --panel:#ffffff; --panel2:#f7f9fc; --panel3:#eef2f7;
@@ -1766,6 +1762,30 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
   bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px) !important}
 #halex-m-ai-panel{background:#fff !important; color:#0a0b0d !important; border-color:#e3e8ef !important}
 @media (max-width:640px){ section.tab{padding:18px 0 28px} .card{padding:14px} }
+</style>
+<style id="hx-dec24-declutter">
+/* 2026-12-24 declutter: the fixed tab bar must never cover page or sheet
+   buttons. Page scroll reserves the bar + safe area + breathing room;
+   bottom sheets sit ABOVE the bar instead of sliding under it. */
+html{scroll-padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 28px)}
+body{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 44px)}
+main.wrap{padding-bottom:12px}
+section.tab{padding-bottom:44px}
+.footer-note{padding-bottom:10px}
+#hm-tab-workers-strip{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px) !important}
+nav.tabbar{height:auto; min-height:calc(var(--nav-h) + env(safe-area-inset-bottom))}
+nav.tabbar .rail{overflow-x:visible; padding:6px 6px calc(4px + env(safe-area-inset-bottom))}
+nav.tabbar button{flex:1 1 0; min-width:0; min-height:56px; padding:6px 2px 4px}
+nav.tabbar button span{font-size:10.5px; white-space:nowrap}
+.sheet{bottom:calc(var(--nav-h) + env(safe-area-inset-bottom)); max-height:calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 24px); padding-bottom:22px}
+.hx-overlay{padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom))}
+.hx-overlay-card{max-height:calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 24px); padding-bottom:22px}
+.more-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 4px}
+.more-grid button{display:flex; align-items:center; gap:9px; text-align:left; padding:11px 12px; border:1px solid var(--line2); border-radius:12px; background:var(--panel); color:var(--text); font-size:13.5px; font-weight:600; min-height:48px}
+.more-grid button svg{width:20px; height:20px; flex:none; color:#0052ff}
+.more-grid button.on{border-color:#0052ff; background:#eef4ff}
+details.hx-sample,details.hx-more-sample{border:1px dashed var(--line2); border-radius:14px; padding:12px 14px; margin:18px 0 6px; background:var(--panel2)}
+details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--muted)}
 </style>
 </head>
 <body>
@@ -1915,7 +1935,7 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
   <div class="grid c2">
     <div class="card stat"><span>APEX¹ feed</span><b id="home-feed-stat">Standby</b><span>DexScreener + GeckoTerminal, all chains, user-filtered — no gatekeeper. Pump.fun launches stream raw on their own tape.</span></div>
     <div class="card stat"><span>BCIA council</span><b>Paper-first</b><span>5-agent deliberation layer. Decides, tests, reprograms failing skills.</span></div>
-    <div class="card stat"><span>Security gates</span><b class="up" style="font-size:16px">UXSS + SHELL passing</b><span>Every Braintree write passes both gates. Verified Oct 18 — details on the Security tab.</span></div>
+    <div class="card stat"><span>Security gates</span><b class="up" style="font-size:16px">UXSS + SHELL passing</b><span>Every Braintree write passes both gates. Snapshot verified Oct 18, 2026 — not a live read; details on the Security tab.</span></div>
   </div>
 
 </section>
@@ -2001,6 +2021,7 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
   </div>
 
   <div class="sec-title">Verified projects — feed additions, Nov 14, 2026</div>
+  <p style="margin:0 0 10px"><span class="chip warn">SNAPSHOT · Nov 14, 2026 · not a live feed</span></p>
   <div class="card">
     <p class="note" style="margin:0 0 10px">Projects verified live on Nov 14, 2026 (DefiLlama snapshots and primary sources, that date). Chains HALEX previously showed as model planets or dying are listed with what is actually live there — nothing here is a live price feed yet, and testnet / announced items are labelled as such.</p>
     <div class="kv"><span>Aptos — $39.29m DeFi TVL, 90 protocols</span><b style="font-weight:400; text-align:right">Decibel perps · Thala · Aave V3 · Liquidswap · Hyperion · Panora · Echelon · Amnis · Petra Wallet · Pontem Wallet · Wapal</b></div>
@@ -2043,11 +2064,13 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
     </div>
   </div>
 
+  <details class="hx-sample">
+    <summary>SAMPLE · Prototype boards (prediction, stocks, derivatives, metals) — sample figures as of Oct 18, 2026, not live. Tap to show.</summary>
   <div class="sec-title">Prototype — Prediction markets</div>
   <div class="card">
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px">
       <b style="font-size:14.5px">Event board</b>
-      <span class="chip warn">PROTOTYPE · SAMPLE EVENTS &amp; PRICES</span>
+      <span class="chip warn">SAMPLE · as of Oct 18, 2026 · not live</span>
     </div>
     <div class="prow"><div class="grow">Will Bitcoin close above $100K on Dec 31, 2026?<div class="probbar"><i style="width:62%"></i></div></div><div class="pv">YES 62%<div class="note" style="font-size:11px">Vol $1.84M</div></div></div>
     <div class="prow"><div class="grow">Will the Fed cut rates at the December 2026 meeting?<div class="probbar"><i style="width:41%"></i></div></div><div class="pv">YES 41%<div class="note" style="font-size:11px">Vol $964K</div></div></div>
@@ -2060,7 +2083,7 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
   <div class="card">
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px">
       <b style="font-size:14.5px">Watch board</b>
-      <span class="chip warn">PROTOTYPE · SAMPLE FIGURES</span>
+      <span class="chip warn">SAMPLE · as of Oct 18, 2026 · not live</span>
     </div>
     <div class="prow"><div class="grow"><b>AAPL</b> <span class="note">Apple Inc.</span></div><div class="pv">$232.40 <span class="up">+0.8%</span></div></div>
     <div class="prow"><div class="grow"><b>MSFT</b> <span class="note">Microsoft Corp.</span></div><div class="pv">$428.15 <span class="down">−0.4%</span></div></div>
@@ -2074,7 +2097,7 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
   <div class="card">
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px">
       <b style="font-size:14.5px">Perpetuals board</b>
-      <span class="chip warn">PROTOTYPE · SAMPLE FIGURES</span>
+      <span class="chip warn">SAMPLE · as of Oct 18, 2026 · not live</span>
     </div>
     <div class="prow"><div class="grow"><b>BTC-PERP</b><div class="note" style="font-size:11.5px">Funding +0.010% / 8h · Open interest $1.92B</div></div><div class="pv">$81,240</div></div>
     <div class="prow"><div class="grow"><b>ETH-PERP</b><div class="note" style="font-size:11.5px">Funding +0.006% / 8h · Open interest $864M</div></div><div class="pv">$2,398</div></div>
@@ -2087,7 +2110,7 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
   <div class="card">
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px">
       <b style="font-size:14.5px">Metals board</b>
-      <span class="chip warn">PROTOTYPE · SAMPLE FIGURES</span>
+      <span class="chip warn">SAMPLE · as of Oct 18, 2026 · not live</span>
     </div>
     <div class="prow"><div class="grow"><b>XAU</b> <span class="note">Gold · per troy oz</span></div><div class="pv">$2,648.30 <span class="up">+0.5%</span></div></div>
     <div class="prow"><div class="grow"><b>XAG</b> <span class="note">Silver · per troy oz</span></div><div class="pv">$31.42 <span class="up">+1.1%</span></div></div>
@@ -2096,6 +2119,7 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
     <div class="prow"><div class="grow"><b>WTI</b> <span class="note">Crude oil · per barrel</span></div><div class="pv">$68.94 <span class="down">−0.9%</span></div></div>
     <p class="note" style="margin-top:10px">Sample figures, as of Oct 18, 2026 (this file's snapshot date). The live board connects with the commodities quote feed; energy and agriculture rows join gold and silver at that point.</p>
   </div>
+  </details>
 </section>
 
 <!-- ================= APEX 2 ================= -->
@@ -2283,7 +2307,7 @@ nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
 <section class="tab" id="tab-news">
   <div class="tabhead">
     <h2>News</h2>
-    <p>An AI-curated snapshot built around Solana, Base, memecoins and the trade system. Live headlines update hourly from CoinDesk, Cointelegraph, Decrypt, The Block and Bitcoin Magazine. Curated snapshot below.</p>
+    <p>An AI-curated snapshot built around Solana, Base, memecoins and the trade system. Live headlines update hourly from CoinDesk, Cointelegraph, Decrypt, The Block and Bitcoin Magazine. Curated snapshot below — <span class="chip warn">SNAPSHOT · Oct 18, 2026 · not live</span></p>
   </div>
   <section class="card" id="tn-live-news"><h2>Live crypto headlines</h2><p class="meta">CoinDesk, Cointelegraph, Decrypt, The Block, Bitcoin Magazine. Updated hourly.</p><div id="tn-live-news-list"><p>Loading live headlines...</p></div></section><script>(function(){var el=document.getElementById('tn-live-news-list');if(!el)return;
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
@@ -2302,13 +2326,14 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     <button class="fchip" data-tag="tokens">Tokenization</button>
   </div>
   <div id="news-list"></div>
-  <p class="note">Sentiment gauge for the snapshot day: Fear &amp; Greed 53 — Neutral (down from 63 a day earlier). Sources: Basis Desk, Adalytica, CryptoPotato via CryptoQuant, Bitcoin Insider, ₿Proud.</p>
+  <p class="note"><span class="chip warn">SNAPSHOT · Oct 17–18, 2026</span> Sentiment gauge for the snapshot day (stale — not today's reading): Fear &amp; Greed 53 — Neutral (down from 63 a day earlier). Sources: Basis Desk, Adalytica, CryptoPotato via CryptoQuant, Bitcoin Insider, ₿Proud.</p>
 </section>
 
 <!-- ================= TRADING ================= -->
 <section class="tab" id="tab-trading">
   <div class="tabhead">
     <h2>AI Trading</h2>
+    <p><span class="chip warn">SNAPSHOT records · Oct 16, 2026 · paper results, not live trading</span></p>
     <p>The trader fleet under BCIA. Win rates here are <b>measured, never promised</b> — a system earns live money only at ≥65% over ≥30 closed paper trades, profit factor ≥1.2. Tap any skill for its full report card.</p>
   </div>
   <div class="grid c3" id="ai-wallets"></div>
@@ -2351,6 +2376,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 <section class="tab" id="tab-skills">
   <div class="tabhead">
     <h2>Skills Lab</h2>
+    <p><span class="chip warn">SNAPSHOT records · balances Oct 16, 2026 · events verified Oct 16–17, 2026</span></p>
     <p>Every HALEX skill set in one roll — what it's doing, what it has closed, and how it works. Skills earn their place from measured results; SMT, the Lab builder, helps you create new ones below.</p>
   </div>
   <div class="sec-title">The skill roll</div>
@@ -2530,7 +2556,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 
   <div class="sec-title">APEX² Research — enhanced result</div>
   <div class="card">
-    <p class="note">A DexScreener read with tape and activity mini-charts, a labelled MODEL exit-impact curve, and a meter showing which checks ran. No verdict or score here — that stays with the Research Lab report.</p>
+    <p class="note">A DexScreener read with tape and activity mini-charts, a labelled MODEL exit-impact curve (model computed from the live read at search time — not a measured exit), and a meter showing which checks ran. No verdict or score here — that stays with the Research Lab report.</p>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center"><input id="hm-ar-input" type="text" placeholder="Token contract address" style="flex:1; min-width:200px" /><button class="btn" id="hm-ar-go">Search</button></div>
     <div id="hm-ar-research-output"></div>
   </div>
@@ -2583,8 +2609,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     <button class="btn on" id="chain-visit-active" aria-pressed="true">Visit Active system</button>
     <button class="btn" id="chain-visit-semi" aria-pressed="false">Visit Semi-Active system</button>
     <button class="btn" id="chain-visit-blackhole" aria-pressed="false">Visit Blackhole system</button>
-    <button class="btn" id="chain-unity-open" aria-pressed="false">Chaintarium Unity 3D</button>
-    <span id="chain-live-status">Transfers shown are a model until a live feed is wired.</span>
+    <span id="chain-live-status">MODEL — transfers shown are a model until a live feed is wired.</span>
   </div>
   <div id="chain-stage" class="tools-closed">
     <canvas id="chain-canvas"></canvas>
@@ -2606,7 +2631,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
         <div class="hm-cs-tools" id="hm-cs-tools"></div>
         <div class="hm-cs-legend" id="hm-cs-legend"></div>
       </div>
-      <div class="surf-activity-tick" id="surf-activity-tick">Planet view · MODEL tick — no live feed wired.</div>
+      <div class="surf-activity-tick" id="surf-activity-tick">Planet view · MODEL — no live feed wired.</div>
       <div class="surf-layers" id="surf-layers"><b>Planet layers: 3 years each</b><span class="note" style="font-size:12px"> Core is oldest, surface is newest.</span><div class="layer-btns" id="surf-layer-btns"></div><div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center"><input id="surf-layer-date" type="text" inputmode="numeric" placeholder="Year, e.g. 2020" /><button class="btn" id="surf-layer-go">Go to layer</button></div><p class="surf-layer-note" id="surf-layer-note"></p></div>
       <aside class="surf-feed" id="surf-feed" aria-label="Live chain feed">
         <div class="sf-head"><span class="track-live-dot"></span><b id="sf-title">Live chain feed</b><button id="sf-close" aria-label="Hide the live chain feed">✕</button></div>
@@ -2629,14 +2654,6 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
       <div id="moon-progress" hidden><i></i></div>
       <div class="moon-step" id="moon-step" hidden></div>
       <p class="moon-note" id="moon-note"></p>
-    </div>
-    <div id="unity-view" aria-label="Chaintarium Unity 3D">
-      <iframe id="unity-frame" title="Chaintarium Unity" allow="autoplay; fullscreen" allowfullscreen loading="lazy"></iframe>
-      <div class="moon-head">
-        <div class="mh-card"><b>Chaintarium Unity</b><span class="mh-sub">The production 3D cosmos rendered by the Unity build: the same three systems and 49 worlds from the same chain data. It boots on open; give it a few seconds.</span></div>
-        <button class="btn" id="unity-close">✕ Close</button>
-      </div>
-      <p class="moon-note">Unity build of Chaintarium. Closing this view returns to the web cosmos exactly where you left it.</p>
     </div>
     <div class="chain-screenbar" id="chain-screenbar" role="tablist" aria-label="Chaintarium screens">
       <button class="btn" id="chain-screen-back" hidden>← Overview</button>
@@ -2753,13 +2770,6 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     <p class="note" style="margin-top:4px">The HALEX-M AI tab answers from this app's own knowledge and reads — it does not live in every tab. These options open that tab with the question ready.</p>
     <div class="halexm-optlist" data-context="chaintarium"></div>
   </div>
-  <div class="sec-title">The Unity line — Chaintarium &amp; the games</div>
-  <div class="grid c2">
-    <div class="card"><span class="chip ok">UNITY</span><b style="display:block; margin-top:6px">Chaintarium Unity</b><p class="note" style="margin-top:4px">The production Chaintarium is a Unity build. It renders the same two-system cosmos from live chain data — the same public feeds this preview reads, re-fetched every 2 minutes with the 30-second compile loop stepping the render — so the world on screen is the chain as it stands, not a backdrop.</p></div>
-    <div class="card"><span class="chip ok">UNITY ENGINE GAME</span><b style="display:block; margin-top:6px">NOC</b><p class="note" style="margin-top:4px">A Unity engine game — the night-operations build presented the way it ships: a Unity title, developed on the Unity line alongside Chaintarium.</p></div>
-    <div class="card"><span class="chip ok">UNITY ENGINE GAME</span><b style="display:block; margin-top:6px">Nishido</b><p class="note" style="margin-top:4px">A Unity engine game — the duel title on the same Unity line: concept and strike catalog locked, built as a Unity game from the start of its public presentation.</p></div>
-  </div>
-  <p class="note" style="margin-top:8px">All HALEX game builds are presented as Unity or Unreal Engine games. The Chaintarium preview above is the web rendering of the same live data; Chaintarium Unity is the target build that carries it natively.</p>
 </section>
 
 <!-- ================= AI SOCKETS ================= -->
@@ -3327,7 +3337,13 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 </div>
 
 <!-- bottom nav -->
-<nav class="tabbar"><div class="rail" id="tabbar"></div></nav>
+<nav class="tabbar" aria-label="Main"><div class="rail" id="tabbar"></div></nav>
+<div class="sheet-veil" id="more-veil"></div>
+<div class="sheet" id="more-sheet" role="dialog" aria-modal="true" aria-label="More sections">
+  <div class="grab"></div>
+  <div style="display:flex; align-items:center; gap:10px"><b style="flex:1; font-size:16px">More</b><button class="btn ghost" id="more-close" aria-label="Close More">✕ Close</button></div>
+  <div id="more-body"></div>
+</div>
 <div id="hm-tab-workers-strip" class="note" style="text-align:center; padding:6px 12px">Tab workers: not yet ticked.</div>
 
 <script src="assets/chaintarium-moons.js"></script>
@@ -3484,74 +3500,89 @@ var TABS = [
 
 ];
 var currentTab = "home";
-/* Infinite looping tab rail: the tab set is rendered three times and the
-   scroll position is silently re-based by exactly one set width whenever it
-   drifts out of the middle copy — content is identical every set width, so
-   the rail wraps from the last tab back to the first with no dead stop.
-   When one full set fits the rail (wide screens), the clones hide and the
-   rail is a plain static bar. */
+/* Decluttered main bar (2026-12-24): Home · Markets · APEX · Research ·
+   Swap · Wallet · More. Every other section lives in the More sheet,
+   grouped; prototype/sample sections sit in a collapsed group there.
+   TABS above stays the full registry — quick grid, More and showTab
+   all read it, so no section loses its route. */
+var MAIN_TABS = [
+  { id:"home", label:"Home" },
+  { id:"markets", label:"Markets" },
+  { id:"apex1", label:"APEX" },
+  { id:"research", label:"Research" },
+  { id:"swap", label:"Swap" },
+  { id:"wallet", label:"Wallet" }
+];
+var MORE_GROUPS = [
+  { title:"APEX tools", ids:["apex2","apex3"] },
+  { title:"Trade & build", ids:["rusty","trading","referral","scout"] },
+  { title:"Explore", ids:["news","chaintarium","halexmai"] },
+  { title:"System", ids:["security","feedback"] }
+];
+var MORE_SAMPLE_IDS = ["skills","sockets","warchest","know"];
+function tabById(id){ return TABS.filter(function(x){ return x.id === id; })[0] || null; }
+function isMainTab(id){ return MAIN_TABS.some(function(x){ return x.id === id; }); }
 var railLoop = { on:false, setW:0, fits:null };
 function buildNav(){
   var rail = $("#tabbar");
-  var html = "";
-  for(var copy = 0; copy < 3; copy++){
-    html += TABS.map(function(t){
-      var extra = copy === 0 ? "" : ' tabindex="-1" aria-hidden="true"';
-      return '<button data-tab="'+t.id+'" data-copy="'+copy+'" class="'+(t.id===currentTab?"on":"")+'" aria-label="'+t.label+'"'+extra+">"+t.icon+"<span>"+t.label+"</span></button>";
-    }).join("");
-  }
+  var html = MAIN_TABS.map(function(m){
+    var t = tabById(m.id); if(!t) return "";
+    return '<button data-tab="'+m.id+'" class="'+(m.id===currentTab?"on":"")+'" aria-label="'+m.label+'">'+t.icon+"<span>"+m.label+"</span></button>";
+  }).join("");
+  html += '<button data-tab="more" class="'+(isMainTab(currentTab)?"":"on")+'" aria-label="More sections" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span></button>';
   rail.innerHTML = html;
   $$("button", rail).forEach(function(b){
-    b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); });
+    b.addEventListener("click", function(){
+      var id = b.getAttribute("data-tab");
+      if(id === "more") openMore(); else showTab(id);
+    });
   });
-  rail.addEventListener("scroll", onRailScroll, { passive:true });
-  var rszT = null;
-  window.addEventListener("resize", function(){ clearTimeout(rszT); rszT = setTimeout(layoutRail, 160); });
-  layoutRail();
+  buildMore();
 }
-function layoutRail(){
-  var rail = $("#tabbar"); if(!rail) return;
-  var btns = $$("button", rail);
-  btns.forEach(function(b){ b.style.display = ""; });
-  var first = rail.querySelector('button[data-copy="0"]');
-  var second = rail.querySelector('button[data-copy="1"]');
-  if(!first || !second) return;
-  var setW = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
-  if(setW <= 0) return;
-  var fits = setW <= rail.clientWidth + 1;
-  if(fits === railLoop.fits && Math.abs(setW - railLoop.setW) < 2){ railLoop.setW = setW; return; }
-  railLoop.fits = fits; railLoop.setW = setW; railLoop.on = !fits;
-  if(fits){
-    btns.forEach(function(b){ if(b.getAttribute("data-copy") !== "0") b.style.display = "none"; });
-    rail.scrollLeft = 0;
-  } else {
-    centerActiveTab(false);
-  }
+function moreButtons(ids){
+  return '<div class="more-grid">' + ids.map(function(id){
+    var t = tabById(id); if(!t) return "";
+    return '<button data-more-go="'+id+'" class="'+(id===currentTab?"on":"")+'">'+t.icon+"<span>"+t.label+"</span></button>";
+  }).join("") + "</div>";
 }
-var railWrapping = false;
-function onRailScroll(){
-  if(!railLoop.on || railWrapping) return;
-  var rail = $("#tabbar"), W = railLoop.setW, sl = rail.scrollLeft;
-  railWrapping = true;
-  if(sl < W * 0.5) rail.scrollLeft = sl + W;
-  else if(sl > W * 1.6) rail.scrollLeft = sl - W;
-  railWrapping = false;
+function buildMore(){
+  var body = $("#more-body"); if(!body) return;
+  body.innerHTML = MORE_GROUPS.map(function(g){
+    return '<div class="sec-title">'+g.title+"</div>" + moreButtons(g.ids);
+  }).join("") +
+  '<details class="hx-more-sample"><summary>SAMPLE / prototype sections — snapshot or in-build, not live. Tap to show.</summary>' +
+  moreButtons(MORE_SAMPLE_IDS) + "</details>";
+  $$("[data-more-go]", body).forEach(function(b){
+    b.addEventListener("click", function(){ closeMore(); showTab(b.getAttribute("data-more-go")); });
+  });
 }
-function centerActiveTab(smooth){
-  if(!railLoop.on) return;
-  var rail = $("#tabbar");
-  var btn = rail.querySelector('button[data-copy="1"][data-tab="'+currentTab+'"]');
-  if(!btn) return;
-  var railRect = rail.getBoundingClientRect(), btnRect = btn.getBoundingClientRect();
-  var delta = (btnRect.left + btnRect.width/2) - (railRect.left + railRect.width/2);
-  if(Math.abs(delta) < 1) return;
-  rail.scrollTo({ left: rail.scrollLeft + delta, behavior: smooth ? "smooth" : "auto" });
+function openMore(){
+  buildMore();
+  $("#more-veil").classList.add("open");
+  $("#more-sheet").classList.add("open");
 }
+function closeMore(){
+  var v = $("#more-veil"), s = $("#more-sheet");
+  if(v) v.classList.remove("open");
+  if(s) s.classList.remove("open");
+}
+(function wireMore(){
+  var v = $("#more-veil"), c = $("#more-close");
+  if(v) v.addEventListener("click", closeMore);
+  if(c) c.addEventListener("click", closeMore);
+})();
+function layoutRail(){ /* main bar fits without the old infinite rail */ }
+function centerActiveTab(){}
 function showTab(id){
+  if(id === "more"){ openMore(); return; }
+  closeMore();
   currentTab = id;
   document.body.classList.toggle("chain-live", id === "chaintarium");
   $$("section.tab").forEach(function(s){ s.classList.toggle("active", s.id === "tab-"+id); });
-  $$("#tabbar button").forEach(function(b){ b.classList.toggle("on", b.getAttribute("data-tab")===id); });
+  $$("#tabbar button").forEach(function(b){
+    var bt = b.getAttribute("data-tab");
+    b.classList.toggle("on", bt === id || (bt === "more" && !isMainTab(id)));
+  });
   window.scrollTo({top:0});
   centerActiveTab(true);
   if(id === "chaintarium") startChaintarium();
@@ -3580,7 +3611,7 @@ function showTab(id){
     }
 }
 function quickGrid(){
-  var picks = ["swap","wallet","markets","apex1","apex2","news","trading","research","referral"];
+  var picks = ["markets","apex1","research","swap","wallet","apex2"];
   $("#quickgrid").innerHTML = picks.map(function(id){
     var t = TABS.filter(function(x){ return x.id===id; })[0];
     return '<button class="quick" data-go="'+id+'">'+t.icon.replace('width="1.8"','width="1.8" width="22" height="22"')+t.label+"</button>";
@@ -3591,14 +3622,23 @@ function quickGrid(){
 }
 
 /* ---------------- home market majors — LIVE (DexScreener, keyless) ----------------
-   The strip fetches the five majors from DexScreener's public token
-   endpoint on load and every 45 s, and stamps the time it updated.
-   Each row is the deepest-liquidity pair for that token, labelled
-   from the API's own response. There is no stored snapshot behind
-   this strip: if the fetch cannot produce at least three live rows,
-   the strip renders an explicit feed-unavailable state carrying no
-   prices at all, and the note under the strip says so. Stale prices
-   are never dressed up as live ones. Never silent. */
+   Pinned canonical pairs only (2026-12-24): SOL, BTC and ETH lead the
+   strip (they are the three that stay visible on a phone), then BNB and
+   DOGE. A pair counts only when ALL of these hold:
+     - it is on the pinned chain for that major,
+     - the canonical contract (the address already used elsewhere in
+       this file) is the BASE token — priceUsd is the base token's
+       price, so a pair where SOL/WETH is merely the quote would print
+       some other token's price as the major's,
+     - the quote token is a pinned dollar token (or WETH/WBNB) from
+       the canonical lists this file already carries,
+     - liquidity clears a $50K floor, and ranking penalises thin
+       pools quadratically below $250K, so a tiny pool can never win
+       on a flattering price.
+   There is no stored snapshot behind this strip: if the fetch cannot
+   produce at least three live rows, the strip renders an explicit
+   feed-unavailable state carrying no prices at all. Stale prices are
+   never dressed up as live ones. Never silent. */
 function renderMajorsUnavailable(){
   var strip = $("#mkt-strip");
   if(!strip) return;
@@ -3607,11 +3647,16 @@ function renderMajorsUnavailable(){
   }).join("");
 }
 var MKT_MAJORS = [
-  { sym:"BTC",  addr:"0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599" },
-  { sym:"ETH",  addr:"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2" },
-  { sym:"SOL",  addr:"So11111111111111111111111111111111111111112" },
-  { sym:"BNB",  addr:"0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c" },
-  { sym:"DOGE", addr:"0xbA2aE424d960c26247Dd6c32edC70B295c744C43" }
+  { sym:"SOL",  chain:"solana",   addr:"So11111111111111111111111111111111111111112",
+    quotes:["EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v","Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB"] },
+  { sym:"BTC",  chain:"ethereum", addr:"0x2260FAC5E5542a773Aa44fBCfeDf7C193bc2C599",
+    quotes:["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","0xdAC17F958D2ee523a2206206994597C13D831ec7","0x6B175474E89094C44Da98b954EedeAC495271d0F","0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"] },
+  { sym:"ETH",  chain:"ethereum", addr:"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2",
+    quotes:["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","0xdAC17F958D2ee523a2206206994597C13D831ec7","0x6B175474E89094C44Da98b954EedeAC495271d0F"] },
+  { sym:"BNB",  chain:"bsc",      addr:"0xbb4CdB9CBd36B01bD1cBaEBF2De08d9173bc095c",
+    quotes:["0x55d398326f99059fF775485246999027B3197955","0x8AC76a51cc950d9822D68b83fE1Ad97B32Cd580d"] },
+  { sym:"DOGE", chain:"ethereum", addr:"0xbA2aE424d960c26247Dd6c32edC70B295c744C43",
+    quotes:["0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48","0xdAC17F958D2ee523a2206206994597C13D831ec7","0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2"] }
 ];
 function fmtMktPrice(p){
   if(!isFinite(p) || p <= 0) return "—";
@@ -3620,18 +3665,37 @@ function fmtMktPrice(p){
   if(p >= 0.01) return "$" + p.toPrecision(3);
   return "$" + p.toPrecision(2);
 }
+function hxMajorPairScore(m, p){
+  if(!p || p.chainId !== m.chain) return -1;
+  var base = p.baseToken && p.baseToken.address, quote = p.quoteToken && p.quoteToken.address;
+  if(!base || !quote) return -1;
+  var norm = function(a){ return m.chain === "solana" ? String(a) : String(a).toLowerCase(); };
+  if(norm(base) !== norm(m.addr)) return -1;
+  var quoteOk = m.quotes.some(function(q){ return norm(q) === norm(quote); });
+  if(!quoteOk) return -1;
+  var liq = Number(p.liquidity && p.liquidity.usd) || 0;
+  if(liq < 50000) return -1; /* tiny-liquidity pools never price a major */
+  var price = parseFloat(p.priceUsd);
+  if(!isFinite(price) || price <= 0) return -1;
+  /* Penalise thin pools: below $250K the effective liquidity shrinks
+     quadratically, so depth — not a flattering print — picks the pair. */
+  var penalised = liq * Math.min(1, liq / 250000);
+  var vol = Number(p.volume && p.volume.h24) || 0;
+  return penalised + Math.min(vol, liq) * 0.05;
+}
 function fetchMajor(m){
   return fetch("https://api.dexscreener.com/latest/dex/tokens/" + m.addr)
     .then(function(r){ return r.json(); })
     .then(function(j){
-      var pairs = (j && j.pairs) || [], best = null;
+      var pairs = (j && j.pairs) || [], best = null, bestScore = -1;
       pairs.forEach(function(p){
-        var liq = (p.liquidity && p.liquidity.usd) || 0;
-        if(!best || liq > best.liq) best = { liq: liq, p: p };
+        var s = hxMajorPairScore(m, p);
+        if(s > bestScore){ bestScore = s; best = p; }
       });
-      if(!best || !best.p.priceUsd) return null;
-      return { sym: m.sym, price: parseFloat(best.p.priceUsd),
-               chg: (best.p.priceChange && typeof best.p.priceChange.h24 === "number") ? best.p.priceChange.h24 : 0 };
+      if(!best) return null;
+      return { sym: m.sym, price: parseFloat(best.priceUsd),
+               pair: (best.baseToken.symbol || m.sym) + "/" + (best.quoteToken.symbol || "?") + " · " + m.chain,
+               chg: (best.priceChange && typeof best.priceChange.h24 === "number") ? best.priceChange.h24 : 0 };
     })
     .catch(function(){ return null; });
 }
@@ -3642,10 +3706,10 @@ function renderMajors(){
     var live = rows.filter(function(r){ return !!r; });
     if(live.length >= 3){
       strip.innerHTML = rows.map(function(r, i){
-        if(r) return '<div class="mkt"><span>'+r.sym+'</span><b>'+fmtMktPrice(r.price)+'</b> <i class="'+(r.chg>=0?"up":"down")+'">'+fmtPct(r.chg)+"</i></div>";
+        if(r) return '<div class="mkt" title="Pinned canonical pair: '+esc(r.pair)+'"><span>'+r.sym+'</span><b>'+fmtMktPrice(r.price)+'</b> <i class="'+(r.chg>=0?"up":"down")+'">'+fmtPct(r.chg)+"</i></div>";
         return '<div class="mkt"><span>'+MKT_MAJORS[i].sym+'</span><b>—</b> <i class="faint">no live data</i></div>';
       }).join("");
-      if(note) note.innerHTML = '<span class="chip ok">LIVE</span>&nbsp; Majors · updated ' + clockStr(true) + ' · Source: DexScreener (deepest-liquidity pair per token) · refreshes every 45 s.';
+      if(note) note.innerHTML = '<span class="chip ok">LIVE</span>&nbsp; Majors (SOL · BTC · ETH pinned canonical pairs) · updated ' + clockStr(true) + ' · Source: DexScreener · thin pools penalised, $50K liquidity floor · refreshes every 45 s.';
     } else {
       renderMajorsUnavailable();
       if(note) note.innerHTML = '<span class="chip warn">LIVE FEED UNREACHABLE</span>&nbsp; No live majors data right now, so this strip shows no prices. The live fetch retries every 45 s.';
@@ -3957,8 +4021,8 @@ function fetchJsonResilient(url, opts){
 /* Stale-but-honest render: the saved list for this chain, stamped with
    the time it was saved. Never presented as live. */
 function feedStale(chain, cached, rateLimited){
-  setFeedPill("", "Feed: saved " + feedTimeStr(cached.savedAt));
-  $("#apex1-status").textContent = "Showing saved " + chain + " list from " + feedTimeStr(cached.savedAt) +
+  setFeedPill("", "Feed: STALE · saved " + feedTimeStr(cached.savedAt));
+  $("#apex1-status").textContent = "STALE — showing saved " + chain + " list from " + feedTimeStr(cached.savedAt) + " (not live)" +
     (rateLimited ? " — GeckoTerminal rate-limited us, retrying shortly." : " — the live feed did not answer.") +
     " Tap the chain chip again for a fresh read.";
   renderFeed();
@@ -4176,27 +4240,18 @@ var labSeries = null, labRange = "1d", labHover = -1, labPairRef = null, labCrea
    finger. A range with no history stays empty — never drawn from invented
    data.
 
-   ARCHITECTURE — Unity, honestly placed. The Unity WebGL player in
-   ~/workspace/unity/chaintarium/Builds/webgl/ is the Chaintarium 3D
-   worlds scene (4.4 MB of data + wasm). It is the wrong renderer for
-   price charts: a Unity player needs seconds to initialise, and a chart
-   must paint its first candle in under 2 seconds cold. So the chart's
-   critical path is HALEX-M's OWN canvas renderer (paintChart below) —
-   no third-party chart library or service is loaded for it (2026-12-10:
-   the vendored Lightweight Charts path was removed from the chart; the
-   vendor file may still sit on disk, unused). Synchronous canvas also
-   means cached / 1-minute-sample data paints in the same frame it
-   arrives. The look is HALEX-M's own gold HUD in every mode — never
-   TrenchSwap's purple, never its bundle marks. Unity's genuine role is the Chaintarium planet
-   upgrade, the next step in sequence; when the Unity player is wired
-   into this app for the planets, a "3D" chart mode registers as one
-   entry in hxChartModes below and feeds this same OHLCV series to the
-   player as a price ribbon. Nothing here pretends Unity is rendering
-   these candles. */
+   ARCHITECTURE — canvas, honestly placed. Price charts run on
+   HALEX-M's OWN canvas renderer (paintChart below): synchronous, so
+   cached / 1-minute-sample data paints in the same frame it arrives,
+   and no third-party chart library or service is loaded for it
+   (2026-12-10: the vendored Lightweight Charts path was removed from
+   the chart; the vendor file may still sit on disk, unused). The look
+   is HALEX-M's own gold HUD in every mode — never TrenchSwap's purple,
+   never its bundle marks. Nothing here pretends another engine is
+   rendering these candles. */
 /* Chart-mode registry (design §5.11): the menu renders from here. A mode
    is { id, label }. Adding a mode = one entry; the data layer never
-   learns what the menu contains. A future "3D" mode registers here once
-   the Unity player is wired for the Chaintarium planets (step 2). */
+   learns what the menu contains. */
 var hxChartModes = {
   candles: { label: "Bars" },
   line: { label: "Lines" },
@@ -4259,7 +4314,7 @@ function hxChartStamp(){
   }
   var parts = [];
   if(m.source === "cache") parts.push("Cached candles");
-  else if(m.source === "cache-stale") parts.push("Cached candles — stale");
+  else if(m.source === "cache-stale") parts.push("STALE cached candles — not live");
   else if(m.source === "birdeye") parts.push("Live OHLCV · Birdeye");
   else parts.push("Live OHLCV · GeckoTerminal" + (m.source === "geckoterminal:top-pool" ? " (top pool)" : ""));
   if(m.rangeShown) parts.push(m.rangeShown + " · " + m.count + " candles");
@@ -5286,9 +5341,8 @@ function labChartHTML(){
 /* ---------------- APEX² AI deep chart (2026-11-15, design §3 + §5 + §6) --
    Tokens over 1 day old only; under 1 day the entry shows the gate
    note and no deep chart is built. Canvas + inline SVG (Phase 1).
-   Unity WebGL is Phase 2, a separate export — this build labels the
-   Unity scene honestly as "in build" and NEVER presents the canvas
-   chart as Unity. Real data only: GeckoTerminal OHLCV via fetchOhlcv,
+   The animated 3D wallet-flow view is labelled honestly as
+   "in build" and NEVER presented as already shipped. Real data only: GeckoTerminal OHLCV via fetchOhlcv,
    DexScreener pair data, Solana RPC for deployer/ties. No bubbles:
    event pins are a thin stem + diamond head. Suspicious flags come
    only from the APEX² gate results already in the app. No funds, no
@@ -6023,7 +6077,7 @@ function hxDeepRender(){
     '<div class="deep-narr" id="deep-narr"><b>AI reading — listen</b><div style="margin-top:8px"><button class="btn primary" id="deep-listen-btn">▶ Listen</button> <button class="btn" id="deep-stop-btn">■ Stop</button> <span class="note" id="deep-narr-state">Audio: on-device speech, generated from the chart data.</span></div>' +
     '<div class="deep-voice-row"><label class="flabel" for="deep-voice-sel" style="margin:0">Voice</label><select id="deep-voice-sel" class="deep-voice-sel" aria-label="Read-back voice"></select><button class="btn" id="deep-voice-preview-btn" type="button">Preview voice</button></div>' +
     '<div class="transcript" id="deep-transcript">' + esc(d.script) + '</div></div>' +
-    '<div class="deep-unity">Unity scene — in build. The animated 3D wallet-flow galaxy will load here when the Unity WebGL export is ready. The canvas chart and flow diagram above are the working version — not Unity.</div>' +
+    '<div class="deep-note">3D wallet-flow galaxy — in build, not shipped yet. The canvas chart and flow diagram above are the working version.</div>' +
     '</div>';
   var cb = document.getElementById("deep-close-btn"); if(cb) cb.addEventListener("click", hxDeepClose);
   document.querySelectorAll("#deepchart-view .deep-tabs button").forEach(function(b){
@@ -11022,7 +11076,7 @@ function chaintariumActivityTick(){
   chaintariumLive.lastWindow = transfers;
   chaintariumLive.modelTick++;
   chaintariumLive.lastTickAt = Date.now();
-  var label = (chaintariumLive.feedAvailable ? "LIVE feed" : "MODEL tick — no live feed wired") + " · tick " + chaintariumLive.modelTick + " · " + transfers.length + " transfer(s) in the last 15 s: " +
+  var label = (chaintariumLive.feedAvailable ? "LIVE feed" : "MODEL — no live feed wired") + " · tick " + chaintariumLive.modelTick + " · as of " + new Date(chaintariumLive.lastTickAt).toLocaleTimeString() + (chaintariumLive.feedAvailable ? "" : " (model time, not chain data)") + " · " + transfers.length + " transfer(s) in the last 15 s: " +
     (transfers.length ? transfers.map(function(x){ return x.from + " → " + x.to; }).join("; ") : "none in window");
   var a = document.getElementById("chain-live-status"); if(a) a.textContent = label;
   var b = document.getElementById("chain-activity-tick"); if(b) b.textContent = label;
@@ -12387,33 +12441,6 @@ function startChaintarium(){
     showScreen(SCREEN_ORDER[n]);
   }
   window.chaintariumShowScreen = showScreen;
-  /* Chaintarium Unity player — the production Unity WebGL build wired
-     in as a stage overlay, the same pattern as the moon view above.
-     The iframe src is set on first open only, so the player downloads
-     and boots once, on demand, never on page load. The player folder
-     sits beside this page at chaintarium-unity/ (its own index.html,
-     Build/ and TemplateData/ straight from the Unity export). */
-  var unityFrameLoaded = false;
-  function openUnityView(){
-    var view = document.getElementById("unity-view"); if(!view) return;
-    var frame = document.getElementById("unity-frame");
-    if(frame && !unityFrameLoaded){ frame.src = "chaintarium-unity/index.html"; unityFrameLoaded = true; }
-    view.classList.add("open");
-    var btn = document.getElementById("chain-unity-open");
-    if(btn){ btn.classList.add("on"); btn.setAttribute("aria-pressed", "true"); }
-  }
-  function closeUnityView(){
-    var view = document.getElementById("unity-view"); if(!view) return;
-    view.classList.remove("open");
-    var btn = document.getElementById("chain-unity-open");
-    if(btn){ btn.classList.remove("on"); btn.setAttribute("aria-pressed", "false"); }
-  }
-  var unityOpenBtn = document.getElementById("chain-unity-open");
-  if(unityOpenBtn) unityOpenBtn.addEventListener("click", openUnityView);
-  var unityCloseBtn = document.getElementById("unity-close");
-  if(unityCloseBtn) unityCloseBtn.addEventListener("click", closeUnityView);
-  window.halexmOpenUnity = openUnityView;
-  window.halexmCloseUnity = closeUnityView;
   /* back-compat wrapper: the pre-3-system visit names map onto the
      screens ("main" → Active screen, "dying" → Blackhole screen) */
   function visitSystem(sys){ showScreen(sys === "main" ? "active" : (sys === "dying" ? "blackhole" : sys)); }
