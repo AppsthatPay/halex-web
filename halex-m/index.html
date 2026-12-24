@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="dark" />
 <!-- CSP (2026-12-24): permissive-but-real. Inline scripts/styles/handlers
      are load-bearing in this single-file app (13 inline scripts, inline
      onclick + style attributes), so unsafe-inline stays for now; script
@@ -1649,125 +1649,149 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media (max-width:640px){.hero-band h2{font-size:22px;line-height:1.25}}
 </style>
 <link rel="stylesheet" href="../assets/fonts-halexm.css">
-<style id="hx-coinbase-20261224">
-/* HALEX-M recolor 2026-12-24: Coinbase-like blue / white / charcoal / black.
-   Override-only block: variables first (most surfaces read them), then the
-   hard-coded dark surfaces. Intentionally dark islands (Chaintarium stage,
-   charts, Chaintarium) stay charcoal/black with light text forced back on, so no
-   dark-on-dark or light-on-white text is created. */
+<style id="hx-dark-gold-20261224">
+/* HALEX-M recolor 2026-12-24 (approved mockup): premium black / gold / cyan.
+   Coinbase clarity kept in spacing, cards and pills only — dark, no bleach.
+   Override-only block mirroring the bleached block selector-for-selector so
+   every tab (Home, Markets, APEX, Research, Swap, Wallet, More + all More
+   sections) recolours consistently. Variables first, then hard surfaces. */
 :root{
-  --bg:#ffffff; --bg2:#f7f9fc; --panel:#ffffff; --panel2:#f7f9fc; --panel3:#eef2f7;
-  --line:#e3e8ef; --line2:#ccd6e4;
-  --text:#0a0b0d; --muted:#5b616e; --faint:#7d8590;
-  --orange:#0052ff; --gold:#0052ff; --blue:#0052ff; --teal:#0052ff; --base:#0052ff;
-  --green:#098551; --red:#cf202f;
-  --rust-bg:#ffffff; --rust-panel:#ffffff; --rust-panel2:#f7f9fc; --rust-line:#ccd6e4;
-  --rust:#0052ff; --ember:#0052ff; --rust-text:#0a0b0d; --rust-muted:#5b616e;
-  --nav-h:74px; --radius:16px; color-scheme:light;
+  --bg:#05070b; --bg2:#080b11; --panel:#0b1018; --panel2:#0e141f; --panel3:#131b28;
+  --line:rgba(245,197,66,.22); --line2:rgba(55,224,245,.28);
+  --text:#f5f7fa; --muted:#9fb3c8; --faint:#7d93ab;
+  --orange:#f5c542; --gold:#f5c542; --blue:#37e0f5; --teal:#37e0f5; --base:#37e0f5;
+  --green:#2ee59d; --red:#ff6b5e;
+  --rust-bg:#05070b; --rust-panel:#0b1018; --rust-panel2:#0e141f; --rust-line:rgba(245,197,66,.28);
+  --rust:#f5c542; --ember:#ffd968; --rust-text:#f5f7fa; --rust-muted:#9fb3c8;
+  --nav-h:74px; --radius:16px; color-scheme:dark;
 }
-html{background:#fff}
-body{background:#fff; color:#0a0b0d; line-height:1.55;
+html{background:#05070b}
+body{background:radial-gradient(600px 400px at 85% -5%,rgba(34,211,238,.14),transparent 60%),radial-gradient(500px 380px at -10% 30%,rgba(245,197,66,.10),transparent 60%),#05070b;
+  color:#f5f7fa; line-height:1.55;
   padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 32px)}
-::selection{background:rgba(0,82,255,.18)}
-a{color:#0052ff}
+::selection{background:rgba(245,197,66,.35)}
+a{color:#37e0f5}
 .wrap{padding:0 16px}
 section.tab{padding:22px 0 30px}
 .tabhead{margin-bottom:18px}
-.tabhead h2{font-size:24px; letter-spacing:-.02em}
-.tabhead p{color:#5b616e}
-.sec-title{color:#0a0b0d; margin:28px 0 12px}
-.sec-title::before{background:#0052ff; box-shadow:none}
-.note{color:#5b616e; line-height:1.6}
-.topstrip{background:rgba(255,255,255,.92); border-bottom:1px solid #e3e8ef; box-shadow:none}
-.brandmark .glyph{background:#0a0b0d; border-color:#0a0b0d}
-.pill{background:#f7f9fc; border-color:#e3e8ef; color:#5b616e}
-.card,.layer,.quick,.tokencard,.hose-row{background:#fff; border:1px solid #e3e8ef; color:#0a0b0d;
-  box-shadow:0 1px 2px rgba(10,11,13,.04)}
+.tabhead h2{font-size:24px; letter-spacing:-.02em; color:#f5f7fa}
+.tabhead p{color:#9fb3c8}
+.sec-title{color:#ffd968; margin:28px 0 12px}
+.sec-title::before{background:linear-gradient(180deg,#ffd968,#37e0f5); box-shadow:0 0 10px rgba(245,197,66,.55)}
+.note{color:#9fb3c8; line-height:1.6}
+.topstrip{background:rgba(5,7,11,.92); border-bottom:1px solid rgba(245,197,66,.25);
+  box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.brandmark .glyph{width:46px; height:46px; border-radius:13px; overflow:hidden;
+  background:#000; border:1px solid rgba(245,197,66,.55);
+  box-shadow:0 0 18px rgba(245,197,66,.25)}
+.halex-shield{display:inline-block; position:relative; overflow:hidden; border-radius:13px; flex:none;
+  background:#000; border:1px solid rgba(245,197,66,.55);
+  box-shadow:0 0 18px rgba(245,197,66,.25)}
+.halex-shield img{position:absolute; width:205%; height:205%; left:-52.5%; top:-6%;
+  max-width:none; object-fit:cover}
+.brandmark .glyph .halex-shield{width:100%; height:100%; border:none; box-shadow:none; border-radius:12px}
+.pill{background:rgba(34,211,238,.07); border-color:rgba(34,211,238,.45); color:#d9fbff}
+.card,.layer,.quick,.tokencard,.hose-row{
+  background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(245,197,66,.30); color:#f5f7fa;
+  box-shadow:0 14px 34px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06)}
 .card{border-radius:16px; padding:16px}
 .grid{gap:12px}
-.hero-band{background:linear-gradient(160deg,#eef4ff,#ffffff 70%); border:1px solid #d6e4ff; color:#0a0b0d; padding:20px}
-.hero-band p{color:#5b616e}
-.mkt{background:#fff; border-color:#e3e8ef}
+.hero-band{background:linear-gradient(160deg,rgba(245,197,66,.10),rgba(34,211,238,.06) 70%);
+  border:1px solid rgba(245,197,66,.35); color:#f5f7fa; padding:20px}
+.hero-band p{color:#9fb3c8}
+.mkt{background:rgba(255,255,255,.03); border-color:rgba(245,197,66,.25); color:#f5f7fa}
 .mkt b{text-shadow:none}
-.quick svg{color:#0052ff}
-.chip{background:#f7f9fc; border-color:#e3e8ef; color:#5b616e}
-.tag-note{background:#eef4ff; border-color:#d6e4ff; color:#3c4351}
-.empty{background:#f7f9fc; border-color:#ccd6e4; color:#5b616e; padding:24px 16px}
-.hx-notread{font-size:11px; font-weight:700; letter-spacing:.06em; color:#7d8590}
-.btn{background:#fff; border:1px solid #ccd6e4; color:#0a0b0d; border-radius:999px;
-  min-height:44px; padding:9px 16px; box-shadow:none}
-.btn:hover{border-color:#0052ff; color:#0052ff}
+.quick svg{color:#37e0f5}
+.chip{background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.16); color:#c4d6e8}
+.tag-note{background:rgba(34,211,238,.08); border-color:rgba(34,211,238,.4); color:#c4d6e8}
+.empty{background:rgba(255,255,255,.03); border-color:rgba(255,255,255,.14); color:#9fb3c8; padding:24px 16px}
+.hx-notread{font-size:11px; font-weight:700; letter-spacing:.06em; color:#7d93ab}
+.btn{background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.18); color:#e8eef5;
+  border-radius:999px; min-height:44px; padding:9px 16px; box-shadow:none}
+.btn:hover{border-color:#37e0f5; color:#7deffc}
 .btn.primary,.launch .btn.primary,.rusty-zone .btn.primary{
-  background:#0052ff; border-color:#0052ff; color:#fff; box-shadow:none}
-.btn.primary:hover,.launch .btn.primary:hover{color:#fff; background:#0043d6}
-.btn.buy{background:#098551; border-color:#098551; color:#fff}
-.btn.sell{background:#cf202f; border-color:#cf202f; color:#fff}
-.btn.ghost{background:transparent; color:#0052ff}
-.fchip,.deep-tabs button,.chain-ctl button{background:#fff; border-color:#ccd6e4; color:#5b616e}
+  background:linear-gradient(180deg,#ffd968,#e9a90c); border-color:#ffd968; color:#171106;
+  box-shadow:0 10px 26px rgba(233,169,12,.35)}
+.btn.primary:hover,.launch .btn.primary:hover{color:#171106; background:linear-gradient(180deg,#ffe28a,#f5b81e)}
+.btn.buy{background:#0e7a52; border-color:#2ee59d; color:#eafff5}
+.btn.sell{background:#8f1d26; border-color:#ff6b5e; color:#fff1f0}
+.btn.ghost{background:transparent; color:#37e0f5}
+.fchip,.deep-tabs button,.chain-ctl button{background:rgba(255,255,255,.03);
+  border-color:rgba(255,255,255,.16); color:#e8eef5}
 .fchip.on,.deep-tabs button.on,.chain-ctl button.on,.rusty-steps button.on{
-  background:#0052ff; border-color:#0052ff; color:#fff}
-input,select,textarea{background:#fff; border:1.5px solid #ccd6e4; color:#0a0b0d;
-  border-radius:12px; min-height:46px; padding:10px 12px}
-input::placeholder,textarea::placeholder{color:#7d8590}
-input:focus,select:focus,textarea:focus{outline:2px solid rgba(0,82,255,.45);
-  border-color:#0052ff; box-shadow:0 0 0 3px rgba(0,82,255,.14)}
+  background:linear-gradient(180deg,#ffd968,#e9a90c); border-color:#ffd968; color:#171106;
+  box-shadow:0 6px 18px rgba(233,169,12,.35)}
+input,select,textarea{background:rgba(255,255,255,.04); border:1.5px solid rgba(255,255,255,.16);
+  color:#f5f7fa; border-radius:12px; min-height:46px; padding:10px 12px}
+input::placeholder,textarea::placeholder{color:#7d93ab}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(55,224,245,.5);
+  border-color:#37e0f5; box-shadow:0 0 0 3px rgba(55,224,245,.16)}
 button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
-  outline:2px solid #0052ff; outline-offset:2px}
-label.flabel{color:#5b616e}
-nav.tabbar{background:rgba(255,255,255,.97); border-top:1px solid #e3e8ef;
-  box-shadow:0 -4px 18px rgba(10,11,13,.07); backdrop-filter:blur(12px)}
+  outline:2px solid #f5c542; outline-offset:2px}
+label.flabel{color:#9fb3c8}
+nav.tabbar{background:rgba(5,8,12,.94); border-top:1px solid rgba(245,197,66,.25);
+  box-shadow:0 -12px 32px rgba(0,0,0,.5); backdrop-filter:blur(10px)}
 nav.tabbar .rail{padding:8px 8px 2px}
-nav.tabbar button{color:#5b616e; min-height:58px; text-shadow:none}
-nav.tabbar button svg{background:#f7f9fc; border-color:#e3e8ef}
-nav.tabbar button.on{color:#0052ff; text-shadow:none}
-nav.tabbar button.on svg{color:#0052ff; background:#eef4ff; border-color:#b9d2ff; filter:none}
-nav.tabbar button.on::after{background:#0052ff; box-shadow:none}
-.footer-note{color:#7d8590; padding-bottom:18px}
-.toast{background:#0a0b0d; color:#fff; border-color:#0a0b0d;
+nav.tabbar button{color:#8fa5bb; min-height:58px; text-shadow:none}
+nav.tabbar button svg{background:rgba(255,255,255,.04); border-color:rgba(255,255,255,.10)}
+nav.tabbar button.on{color:#37e0f5; text-shadow:0 0 12px rgba(55,224,245,.45)}
+nav.tabbar button.on svg{color:#37e0f5; background:rgba(34,211,238,.10);
+  border-color:rgba(34,211,238,.45); filter:drop-shadow(0 0 6px rgba(55,224,245,.5))}
+nav.tabbar button.on::after{background:linear-gradient(90deg,#37e0f5,#f5c542);
+  box-shadow:0 0 10px rgba(245,197,66,.6)}
+.footer-note{color:#7d93ab; padding-bottom:18px}
+.toast{background:#0b1018; color:#f5f7fa; border-color:rgba(245,197,66,.45);
   bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 18px)}
-.hw-panel{background:#fff; border-color:#e3e8ef; box-shadow:0 14px 34px rgba(10,11,13,.14)}
-.launch{background:linear-gradient(170deg,#eef4ff,#ffffff 60%)}
-.launch-card{background:#fff; border-color:#e3e8ef; color:#0a0b0d;
-  box-shadow:0 18px 44px rgba(10,11,13,.12)}
-.launch-note,.lock input{background:#f7f9fc; color:#0a0b0d}
-.agent-status,.gate-addr{background:#f7f9fc}
-.deep-narr{background:#f7f9fc; border-color:#e3e8ef}
-.deep-narr .transcript{color:#0a0b0d}
-.hd-card{background:#fff; border-color:#e3e8ef; color:#0a0b0d; box-shadow:0 1px 2px rgba(10,11,13,.04)}
-.surf-layers{background:#f7f9fc; color:#0a0b0d; border-color:#e3e8ef}
-.surf-layers .layer-btns button{background:#fff; color:#5b616e}
-.surf-layers .layer-btns button.on{background:#0052ff; color:#fff}
-.chain-suggest{background:#fff; border-color:#e3e8ef; box-shadow:0 18px 40px rgba(10,11,13,.14)}
-.chain-suggest button{color:#0a0b0d}
-.chain-suggest button:hover{background:#eef4ff}
-.chain-suggest small{color:#5b616e}
-/* dark islands: charts + Chaintarium keep charcoal/black, text forced light */
-#detail-chart,#lab-chart{border-color:#ccd6e4; box-shadow:none}
+.hw-panel{background:#0b1018; border-color:rgba(245,197,66,.35);
+  box-shadow:0 14px 34px rgba(0,0,0,.6); color:#f5f7fa}
+.launch{background:radial-gradient(600px 400px at 85% -5%,rgba(34,211,238,.16),transparent 60%),radial-gradient(500px 380px at -10% 30%,rgba(245,197,66,.12),transparent 60%),#05070b}
+.launch-card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(245,197,66,.40); color:#f5f7fa;
+  box-shadow:0 18px 44px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+.launch-note,.lock input{background:rgba(255,255,255,.04); color:#c4d6e8}
+.agent-status,.gate-addr{background:rgba(255,255,255,.04)}
+.deep-narr{background:rgba(255,255,255,.03); border-color:rgba(245,197,66,.25)}
+.deep-narr .transcript{color:#f5f7fa}
+.hd-card{background:linear-gradient(160deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
+  border:1px solid rgba(245,197,66,.30); color:#f5f7fa; box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.surf-layers{background:rgba(8,11,18,.92); color:#f5f7fa; border-color:rgba(245,197,66,.30)}
+.surf-layers .layer-btns button{background:rgba(255,255,255,.04); color:#c4d6e8}
+.surf-layers .layer-btns button.on{background:linear-gradient(180deg,#ffd968,#e9a90c); color:#171106}
+.chain-suggest{background:#0b1018; border-color:rgba(245,197,66,.35);
+  box-shadow:0 18px 40px rgba(0,0,0,.6)}
+.chain-suggest button{color:#f5f7fa}
+.chain-suggest button:hover{background:rgba(34,211,238,.12)}
+.chain-suggest small{color:#9fb3c8}
+#detail-chart,#lab-chart{border-color:rgba(34,211,238,.35); box-shadow:none}
 #chain-stage .surface-card,#chain-stage .chain-engine-note,#chain-stage .feat-card,
 #chain-stage .surf-activity-tick,#chain-stage .pop-actions .btn,
 #chain-stage .chain-tools .btn,#chain-stage .chain-screenbar .btn,
 #chain-stage .chain-toolbar .btn,#chain-stage #surface-back,
-#chain-stage #chain-info-btn,#chain-stage .chain-sysbar .btn{color:#fff}
+#chain-stage #chain-info-btn,#chain-stage .chain-sysbar .btn{color:#f5f7fa}
 #chain-stage .surface-card .sstats,#chain-stage .chain-engine-note,
-#chain-stage .feat-card .note,#chain-stage #surface-moon-note{color:#c9d4e6}
-#chain-stage .surface-card .sstats b{color:#fff}
-#chain-stage .moon-chips button{background:rgba(8,10,16,.8); color:#fff; border-color:rgba(255,255,255,.25)}
-#chain-stage .moon-chips button.on{color:#9fc2ff; border-color:#9fc2ff}
+#chain-stage .feat-card .note,#chain-stage #surface-moon-note{color:#c4d6e8}
+#chain-stage .surface-card .sstats b{color:#f5f7fa}
+#chain-stage .moon-chips button{background:rgba(8,10,16,.8); color:#f5f7fa; border-color:rgba(255,255,255,.25)}
+#chain-stage .moon-chips button.on{color:#7deffc; border-color:#37e0f5}
 #surf-suggest{background:rgba(8,10,16,.94)}
-#surf-suggest button{color:#fff}
-#surf-suggest button:hover{background:rgba(0,82,255,.35)}
-#surf-suggest small{color:#c9d4e6}
-.hx-banner{background:#eef4ff; border-color:#b9d2ff; color:#0a0b0d}
-.hx-banner-dismiss{color:#5b616e}
-.hx-marketing{background:#f7f9fc; border-color:#e3e8ef}
-.hx-ad-slot{background:#fff; border-color:#e3e8ef}
-.hx-ad-creative{background:#f7f9fc; border-color:#e3e8ef}
-/* HALEX-M AI sheet is appended to <head> at runtime, after this block:
-   id selectors outrank it, and the pill clears the bottom tab bar. */
-#halex-m-ai-button{background:#0052ff !important; color:#fff !important;
-  border:1px solid #0052ff !important;
+#surf-suggest button{color:#f5f7fa}
+#surf-suggest button:hover{background:rgba(34,211,238,.25)}
+#surf-suggest small{color:#c4d6e8}
+.hx-banner{background:rgba(34,211,238,.08); border-color:rgba(34,211,238,.45); color:#f5f7fa}
+.hx-banner-dismiss{color:#9fb3c8}
+.hx-marketing{background:rgba(255,255,255,.03); border-color:rgba(245,197,66,.25)}
+.hx-ad-slot{background:rgba(255,255,255,.03); border-color:rgba(245,197,66,.25)}
+.hx-ad-creative{background:rgba(255,255,255,.03); border-color:rgba(245,197,66,.25)}
+.sheet{background:#0b1018; color:#f5f7fa; border-top:1px solid rgba(245,197,66,.40)}
+.more-grid button{background:rgba(255,255,255,.04); color:#f5f7fa; border-color:rgba(255,255,255,.14)}
+.more-grid button svg{color:#37e0f5}
+.more-grid button.on{border-color:#f5c542; background:rgba(245,197,66,.12)}
+#halex-m-ai-button{background:linear-gradient(180deg,#ffd968,#e9a90c) !important; color:#171106 !important;
+  border:1px solid #ffd968 !important; box-shadow:0 10px 26px rgba(233,169,12,.4) !important;
   bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 14px) !important}
-#halex-m-ai-panel{background:#fff !important; color:#0a0b0d !important; border-color:#e3e8ef !important}
+#halex-m-ai-panel{background:#0b1018 !important; color:#f5f7fa !important;
+  border-color:rgba(245,197,66,.40) !important}
 @media (max-width:640px){ section.tab{padding:18px 0 28px} .card{padding:14px} }
 </style>
 <style id="hx-dec24-declutter">
@@ -1789,8 +1813,8 @@ nav.tabbar button span{font-size:10.5px; white-space:nowrap}
 .hx-overlay-card{max-height:calc(100dvh - var(--nav-h) - env(safe-area-inset-bottom) - 24px); padding-bottom:22px}
 .more-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:8px 0 4px}
 .more-grid button{display:flex; align-items:center; gap:9px; text-align:left; padding:11px 12px; border:1px solid var(--line2); border-radius:12px; background:var(--panel); color:var(--text); font-size:13.5px; font-weight:600; min-height:48px}
-.more-grid button svg{width:20px; height:20px; flex:none; color:#0052ff}
-.more-grid button.on{border-color:#0052ff; background:#eef4ff}
+.more-grid button svg{width:20px; height:20px; flex:none; color:#37e0f5}
+.more-grid button.on{border-color:#f5c542; background:rgba(245,197,66,.12)}
 details.hx-sample,details.hx-more-sample{border:1px dashed var(--line2); border-radius:14px; padding:12px 14px; margin:18px 0 6px; background:var(--panel2)}
 details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--muted)}
 </style>
@@ -1810,7 +1834,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 <div class="launch lock" id="gate" role="dialog" aria-modal="true" aria-label="HALEX-M supporter donation">
   <div class="launch-card lock-card">
     <div class="launch-brand">
-      <svg class="halex-mark" width="54" height="54" viewBox="0 0 48 48" role="img" aria-label="HALEX gold shield"><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="#e79a10"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 Z" fill="#cf8507"/><path d="M24 2.5 L41.5 8 L24 13.2 L6.5 8 Z" fill="#ffc94d"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="none" stroke="rgba(96,58,0,.6)" stroke-width="1.1"/><path d="M6.5 8 L24 13.2 L41.5 8" fill="none" stroke="rgba(96,58,0,.45)" stroke-width="1"/><path d="M17 16.5 V31.5 M31 16.5 V31.5 M17 24 H31" fill="none" stroke="#150e02" stroke-width="4.4"/></svg>
+      <span class="halex-shield" style="width:54px;height:54px" role="img" aria-label="HALEX gold shield"><img src="halex-logo.jpg" alt="" /></span>
       <div>
         <b>HALEX-M</b>
         <span>Support the build</span>
@@ -1861,7 +1885,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 <div class="launch" id="launch" role="dialog" aria-modal="true" aria-label="HALEX-M launch">
   <div class="launch-card">
     <div class="launch-brand">
-      <svg class="halex-mark" width="54" height="54" viewBox="0 0 48 48" role="img" aria-label="HALEX gold shield"><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="#e79a10"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 Z" fill="#cf8507"/><path d="M24 2.5 L41.5 8 L24 13.2 L6.5 8 Z" fill="#ffc94d"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="none" stroke="rgba(96,58,0,.6)" stroke-width="1.1"/><path d="M6.5 8 L24 13.2 L41.5 8" fill="none" stroke="rgba(96,58,0,.45)" stroke-width="1"/><path d="M17 16.5 V31.5 M31 16.5 V31.5 M17 24 H31" fill="none" stroke="#150e02" stroke-width="4.4"/></svg>
+      <span class="halex-shield" style="width:54px;height:54px" role="img" aria-label="HALEX gold shield"><img src="halex-logo.jpg" alt="" /></span>
       <div>
         <b>HALEX-M</b>
         <span id="launch-step-label">First run · Step 1 of 2</span>
@@ -1902,7 +1926,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 <div class="topstrip">
   <div class="wrap">
     <div class="brandmark">
-      <div class="glyph"><svg class="halex-mark" width="19" height="19" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="#e79a10"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 Z" fill="#cf8507"/><path d="M24 2.5 L41.5 8 L24 13.2 L6.5 8 Z" fill="#ffc94d"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="none" stroke="rgba(96,58,0,.6)" stroke-width="1.1"/><path d="M6.5 8 L24 13.2 L41.5 8" fill="none" stroke="rgba(96,58,0,.45)" stroke-width="1"/><path d="M17 16.5 V31.5 M31 16.5 V31.5 M17 24 H31" fill="none" stroke="#150e02" stroke-width="4.4"/></svg></div>
+      <div class="glyph"><span class="halex-shield" style="width:46px;height:46px" role="img" aria-label="HALEX gold shield"><img src="halex-logo.jpg" alt="" /></span></div>
       <div><b>HALEX-M</b><span>Advanced Blockchain Intelligence</span></div>
     </div>
     <span class="pill" id="feed-pill"><span class="dot"></span><span id="feed-pill-text">Feed: standby</span></span>
@@ -1915,7 +1939,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 <!-- ================= HOME ================= -->
 <section class="tab active" id="tab-home">
   <div class="hx-banner" id="hx-banner" role="status">
-    <span class="hx-banner-shield" aria-hidden="true">H</span>
+    <span class="halex-shield" style="width:36px;height:36px" aria-hidden="true"><img src="halex-logo.jpg" alt="" /></span>
     <span id="hx-banner-text">Call-Outs are live — call a token with an entry, a target and a stop, on the record.</span>
     <button class="hx-banner-dismiss" id="hx-banner-dismiss" aria-label="Dismiss banner">✕</button>
   </div>
@@ -2215,7 +2239,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 <section class="tab" id="tab-rusty">
   <div class="rusty-zone">
     <div class="rusty-head">
-      <svg class="halex-mark" width="74" height="74" viewBox="0 0 48 48" role="img" aria-label="HALEX gold shield"><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="#e79a10"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 Z" fill="#cf8507"/><path d="M24 2.5 L41.5 8 L24 13.2 L6.5 8 Z" fill="#ffc94d"/><path d="M24 2.5 L41.5 8 V23 C41.5 34.5 34.6 42.3 24 45.8 C13.4 42.3 6.5 34.5 6.5 23 V8 Z" fill="none" stroke="rgba(96,58,0,.6)" stroke-width="1.1"/><path d="M6.5 8 L24 13.2 L41.5 8" fill="none" stroke="rgba(96,58,0,.45)" stroke-width="1"/><path d="M17 16.5 V31.5 M31 16.5 V31.5 M17 24 H31" fill="none" stroke="#150e02" stroke-width="4.4"/></svg>
+      <span class="halex-shield" style="width:74px;height:74px" role="img" aria-label="HALEX gold shield"><img src="halex-logo.jpg" alt="" /></span>
       <div>
         <h2>RUSTY</h2>
         <p>The mint. One flow mints the token <i>and</i> its information page, then publishes both to the Launch Feed. The mint is the claim — no 25 USDC claim payment (that flat claim is only for tokens minted elsewhere). Creation fee 0.005 SOL. RUSTY prepares — your HALEX wallet signs on-device.</p>
