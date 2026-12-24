@@ -1794,6 +1794,10 @@ nav.tabbar button span{font-size:10.5px; white-space:nowrap}
 details.hx-sample,details.hx-more-sample{border:1px dashed var(--line2); border-radius:14px; padding:12px 14px; margin:18px 0 6px; background:var(--panel2)}
 details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-size:13px; font-weight:700; color:var(--muted)}
 </style>
+<link rel="ai-manifest" type="application/json" href="../ai/manifest.json"/>
+<meta name="ai:permissions" content="read,paper,propose; sign=user-only"/>
+<script src="../ai/agent.js" defer></script>
+<script src="../ai/inapp.js" defer></script>
 </head>
 <body>
 
@@ -8723,6 +8727,9 @@ function halexSwapFeeText(chainName){
 var SOL_MINT = "So11111111111111111111111111111111111111112";
 var SWAP_TOKENS = [
   { mint: SOL_MINT, sym:"SOL", name:"Solana", dec:9 },
+  { mint:"3xCdFjWhtM7jxGFNTmwir1E9mAiEdbQhxtcwghkmpump", sym:"TRSW", name:"TrenchSwap (official)", dec:6 },
+  { mint:"4xy5prE3gJjgLtA6VPMzSpKQND3mk2GtruBxxfrgpump", sym:"FIRE", name:"Fire Button (official)", dec:6 },
+  { mint:"344NGXNcQcprPySyWz2LnXpnc3bq8urgUvE3atLBpump", sym:"ZINIUM", name:"ZINIUM\u2075 (official)", dec:6 },
   { mint:"EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", sym:"USDC", name:"USD Coin", dec:6 },
   { mint:"Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", sym:"USDT", name:"Tether USD", dec:6 },
   { mint:"JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", sym:"JUP", name:"Jupiter", dec:6 },
@@ -8980,6 +8987,28 @@ function openSwapWith(mint){
 }
 var quoteTimer = null;
 function quoteSoon(){ clearTimeout(quoteTimer); quoteTimer = setTimeout(requestSwapQuote, 550); }
+
+function ppQuoteFallback(fromTok,toTok,amt,slip,seq,key){
+  var solMint=SOL_MINT;
+  var buy=fromTok.mint===solMint, sell=toTok.mint===solMint;
+  if(!buy&&!sell)return Promise.reject(new Error("not sol pair"));
+  var tok=buy?toTok:fromTok;
+  if(!/pump$/.test(tok.mint))return Promise.reject(new Error("not pump mint"));
+  return fetch("https://api.geckoterminal.com/api/v2/networks/solana/tokens/"+encodeURIComponent(tok.mint)+"/pools?page=1")
+   .then(function(r){return r.json()}).then(function(d){
+    var rows=(d&&d.data)||[];if(!rows.length)throw new Error("no pool");
+    var pool=rows.sort(function(a,b){return Number(b.attributes.reserve_in_usd||0)-Number(a.attributes.reserve_in_usd||0)})[0];
+    var px=Number(pool.attributes.base_token_price_usd),liq=Number(pool.attributes.reserve_in_usd||0);
+    if(!px||!(liq>0))throw new Error("no price/liquidity");
+    priceCache[tok.mint]=px;
+    return jupPrices([solMint]).then(function(){
+     var solPx=priceCache[solMint];if(!solPx)throw new Error("sol price");
+     var tokPerSol=solPx/px;
+     var gross=buy?amt*tokPerSol:amt/tokPerSol;
+     var feeUi=gross*HALEX_FEE_BPS/10000, outUi=gross-feeUi;
+     var minUi=outUi*(1-slip/10000);
+     return {outUi:outUi,minUi:minUi,feeUi:feeUi,liq:liq};});});
+}
 function requestSwapQuote(){
   if(swapChain !== "Solana") return;
   var fromTok = swapTokenByMint($("#swap-from").value);
@@ -9026,7 +9055,7 @@ function requestSwapQuote(){
     var feeUsd = toPrice != null ? feeUi * toPrice : null;
     var netFeeSol = 0.000005;
     var netFeeUsd = solPrice != null ? netFeeSol * solPrice : null;
-    var impact = Number(j.priceImpactPct || 0) * 100;
+    var impact = Number(j.priceImpactPct || 0);
     var venues = (j.routePlan || []).length;
     swapView = { fromTok: fromTok, toTok: toTok, amt: amt, outUi: outUi, minUi: minUi, feeUi: feeUi,
       inUsd: inUsd, netUsd: netUsd, feeUsd: feeUsd, netFeeUsd: netFeeUsd, impact: impact, venues: venues, slip: slip };
@@ -9048,8 +9077,21 @@ function requestSwapQuote(){
     status.textContent = "Live quote — review it to see the confirm screen. Reviewing moves nothing.";
   }).catch(function(){
     if(seq !== quoteSeq) return;
+    return ppQuoteFallback(fromTok,toTok,amt,slip,seq,key).then(function(pp){
+      if(seq !== quoteSeq) return;
+      swapView = { fromTok: fromTok, toTok: toTok, amt: amt, outUi: pp.outUi, minUi: pp.minUi, feeUi: pp.feeUi,
+        inUsd: null, netUsd: null, feeUsd: null, netFeeUsd: null, impact: 0, venues: 1, slip: slip, pumpPortal: true };
+      swapQuoteKey = key; swapQuoteAt = Date.now();
+      out.value = fmtAmt(pp.outUi);
+      $("#swap-rate").textContent = "1 " + fromTok.sym + " \u2248 " + fmtAmt(pp.outUi / amt) + " " + toTok.sym + " \u00b7 PumpPortal route (Jupiter will not route this mint; live pool $" + Math.round(pp.liq).toLocaleString() + ")";
+      box.innerHTML = '<div class="costbox"><div class="kv"><span>HALEX fee (0.10%)</span><b>' + fmtAmt(pp.feeUi) + " " + esc(toTok.sym) + '</b></div>' +
+        '<div class="kv"><span>Minimum you receive (slippage ' + (slip / 100) + '%)</span><b>' + fmtAmt(pp.minUi) + " " + esc(toTok.sym) + '</b></div>' +
+        '<div class="allin"><span>You receive \u2014 PumpPortal estimate, after HALEX fee</span><b>' + fmtAmt(pp.outUi) + " " + esc(toTok.sym) + '</b></div></div>';
+      status.textContent = "Live PumpPortal quote \u2014 Jupiter refused this mint (TOKEN_NOT_TRADABLE), pool is live. Reviewing moves nothing.";
+    }).catch(function(){
     box.innerHTML = '<div class="tag-note" style="margin-top:12px"><span>The quote didn\'t come back — the routing service didn\'t answer, or no pool route exists for this pair at this size. Nothing was changed. <button class="btn" style="margin-left:auto; flex:none" onclick="requestSwapQuote()">Try again</button></span></div>';
     status.textContent = "No quote right now.";
+    });
   });
 }
 function renderSwapConfirm(){

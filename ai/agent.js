@@ -36,16 +36,26 @@
   }
 
   function jget(url) {
-    return fetch(url, { headers: { accept: "application/json" } }).then(function (r) {
+    return fetch(url, { headers: { accept: "application/json" }, signal: (typeof AbortSignal !== "undefined" && AbortSignal.timeout) ? AbortSignal.timeout(10000) : undefined }).then(function (r) {
       if (!r.ok) throw new Error("HTTP " + r.status + " " + url.split("?")[0]);
       return r.json();
     });
   }
   function houseOf(mint) { return HOUSE.filter(function (h) { return h.mint === mint; })[0] || null; }
   function stamp(source) { return { source: source, fetched_at: new Date().toISOString(), sdk: VERSION }; }
+  /* security: fail-closed input validation + rate limit (pen-test hardening) */
+  var MINT_RE = /^[1-9A-HJ-NP-Za-km-z]{32,44}$/;
+  function validMint(m) { if (!MINT_RE.test(String(m || ""))) throw new Error("INVALID_MINT"); return String(m); }
+  var _calls = [];
+  function rateLimit() {
+    var now = Date.now(); _calls = _calls.filter(function (t) { return now - t < 60000; });
+    if (_calls.length >= 60) throw new Error("RATE_LIMITED: max 60 AI tool calls/minute");
+    _calls.push(now);
+  }
 
   /* ---------- read tools ---------- */
   function searchTokens(query) {
+    rateLimit(); query = String(query || "").slice(0, 100);
     audit("search_tokens", { query: query });
     var q = String(query || "").trim(), ql = q.toLowerCase();
     var house = HOUSE.filter(function (h) {
@@ -83,9 +93,10 @@
   }
 
   function getToken(mint) {
+    rateLimit(); mint = validMint(mint);
     audit("get_token", { mint: mint });
     var house = houseOf(mint);
-    return jget("https://api.dexscreener.com/latest/dex/tokens/" + mint)
+    return jget("https://api.dexscreener.com/latest/dex/tokens/" + encodeURIComponent(mint))
       .then(function (d) {
         var pairs = (d.pairs || []).filter(function (p) { return p.chainId === "solana"; });
         if (!pairs.length) throw new Error("no_dexscreener_pair");
@@ -107,7 +118,7 @@
       .catch(function () {
         /* DexScreener misses some Pump.fun pools (incl. house tokens).
            GeckoTerminal fallback keeps identity + price honest. */
-        return jget("https://api.geckoterminal.com/api/v2/networks/solana/tokens/" + mint + "/pools")
+        return jget("https://api.geckoterminal.com/api/v2/networks/solana/tokens/" + encodeURIComponent(mint) + "/pools")
           .then(function (d) {
             var pools = d.data || [];
             if (!pools.length) throw new Error("NOT_READ: no pool found for " + mint);
@@ -134,12 +145,13 @@
   var TF = { "1m": ["minute", 1], "5m": ["minute", 5], "15m": ["minute", 15],
              "1h": ["hour", 1], "4h": ["hour", 4], "1d": ["day", 1] };
   function getChart(mint, timeframe) {
+    mint = validMint(mint);
     timeframe = TF[timeframe] ? timeframe : "5m";
     audit("get_chart", { mint: mint, timeframe: timeframe });
     return getToken(mint).then(function (t) {
       if (!t.pair) throw new Error("NOT_READ: no pair for chart");
       var tf = TF[timeframe];
-      return jget("https://api.geckoterminal.com/api/v2/networks/solana/pools/" + t.pair +
+      return jget("https://api.geckoterminal.com/api/v2/networks/solana/pools/" + encodeURIComponent(t.pair) +
                   "/ohlcv/" + tf[0] + "?aggregate=" + tf[1] + "&limit=100")
         .then(function (d) {
           var list = ((d.data || {}).attributes || {}).ohlcv_list || [];
@@ -153,6 +165,7 @@
   }
 
   function getRisk(mint) {
+    mint = validMint(mint);
     audit("get_risk", { mint: mint });
     return getToken(mint).then(function (t) {
       var flags = [], score = 100;
