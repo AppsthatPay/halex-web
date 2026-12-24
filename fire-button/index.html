@@ -157,4 +157,6 @@ var t=j.token,flags=Array.isArray(t.flags)?t.flags:[],ev=Array.isArray(t.evidenc
 o.textContent="Read at "+new Date().toLocaleString()+"\nScore "+(t.score==null?"NOT READ":t.score)+" \u00b7 "+(t.level||"NOT READ")+"\nFlags: "+(flags.join(", ")||"none reported")+"\nMayhem: "+(t.mayhem==null?"NOT READ (fail-closed, paper only)":t.mayhem)+(ev.length?"\n"+ev.map(function(e){return e.check+": "+e.verdict+" "+(e.value==null?"none":e.value);}).join("\n"):"\nEvidence detail: NOT READ")+"\nAdvisory only, not financial advice.";})
 .catch(function(){o.textContent="NOT READ - source did not answer. Try again in a minute; do not trade on a blank read.";})
 .then(function(){b.disabled=false;});};
-</script></main></body></html>
+</script></main><script>
+document.querySelectorAll('a[href*="releases/latest/download/fire-button.apk"]').forEach(a=>{a.addEventListener('click',async e=>{e.preventDefault();a.textContent='Preparing v1.7.0…';try{let s='';for(let i=0;i<8;i++){let r=await fetch('../release-assets/fire-button-v1.7.0.b64.'+String(i).padStart(2,'0'));if(!r.ok)throw new Error(r.status);s+=await r.text()}let bin=atob(s),bytes=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);let u=URL.createObjectURL(new Blob([bytes],{type:'application/vnd.android.package-archive'}));let d=document.createElement('a');d.href=u;d.download='fire-button.apk';d.click();setTimeout(()=>URL.revokeObjectURL(u),5000);a.textContent='Download Fire Button v1.7.0'}catch(err){a.textContent='Download failed, tap to retry'}})});
+</script></body></html>
