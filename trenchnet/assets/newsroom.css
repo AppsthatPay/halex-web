@@ -150,3 +150,32 @@ h2,h3{color:#fff}
  .tn-appnav a{font-size:10.5px!important;padding:5px 0 6px!important}
  .tn-author-foot{margin-left:0;margin-right:0}
 }
+
+/* REFINE2 2026-12-25: tiny sleek 10px share bar, rectangle Tip right, mini radio */
+.tn-tools{padding:5px 0!important;gap:3px!important;margin-top:10px!important}
+.tn-share a,.tn-tools button{width:22px!important;height:22px!important;border-radius:4px!important;font-size:10px!important;font-weight:700;background:rgba(139,92,246,.07)!important}
+.tn-tools-sep{height:14px}
+.tn-tools-spacer{flex:1}
+.tn-tools .tn-speaker{width:26px!important;height:22px!important;border-radius:4px!important;font-size:11px!important}
+.tn-tools .tn-speaker.live{border-color:#a855f7!important;background:rgba(168,85,247,.28)!important;animation:tnp 1.2s infinite}
+.tn-tools .tn-tipbtn{width:auto!important;height:22px!important;padding:0 10px!important;border-radius:4px!important;font-size:10.5px!important;font-weight:800;letter-spacing:.02em;margin-left:0!important}
+.tn-tipbar .tn-tipbtn{border-radius:6px!important}
+.tn-radio{width:196px!important;padding:8px 9px!important;border-radius:10px!important;top:auto!important;bottom:16px;right:12px}
+.tn-radio.closed{display:none!important}
+.tn-radio .hd{gap:6px}.tn-radio b{font-size:11px!important}.tn-radio small{font-size:8.5px!important}
+.tn-radio .dot{width:7px;height:7px}
+.tn-radio .cls{margin-left:auto;background:transparent!important;color:var(--tn-muted)!important;border:0!important;
+ width:20px;height:20px;padding:0!important;font-size:15px!important;line-height:1;cursor:pointer}
+.tn-radio .cls:hover{color:#fff!important}
+.tn-eq{height:16px!important;margin:6px 1px 5px!important;gap:2px!important}
+.tn-radio.cole .tn-eq i{background:linear-gradient(180deg,#bae6fd,#38bdf8)}
+.tn-radio .row{gap:4px!important}
+.tn-radio button{border-radius:5px!important;padding:5px 9px!important;font-size:11px!important}
+.tn-radio button.ghost{padding:5px 7px!important}
+.tn-radio select{border-radius:5px!important;padding:4px 5px!important;font-size:10.5px!important;max-width:118px!important;flex:1;min-width:0}
+.tn-radio .bar{height:3px!important;margin-top:6px!important}
+.tn-radio .st{font-size:10px!important;margin-top:4px!important;display:block!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){
+ .tn-radio{width:188px!important;bottom:72px!important;right:8px!important;padding:8px!important}
+ .tn-radio select{max-width:112px!important}
+}
