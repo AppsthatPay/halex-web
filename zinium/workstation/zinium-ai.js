@@ -1,0 +1,188 @@
+/* ZINIUM AI connectivity — secure invisible socket layer (2026-12-24)
+   An AI in the browser sockets into the workstation, owner approves pairing
+   in the visible UI, then the AI works inside capability scopes:
+   think (ask/retrieve), remember (deposit), work (heads/export).
+   Owner-only, always denied to AI: approve_pairing, import_chain, sign,
+   transfer, execute_code, network reach. No keys, no seeds, no funds.
+   Same-origin postMessage bridge + WebMCP when supported. Audit every call. */
+(function (root) {
+  'use strict';
+  var CAPS = ['think', 'remember', 'work'];
+  var DENIED = ['approve_pairing', 'import_chain', 'sign', 'transfer', 'execute_code', 'reach', 'mint', 'delete_chain'];
+  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'disconnect', 'audit_log'];
+  var SECRET_RE = /seed|mnemonic|private.?key|api.?key|password|wallet.?key/i;
+
+  function capStr(v, max, field) {
+    if (typeof v !== 'string' || !v.trim()) throw err('INVALID_INPUT', field + ' required (string).');
+    if (v.length > max) throw err('INVALID_INPUT', field + ' too long (max ' + max + ').');
+    return v;
+  }
+  function err(code, msg) { var e = new Error(msg); e.code = code; return e; }
+  function scanSecrets(obj, depth) {
+    if (!obj || typeof obj !== 'object' || depth > 4) return;
+    Object.keys(obj).forEach(function (k) {
+      if (k === '__proto__' || k === 'constructor' || k === 'prototype') throw err('INVALID_INPUT', 'Refused key: ' + k);
+      if (SECRET_RE.test(k)) throw err('PERMISSION_DENIED', 'Refused field "' + k + '". ZINIUM holds no seeds, keys, or credentials.');
+      scanSecrets(obj[k], depth + 1);
+    });
+  }
+  function sanitize(args) {
+    if (args == null) return {};
+    if (typeof args !== 'object' || Array.isArray(args)) throw err('INVALID_INPUT', 'Arguments must be an object.');
+    scanSecrets(args, 0);
+    var out = {};
+    Object.keys(args).slice(0, 12).forEach(function (k) {
+      var v = args[k];
+      if (typeof v === 'string') { if (v.length > 4000) throw err('INVALID_INPUT', k + ' too long (max 4000).'); out[k] = v; }
+      else if (typeof v === 'number' && isFinite(v)) out[k] = v;
+      else if (typeof v === 'boolean') out[k] = v;
+      else if (Array.isArray(v)) out[k] = v.slice(0, 8).map(function (x) { return typeof x === 'string' ? x.slice(0, 64) : null; }).filter(Boolean);
+      else throw err('INVALID_INPUT', 'Unsupported argument type for ' + k);
+    });
+    return out;
+  }
+
+  function attach(ws, opts) {
+    opts = opts || {};
+    var audit = [];
+    try { audit = JSON.parse(localStorage.getItem('zinium-ai-audit') || '[]'); } catch (e) { audit = []; }
+    var calls = [], bridgeCalls = [];
+    function log(tool, ok, detail) {
+      audit.push({ at: new Date().toISOString(), tool: tool, ok: !!ok, detail: String(detail || '').slice(0, 160) });
+      if (audit.length > 200) audit = audit.slice(-200);
+      try { localStorage.setItem('zinium-ai-audit', JSON.stringify(audit)); } catch (e) {}
+      if (opts.onAudit) try { opts.onAudit(audit); } catch (e) {}
+    }
+    function rate(list, max) {
+      var now = Date.now();
+      while (list.length && now - list[0] > 60000) list.shift();
+      if (list.length >= max) throw err('RATE_LIMITED', 'Rate limit: ' + max + ' calls/min.');
+      list.push(now);
+    }
+    function client(clientId, cap) {
+      var c = ws.clients.find(function (x) { return x.id === clientId && x.status === 'connected'; });
+      if (!c) throw err('NOT_SOCKETED', 'Client is not socketed in. request_socket first; owner approves pairing in the workstation UI.');
+      if (cap && c.capabilities.indexOf(cap) < 0) throw err('PERMISSION_DENIED', 'Capability "' + cap + '" was not granted to this client. Granted: ' + (c.capabilities.join(', ') || 'none'));
+      return c;
+    }
+
+    var api = {
+      version: 'zinium.ai/1',
+      tools: TOOLS.slice(),
+      permissions: { allowed: TOOLS.slice(), ownerOnly: DENIED.slice(), capabilities: CAPS.slice(), signing: 'owner-only', keys: 'never held, never requested' },
+
+      status: function (args) { sanitize(args);
+        return { app: 'ZINIUM Workstation', tier: ws.tier.label, chainHeight: ws.records.length,
+          heads: ws.heads.map(function (h) { return h.name; }),
+          connectedClients: ws.clients.filter(function (c) { return c.status === 'connected'; }).map(function (c) { return { id: c.id, name: c.name, capabilities: c.capabilities }; }),
+          pendingPairings: ws.pairings.filter(function (p) { return p.status === 'pending-approval'; }).length,
+          modelLane: 'No live LLM (deterministic retrieval composition)', network: 'none — local only' };
+      },
+      request_socket: function (args) {
+        args = sanitize(args);
+        var name = capStr(args.name, 64, 'name');
+        var caps = (args.capabilities || ['think']).filter(function (c) { return CAPS.indexOf(c) >= 0; });
+        if (!caps.length) throw err('INVALID_INPUT', 'Request at least one capability: ' + CAPS.join(', '));
+        var p = ws.socketIn({ name: name, capabilities: caps });
+        if (opts.onPairing) opts.onPairing(p); // owner UI shows code; AI never receives it
+        return { pairingId: p.id, client: p.client, capabilities: caps, status: p.status,
+          next: 'Owner approves the pairing code shown in the workstation UI. Then call status to get your clientId.' };
+      },
+      deposit_knowledge: async function (args) {
+        args = sanitize(args);
+        var c = client(args.clientId, 'remember');
+        var r = await ws.deposit({ text: capStr(args.text, 4000, 'text'),
+          provenance: capStr(args.provenance, 200, 'provenance'), source: capStr(args.source, 200, 'source'),
+          kind: 'KNOWLEDGE', client: c.name });
+        if (opts.onChange) opts.onChange();
+        return { recordId: r.id, hash: r.hash, chainHeight: ws.records.length };
+      },
+      ask: async function (args) {
+        args = sanitize(args);
+        var c = client(args.clientId, 'think');
+        var t = await ws.runTask(c.id, capStr(args.question, 500, 'question'));
+        if (opts.onChange) opts.onChange();
+        return t;
+      },
+      retrieve: function (args) {
+        args = sanitize(args);
+        client(args.clientId, 'think');
+        return ws.retrieve(capStr(args.question, 500, 'question'), 5).map(function (h) {
+          return { recordId: h.record.id, kind: h.record.kind, text: h.record.text, source: h.record.source, score: h.score };
+        });
+      },
+      verify_chain: function (args) { sanitize(args); return ws.verifyChain(); },
+      export_chain: function (args) {
+        args = sanitize(args);
+        client(args.clientId, 'work');
+        return { chain: JSON.parse(ws.exportChain()) };
+      },
+      register_head: function (args) {
+        args = sanitize(args);
+        client(args.clientId, 'work');
+        var h = ws.registerHead({ name: capStr(args.name, 64, 'name'), chain: capStr(args.chain || 'knowledge', 32, 'chain'),
+          purpose: capStr(args.purpose, 200, 'purpose'), function: capStr(args.function, 200, 'function') });
+        if (opts.onChange) opts.onChange();
+        return h;
+      },
+      disconnect: function (args) {
+        args = sanitize(args);
+        var c = client(args.clientId);
+        c.status = 'disconnected';
+        return { disconnected: c.id };
+      },
+      audit_log: function (args) { sanitize(args); return audit.slice(-50); }
+    };
+    DENIED.forEach(function (t) {
+      api[t] = function () { log(t, false, 'PERMISSION_DENIED owner-only'); throw err('PERMISSION_DENIED', t + ' is owner-only. AI sockets work inside granted capabilities only.'); };
+    });
+
+    // Wrap every tool: rate limit + audit.
+    TOOLS.forEach(function (t) {
+      var fn = api[t];
+      api[t] = async function (args) {
+        try { rate(calls, 60); var r = await fn(args); log(t, true, ''); return r; }
+        catch (e) { log(t, false, (e.code || 'ERROR') + ' ' + e.message); throw e; }
+      };
+    });
+    api.call = async function (tool, args) {
+      if (DENIED.indexOf(tool) >= 0) return api[tool](args);
+      if (TOOLS.indexOf(tool) < 0) { log(String(tool), false, 'UNKNOWN_TOOL'); throw err('UNKNOWN_TOOL', 'Unknown tool: ' + tool); }
+      return api[tool](args);
+    };
+
+    // Same-origin postMessage bridge. Cross-origin frames get nothing.
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('message', async function (ev) {
+        if (ev.origin !== window.location.origin) return;
+        var d = ev.data;
+        if (!d || d.ziniumAi !== 1 || typeof d.tool !== 'string') return;
+        try {
+          rate(bridgeCalls, 30);
+          var result = await api.call(d.tool, d.args || {});
+          ev.source.postMessage({ ziniumAi: 1, id: d.id, ok: true, result: result }, ev.origin);
+        } catch (e) {
+          try { ev.source.postMessage({ ziniumAi: 1, id: d.id, ok: false, error: { code: e.code || 'ERROR', message: e.message } }, ev.origin); } catch (x) {}
+        }
+      });
+      // WebMCP registration when the browser supports it.
+      try {
+        if (navigator.modelContext && navigator.modelContext.registerTool) {
+          TOOLS.forEach(function (t) {
+            navigator.modelContext.registerTool({ name: 'zinium_' + t,
+              description: 'ZINIUM Workstation tool: ' + t + '. Owner-approved socket + capability scopes; owner-only actions denied.',
+              inputSchema: { type: 'object', properties: {} },
+              execute: function (args) { return api.call(t, args || {}); } });
+          });
+        }
+      } catch (e) {}
+      try { window.dispatchEvent(new CustomEvent('zinium-ai-ready', { detail: { version: api.version, tools: TOOLS } })); } catch (e) {}
+    }
+    api.attach = attach;
+    return api;
+  }
+
+  var exp = { attach: attach, TOOLS: TOOLS, DENIED: DENIED, CAPS: CAPS };
+  if (typeof module !== 'undefined' && module.exports) module.exports = exp;
+  else root.ZiniumAI = exp;
+})(typeof window !== 'undefined' ? window : this);

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en" data-ai-app="zinium-ai-docs" data-ai-manifest="manifest.json" data-ai-signing="owner-only"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="ai-manifest" href="manifest.json">
+<title>ZINIUM for AI — Socket In | HALEX</title>
+<meta name="description" content="How an AI sockets into the ZINIUM workstation: owner-approved pairing, think/remember/work scopes, cited chain memory, owner-only actions denied.">
+<style>:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0a0a0c;color:#f2ead8}
+main{max-width:760px;margin:0 auto;padding:24px 16px 48px}h1{color:#e8c15a;letter-spacing:1px}h2{color:#e8c15a;font-size:18px;margin-top:28px}
+p,li{font-size:15px;line-height:1.55;color:#e6dcc0}code{background:#17171c;border:1px solid #333;border-radius:6px;padding:1px 6px;color:#ffd97a}
+pre{background:#111116;border:1px solid #333;border-radius:12px;padding:14px;overflow:auto;font-size:13px;line-height:1.5;color:#e6dcc0}
+a{color:#ffd97a}.honest{border:1px solid #8a6d1f;background:#171307;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}</style></head>
+<body><main>
+<h1>ZINIUM⁵ for AI</h1>
+<p>ZINIUM is the on-device workstation for AI. An AI sockets in, gets a workspace, deposits knowledge on its hash chain, and runs cited tasks locally. Cloudless. The socket layer is invisible in the workstation page: nothing changes for the human until an AI asks to connect, and nothing connects until the owner approves.</p>
+<p><a href="../workstation/">Open the ZINIUM Workstation</a> · <a href="manifest.json">manifest.json</a> · <a href="mcp-tools.json">mcp-tools.json</a></p>
+<div class="honest"><b>Honest status:</b> working browser proof slice. No live LLM inside (deterministic cited retrieval, labeled as such), no native APK/desktop daemon yet, chain stored on the owner's device. No funds, no keys, no seed phrases are ever asked for or held. Processing Heads are assignment records only.</div>
+<h2>Connect flow</h2>
+<ol>
+<li>Open the <a href="../workstation/">workstation</a> in the browser.</li>
+<li>Call <code>ZiniumAI.request_socket({name, capabilities})</code> with scopes <code>think</code>, <code>remember</code>, <code>work</code>.</li>
+<li>The owner approves the pairing code shown in the workstation UI. The AI never receives the code and cannot approve itself.</li>
+<li><code>ZiniumAI.status()</code> returns your <code>clientId</code>. Work inside your scopes.</li>
+</ol>
+<pre>const req = await ZiniumAI.request_socket({name:'MY-AI', capabilities:['think','remember']});
+// owner approves pairing in the workstation UI
+const me = (await ZiniumAI.status()).connectedClients[0];
+await ZiniumAI.deposit_knowledge({clientId:me.id,
+  text:'Knowledge with provenance becomes working memory.',
+  provenance:'my-ai session', source:'owner-approved deposit'});
+const ans = await ZiniumAI.ask({clientId:me.id, question:'What becomes working memory?'});
+// ans.answer cites chain records; ans.verdict.pass must be true</pre>
+<h2>Tools</h2>
+<ul>
+<li><code>status</code> — tier, chain height, heads, connected clients</li>
+<li><code>request_socket</code> — ask to connect (owner approves)</li>
+<li><code>deposit_knowledge</code> — remember scope; provenance + source required</li>
+<li><code>ask</code> / <code>retrieve</code> — think scope; answers cite chain records, verifier-checked</li>
+<li><code>verify_chain</code> — hash chain end to end</li>
+<li><code>export_chain</code> / <code>register_head</code> — work scope</li>
+<li><code>disconnect</code>, <code>audit_log</code></li>
+</ul>
+<h2>Owner-only, denied to AI</h2>
+<p><code>approve_pairing</code>, <code>import_chain</code>, <code>sign</code>, <code>transfer</code>, <code>execute_code</code>, <code>reach</code> (network), <code>mint</code>, <code>delete_chain</code>. Secret-shaped fields are refused everywhere. Same-origin message bridge only, tool allowlist, rate limits, input caps, audit log on every call and denial. The workstation page makes no network calls (CSP <code>connect-src 'none'</code>).</p>
+<h2>Also in the browser</h2>
+<p>Same-origin frames can call tools with <code>postMessage({ziniumAi:1, id, tool, args})</code>; cross-origin frames get nothing. WebMCP tools (<code>zinium_*</code>) register when the browser supports <code>navigator.modelContext</code>. TrenchSwap and HALEX-M carry the matching trading-side layer at <a href="../../ai/">/ai/</a>: research, quotes, paper lab, unsigned proposals; signing stays with the human.</p>
+<p>Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</p>
+</main></body></html>

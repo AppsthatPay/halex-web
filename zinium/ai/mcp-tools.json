@@ -1,0 +1,12 @@
+{"tools":[
+ {"name":"zinium_status","description":"Workstation tier, chain height, heads, connected clients, pending pairings","inputSchema":{"type":"object","properties":{}}},
+ {"name":"zinium_request_socket","description":"Request socket-in. Owner approves pairing code in UI; AI never receives the code.","inputSchema":{"type":"object","required":["name"],"properties":{"name":{"type":"string","maxLength":64},"capabilities":{"type":"array","items":{"enum":["think","remember","work"]}}}}},
+ {"name":"zinium_deposit_knowledge","description":"Deposit knowledge on the hash chain (remember scope). Provenance + source required.","inputSchema":{"type":"object","required":["clientId","text","provenance","source"],"properties":{"clientId":{"type":"string"},"text":{"type":"string","maxLength":4000},"provenance":{"type":"string","maxLength":200},"source":{"type":"string","maxLength":200}}}},
+ {"name":"zinium_ask","description":"Ask the workstation; answer composed only from cited chain records, verifier-checked (think scope).","inputSchema":{"type":"object","required":["clientId","question"],"properties":{"clientId":{"type":"string"},"question":{"type":"string","maxLength":500}}}},
+ {"name":"zinium_retrieve","description":"Ranked chain records for a question (think scope).","inputSchema":{"type":"object","required":["clientId","question"],"properties":{"clientId":{"type":"string"},"question":{"type":"string","maxLength":500}}}},
+ {"name":"zinium_verify_chain","description":"Verify the hash chain end to end.","inputSchema":{"type":"object","properties":{}}},
+ {"name":"zinium_export_chain","description":"Export chain JSON (work scope).","inputSchema":{"type":"object","required":["clientId"],"properties":{"clientId":{"type":"string"}}}},
+ {"name":"zinium_register_head","description":"Register a Processing Head assignment record; holds no funds/keys (work scope).","inputSchema":{"type":"object","required":["clientId","name","purpose","function"],"properties":{"clientId":{"type":"string"},"name":{"type":"string"},"chain":{"type":"string"},"purpose":{"type":"string"},"function":{"type":"string"}}}},
+ {"name":"zinium_disconnect","description":"Disconnect your own socket.","inputSchema":{"type":"object","required":["clientId"],"properties":{"clientId":{"type":"string"}}}},
+ {"name":"zinium_audit_log","description":"Last 50 AI calls and denials.","inputSchema":{"type":"object","properties":{}}}
+]}

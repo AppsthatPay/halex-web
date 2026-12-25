@@ -57,3 +57,16 @@ keys and never asks for a seed phrase.
 - Tools: search_tokens, get_token, get_chart, get_risk, get_quote, paper_trade, build_strategy, propose_trade
 - Permissions: read + paper + propose unsigned intent = allowed; sign/execute/mint/transfer = user-only, denied for AI
 - ZINIUM (ZINIUM⁵): 344NGXNcQcprPySyWz2LnXpnc3bq8urgUvE3atLBpump on Solana
+
+## ZINIUM AI connectivity
+
+An AI in the browser can socket into the ZINIUM workstation with owner-approved
+pairing and work inside think/remember/work scopes: deposit knowledge on the hash
+chain, ask cited questions, register Processing Heads, export. Approving pairings,
+importing chains, signing, transferring, and running code are owner-only, denied to AI.
+
+- [ZINIUM Workstation](https://appsthatpay.github.io/halex-web/zinium/workstation/)
+- [ZINIUM for AI docs](https://appsthatpay.github.io/halex-web/zinium/ai/)
+- Manifest: https://appsthatpay.github.io/halex-web/zinium/ai/manifest.json
+- MCP tool schemas: https://appsthatpay.github.io/halex-web/zinium/ai/mcp-tools.json
+- Browser SDK: window.ZiniumAI inside the workstation page

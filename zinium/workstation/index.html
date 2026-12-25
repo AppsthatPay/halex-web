@@ -1,6 +1,10 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en" data-ai-app="zinium-workstation" data-ai-manifest="../ai/manifest.json" data-ai-signing="owner-only"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src 'self' data:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<link rel="ai-manifest" href="../ai/manifest.json">
+<meta name="ai:permissions" content="socket-in with owner-approved pairing; capabilities think/remember/work; approve/import/sign/transfer/execute owner-only denied to AI; no keys or seeds ever">
+<meta name="description" content="ZINIUM workstation: an AI sockets in with owner approval, deposits knowledge on a hash chain, and runs cited tasks locally. No live LLM, no keys, no funds.">
 <title>ZINIUM Workstation — Proof Slice | HALEX</title>
 <style>
 :root{color-scheme:dark}*{box-sizing:border-box}
@@ -24,7 +28,7 @@ footer{text-align:center;color:#8a7f63;font-size:12.5px;padding:0 16px 30px;line
 <div class="sub">The on-device data-center station for AI. An AI sockets in, gets a workspace, deposits knowledge on its chain, and runs real tasks locally. Cloudless.</div></header>
 <div class="honest"><b>Honest status: working proof slice, running entirely in your browser right now.</b>
 Socket-in with owner-approved pairing, Processing Heads, hash-chained knowledge, cited retrieval tasks, chain verification and export all work below, locally, with no server.
-Not yet: a native APK/desktop daemon, a live LLM inside, or any outside AI connected. No funds, no keys, no seed phrases are ever asked for or held. Processing Heads are assignment records only.</div>
+AI connectivity is live in this page: an AI in the browser sockets in (window.ZiniumAI), you approve the pairing, and it works inside think/remember/work scopes with every call audited. Not yet: a native APK/desktop daemon or a live LLM inside. No funds, no keys, no seed phrases are ever asked for or held. Processing Heads are assignment records only.</div>
 <main>
 <section><h2>1. Socket an AI client in</h2>
 <p>HALEX-AI is the first client. Pairing code is shown once; the owner approves it. Nothing connects without approval.</p>
@@ -56,10 +60,16 @@ Not yet: a native APK/desktop daemon, a live LLM inside, or any outside AI conne
 <button id="exportBtn" class="ghost">Export chain JSON</button>
 <button id="selfBtn" class="ghost">Run self-test</button>
 <div class="out" id="verifyOut">Not verified yet.</div></section>
+<section><h2>6. AI connectivity</h2>
+<p>An AI in this browser connects through <b>window.ZiniumAI</b> (or the same-origin message bridge / WebMCP). It requests a socket, <b>you</b> approve the pairing code above, then it can think (ask with citations), remember (deposit knowledge), and work (heads, export) only inside the scopes you granted. Approving pairings, importing chains, signing, transferring, and running code are owner-only and denied to AI. Every AI call is audited below.</p>
+<button id="aiTestBtn">Run AI connectivity self-test</button>
+<button id="aiAuditBtn" class="ghost">Show AI audit log</button>
+<div class="out" id="aiOut">AI layer loading…</div></section>
 </main>
 <footer>ZINIUM¹ to ZINIUM¹⁰: same architecture, sized by deployment. This page is the ZINIUM⁵ profile proof slice.<br>
 Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</footer>
 <script src="zinium-core.js"></script>
+<script src="zinium-ai.js"></script>
 <script>
 var ws=new ZiniumCore.Workstation({tier:'ZINIUM5'}), pairing=null, client=null;
 function $(id){return document.getElementById(id)}
@@ -93,4 +103,23 @@ var v=await w.verifyChain();t('hash chain verifies',v.ok);
 w.records[0].text='tampered';var v2=await w.verifyChain();t('tamper detected',!v2.ok);
 }catch(e){lines.push('ERROR '+e.message)}
 $('verifyOut').textContent='Self-test: '+ok+'/'+n+' passed\n'+lines.join('\n')};
+var ZAI=ZiniumAI.attach(ws,{onPairing:function(p){pairing=p;$('pairOut').textContent='Pairing requested by AI client '+p.client+'.\nPairing code (shown once, owner only): '+p.code+'\nStatus: '+p.status+' — owner: enter the code above and Approve pairing. The AI never receives this code.'},
+onChange:function(){save();showChain()}});
+window.ZiniumAI=ZAI;
+$('aiOut').textContent='AI layer ready: '+ZAI.tools.join(', ')+'\nOwner-only (denied to AI): '+ZAI.permissions.ownerOnly.join(', ');
+$('aiAuditBtn').onclick=function(){var a=ZAI.audit_log();$('aiOut').textContent=a.length?a.map(function(x){return x.at+' '+x.tool+' '+(x.ok?'OK':'DENIED/ERROR')+' '+x.detail}).join('\n'):'No AI calls yet.'};
+$('aiTestBtn').onclick=async function(){var lines=[],ok=0,n=0;function t(name,cond){n++;if(cond)ok++;lines.push((cond?'PASS':'FAIL')+' '+name)}
+try{var w=new ZiniumCore.Workstation({tier:'ZINIUM5'});var shown=null;
+var ai=ZiniumAI.attach(w,{onPairing:function(p){shown=p}});
+var req=await ai.request_socket({name:'TEST-AI',capabilities:['think','remember','work']});
+t('AI requests socket, code withheld from AI',!!req.pairingId&&!req.code&&shown&&shown.code);
+var denied=false;try{await ai.approve_pairing({})}catch(e){denied=e.code==='PERMISSION_DENIED'}t('AI cannot approve its own pairing',denied);
+var c=w.approvePairing(shown.id,shown.code);t('owner approval sockets AI in',c.status==='connected');
+await ai.deposit_knowledge({clientId:c.id,text:'The workstation chain is the AI working memory, retrieved with citations.',provenance:'ai self-test',source:'self-test'});
+var ans=await ai.ask({clientId:c.id,question:'Where is the AI working memory?'});
+t('AI ask answers with citations + verifier pass',ans.citations.length>0&&ans.verdict.pass);
+var signDenied=false;try{await ai.sign({})}catch(e){signDenied=e.code==='PERMISSION_DENIED'}t('sign denied to AI',signDenied);
+var v=await ai.verify_chain();t('chain verifies after AI work',v.ok);
+}catch(e){lines.push('ERROR '+e.message)}
+$('aiOut').textContent='AI connectivity self-test: '+ok+'/'+n+' passed\n'+lines.join('\n')};
 </script></body></html>

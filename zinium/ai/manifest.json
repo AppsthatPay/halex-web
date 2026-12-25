@@ -1,0 +1,21 @@
+{
+  "name": "ZINIUM Workstation AI Interface",
+  "version": "zinium.ai/1",
+  "app": "https://appsthatpay.github.io/halex-web/zinium/workstation/",
+  "docs": "https://appsthatpay.github.io/halex-web/zinium/ai/",
+  "sdk": "window.ZiniumAI (loaded invisibly in the workstation page)",
+  "bridge": "same-origin postMessage {ziniumAi:1, id, tool, args}; cross-origin frames get nothing",
+  "webmcp": "tools registered as zinium_<tool> when navigator.modelContext is supported",
+  "connect_flow": [
+    "1. Open the workstation page in the browser",
+    "2. ZiniumAI.request_socket({name, capabilities:[think|remember|work]})",
+    "3. Owner approves the pairing code shown in the workstation UI (the AI never receives the code)",
+    "4. ZiniumAI.status() returns your clientId",
+    "5. Work inside granted scopes: ask / retrieve / deposit_knowledge / register_head / export_chain"
+  ],
+  "tools": ["status","request_socket","deposit_knowledge","ask","retrieve","verify_chain","export_chain","register_head","disconnect","audit_log"],
+  "capabilities": {"think":"ask + retrieve cited chain records","remember":"deposit knowledge with provenance + source","work":"register Processing Heads, export chain"},
+  "owner_only_denied_to_ai": ["approve_pairing","import_chain","sign","transfer","execute_code","reach","mint","delete_chain"],
+  "security": ["owner-approved pairing, code withheld from AI","capability scopes enforced per call","secret-shaped fields refused everywhere","same-origin bridge only, tool allowlist","rate limits: SDK 60/min, bridge 30/min","input caps + prototype-pollution guard","audit log on every call and denial","CSP connect-src 'none': the workstation makes no network calls","no keys, no seeds, no funds ever held or requested"],
+  "honest_limits": ["No live LLM: deterministic cited retrieval composition","Static page: socket lives in the browser tab; no server, no outside AI connected until one sockets in","Chain persists in localStorage on the owner's device"]
+}
