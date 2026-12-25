@@ -205,3 +205,4 @@ h2,h3{color:#fff}
 @media(max-width:640px){.tn-ad{margin-left:0;margin-right:0}.tn-ad-box{min-height:84px;padding:12px 14px}.tn-ad-box img{width:104px;height:70px}.tn-ad-txt b{font-size:16px}}
 
 .tn-cookie{position:fixed;left:12px;bottom:84px;z-index:60;max-width:340px;background:var(--tn-panel,#120826);color:var(--tn-text,#f4f1ff);border:1px solid var(--tn-line,#ffffff33);border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.5;box-shadow:0 10px 30px #000a}.tn-cookie a{color:#b79cff}.tn-cookie button{margin-left:10px;background:#8B5CF6;color:#fff;border:0;border-radius:8px;padding:6px 12px;font-weight:700;cursor:pointer}@media(min-width:761px){.tn-cookie{bottom:16px}}
+.tn-modal-in select{width:100%;box-sizing:border-box;background:var(--tn-panel2);border:1px solid var(--tn-line);color:#fff;border-radius:10px;padding:11px 13px;font-size:15px}

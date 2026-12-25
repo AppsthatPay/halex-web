@@ -47,10 +47,10 @@ if(/\/stories\/[^/]+\//.test(here)){
   +'<button data-a="save" title="Save article" aria-label="Save article">☆</button>'
   +'<span class="tn-tools-sep"></span><button data-a="small" title="Smaller text" aria-label="Smaller text">A−</button><button data-a="big" title="Larger text" aria-label="Larger text">A+</button>'
   +'<span class="tn-tools-spacer"></span><button data-a="radio" class="tn-speaker" title="Read it: TrenchNet AI Radio" aria-label="Open Read it AI radio">\uD83D\uDD0A</button>'
-  +'<button data-a="tip" class="tn-tipbtn" title="Tip this Author in Solana">◎ Tip</button>';
+  +'<button data-a="tip" class="tn-tipbtn" title="Tip this Author in SOL, USDC or project tokens">◎ Tip</button>';
  var h1=document.querySelector('h1');if(h1)h1.after(tools);
  var tipbar=document.createElement('div');tipbar.className='tn-tipbar';
- tipbar.innerHTML='<div><b>Enjoyed this reporting?</b><span>Tip the author in Solana. Author receives 99.91%, 0.09% covers gas reserve. No account needed with a TrenchNet Wallet.</span></div><button data-a="tip" class="tn-tipbtn">◎ Tip this Author</button>';
+ tipbar.innerHTML='<div><b>Enjoyed this reporting?</b><span>Tip the author in SOL, USDC, or a project token. Author receives 99.91%, 0.09% covers gas reserve. No account needed with a TrenchNet Wallet.</span></div><button data-a="tip" class="tn-tipbtn">◎ Tip this Author</button>';
  document.querySelectorAll('img[src*="trenchnet-og.vercel.app"]').forEach(function(im){var f=im.closest('figure')||im;f.classList.add('tn-ogcard-hide')});
  var meta=document.querySelector('.meta,.byline,[class*=byline]');
  var authorName='TrenchNet News Desk';
@@ -58,7 +58,7 @@ if(/\/stories\/[^/]+\//.test(here)){
   if(!meta.querySelector('a'))meta.innerHTML=meta.innerHTML.replace(/By\s+([^,·|]+)/,'By <a class="tn-byline-link" href="'+BASE+'authors/">$1</a>')}
  var foot=document.createElement('div');foot.className='tn-author-foot';
  foot.innerHTML='<span class="tn-author-ava"><img src="https://trenchnet-og.vercel.app/tnet-favicon.png" alt="TrenchNet News" width="46" height="46"></span><div><b><a href="'+BASE+'authors/">'+authorName+'</a></b>'
-  +'<span>Independent reporting from the trenches. Follow this author, read more of their work, or tip them in Solana.</span>'
+  +'<span>Independent reporting from the trenches. Follow this author, read more of their work, or tip them in SOL, USDC, or project tokens.</span>'
   +'<span class="tn-author-links"><a href="'+BASE+'authors/">Author profile</a> · <a href="'+BASE+'stories/">More stories</a> · <a href="'+BASE+'write/">Write for TrenchNet</a></span></div>';
  var art=document.querySelector('article')||document.querySelector('main')||document.querySelector('.wrap');
  if(art){art.appendChild(foot);art.appendChild(tipbar)}
@@ -87,34 +87,87 @@ if(/\/stories\/[^/]+\//.test(here)){
  }
  function authorWallet(){var el=document.querySelector('[data-author-wallet]');
   return (el&&el.getAttribute('data-author-wallet'))||'utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww'}
+ function projectToken(){var el=document.querySelector('[data-project-token-mint]');
+  if(!el)return null;var mint=el.getAttribute('data-project-token-mint');
+  if(!mint||!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint))return null;
+  return{mint:mint,symbol:(el.getAttribute('data-project-token-symbol')||'Project token').slice(0,16),
+   name:(el.getAttribute('data-project-token-name')||'').slice(0,40)}}
+ function escHtml(t){return String(t).replace(/[<>&"]/g,function(c){
+  return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
  function openTip(){
+  var proj=projectToken();
   var m=document.createElement('div');m.className='tn-modal';m.setAttribute('role','dialog');m.setAttribute('aria-label','Tip this author');
   m.innerHTML='<div class="tn-modal-in"><button class="tn-x" aria-label="Close">×</button>'
-   +'<h3>◎ Tip this Author</h3><p class="tn-dim">Solana only. Author gets <b>99.91%</b>, 0.09% gas reserve. Tips are voluntary and final.</p>'
-   +'<div class="tn-amt">'+[0.01,0.05,0.1,0.5].map(function(v){return '<button data-v="'+v+'">'+v+' SOL</button>'}).join('')+'</div>'
-   +'<label>Amount (SOL)<input id="tn-tip-amt" type="number" step="0.001" min="0.001" value="0.05"></label>'
+   +'<h3>◎ Tip this Author</h3><p class="tn-dim">Tip in <b>SOL, USDC'+(proj?', or the project token <b>'+escHtml(proj.symbol)+'</b>':'')
+   +'</b> — or any token in your TrenchNet Wallet. Author gets <b>99.91%</b>, 0.09% gas reserve, one transaction. Tips are voluntary and final.</p>'
+   +'<label>Currency<select id="tn-tip-cur" class="tn-in">'
+   +'<option value="SOL" data-sym="SOL" data-dec="9">◎ SOL</option>'
+   +'<option value="EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v" data-sym="USDC" data-dec="6">$ USDC</option>'
+   +(proj?'<option value="'+proj.mint+'" data-sym="'+escHtml(proj.symbol)+'" data-dec="6">◆ '+escHtml(proj.symbol)
+     +(proj.name?' · '+escHtml(proj.name):'')+' (project token)</option>':'')
+   +'</select></label>'
+   +'<div class="tn-amt" id="tn-tip-presets"></div>'
+   +'<label>Amount (<span id="tn-tip-unit">SOL</span>)<input id="tn-tip-amt" type="number" step="any" min="0" value="0.05"></label>'
    +'<p class="tn-dim" id="tn-tip-split"></p>'
    +'<label>TrenchNet Wallet password<input id="tn-tip-pw" type="password" autocomplete="current-password" placeholder="Unlock your wallet"></label>'
    +'<button id="tn-tip-go" class="tn-tipbtn wide">Send tip</button>'
-   +'<p class="tn-dim">No wallet yet? <a href="'+BASE+'wallet/">Create a free TrenchNet Wallet</a> in seconds, fund it with SOL, tip and earn. Or pay from any Solana wallet app: <a id="tn-tip-uri" href="#">open payment link</a>.</p>'
+   +'<p class="tn-dim">Token tips need a little SOL in the wallet for network fee and, the first time, token-account rent (about 0.002 SOL per new account). No wallet yet? <a href="'+BASE+'wallet/">Create a free TrenchNet Wallet</a>, fund it, tip and earn. Or pay the author share from any Solana wallet app: <a id="tn-tip-uri" href="#">open payment link</a>.</p>'
    +'<p class="tn-dim" id="tn-tip-msg" role="status"></p></div>';
   document.body.appendChild(m);
-  var amt=m.querySelector('#tn-tip-amt'),split=m.querySelector('#tn-tip-split'),msg=m.querySelector('#tn-tip-msg');
-  function upd(){var v=parseFloat(amt.value)||0;split.textContent=v>0?('Author receives '+(v*0.9991).toFixed(6)+' SOL · gas reserve '+(v*0.0009).toFixed(6)+' SOL'):'';
-   m.querySelector('#tn-tip-uri').href='solana:'+authorWallet()+'?amount='+(v*0.9991).toFixed(6)+'&label='+encodeURIComponent('TrenchNet tip')+'&message='+encodeURIComponent('Tip: '+document.title)}
-  amt.addEventListener('input',upd);upd();
-  m.querySelector('.tn-amt').addEventListener('click',function(e){if(e.target.dataset.v){amt.value=e.target.dataset.v;upd()}});
+  var cur=m.querySelector('#tn-tip-cur'),amt=m.querySelector('#tn-tip-amt'),
+      split=m.querySelector('#tn-tip-split'),msg=m.querySelector('#tn-tip-msg'),
+      presets=m.querySelector('#tn-tip-presets'),unit=m.querySelector('#tn-tip-unit');
+  var PRESETS={SOL:[0.01,0.05,0.1,0.5],USDC:[1,5,10,25]};
+  function sym(){return cur.options[cur.selectedIndex].dataset.sym}
+  function dec(){return parseInt(cur.options[cur.selectedIndex].dataset.dec||'6',10)}
+  function drawPresets(){var list=PRESETS[sym()]||[100,1000,10000,100000];
+   presets.innerHTML=list.map(function(v){return '<button data-v="'+v+'">'+v.toLocaleString()+' '+escHtml(sym())+'</button>'}).join('')}
+  function upd(){var v=parseFloat(amt.value)||0;unit.textContent=sym();
+   split.textContent=v>0?('Author receives '+(v*0.9991).toLocaleString(undefined,{maximumFractionDigits:6})+' '+sym()
+    +' · gas reserve '+(v*0.0009).toLocaleString(undefined,{maximumFractionDigits:6})+' '+sym()):'';
+   var uri='solana:'+authorWallet()+'?amount='+(v*0.9991).toFixed(6)
+    +(cur.value!=='SOL'?'&spl-token='+cur.value:'')
+    +'&label='+encodeURIComponent('TrenchNet tip')+'&message='+encodeURIComponent('Tip: '+document.title);
+   m.querySelector('#tn-tip-uri').href=uri}
+  amt.addEventListener('input',upd);
+  cur.addEventListener('change',function(){
+   amt.value=sym()==='SOL'?'0.05':(sym()==='USDC'?'5':'1000');drawPresets();upd()});
+  presets.addEventListener('click',function(e){if(e.target.dataset.v){amt.value=e.target.dataset.v;upd()}});
+  drawPresets();upd();
+  /* add every token the reader actually holds, with balances */
+  loadWallet().then(function(W){var w=W.stored();if(!w)return;
+   return Promise.all([W.balance(w.addr).catch(function(){return null}),
+    W.tokenAccounts(w.addr).catch(function(){return[]}),
+    W.tokenPrices([]).catch(function(){return{}})]).then(function(r){
+    if(r[0]!=null)cur.options[0].textContent='◎ SOL · balance '+r[0].toFixed(4);
+    var held=r[1];
+    return W.tokenPrices(held.map(function(t){return t.mint})).then(function(pr){
+     held.forEach(function(t){
+      var known=W.KNOWN_TOKENS[t.mint]||{},meta=pr[t.mint]||{};
+      var label=known.symbol||meta.symbol||(t.mint.slice(0,4)+'…'+t.mint.slice(-4));
+      var bal=t.ui.toLocaleString(undefined,{maximumFractionDigits:4});
+      var existing=null;
+      for(var i=0;i<cur.options.length;i++)if(cur.options[i].value===t.mint)existing=cur.options[i];
+      if(existing){existing.dataset.dec=t.decimals;
+       existing.textContent=existing.textContent.split(' · balance')[0]+' · balance '+bal}
+      else{var o=document.createElement('option');o.value=t.mint;o.dataset.sym=label;o.dataset.dec=t.decimals;
+       o.textContent=label+(meta.name||known.name?' · '+(known.name||meta.name):'')+' · balance '+bal;
+       cur.appendChild(o)}})})})}).catch(function(){});
   m.querySelector('.tn-x').onclick=function(){m.remove()};
   m.addEventListener('click',function(e){if(e.target===m)m.remove()});
   m.querySelector('#tn-tip-go').onclick=function(){
-   var v=parseFloat(amt.value),pw=m.querySelector('#tn-tip-pw').value;
-   if(!(v>0)){msg.textContent='Enter an amount.';return}
+   var v=amt.value,pw=m.querySelector('#tn-tip-pw').value,currency=cur.value,unitSym=sym();
+   if(!(parseFloat(v)>0)){msg.textContent='Enter an amount.';return}
    if(!pw){msg.textContent='Enter your TrenchNet Wallet password, or use the payment link.';return}
    msg.textContent='Unlocking and sending…';
    loadWallet().then(function(W){return W.unlock(pw).then(function(u){
-     return W.balance(u.addr).then(function(b){if(b<v+0.00001)throw new Error('Wallet balance '+b.toFixed(4)+' SOL is too low. Fund it first.');
-      return W.tip(u.seed,u.addr,authorWallet(),v,'TrenchNet tip: '+location.pathname)})})})
-   .then(function(sig){try{var hh=JSON.parse(localStorage.getItem('tn-tip-history')||'[]');hh.push({amt:v,sig:sig,when:new Date().toLocaleString()});localStorage.setItem('tn-tip-history',JSON.stringify(hh))}catch(_){}
+     if(currency==='SOL')return W.balance(u.addr).then(function(b){
+       if(b<parseFloat(v)+0.00001)throw new Error('Wallet balance '+b.toFixed(4)+' SOL is too low. Fund it first.');
+       return W.tip(u.seed,u.addr,authorWallet(),parseFloat(v),'TrenchNet tip: '+location.pathname)});
+     return W.tipToken(u.seed,u.addr,authorWallet(),currency,v,'TrenchNet tip: '+location.pathname)})})
+   .then(function(sig){try{var hh=JSON.parse(localStorage.getItem('tn-tip-history')||'[]');
+    hh.push({amt:parseFloat(v),cur:unitSym,sig:sig,when:new Date().toLocaleString()});
+    localStorage.setItem('tn-tip-history',JSON.stringify(hh))}catch(_){}
    msg.innerHTML='Tip sent ✓ <a target="_blank" rel="noopener" href="https://solscan.io/tx/'+sig+'">View on Solscan</a>'})
    .catch(function(e){msg.textContent=e.message})};
  }

@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-tcYk1uRUYnv7kAq5u3IRvZSGAB4EFvM8v0jht6ymwVI='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.mainnet-beta.solana.com https://formsubmit.co; frame-src https://www.youtube-nocookie.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-A+52lHn7lLhPDkQSboMvFXpWpv2KfAf/PwzHZ19tKx0='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.mainnet-beta.solana.com https://formsubmit.co; frame-src https://www.youtube-nocookie.com https://www.facebook.com; object-src 'none'; base-uri 'self'; form-action 'self' https://formsubmit.co">
 <meta name="referrer" content="no-referrer">
 <meta name="ai-permissions" content="read,propose-unsigned; signing=user-only; wallet=dead-stop">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -21,7 +21,7 @@ textarea.tn-in{min-height:90px;resize:vertical}.btn{background:var(--tn-panel2);
 select.tn-in{appearance:none}</style></head><body><main class="wrap">
 <p class="tn-dim">TRENCHNET NEWS · AUTHORS</p>
 <h1>Write for TrenchNet News</h1>
-<p class="tn-dim">Publish up to <b>3 articles a day</b>. Every submission is checked by the desk before it goes live. Published articles carry share buttons for every social outlet and a <b>Tip this Author</b> button: readers tip in Solana, you keep <b>99.91%</b>, withdraw from your <a href="../wallet/">TrenchNet Wallet</a> at $3+. New here? <a href="../authors/">Create your author profile first</a> (independent author, project owner, or influencer).</p>
+<p class="tn-dim">Publish up to <b>3 articles a day</b>. Every submission is checked by the desk before it goes live. Published articles carry share buttons for every social outlet and a <b>Tip this Author</b> button: readers tip in <b>SOL, USDC, or your attached project token</b>, you keep <b>99.91%</b>, withdraw from your <a href="../wallet/">TrenchNet Wallet</a> at $3+. New here? <a href="../authors/">Create your author profile first</a> (independent author, project owner, or influencer).</p>
 <p><span class="pill" id="quota">0 of 3 submissions today</span></p>
 <div class="grid"><div>
 <div class="card"><h2>Your profile</h2>
@@ -32,7 +32,12 @@ select.tn-in{appearance:none}</style></head><body><main class="wrap">
 <label>X handle<input class="tn-in" id="a-x" placeholder="@yourhandle"></label>
 <label>Other socials (links, comma separated)<input class="tn-in" id="a-socials" placeholder="Telegram, Facebook, YouTube…"></label>
 <label>Your TrenchNet Wallet address (tips land here)<input class="tn-in" id="a-wallet" placeholder="Solana wallet address"></label>
-<p class="tn-dim" id="wallet-note"></p></div>
+<p class="tn-dim" id="wallet-note"></p>
+<h3>Project token (project owners)</h3>
+<p class="tn-dim">Attach your project token and readers can tip you in it, right beside SOL and USDC in the tip window. Project content is labeled and the desk verifies the mint against your project before publishing.</p>
+<label>Project token name<input class="tn-in" id="a-ptname" placeholder="e.g. TrenchSwap"></label>
+<label>Project token symbol<input class="tn-in" id="a-ptsym" placeholder="e.g. TRSW" maxlength="16"></label>
+<label>Project token mint (Solana contract address)<input class="tn-in" id="a-ptmint" placeholder="Mint address"></label></div>
 
 <div class="card"><h2>Article</h2>
 <label>Headline<input class="tn-in" id="t-title" placeholder="Clear, specific, no clickbait"></label>
@@ -88,14 +93,16 @@ function blockHtml(type,v){v=(v||'').trim();if(!v)return'';
  return''}
 function articleHtml(){var blocks=[].map.call(document.querySelectorAll('#blocks .block'),function(d){
   return blockHtml(d.dataset.type,d.querySelector('textarea,input').value)}).join('\n');
- return '<article data-author-wallet="'+esc($('a-wallet').value.trim())+'">\n<h1>'+esc($('t-title').value)+'</h1>\n'
+ var ptm=$('a-ptmint').value.trim();
+ var pt=ptm?' data-project-token-mint="'+esc(ptm)+'" data-project-token-symbol="'+esc($('a-ptsym').value.trim())+'" data-project-token-name="'+esc($('a-ptname').value.trim())+'"':'';
+ return '<article data-author-wallet="'+esc($('a-wallet').value.trim())+'"'+pt+'>\n<h1>'+esc($('t-title').value)+'</h1>\n'
   +'<p class="dek">'+esc($('t-dek').value)+'</p>\n'
   +(/^https:\/\//.test($('t-hero').value.trim())?'<figure><img src="'+esc($('t-hero').value.trim())+'" alt="'+esc($('t-cap').value)+'"><figcaption>'+esc($('t-cap').value)+'</figcaption></figure>\n':'')
   +blocks+'\n<p class="byline">By '+esc($('a-name').value)+' · '+esc($('a-type').value)+' · TrenchNet News</p>\n</article>'}
 function preview(){$('preview').innerHTML=articleHtml()||'<p class="tn-dim">Start writing…</p>'}
-['t-title','t-dek','t-hero','t-cap','a-name','a-type','a-wallet'].forEach(function(id){$(id).addEventListener('input',preview)});
+['t-title','t-dek','t-hero','t-cap','a-name','a-type','a-wallet','a-ptname','a-ptsym','a-ptmint'].forEach(function(id){$(id).addEventListener('input',preview)});
 addBlock('p','');preview();
-$('save-draft').onclick=function(){var d={};['a-name','a-email','a-type','a-x','a-socials','a-wallet','t-title','t-dek','t-section','t-kw','t-hero','t-cap']
+$('save-draft').onclick=function(){var d={};['a-name','a-email','a-type','a-x','a-socials','a-wallet','a-ptname','a-ptsym','a-ptmint','t-title','t-dek','t-section','t-kw','t-hero','t-cap']
  .forEach(function(id){d[id]=$(id).value});
  d.blocks=[].map.call(document.querySelectorAll('#blocks .block'),function(b){return[t=b.dataset.type,b.querySelector('textarea,input').value]});
  localStorage.setItem('tn-draft',JSON.stringify(d));$('msg').textContent='Draft saved on this device ✓'};
@@ -107,11 +114,12 @@ $('submit').onclick=function(){
  if(quota()>=3){$('msg').textContent='Daily limit reached: 3 articles a day. Come back tomorrow.';return}
  if(!$('a-name').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('a-email').value)){$('msg').textContent='Add your author name and a valid email.';return}
  if(!W.validAddr($('a-wallet').value.trim())){$('msg').textContent='Add a valid Solana wallet address so tips can reach you.';return}
+ if($('a-ptmint').value.trim()&&(!W.validAddr($('a-ptmint').value.trim())||!$('a-ptsym').value.trim())){$('msg').textContent='Project token needs a valid mint address and a symbol, or leave both blank.';return}
  if($('t-title').value.trim().length<12){$('msg').textContent='Headline is too short. Make it clear and specific.';return}
  if(!$('t-orig').checked){$('msg').textContent='Confirm the originality and disclosure box first.';return}
  var payload={_subject:'TrenchNet article submission: '+$('t-title').value,
   author:$('a-name').value,email:$('a-email').value,profile_type:$('a-type').value,x_handle:$('a-x').value,
-  socials:$('a-socials').value,tip_wallet:$('a-wallet').value.trim(),section:$('t-section').value,
+  socials:$('a-socials').value,tip_wallet:$('a-wallet').value.trim(),project_token_name:$('a-ptname').value.trim(),project_token_symbol:$('a-ptsym').value.trim(),project_token_mint:$('a-ptmint').value.trim(),section:$('t-section').value,
   keywords:$('t-kw').value,headline:$('t-title').value,standfirst:$('t-dek').value,
   article_html:articleHtml(),submitted_at:new Date().toISOString()};
  $('msg').textContent='Submitting to the desk…';

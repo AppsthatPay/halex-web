@@ -1,9 +1,9 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5Wazjq5Fkg5IDElX3/68LnwaML50yH/cDAuQ5Qkq75k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.mainnet-beta.solana.com https://api.coingecko.com https://api.dexscreener.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-bBHyXrRN484mWeoPsy0+ETJ2yKpn9bnufZ1/cjhEHI4='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.mainnet-beta.solana.com https://api.coingecko.com https://api.dexscreener.com https://lite-api.jup.ag; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <meta name="ai-permissions" content="read,propose-unsigned; signing=user-only">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>TrenchNet Wallet | Tip Authors and Earn Solana Tips</title>
-<meta name="description" content="Create a free TrenchNet Wallet: a real Solana wallet in your browser. Fund it, tip TrenchNet News authors in SOL, earn tips on your articles, withdraw at $3 and over.">
+<title>TrenchNet Wallet | Tip Authors in SOL, USDC and Project Tokens</title>
+<meta name="description" content="Create a free TrenchNet Wallet: a real Solana wallet in your browser. See every token you hold, tip TrenchNet News authors in SOL, USDC or project tokens, earn tips on your articles, withdraw at $3 and over.">
 <meta name="keywords" content="TrenchNet wallet, Solana tip wallet, tip authors SOL, earn crypto writing, Publish0x alternative Solana">
 <link rel="canonical" href="https://appsthatpay.github.io/halex-web/trenchnet/wallet/">
 <meta property="og:title" content="TrenchNet Wallet: Tip and Earn in Solana"><meta property="og:type" content="website">
@@ -13,11 +13,12 @@
 h1{font-size:34px;margin:6px 0}.addr{word-break:break-all;background:var(--tn-panel2);border:1px solid var(--tn-line);border-radius:10px;padding:12px;font-family:monospace;font-size:14px}
 .big{font-size:38px;font-weight:900}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
 .btn{background:var(--tn-panel2);color:#fff;border:1px solid var(--tn-line);border-radius:99px;padding:10px 18px;font-weight:700;cursor:pointer}
+.tok{display:flex;justify-content:space-between;gap:12px;padding:11px 2px;border-bottom:1px solid var(--tn-line)}.tok b{color:#fff}.tok small{display:block;color:var(--tn-muted);word-break:break-all}.tok .amt{text-align:right;white-space:nowrap}
 label{display:block;font-size:13px;font-weight:700;color:var(--tn-lilac);margin:14px 0 6px}.warn{border-color:#b45309;background:#1c1206}
 </style></head><body><main class="wrap">
 <p class="tn-dim">TRENCHNET NEWS · AUTHORS</p>
 <h1>TrenchNet Wallet</h1>
-<p class="tn-dim">A real Solana wallet that lives in your browser. Fund it, tip authors, earn tips on your own articles, and withdraw to your personal wallet at <b>$3 and over</b>. Authors keep <b>99.91%</b> of every tip; 0.09% is reserved for gas. Your keys never leave this device and TrenchNet cannot move your funds. <a href="../authors/">Become an author</a> · <a href="../write/">Write an article</a></p>
+<p class="tn-dim">A real Solana wallet that lives in your browser. Fund it, see every token you hold, tip authors in <b>SOL, USDC, or project tokens</b>, earn tips on your own articles, and withdraw to your personal wallet at <b>$3 and over</b>. Authors keep <b>99.91%</b> of every tip; 0.09% is reserved for gas. Your keys never leave this device and TrenchNet cannot move your funds. <a href="../authors/">Become an author</a> · <a href="../write/">Write an article</a></p>
 
 <div class="card" id="create-box">
 <h2 id="create-h">Create your wallet</h2>
@@ -39,11 +40,14 @@ label{display:block;font-size:13px;font-weight:700;color:var(--tn-lilac);margin:
 <a class="btn" id="fund-link" href="#" style="text-decoration:none">Fund from a Solana app</a>
 <button class="btn" id="refresh">Refresh balance</button></div>
 <p class="big" id="bal">… SOL</p><p class="tn-dim" id="bal-usd"></p>
-<p class="tn-dim">Send SOL to the address above from any exchange or wallet to fund tips. Tips you earn on your articles land in this same wallet.</p>
+<p class="tn-dim">Send SOL, USDC, or any Solana token to the address above from any exchange or wallet to fund tips. Tips you earn on your articles land in this same wallet.</p>
+<h3>Your tokens</h3>
+<div id="tokens" class="tn-dim">Loading token list…</div>
 <h3>Withdraw</h3>
-<p class="tn-dim">Withdrawals open at $3 and over, to your own personal Solana wallet. Network fee is about 0.000005 SOL.</p>
+<p class="tn-dim">Withdrawals open at $3 and over, to your own personal Solana wallet, in SOL or any token you hold. Network fee is about 0.000005 SOL; a first token withdrawal to a new wallet may also need about 0.002 SOL token-account rent.</p>
+<label>Currency<select class="tn-in" id="wd-cur"><option value="SOL" data-sym="SOL">◎ SOL</option></select></label>
 <label>Destination wallet address<input class="tn-in" id="wd-to" placeholder="Your personal Solana wallet"></label>
-<label>Amount (SOL)<input class="tn-in" id="wd-amt" type="number" step="0.001" min="0"></label>
+<label>Amount (<span id="wd-unit">SOL</span>)<input class="tn-in" id="wd-amt" type="number" step="any" min="0"></label>
 <label>Wallet password<input class="tn-in" id="wd-pw" type="password" autocomplete="current-password"></label>
 <div class="row"><button class="tn-tipbtn" id="withdraw">Withdraw</button></div>
 <p class="tn-dim" id="wd-msg" role="status"></p>
@@ -51,17 +55,37 @@ label{display:block;font-size:13px;font-weight:700;color:var(--tn-lilac);margin:
 </div>
 
 <div class="card"><h2>How tipping works</h2>
-<p class="tn-dim">Every TrenchNet article carries a <b>Tip this Author</b> button. Your tip is one Solana transaction: 99.91% goes straight to the author's wallet and 0.09% to the TrenchNet gas-reserve wallet, with a memo naming the article. No middleman holds your money. Authors earn directly and withdraw at $3+. Tips are voluntary, final, and SOL price moves, so values change. This is not financial advice and tipping never buys coverage or a verdict.</p></div>
+<p class="tn-dim">Every TrenchNet article carries a <b>Tip this Author</b> button. Pick your currency in the tip window: <b>SOL, USDC, the project token attached by a project author, or any token in your wallet</b>. Your tip is one Solana transaction: 99.91% goes straight to the author's wallet and 0.09% to the TrenchNet gas-reserve wallet, with a memo naming the article. No middleman holds your money. Authors earn directly and withdraw at $3+. Tips are voluntary, final, and token prices move, so values change. This is not financial advice and tipping never buys coverage or a verdict.</p></div>
 <p class="note" style="font-size:13px">By creating or using a wallet you agree to the <a href="../terms/">Terms of Use</a> and <a href="../privacy/">Privacy Policy</a>. Self-custody: back up your seed offline and never share it.</p></main>
 <script src="../assets/uxss-shell.js"></script><script src="../assets/tnet-wallet.js"></script>
 <script>
 var W=window.TNetWallet,$=function(id){return document.getElementById(id)};
 function show(addr){$('create-box').hidden=true;$('wallet-box').hidden=false;$('addr').textContent=addr;
  $('fund-link').href='solana:'+addr+'?label='+encodeURIComponent('TrenchNet Wallet');refresh()}
+function esc(t){return String(t).replace(/[<>&"]/g,function(c){return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
 function refresh(){var w=W.stored();if(!w)return;Promise.all([W.balance(w.addr),W.solPrice().catch(function(){return 0})])
  .then(function(r){$('bal').textContent=r[0].toFixed(4)+' SOL';
   $('bal-usd').textContent=r[1]?('About $'+(r[0]*r[1]).toFixed(2)+' · '+(r[0]*r[1]>=3?'withdrawal open ✓':'withdrawal opens at $3')):''})
- .catch(function(e){$('bal').textContent='Balance unavailable';$('bal-usd').textContent=e.message})}
+ .catch(function(e){$('bal').textContent='Balance unavailable';$('bal-usd').textContent=e.message});
+ W.tokenAccounts(w.addr).then(function(list){
+  return W.tokenPrices(list.map(function(t){return t.mint})).then(function(pr){
+   var sel=$('wd-cur'),keep=sel.value;
+   sel.innerHTML='<option value="SOL" data-sym="SOL">◎ SOL</option>';
+   if(!list.length){$('tokens').innerHTML='No tokens yet. Send USDC or any Solana token to your address above and it will show here.';return}
+   $('tokens').innerHTML=list.map(function(t){
+    var known=W.KNOWN_TOKENS[t.mint]||{},meta=pr[t.mint]||{};
+    var sym=known.symbol||meta.symbol||(t.mint.slice(0,4)+'…'+t.mint.slice(-4));
+    var name=known.name||meta.name||'Solana token';
+    var usd=meta.price?(t.ui*meta.price):null;
+    var o=document.createElement('option');o.value=t.mint;o.dataset.sym=sym;
+    o.textContent=sym+' · '+name+' · balance '+t.ui.toLocaleString(undefined,{maximumFractionDigits:4});
+    sel.appendChild(o);
+    return '<div class="tok"><span><b>'+esc(sym)+'</b> '+esc(name)+'<small>'+esc(t.mint)+'</small></span>'
+     +'<span class="amt"><b>'+t.ui.toLocaleString(undefined,{maximumFractionDigits:6})+'</b>'
+     +(usd!=null?'<small>about $'+usd.toFixed(2)+'</small>':'<small>price unavailable</small>')+'</span></div>'}).join('');
+   if(keep)sel.value=keep;updUnit()})})
+ .catch(function(e){$('tokens').textContent='Token list unavailable: '+e.message})}
+function updUnit(){var sel=$('wd-cur');$('wd-unit').textContent=sel.options[sel.selectedIndex].dataset.sym}
 var existing=W.stored();if(existing)show(existing.addr);
 $('show-import').onclick=function(){$('import-box').hidden=false};
 $('create').onclick=function(){var pw=$('pw').value;
@@ -78,15 +102,18 @@ $('import').onclick=function(){var pw=$('pw').value;
 $('copy-seed').onclick=function(){navigator.clipboard.writeText($('seed-out').textContent);this.textContent='Copied ✓'};
 $('copy-addr').onclick=function(){navigator.clipboard.writeText($('addr').textContent);this.textContent='Copied ✓'};
 $('refresh').onclick=refresh;
-$('withdraw').onclick=function(){var to=$('wd-to').value.trim(),amt=parseFloat($('wd-amt').value),pw=$('wd-pw').value;
+$('wd-cur').onchange=updUnit;
+$('withdraw').onclick=function(){var to=$('wd-to').value.trim(),amt=$('wd-amt').value,pw=$('wd-pw').value,cur=$('wd-cur').value;
  $('wd-msg').textContent='Unlocking and sending…';
- W.unlock(pw).then(function(u){return W.balance(u.addr).then(function(b){
-   if(b<amt+0.00001)throw new Error('Balance '+b.toFixed(4)+' SOL is too low for this withdrawal plus fee.');
-   return W.withdraw(u.seed,u.addr,to,amt)})})
+ W.unlock(pw).then(function(u){
+   if(cur==='SOL')return W.balance(u.addr).then(function(b){
+     if(b<parseFloat(amt)+0.00001)throw new Error('Balance '+b.toFixed(4)+' SOL is too low for this withdrawal plus fee.');
+     return W.withdraw(u.seed,u.addr,to,parseFloat(amt))});
+   return W.withdrawToken(u.seed,u.addr,to,cur,amt)})
  .then(function(sig){$('wd-msg').innerHTML='Withdrawal sent ✓ <a target="_blank" rel="noopener" href="https://solscan.io/tx/'+sig+'">View on Solscan</a>';refresh()})
  .catch(function(e){$('wd-msg').textContent=e.message})};
 try{var h=JSON.parse(localStorage.getItem('tn-tip-history')||'[]');
  if(h.length)$('history').innerHTML=h.slice(-10).reverse().filter(function(x){return /^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(x.sig||'')}).map(function(x){
-  return '<p>'+(parseFloat(x.amt)||0)+' SOL · '+String(x.when||'').replace(/[<>&"]/g,'')+' · <a target="_blank" rel="noopener" href="https://solscan.io/tx/'+x.sig+'">Solscan</a></p>'}).join('')}catch(e){}
+  return '<p>'+(parseFloat(x.amt)||0)+' '+String(x.cur||'SOL').replace(/[<>&"]/g,'')+' · '+String(x.when||'').replace(/[<>&"]/g,'')+' · <a target="_blank" rel="noopener" href="https://solscan.io/tx/'+x.sig+'">Solscan</a></p>'}).join('')}catch(e){}
 </script>
 <script defer src="../assets/newsroom.js"></script></body></html>
