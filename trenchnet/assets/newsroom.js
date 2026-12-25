@@ -93,12 +93,13 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js').c
 /* Read it AI radio (article pages) */
 (function(){'use strict';if(!/\/stories\/[^/]+\//.test(location.pathname))return;
 var r=document.createElement('div');r.className='tn-radio';r.setAttribute('role','region');r.setAttribute('aria-label','Read this article aloud');
-r.innerHTML='<div class="hd"><span class="dot"></span><span><b>READ IT</b><small>TRENCHNET AI RADIO</small></span></div>'
+r.innerHTML='<div class="hd"><span class="dot"></span><span><b>READ IT</b><small>TRENCHNET AI RADIO</small></span><button class="min" aria-label="Minimize Read it radio">–</button></div>'
 +'<div class="tn-eq" aria-hidden="true">'+'<i></i>'.repeat(18)+'</div>'
 +'<div class="row"><button class="play">▶ Play</button><button class="ghost stop">■</button>'
 +'<select class="voice" aria-label="Voice accent"><option value="en-AU">🇦🇺 Australian</option><option value="en-GB">🇬🇧 UK</option><option value="en-US">🇺🇸 American</option></select></div>'
 +'<div class="bar"><i></i></div><div class="st">Tap Play, she reads the article.</div>';
 document.body.appendChild(r);
+var minB=r.querySelector('.min');minB.onclick=function(e){e.stopPropagation();r.classList.toggle('min');minB.textContent=r.classList.contains('min')?'+':'–'};r.querySelector('.hd').onclick=function(){if(r.classList.contains('min')){r.classList.remove('min');minB.textContent='–'}};
 var minB=r.querySelector('.min');minB.onclick=function(e){e.stopPropagation();r.classList.toggle('min');minB.textContent=r.classList.contains('min')?'+':'–'};r.querySelector('.hd').onclick=function(){if(r.classList.contains('min')){r.classList.remove('min');minB.textContent='–'}};
 var play=r.querySelector('.play'),stopB=r.querySelector('.stop'),sel=r.querySelector('.voice'),st=r.querySelector('.st'),bar=r.querySelector('.bar i');
 try{sel.value=localStorage.getItem('tn-voice')||'en-AU'}catch(_){}
