@@ -202,7 +202,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js').c
    premium voices first, robotic voices last). No external TTS, no keys, nothing sent. */
 (function(){'use strict';if(!/\/stories\/[^/]+\//.test(location.pathname))return;
 var r=document.createElement('div');r.className='tn-radio';r.setAttribute('role','region');r.setAttribute('aria-label','Read it, TrenchNet AI Radio');
-r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>MAYA + COLE · AI RADIO</small></span>'
+r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>MAYA + COLE · NATURAL RADIO</small></span>'
 +'<button class="cls" aria-label="Close Read it radio">×</button></div>'
 +'<div class="tn-eq" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'
 +'<div class="row"><button class="play">▶</button><button class="ghost stop" aria-label="Stop">■</button>'
@@ -222,14 +222,15 @@ document.addEventListener('click',function(e){
 /* ---- voice ranking: real good voices first ---- */
 var FEM=/female|zira|samantha|karen|catherine|serena|kate|fiona|moira|tessa|veena|aria|jenny|michelle|emma|amy|joanna|salli|kimberly|nicole|hazel|susan|libby|sonia|natasha|clara|ava|allison|heather|joelle|ana|elsa|leah|olivia|isla|neerja|priya/i;
 var MALE=/\bmale\b|david|daniel|alex|fred|jorge|thomas|guy|christopher|eric|brian|matthew|justin|joey|kevin|russell|william|arthur|george|ryan|liam|noah|oliver|james|aaron|gordon|lee|wayne|prabhat|roger|steffan/i;
-var GOOD=/natural|neural|online|premium|enhanced|google|microsoft|siri/i;
+var GOOD=/natural|neural|wavenet|studio|journey|multilingual|online|premium|enhanced|google|microsoft|siri/i;
+var BEST=/natasha|william|libby|sonia|ryan|aria|jenny|michelle|emma|ava|joanna|samantha|karen|daniel|arthur/i;
 var BAD=/espeak|robot|compact|eloquence|bad news|bubbles|cellos|organ|trinoids|whisper|zarvox|boing|bells|hysterical|pipe organ|deranged|good news/i;
 function score(v,lang,gender){var n=v.name||'',l=(v.lang||'').replace('_','-').toLowerCase(),sc=0;
  if(l.indexOf(lang.toLowerCase())===0)sc+=50;else if(l.indexOf('en')===0)sc+=18;
  if(gender==='F'&&FEM.test(n))sc+=45;if(gender==='M'&&MALE.test(n))sc+=45;
  if(gender==='F'&&MALE.test(n)&&!FEM.test(n))sc-=45;
  if(gender==='M'&&FEM.test(n)&&!MALE.test(n))sc-=45;
- if(GOOD.test(n))sc+=15;if(BAD.test(n))sc-=60;if(v.default)sc+=4;return sc}
+ if(GOOD.test(n))sc+=42;if(BEST.test(n))sc+=18;if(v.localService===false)sc+=14;if(BAD.test(n))sc-=90;if(v.default)sc+=3;return sc}
 function pick(lang,gender){var vs=('speechSynthesis' in window&&speechSynthesis.getVoices())||[];
  if(!vs.length)return null;
  return vs.slice().sort(function(a,b){return score(b,lang,gender)-score(a,lang,gender)})[0]}
@@ -257,7 +258,25 @@ function articleParts(){
   parts.push({kind:el.tagName==='H2'||el.tagName==='H3'?'h':(el.classList.contains('dek')?'dek':'p'),text:t})});
  return parts}
 /* ---- the agent: builds a Maya/Cole conversation around the article ---- */
-function sentences(t){return (t.match(/[^.!?]+[.!?]+["”']?\s*/g)||[t]).map(clean).filter(Boolean)}
+function spoken(t){return clean(t)
+ .replace(/\bBTC\b/g,'Bitcoin').replace(/\bETH\b/g,'Ether').replace(/\bSOL\b/g,'Solana')
+ .replace(/\bUSDC\b/g,'U S D C').replace(/\bUSDT\b/g,'U S D T').replace(/\bETF(s)?\b/g,'E T F$1')
+ .replace(/\bAI\b/g,'A I').replace(/\bUTC\b/g,'U T C').replace(/\bCEO\b/g,'C E O')
+ .replace(/\$([\d,]+(?:\.\d+)?)\s*(billion|million|trillion)/gi,'$1 $2 dollars')
+ .replace(/\$([\d,]+(?:\.\d+)?)/g,'$1 dollars')
+ .replace(/(\d+(?:\.\d+)?)\s*%/g,'$1 percent')
+ .replace(/(\d+):00\b/g,'$1 o clock').replace(/(\d+):(\d{2})\b/g,'$1 $2')
+ .replace(/(\d)\.(\d)/g,'$1 point $2') .replace(/\s*[—–]\s*/g,', ').replace(/\s*[:;]\s*/g,', ')
+ .replace(/\(([^)]+)\)/g,', $1,').replace(/\s+/g,' ').replace(/,+/g,',').trim()}
+function sentences(t){var out=[];
+ (spoken(t).match(/[^.!?]+[.!?]+["”']?\s*/g)||[spoken(t)]).forEach(function(sent){
+  sent=clean(sent);if(!sent)return;
+  while(sent.length>118){var cut=sent.lastIndexOf(',',118);
+   if(cut<55)cut=sent.lastIndexOf(' ',118);
+   if(cut<40)break;
+   out.push(sent.slice(0,cut+1).trim());sent=sent.slice(cut+1).trim()}
+  if(sent)out.push(sent)});
+ return out.filter(Boolean)}
 var REACT_F=['That is the line I would underline.','Receipts over hype, every time.',
  'That part matters more than the headline suggests.','Okay, that got my attention.'];
 var REACT_M=['And that is where the money usually moves.','Worth watching closely, that one.',
@@ -266,17 +285,17 @@ function statIn(t){var m=t.match(/\$[\d,]+(?:\.\d+)?\s?(?:billion|million|trilli
  return m?m[0]:null}
 function buildScript(){
  var parts=articleParts(),mode=sel.value,segs=[];
- function add(who,text){sentences(text).forEach(function(s){if(s)segs.push({who:who,text:s})})}
+ function add(who,text,kind){var ss=sentences(text);ss.forEach(function(s,i){if(s)segs.push({who:who,text:s,kind:kind||'p',last:i===ss.length-1})})}
  if(!parts.length)return segs;
- if(mode!=='duet'){parts.forEach(function(p){add('F',p.text)});return segs}
+ if(mode!=='duet'){parts.forEach(function(p){add('F',p.text,p.kind)});return segs}
  var title=parts[0].kind==='h1'?parts[0].text:'this story';
  add('F','Welcome to TrenchNet Radio, I am Maya.');
  add('M','And I am Cole. Today on the desk: '+title+'.');
  add('F','Receipts out, hype down. Let us get into it.');
  var turn='F',sinceReact=0,ri=0;
  parts.slice(1).forEach(function(p){
-  if(p.kind==='h'){add('M','Next up. '+p.text);turn='F';return}
-  add(turn,p.text);sinceReact++;
+  if(p.kind==='h'){add('M','Next up. '+p.text,'h');turn='F';return}
+  add(turn,p.text,p.kind);sinceReact++;
   if(sinceReact>=4){var stat=statIn(p.text);
    var other=turn==='F'?'M':'F';
    if(stat)add(other,(other==='F'?REACT_F[ri%4]:REACT_M[ri%4])+' '+stat+', that is a number to remember.');
@@ -292,13 +311,25 @@ var segs=[],idx=0,playing=false;
 function voiceFor(who){var mode=sel.value;
  if(mode==='duet')return{lang:who==='F'?'en-AU':'en-GB',gender:who};
  return{lang:mode,gender:'F'}}
+var gen=0;
+function pauseAfter(seg,next){if(!next)return 0;
+ if(next.who!==seg.who)return 300;
+ if(seg.kind==='h'&&seg.last)return 480;
+ if(seg.last)return 340;
+ if(/[.!?]["”']?$/.test(seg.text))return 210;
+ return 105}
 function speak(){if(idx>=segs.length){done('Finished. Thanks for listening to TrenchNet Radio.');return}
- var seg=segs[idx],cfg=voiceFor(seg.who);
+ var seg=segs[idx],cfg=voiceFor(seg.who),myGen=gen;
  var ut=new SpeechSynthesisUtterance(seg.text);ut.lang=cfg.lang;
  var v=pick(cfg.lang,cfg.gender);if(v)ut.voice=v;
- ut.rate=seg.who==='F'?0.98:0.96;ut.pitch=seg.who==='F'?1.06:0.88;
- ut.onend=function(){idx++;bar.style.width=(idx/segs.length*100)+'%';if(playing)speak()};
- ut.onerror=function(){if(playing){idx++;speak()}};
+ var wave=Math.sin(idx*1.7)*0.018, question=/\?$/.test(seg.text), numbery=/\d/.test(seg.text);
+ ut.rate=(seg.who==='F'?0.955:0.94)+wave-(question?0.025:0)-(numbery?0.02:0);
+ ut.pitch=(seg.who==='F'?1.04:0.95)+Math.cos(idx*1.3)*0.025+(question?0.045:0);
+ ut.volume=1;
+ ut.onend=function(){if(!playing||myGen!==gen)return;idx++;
+  bar.style.width=(idx/segs.length*100)+'%';
+  setTimeout(function(){if(playing&&myGen===gen)speak()},pauseAfter(seg,segs[idx]))};
+ ut.onerror=function(){if(playing&&myGen===gen){idx++;speak()}};
  speechSynthesis.speak(ut);
  r.classList.toggle('cole',seg.who==='M'&&sel.value==='duet');
  st.textContent=(sel.value==='duet'?(seg.who==='F'?'🎙 Maya':'🎙 Cole')+' · ':'Reading · ')
@@ -311,13 +342,13 @@ play.onclick=function(){if(!('speechSynthesis' in window)){
   play.textContent='⏸';st.textContent='Reading…';return}
  if(playing){speechSynthesis.pause();r.classList.remove('playing');
   play.textContent='▶';st.textContent='Paused.';return}
- speechSynthesis.cancel();segs=buildScript();idx=0;
+ gen++;speechSynthesis.cancel();segs=buildScript();idx=0;
  if(!segs.length){st.textContent='No article text found to read.';return}
  playing=true;r.classList.add('playing');play.textContent='⏸';
  var b=speakerBtn();if(b)b.classList.add('live');speak()};
-stopB.onclick=function(){playing=false;if('speechSynthesis' in window)speechSynthesis.cancel();done('Stopped.')};
+stopB.onclick=function(){gen++;playing=false;if('speechSynthesis' in window)speechSynthesis.cancel();done('Stopped.')};
 sel.onchange=function(){try{localStorage.setItem('tn-readmode',sel.value)}catch(_){}
- if(playing){speechSynthesis.cancel();segs=buildScript();idx=0;speak()}
+ if(playing){gen++;speechSynthesis.cancel();segs=buildScript();idx=0;speak()}
  else st.textContent=sel.options[sel.selectedIndex].text+' ready. Tap ▶.'};
 addEventListener('beforeunload',function(){if('speechSynthesis' in window)speechSynthesis.cancel()});
 })();
