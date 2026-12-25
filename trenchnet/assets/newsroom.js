@@ -1,6 +1,7 @@
 /* TrenchNet Newsroom v2: authors, wallet, tips, sharing. v1: masthead, sections, live ticker, article tools, app nav, PWA. */
 (function(){'use strict';
 var BASE='/halex-web/trenchnet/',here=location.pathname;
+if(document.querySelector('.tn-top'))return;document.documentElement.classList.add('tn-ready');
 var secs=[['Home',''],['Latest','stories/'],['Markets','market/'],['Reviews','reviews/'],['Video','video/'],['TrenchSwap','trenchswap/'],['Exposure','get-your-project-exposure/'],['Write','write/'],['Wallet','wallet/']];
 function on(p){return p===''?here===BASE:here.indexOf(BASE+p)===0}
 var d=new Date(),date=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});

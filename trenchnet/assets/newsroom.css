@@ -83,3 +83,17 @@ img{max-width:100%;height:auto}
 /* Brand consistency: every page, same TNet system */
 a{color:var(--tn-lilac)}::selection{background:#7c3aed;color:#fff}
 button,input,select,textarea{font-family:var(--tn-sans)}
+/* HOMEFIX 2026-12-25: polish.css generic nav{position:sticky;top:10px} also hit the injected
+   .tn-nav/.tn-appnav. top:10px + bottom:0 stretched the fixed app tab bar full-screen as a
+   blank dark overlay with tabs mid-screen. Pin both navs back to their intended geometry. */
+.tn-nav{position:static!important;top:auto!important;margin:0 auto!important;padding:0 12px!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;overflow-x:auto!important;overflow-y:hidden!important}
+.tn-nav a{display:inline-flex!important;align-items:center;min-height:0!important}
+.tn-appnav{top:auto!important;height:auto!important;margin:0!important;border-radius:0!important;border-left:0!important;border-right:0!important;border-bottom:0!important;box-shadow:0 -8px 30px rgba(0,0,0,.45)!important;overflow:visible!important}
+@media(max-width:760px){
+ .tn-appnav{display:grid!important;grid-template-columns:repeat(5,1fr)!important;position:fixed!important;left:0!important;right:0!important;bottom:0!important;padding:6px 4px calc(6px + env(safe-area-inset-bottom))!important}
+ .tn-appnav a{display:block!important;text-align:center!important;padding:5px 0!important;min-height:0!important;font-size:10.5px!important}
+ .tn-appnav a span{display:block!important;font-size:19px!important;line-height:1.15!important}
+}
+@media(min-width:761px){.tn-appnav{display:none!important}}
+/* One masthead, one tab menu: hide legacy page brand/nav/ticker once newsroom JS is running */
+html.tn-ready .brand,html.tn-ready nav:not(.tn-nav):not(.tn-appnav),html.tn-ready .ticker{display:none!important}
