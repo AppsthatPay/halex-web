@@ -1,0 +1,51 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Write for TrenchNet News | Author Accounts, Solana Tips and Creator Profiles</title>
+<meta name="description" content="Create a TrenchNet News author profile as an independent author, project owner or social media influencer. Publish articles, earn Solana tips, track earnings in a system wallet record and request monthly payout from $3.">
+<meta name="keywords" content="write for TrenchNet News, crypto author account, Solana tips for writers, earn Solana writing articles, Publish0x alternative, crypto influencer profile, project owner news profile">
+<link rel="canonical" href="https://appsthatpay.github.io/halex-web/trenchnet/authors/">
+<meta property="og:title" content="Write for TrenchNet News"><meta property="og:description" content="Author accounts, verified profiles and Solana reader tips."><meta property="og:type" content="website">
+<meta property="og:image" content="https://trenchnet-og.vercel.app/home.png"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://trenchnet-og.vercel.app/home.png">
+<link rel="stylesheet" href="../assets/newsroom.css"><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#05030c">
+<style>body{background:#05030c;color:#f4f1ff;font-family:Inter,system-ui,sans-serif;margin:0}.wrap{max-width:980px;margin:auto;padding:24px 18px 90px}.hero{background:linear-gradient(135deg,#05030c,#1c083a);border:1px solid #8b5cf655;border-radius:20px;padding:28px}h1{font-family:Georgia,serif;font-size:42px;line-height:1.05}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}.card{background:#120826;border:1px solid #ffffff22;border-radius:16px;padding:18px}label{display:block;margin:12px 0 5px;font-weight:700}input,select,textarea{width:100%;box-sizing:border-box;padding:12px;border-radius:10px;border:1px solid #ffffff33;background:#0a0518;color:#fff}button{background:#8b5cf6;color:#fff;border:0;padding:14px 20px;border-radius:999px;font-weight:800;margin-top:16px}.note{color:#cfc6ea;line-height:1.55}.idbox{background:#000;border:1px dashed #8b5cf6;padding:14px;border-radius:12px;word-break:break-all}</style></head>
+<body><main class="wrap">
+<section class="hero"><p>TRENCHNET NEWS CREATORS</p><h1>Write. Get read. Earn Solana tips.</h1>
+<p class="note">TrenchNet author accounts are opening in stages. Apply below to create your profile. Readers will tip articles in Solana (SOL) only. Tips are recorded to your TrenchNet system wallet, which is an earnings record, not a personal crypto wallet and holds no keys. You can request withdrawal once your recorded balance reaches $3 in SOL value. Payouts are reviewed and sent manually once a month to the personal Solana wallet you register.</p>
+<p class="note"><strong>Not collecting tips yet:</strong> do not send SOL to any address claiming to be a TrenchNet tip wallet until the official tip wallet is published on this page. Never send a seed phrase or private key. TrenchNet will never ask for one.</p></section>
+
+<div class="grid">
+<article class="card"><h2>Independent Author</h2><p class="note">For writers and reporters. Link your socials, build a byline, publish original articles and earn reader tips.</p></article>
+<article class="card"><h2>Project Owner</h2><p class="note">For token and product teams. Prove ownership by posting your verification ID from the project X account and tagging @TrenchNetNews. Project content is labeled.</p></article>
+<article class="card"><h2>Social Media Influencer</h2><p class="note">For creators with an audience. Prove ownership by posting your verification ID from your X account and tagging @TrenchNetNews.</p></article>
+</div>
+
+<section class="card"><h2>How tips and payouts work</h2><ol class="note">
+<li>Reader tips an article in SOL to the official TrenchNet tip wallet (address published here at launch).</li>
+<li>The tip is matched to the article and author and credited to the author's system wallet record.</li>
+<li>Authors see tips, estimated USD value, pending balance and payout history in their dashboard.</li>
+<li>At $3 or more, the author can request withdrawal. Requests are checked for fraud, self-tipping, stolen content and wallet errors.</li>
+<li>Approved payouts are sent manually once a month in SOL to the author's registered personal Solana wallet. Network fees may apply. SOL price can move between tip and payout.</li>
+<li>Tips are voluntary reader support, not wages, investment returns or guaranteed income. Authors are responsible for their own taxes.</li></ol></section>
+
+<section class="card"><h2>Create your author profile</h2>
+<form id="f">
+<label>Profile type</label><select name="profile_type" required><option>Independent author</option><option>Project owner</option><option>Social media influencer</option></select>
+<label>Display name</label><input name="display_name" required maxlength="80">
+<label>Email</label><input name="email" type="email" required>
+<label>Personal Solana wallet for payouts</label><input name="solana_wallet" required pattern="[1-9A-HJ-NP-Za-km-z]{32,44}" placeholder="Your public Solana address only">
+<label>X handle</label><input name="x_handle" placeholder="@handle">
+<label>Other socials / website</label><input name="socials">
+<label>Project name (project owners)</label><input name="project">
+<label>Bio</label><textarea name="bio" rows="4" maxlength="600"></textarea>
+<label>Verification ID</label><div class="idbox" id="vid"></div>
+<p class="note">Project owners and influencers: post this exact ID from the X account you claim, tag @TrenchNetNews, then paste the post link below. Independent authors may link socials without this step.</p>
+<label>Verification post link</label><input name="verification_post" type="url" placeholder="https://x.com/.../status/...">
+<label><input type="checkbox" required style="width:auto"> I agree to original content only, no plagiarism, no undisclosed paid promotion, no financial advice presented as fact, and manual monthly payout review.</label>
+<button>Apply for author account</button><p id="msg" class="note"></p></form></section>
+<p class="note">Editorial standards apply to every author. TrenchNet can edit headlines, reject or remove articles, label sponsored/project content, and withhold payout for fraud or policy violations after review.</p>
+</main>
+<script>
+const id='TNET-'+Math.random().toString(36).slice(2,8).toUpperCase()+'-'+Date.now().toString(36).toUpperCase();
+document.getElementById('vid').textContent=id+' @TrenchNetNews';
+document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.verification_id=id;d._subject='TrenchNet author application: '+d.display_name;
+try{const r=await fetch('https://formsubmit.co/ajax/sharpchefjeff@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});document.getElementById('msg').textContent=r.ok?'Application received. Keep your verification ID and post link safe.':'Could not send. Email sharpchefjeff@gmail.com with your verification ID.'}catch(_){document.getElementById('msg').textContent='Could not send. Email sharpchefjeff@gmail.com with your verification ID.'}});
+</script><script defer src="../assets/newsroom.js"></script></body></html>
