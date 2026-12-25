@@ -119,12 +119,13 @@ foot.innerHTML='<div class="tn-foot-in"><div><a class="tn-logo" href="'+BASE+'">
 +'<div><h4>SECTIONS</h4>'+secs.slice(1,6).map(function(s){return '<a href="'+BASE+s[1]+'">'+s[0]+'</a>'}).join('')+'</div>'
 +'<div><h4>COMPANY</h4><a href="'+BASE+'about/">About</a><a href="'+BASE+'editorial-policy/">Editorial Policy</a><a href="'+BASE+'advertise/">Advertise</a><a href="'+BASE+'contact/">Contact</a></div>'
 +'<div><h4>FOR BUILDERS</h4><a href="'+BASE+'get-your-project-exposure/">Get Your Project Exposure</a><a href="'+BASE+'embed/">Add TrenchNet News Feed to Your website</a><a href="'+BASE+'api/">News API</a><a href="https://x.com/TrenchNetNews">X @TrenchNetNews</a></div>'
-+ '<div><h4>LEGAL</h4><a href="'+BASE+'privacy/">Privacy</a><a href="'+BASE+'terms/">Terms</a><a href="'+BASE+'buy-an-ad/">Buy an Ad</a></div>'
++ '<div><h4>LEGAL</h4><a href="'+BASE+'terms/">Terms of Use</a><a href="'+BASE+'privacy/">Privacy Policy</a><a href="'+BASE+'cookies/">Cookie Policy</a><a href="'+BASE+'disclaimer/">Disclaimer</a><a href="'+BASE+'author-agreement/">Author Agreement</a><a href="'+BASE+'advertising-policy/">Advertising Policy</a><a href="'+BASE+'copyright/">Copyright / DMCA</a><a href="'+BASE+'buy-an-ad/">Buy an Ad</a></div>'
 +'<div class="fine">© '+d.getFullYear()+' TrenchNet News. Reporting is for information only and is not financial advice. Sponsored and paid content is labeled. Token reviews are paid engagements; payment never buys a verdict.</div></div>';
 document.body.appendChild(foot);
 var app=document.createElement('nav');app.className='tn-appnav';app.setAttribute('aria-label','App');
 app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','market/'],['★','Reviews','reviews/'],['▶','Video','video/']].map(function(s){return '<a class="'+(on(s[2])?'on':'')+'" href="'+BASE+s[2]+'"><span>'+s[0]+'</span>'+s[1]+'</a>'}).join('');
 document.body.appendChild(app);
+try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div');ck.className='tn-cookie';ck.setAttribute('role','region');ck.setAttribute('aria-label','Cookie notice');ck.innerHTML='<span>We use essential storage and third-party embeds. See our <a href="'+BASE+'cookies/">Cookie Policy</a>.</span><button type="button">Accept</button>';ck.querySelector('button').onclick=function(){try{localStorage.setItem('tn-cookie-ok','1')}catch(_){}ck.remove()};document.body.appendChild(ck)}}catch(_){}
 if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js').catch(function(){});
 })();
 /* Read it — TrenchNet AI Radio agent: Maya + Cole duet, article-only reading.
