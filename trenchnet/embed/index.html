@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrenchNet News Embed Widget: Add a Live Crypto News Block to Any Website or App</title>
+<meta name="description" content="Free JavaScript embed: paste two lines to show the latest TrenchNet Stories and Curated News feeds, images and summaries on any website or app. Dark glossy TNet design, list, grid and ticker layouts, no API key.">
+<meta name="keywords" content="crypto news widget, embed news feed, TrenchNet News, JavaScript news block, Bitcoin news embed, Solana news widget">
+<link rel="canonical" href="https://appsthatpay.github.io/halex-web/trenchnet/embed/">
+<meta property="og:site_name" content="TrenchNet News"><meta property="og:type" content="website">
+<meta property="og:title" content="TrenchNet News Embed Widget"><meta property="og:description" content="Paste two lines. Get a live TrenchNet News block on any website or app.">
+<meta property="og:url" content="https://appsthatpay.github.io/halex-web/trenchnet/embed/">
+<meta property="og:image" content="https://trenchnet-og.vercel.app/home.png?v=tnet1">
+<meta name="twitter:card" content="summary_large_image"><meta name="theme-color" content="#05030c">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<style>body{margin:0;background:#05030c;background:linear-gradient(170deg,#05030c,#1c083a 140%);color:#f4f1ff;font-family:Inter,system-ui,sans-serif;line-height:1.6}
+main{max-width:880px;margin:auto;padding:28px 18px 60px}h1{font-size:clamp(28px,6vw,44px);line-height:1.12;margin:.2em 0}h2{margin-top:2em}
+a{color:#a78bfa}code,pre{background:#12042e;border:1px solid #3b1d7a;border-radius:10px}code{padding:2px 6px}pre{padding:14px;overflow:auto;font-size:13.5px}
+table{border-collapse:collapse;width:100%}td,th{border:1px solid #3b1d7a;padding:8px 10px;text-align:left;font-size:14.5px}
+.eyebrow{letter-spacing:.2em;font-size:11px;font-weight:800;color:#a78bfa}.demo{margin:18px 0}
+button{background:#8b5cf6;color:#fff;border:0;border-radius:999px;padding:9px 18px;font-weight:750;cursor:pointer}</style></head>
+<body><main>
+<p class="eyebrow">TRENCHNET NEWS · FOR PUBLISHERS, APPS AND AI</p>
+<h1>Add a live TrenchNet News block to any website or app</h1>
+<p>Paste two lines. Your page shows the latest TrenchNet Stories and Curated News feeds with images and summaries, in the glossy black and deep-purple TNet design. It updates itself from our feed. No API key, no account, no tracking, no cookies.</p>
+
+<h2>Copy, paste, done</h2>
+<pre id="snippet">&lt;div data-trenchnet-news data-count="6"&gt;&lt;/div&gt;
+&lt;script async src="https://appsthatpay.github.io/halex-web/trenchnet/embed/widget.js"&gt;&lt;/script&gt;</pre>
+<button onclick="navigator.clipboard.writeText(document.getElementById('snippet').innerText);this.textContent='Copied'">Copy the embed code</button>
+
+<h2>Live demo: list (dark)</h2>
+<div class="demo" data-trenchnet-news data-count="5"></div>
+
+<h2>Live demo: grid</h2>
+<div class="demo" data-trenchnet-news data-count="6" data-layout="grid" data-summary="0"></div>
+
+<h2>Live demo: ticker</h2>
+<div class="demo" data-trenchnet-news data-count="8" data-layout="ticker"></div>
+
+<h2>Live demo: light theme</h2>
+<div class="demo" data-trenchnet-news data-count="3" data-theme="light"></div>
+
+<h2>Options</h2>
+<table><tr><th>Attribute</th><th>Values</th><th>What it does</th></tr>
+<tr><td><code>data-count</code></td><td>1 to 30, default 6</td><td>How many headlines to show</td></tr>
+<tr><td><code>data-layout</code></td><td>list, grid, ticker</td><td>Stacked rows, card grid, or a headline strip</td></tr>
+<tr><td><code>data-theme</code></td><td>dark, light</td><td>Glossy TNet dark, or clean light for bright pages</td></tr>
+<tr><td><code>data-images</code></td><td>1, 0</td><td>Show or hide article images</td></tr>
+<tr><td><code>data-summary</code></td><td>1, 0</td><td>Show or hide the short summary under each headline</td></tr>
+<tr><td><code>data-refresh</code></td><td>minutes, default 0</td><td>Re-check the feed on a timer, for dashboards and apps</td></tr>
+<tr><td><code>data-feed</code></td><td>URL</td><td>Use a different feed.json, for testing or mirrors</td></tr></table>
+
+<h2>JavaScript API (apps, React, Vue, WebViews)</h2>
+<pre>&lt;div id="news"&gt;&lt;/div&gt;
+&lt;script src="https://appsthatpay.github.io/halex-web/trenchnet/embed/widget.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+  TrenchNetNews.render(document.getElementById('news'),
+    { count: 8, layout: 'grid', theme: 'dark', refresh: 15 });
+&lt;/script&gt;</pre>
+<p>The widget renders inside a shadow root, so your site's CSS cannot break it and its CSS cannot leak into your page. Headlines link to the full article on TrenchNet News and open in a new tab. If the feed cannot load, the block falls back to a plain link instead of breaking your layout.</p>
+
+<h2>Raw feeds for developers and AI</h2>
+<ul>
+<li>JSON: <a href="../feed.json">trenchnet/feed.json</a> (also <a href="../api/feed.json">api/feed.json</a>)</li>
+<li>RSS: <a href="../feed.xml">trenchnet/feed.xml</a></li>
+<li>API docs: <a href="../api/">trenchnet/api/</a></li>
+</ul>
+<p>Each item carries title, url, date, section, summary and image. Build your own block, bot, app screen or AI briefing from the same feed.</p>
+
+<p><a href="../">← Back to TrenchNet News</a> · <a href="../stories/">All stories</a></p>
+</main>
+<script async src="widget.js"></script>
+</body></html>

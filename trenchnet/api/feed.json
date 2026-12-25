@@ -1,201 +1,248 @@
 {
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
- "updated": "2026-12-17",
- "count": 24,
+ "updated": "2026-12-25",
+ "count": 30,
  "items": [
   {
-   "title": "Crypto bounced hard. The ETF money still has not come back.",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/crypto-bounce-etf-exodus-dec17/",
-   "date": "2026-12-17",
+   "title": "Crypto Christmas 2026 Report: Green Candles, a $9 Billion Expiry, and a Year That Still Hurts",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/crypto-christmas-2026-report-december-25/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "Bitcoin, Ether and Solana ripped higher with tech stocks on Thursday, but five straight days of spot Bitcoin ETF outflows say the institutional bid is still missing.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/crypto-bounce-etf-exodus-dec17/hero.svg"
+   "summary": "Bitcoin bounced toward $50,000 on Christmas Eve while Wall Street went dark. Christmas Day brings a huge Deribit expiry, thin liquidity, and a hard question about whether Santa brought a rally or only a reprieve.",
+   "image": "https://trenchnet-og.vercel.app/stories-crypto-christmas-2026-report-december-25.png"
   },
   {
-   "title": "Chips dragged Wall Street uphill and the Nasdaq did the heavy lifting",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/chips-drag-wall-street-dec17/",
-   "date": "2026-12-17",
+   "title": "Ansem Update: One Month After the Wallet Emptying, the Public Record Still Disagrees",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ansem-update-december-2026-wallet-dispute/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "The S&amp;P 500 jumped 3.19 percent and the Nasdaq 4.14 percent on Thursday as semiconductors exploded for a second day, even while Treasury yields pushed toward 5 percent.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/chips-drag-wall-street-dec17/hero.svg"
+   "summary": "Ansem and Bullpen say unauthorized access drained a Solana wallet in November. Some on chain researchers question that account. Public movement is documented. Guilt is not.",
+   "image": "https://trenchnet-og.vercel.app/stories-ansem-update-december-2026-wallet-dispute.png"
   },
   {
-   "title": "Central banks split in public: ECB hikes, England holds, Japan is next",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/central-banks-split-dec17/",
-   "date": "2026-12-17",
+   "title": "The Shadow Rails: How Russian Linked Crypto Networks Are Accused of Funding War and Evading Sanctions",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/russian-crypto-scam-projects-war-funding-report/",
+   "date": "2026-12-24",
    "section": "stories",
-   "summary": "Europe raised, England held by one vote, oil and gold jumped, and crypto traders now have to price a Bank of Japan decision with fear still in the basement.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/central-banks-split-dec17/hero.svg"
+   "summary": "A ruble stablecoin, successor exchanges, clipboard malware, and stablecoin mixers. Investigators say enforcement squeezed one channel in 2026 while other sanctioned flows still rose.",
+   "image": "https://trenchnet-og.vercel.app/stories-russian-crypto-scam-projects-war-funding-report.png"
   },
   {
-   "title": "South Park fires America, mocks the Skydance merger, and confirms Season 30 for 2027",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/south-park-season-30-skydance/",
-   "date": "2026-12-17",
+   "title": "Musk Calls a Congressman a Traitor as the Starlink Ukraine Fight Explodes on Christmas Eve",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/elon-musk-starlink-ukraine-fire-christmas-eve/",
+   "date": "2026-12-24",
    "section": "stories",
-   "summary": "The shortest press release in television just did three jobs at once: it killed a title gag, roasted the new bosses, and locked in ten more episodes.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/south-park-season-30-skydance/hero.svg"
+   "summary": "SpaceX admits it slowed Starlink in Ukraine in October. Ukraine says it was never warned. Panetta demanded an investigation, Musk fired back on X, and January subpoena talk is now real.",
+   "image": "https://trenchnet-og.vercel.app/stories-elon-musk-starlink-ukraine-fire-christmas-eve.png"
   },
   {
-   "title": "Stonks Park Season 2 Episode VII, RUB & RUG: Jensen, the AI bubble, and a Zcash punchline",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/stonks-park-satoshi-reveal/",
-   "date": "2026-12-17",
+   "title": "Bitcoin ETF Outflows and Ethereum Inflows Are Not a Clean Rotation",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bitcoin-ethereum-etf-flows-december-2026-rotation-myth/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "Correction: the newest full Stonks Park episode is not the December 13 Satoshi clip. It is Season 2 Episode VII, RUB & RUG, posted December 1, and it aims straight at Nvidia, Jensen Huang, and the AI bubble.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/stonks-park-satoshi-reveal/hero.svg"
+   "summary": "December flow data through Dec. 21 shows Bitcoin funds bleeding far more than Ethereum funds gained, and one BlackRock fund doing most of the Ethereum work.",
+   "image": "https://trenchnet-og.vercel.app/stories-bitcoin-ethereum-etf-flows-december-2026-rotation-myth.png"
   },
   {
-   "title": "Bitcoin claws back $45,000 while ETF money keeps walking out the door",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bitcoin-etf-outflows-rebound/",
-   "date": "2026-12-17",
+   "title": "The GENIUS Act Clock Is Real: Stablecoin Issuers Face a Jan. 18, 2027 Start",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/genius-act-stablecoin-rules-january-2027-deadline/",
+   "date": "2026-12-24",
    "section": "stories",
-   "summary": "Price says bounce. The funds say otherwise. Five straight sessions of ETF outflows, a short squeeze, and a Fear and Greed reading of 5 make for a strange kind of recovery.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bitcoin-etf-outflows-rebound/hero.svg"
+   "summary": "Treasury, the FDIC, and the OCC have moved in December 2026, leaving issuers weeks, not years, to line up reserves, disclosures, and supervision.",
+   "image": "https://trenchnet-og.vercel.app/stories-genius-act-stablecoin-rules-january-2027-deadline.png"
   },
   {
-   "title": "The SEC just drew a line through DeFi lending, and the admin key is the whole argument",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/sec-defi-lending-pools/",
-   "date": "2026-12-17",
+   "title": "Sam Bankman-Fried Reaches the Supreme Court Door, With a Jan. 8, 2027 Conference",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/sam-bankman-fried-supreme-court-conference-january-2027/",
+   "date": "2026-12-24",
    "section": "stories",
-   "summary": "Staff say certain permissionless lending pools do not involve securities offers. The catch is in the controls: if somebody can change what lenders earn, the answer changes.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/sec-defi-lending-pools/hero.svg"
+   "summary": "The former FTX chief is asking the justices to hear his case after the Second Circuit upheld the verdict in June 2026. A conference date is not a ruling.",
+   "image": "https://trenchnet-og.vercel.app/stories-sam-bankman-fried-supreme-court-conference-january-2027.png"
   },
   {
-   "title": "One key can freeze your coins: the WLFI fight is really about who controls the contract",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/wlfi-freeze-key/",
-   "date": "2026-12-17",
+   "title": "Paribu Says It Will Cover a $13.6 Million Hot Wallet Theft. The Cause Is Still Undisclosed.",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/paribu-hot-wallet-hack-december-2026/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "A governance token, a blacklist function, a frozen billionaire, and a courtroom. The World Liberty Financial dispute is the cleanest test yet of what decentralized actually means.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/wlfi-freeze-key/hero.svg"
+   "summary": "Thirty nine transactions in about 12 minutes drained assets across many networks on Dec. 22, 2026. Most proceeds were traced into Ethereum wallets that had not moved.",
+   "image": "https://trenchnet-og.vercel.app/stories-paribu-hot-wallet-hack-december-2026.png"
   },
   {
-   "title": "The rune that would not stay buried: YHCTE and the fight to be the original",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/yhcte-rune-redemption/",
-   "date": "2026-12-17",
+   "title": "The SEC Wants One Broker Dealer to Hold Stocks, Tokenized Stocks, and Crypto",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/sec-broker-dealer-crypto-custody-proposal-december-2026/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "YHCTE started as a Bitcoin Rune, trades on Solana through Etchy, and built a community while same-name tokens crowded the search results. Rune ID 975367:89, one contract, and a crowd that kept showing up.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/yhcte-rune-redemption/hero.svg"
+   "summary": "A Dec. 8, 2026 proposal would rewrite capital and custody rules, with a 2 percent haircut for compliant stablecoins and 100 percent for noncompliant ones.",
+   "image": "https://trenchnet-og.vercel.app/stories-sec-broker-dealer-crypto-custody-proposal-december-2026.png"
   },
   {
-   "title": "The Bitcoin finally moved: 43.87 BTC tied to the ANSEM dump empties out in five transactions",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ansem-bitcoin-moves/",
-   "date": "2026-12-17",
+   "title": "Bitcoin Mining Is Resetting: Difficulty Fell 7.18 Percent and Another Cut Is in View",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bitcoin-mining-difficulty-hashrate-december-2026/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "After three quiet weeks, the Bitcoin consolidation address from the November ANSEM selloff spent 43.8696 BTC on Dec 16 and 17. TrenchNet traced every step. The chain shows the flows. It does not show who moved it, or why.",
-   "image": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ansem-bitcoin-moves/hero.svg"
+   "summary": "Hashrate estimates near late December 2026 sit well below October peaks, hashprice is squeezed, and the protocol is doing exactly what it was designed to do.",
+   "image": "https://trenchnet-og.vercel.app/stories-bitcoin-mining-difficulty-hashrate-december-2026.png"
   },
   {
-   "title": "TrenchNet News goes multi page, with a public feed other apps can pull",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/trenchnet-relaunch/",
-   "date": "2026-12-17",
-   "section": "trenchswap",
-   "summary": "This site now has its own home, a TrenchSwap feed, curated crypto news, original stories, token reviews, a market rundown, a video page and an API page. The feed files are plain JSON, so TrenchSwap, Fire Button, HALEX-M or any other app can pull the same headlines without scraping HTML.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
-  },
-  {
-   "title": "TrenchNet News relaunches as a full site with a public feed",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/trenchnet-relaunch/",
-   "date": "2026-12-17",
+   "title": "Solana Memecoins Are Smaller, Harder, and Now Tied to Pump.fun Buybacks",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/solana-memecoins-pump-fun-buybacks-december-2026/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "Why TrenchNet split into sections, what the hourly news API does, and how other apps can pull the same feed.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "summary": "The meme market is far below its December 2024 peak, no 2026 launch has reached $1 billion, and PUMP buybacks cannot repeal supply or attention risk.",
+   "image": "https://trenchnet-og.vercel.app/stories-solana-memecoins-pump-fun-buybacks-december-2026.png"
   },
   {
-   "title": "TrenchSwap fees, explained in plain numbers",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/trenchswap-fees-explained/",
-   "date": "2026-12-17",
+   "title": "DeFi Lending Is Concentrating Around Aave and Morpho as TVL Holds Near $60 Billion",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/defi-lending-aave-morpho-december-2026/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "0.1 percent each way plus 0.00015 SOL, referral terms in the exact public wording, and what a claimed page costs.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "summary": "DefiLlama snapshots in late December 2026 show lending as the core DeFi business, with two protocols holding a commanding share and risk hiding in collateral quality.",
+   "image": "https://trenchnet-og.vercel.app/stories-defi-lending-aave-morpho-december-2026.png"
   },
   {
-   "title": "Fire Button and Solana Mobile: straight talk on the review",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/fire-button-solana-mobile/",
-   "date": "2026-12-15",
-   "section": "trenchswap",
-   "summary": "The first Fire Button submission was not approved. Solana Mobile flagged the display over other apps permission, which is the float widget. The widget stays, it is off by default, and Android only turns it on when the user grants it in Settings. A resubmission package with a reviewer explanation is prepared. It has not been submitted yet, and Fire Button is not in the Solana Mobile store today. The official download is the full app.",
-   "image": "https://trench-share.vercel.app/firebutton-og.jpg"
-  },
-  {
-   "title": "Social fee minting: what is staged and what is not live",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/trenchswap/",
-   "date": "2026-12-15",
-   "section": "trenchswap",
-   "summary": "Selection UI for social fee recipients is staged, not live. Activation needs a Pump.fun mint lane, because the current lane cannot set social recipients without risking stranded fees. That decision is still open, so this page does not claim the feature works today.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
-  },
-  {
-   "title": "Fire Button and Solana Mobile: the honest status",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/fire-button-solana-mobile/",
-   "date": "2026-12-15",
+   "title": "Biopsy Token Review: Starknet (STRK) - The Layer 2 That Wants Its Own Layer 1",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/starknet-strk-biopsy-token-review-december-2026/",
+   "date": "2026-12-25",
    "section": "stories",
-   "summary": "First submission not approved, widget kept, resubmission prepared and not yet submitted. The full timeline in one place.",
-   "image": "https://trench-share.vercel.app/firebutton-og.jpg"
+   "summary": "STRK more than doubled in a month into Christmas Eve as a merged-mining layer 1 plan, a live governance poll, and heavy perp volume put Starknet back on the trending board. The biopsy finds real technology and real dilution risk in the same body.",
+   "image": "https://trenchnet-og.vercel.app/stories-starknet-strk-biopsy-token-review-december-2026.png"
   },
   {
-   "title": "Token reviews and market pages rebuilt with live charts",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/reviews/",
-   "date": "2026-12-14",
-   "section": "trenchswap",
-   "summary": "Full reviews for $TRSW, $FIRE, $ZINIUM and $YHCTE were rebuilt with a live chart near the top, dated market data, history, risks and a plain verdict. Buy and sell buttons sit on every covered token.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "title": "Biopsy Token Review: Venice Token (VVV) - Private AI at an All-Time-High Price",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/venice-token-vvv-biopsy-token-review-december-2026/",
+   "date": "2026-12-25",
+   "section": "stories",
+   "summary": "VVV led the top 100 gainers into December 21 and pushed toward record prices by Christmas Eve. The biopsy finds a real product, a clever access-token model, and a valuation that leaves little room for disappointment.",
+   "image": "https://trenchnet-og.vercel.app/stories-venice-token-vvv-biopsy-token-review-december-2026.png"
   },
   {
-   "title": "$TRSW token review: TrenchSwap full review with live chart",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/reviews/trsw/",
-   "date": "2026-12-14",
-   "section": "reviews",
-   "summary": "Full TrenchNet review of $TRSW (TrenchSwap): history, supply, live chart, dated market data, risks and verdict.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "title": "Biopsy Token Review: Zcash (ZEC) - Privacy, Quantum Fear, and a Violent December",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/zcash-zec-biopsy-token-review-december-2026/",
+   "date": "2026-12-25",
+   "section": "stories",
+   "summary": "ZEC ripped 28 percent in a day on December 22, gave back a chunk, then rebounded again on Christmas Eve with ETF inflow headlines. The biopsy finds the strongest cryptography story in crypto and one of the roughest rides.",
+   "image": "https://trenchnet-og.vercel.app/stories-zcash-zec-biopsy-token-review-december-2026.png"
   },
   {
-   "title": "$FIRE token review: Fire Button full review with live chart",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/reviews/fire/",
-   "date": "2026-12-14",
-   "section": "reviews",
-   "summary": "Full TrenchNet review of $FIRE (Fire Button): history, supply, live chart, dated market data, risks and verdict.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "title": "Bitcoin (BTC) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bitcoin-btc-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "Bitcoin traded near $48,500 to $49,300 as of December 24, 2026, up about 3 to 5 percent in 24 hours and roughly 5 to 9 percent in seven days, with market cap near $975 billion to $993 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-bitcoin-btc-market-report-december-24-2026.png"
   },
   {
-   "title": "$ZINIUM token review: ZINIUM full review with live chart",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/reviews/zinium/",
-   "date": "2026-12-14",
-   "section": "reviews",
-   "summary": "Full TrenchNet review of $ZINIUM (ZINIUM): history, supply, live chart, dated market data, risks and verdict.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "title": "Ethereum (ETH) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ethereum-eth-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "Ethereum traded near $1,540 to $1,570 as of December 24, 2026, up about 2 to 3 percent in 24 hours and roughly 8 to 12 percent in seven days, with market cap near $189 billion to $193 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-ethereum-eth-market-report-december-24-2026.png"
   },
   {
-   "title": "$YHCTE token review: YHCTE full review with live chart",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/reviews/yhcte/",
-   "date": "2026-12-14",
-   "section": "reviews",
-   "summary": "Full TrenchNet review of $YHCTE (YHCTE): history, supply, live chart, dated market data, risks and verdict.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "title": "Tether (USDT) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/tether-usdt-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "Tether traded near $1.00 as of December 24, 2026, essentially flat, within a few hundredths of a percent, with market cap near $170 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-tether-usdt-market-report-december-24-2026.png"
   },
   {
-   "title": "$SIG support pulled, $YHCTE gets the replacement package",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/reviews/yhcte/",
-   "date": "2026-12-13",
-   "section": "trenchswap",
-   "summary": "Support for $SIG was pulled across the apps on Dec 13 and its pages and posts came down. It stays tradable and is tagged in TrenchSwap display. $YHCTE received the replacement review and advertising package. TrenchNet reports the ruling as made by the Dev, and does not present disputed claims about either token as proven fact.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "title": "XRP (XRP) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/xrp-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "XRP traded near $0.79 to $0.82 as of December 24, 2026, up about 3 to 5 percent in 24 hours and roughly 3 to 6 percent in seven days, with market cap near $50 billion to $52 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-xrp-market-report-december-24-2026.png"
   },
   {
-   "title": "ZINIUM token goes live",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/reviews/zinium/",
-   "date": "2026-12-11",
-   "section": "trenchswap",
-   "summary": "The ZINIUM token went live on Dec 11. Contract address 344NGXNcQcprPySyWz2LnXpnc3bq8urgUvE3atLBpump. Buy links point to TrenchSwap. Read the full review before trading, including the risk section.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "title": "BNB (BNB) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bnb-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "BNB traded near $453 to $462 as of December 24, 2026, up about 2 to 3 percent in 24 hours and roughly 3 to 6 percent in seven days, with market cap near $60 billion to $62 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-bnb-market-report-december-24-2026.png"
   },
   {
-   "title": "Claimed token pages: the flat price, in writing",
-   "url": "https://appsthatpay.github.io/halex-web/trenchnet/trenchswap/",
-   "date": "2026-12-10",
-   "section": "trenchswap",
-   "summary": "A claimed token page is $25 USDC flat for projects that were not minted in TrenchSwap. For minted projects the claimed page is included in the 0.005 SOL mint fee. No auction, no surprise line items.",
-   "image": "https://trench-share.vercel.app/trenchswap-og.jpg"
+   "title": "Solana (SOL) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/solana-sol-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "Solana traded near $59 to $62 as of December 24, 2026, up about 2 to 4 percent in 24 hours and roughly 4 to 9 percent in seven days, with market cap near $36 billion to $37 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-solana-sol-market-report-december-24-2026.png"
+  },
+  {
+   "title": "USD Coin (USDC) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/usd-coin-usdc-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "USD Coin traded near $1.00 as of December 24, 2026, essentially flat at the peg, with market cap near $69 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-usd-coin-usdc-market-report-december-24-2026.png"
+  },
+  {
+   "title": "Dogecoin (DOGE) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/dogecoin-doge-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "Dogecoin traded near $0.049 to $0.051 as of December 24, 2026, up about 1 to 4 percent in 24 hours and roughly 4 to 9 percent in seven days, with market cap near $7.8 billion to $8.0 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-dogecoin-doge-market-report-december-24-2026.png"
+  },
+  {
+   "title": "Cardano (ADA) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/cardano-ada-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "Cardano traded near $0.127 to $0.133 as of December 24, 2026, up about 1 to 3 percent in 24 hours, mixed on the week, with market cap near $4.8 billion to $5.0 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-cardano-ada-market-report-december-24-2026.png"
+  },
+  {
+   "title": "TRON (TRX) Market Report: December 24, 2026",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/tron-trx-market-report-december-24-2026/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "TRON traded near $0.285 to $0.287 as of December 24, 2026, up about 0.5 to 1.5 percent in 24 hours and roughly 2 percent in seven days, with market cap near $27.1 billion to $27.3 billion. What moved, what it means, and what to watch next.",
+   "image": "https://trenchnet-og.vercel.app/stories-tron-trx-market-report-december-24-2026.png"
+  },
+  {
+   "title": "BMW iX3 Review: The Neue Klasse SUV That Shows How the Old Giants Encompass Tesla",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bmw-ix3-neue-klasse-review-legacy-brands-encompass-tesla/",
+   "date": "2026-12-24",
+   "section": "stories",
+   "summary": "463 horsepower, up to 434 EPA miles and 400 kW charging for $61,500. Our positive review of BMW's newest electric SUV, and our labeled opinion that BMW, Mercedes, Ford and friends surround Tesla within five years.",
+   "image": "https://trenchnet-og.vercel.app/stories-bmw-ix3-neue-klasse-review-legacy-brands-encompass-tesla.png"
+  },
+  {
+   "title": "Lucid in December 2026: A $2.86 Stock, a 512 Mile Sedan, and a Buyer Decision With Open Eyes",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/lucid-lcid-stock-and-buying-review-december-2026/",
+   "date": "2026-12-25",
+   "section": "stories",
+   "summary": "LCID is down about 73 percent in 2026 while Gravity deliveries grow and revenue rises 4 percent. Our market review plus a consumer guide to Air versus Gravity pricing, range and resale risk.",
+   "image": "https://trenchnet-og.vercel.app/stories-lucid-lcid-stock-and-buying-review-december-2026.png"
+  },
+  {
+   "title": "The Trump crypto empire, revisited: the house always gets its cut",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/trump-crypto-empire-dec19/",
+   "date": "2026-12-19",
+   "section": "stories",
+   "summary": "Memecoin, stablecoin, governance token, private dinners. Jeffrey called it early on Publish0x. The December tape says the structure, not the slogan, is the story.",
+   "image": "https://trenchnet-og.vercel.app/stories-trump-crypto-empire-dec19.png"
+  },
+  {
+   "title": "Foreign money, pardons and dropped probes: the Trump crypto pipeline",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/trump-foreign-money-crypto-dec19/",
+   "date": "2026-12-19",
+   "section": "stories",
+   "summary": "Justin Sun, a UAE stake, Binance and a pardon. The foreign-money trail around Trump crypto is where influence questions stop being theoretical.",
+   "image": "https://trenchnet-og.vercel.app/stories-trump-foreign-money-crypto-dec19.png"
+  },
+  {
+   "title": "Bitcoin rips back over $47,000 and $313 million in shorts get carried out",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/bitcoin-47k-short-squeeze-dec19/",
+   "date": "2026-12-19",
+   "section": "stories",
+   "summary": "Saturday relief rally: BTC up more than 6 percent, Ether up 8.5 percent, ETF money tiptoeing back after a brutal quarter.",
+   "image": "https://trenchnet-og.vercel.app/stories-bitcoin-47k-short-squeeze-dec19.png"
   }
- ],
- "note": "Static JSON feed published with the site. Pull it from any app, no key required. Curated hourly headlines live at https://trench-share.vercel.app/api/news"
+ ]
 }
