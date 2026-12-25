@@ -89,3 +89,38 @@ app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','m
 document.body.appendChild(app);
 if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js').catch(function(){});
 })();
+/* Read it AI radio (article pages) */
+(function(){'use strict';if(!/\/stories\/[^/]+\//.test(location.pathname))return;
+var r=document.createElement('div');r.className='tn-radio';r.setAttribute('role','region');r.setAttribute('aria-label','Read this article aloud');
+r.innerHTML='<div class="hd"><span class="dot"></span><span><b>READ IT</b><small>TRENCHNET AI RADIO</small></span></div>'
++'<div class="tn-eq" aria-hidden="true">'+'<i></i>'.repeat(18)+'</div>'
++'<div class="row"><button class="play">▶ Play</button><button class="ghost stop">■</button>'
++'<select class="voice" aria-label="Voice accent"><option value="en-AU">🇦🇺 Australian</option><option value="en-GB">🇬🇧 UK</option><option value="en-US">🇺🇸 American</option></select></div>'
++'<div class="bar"><i></i></div><div class="st">Tap Play, she reads the article.</div>';
+document.body.appendChild(r);
+var play=r.querySelector('.play'),stopB=r.querySelector('.stop'),sel=r.querySelector('.voice'),st=r.querySelector('.st'),bar=r.querySelector('.bar i');
+try{sel.value=localStorage.getItem('tn-voice')||'en-AU'}catch(_){}
+var FEM=/female|zira|samantha|karen|catherine|serena|kate|fiona|moira|tessa|veena|aria|jenny|michelle|emma|amy|joanna|salli|kimberly|nicole|hazel|susan|libby|sonia|natasha|clara|ava|allison|siri/i;
+function pick(lang){var vs=speechSynthesis.getVoices()||[];var pool=vs.filter(function(v){return v.lang&&v.lang.replace('_','-').toLowerCase().indexOf(lang.toLowerCase())===0});
+ return pool.filter(function(v){return FEM.test(v.name)})[0]||pool[0]||vs.filter(function(v){return FEM.test(v.name)})[0]||vs[0]}
+if('speechSynthesis' in window)speechSynthesis.getVoices(),speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()};
+function text(){var el=document.querySelector('article')||document.querySelector('main')||document.body;var c=el.cloneNode(true);
+ c.querySelectorAll('script,style,nav,footer,.tn-radio,.tn-tools,.tn-share,iframe,form,button').forEach(function(n){n.remove()});
+ var h=(document.querySelector('h1')||{}).textContent||'';
+ return (h+'. '+c.innerText).replace(/\s+/g,' ').replace(/https?:\/\/\S+/g,'').trim()}
+var chunks=[],idx=0,playing=false;
+function speak(){if(idx>=chunks.length){done('Finished. Thanks for listening.');return}
+ var ut=new SpeechSynthesisUtterance(chunks[idx]);ut.lang=sel.value;var v=pick(sel.value);if(v)ut.voice=v;ut.rate=.98;ut.pitch=1.05;
+ ut.onend=function(){idx++;bar.style.width=(idx/chunks.length*100)+'%';if(playing)speak()};
+ ut.onerror=function(){if(playing){idx++;speak()}};
+ speechSynthesis.speak(ut);st.textContent='Reading… '+(idx+1)+' / '+chunks.length}
+function done(m){playing=false;r.classList.remove('playing');play.textContent='▶ Play';st.textContent=m;bar.style.width='0'}
+play.onclick=function(){if(!('speechSynthesis' in window)){st.textContent='Voice reading is not supported on this browser.';return}
+ if(playing&&speechSynthesis.paused){speechSynthesis.resume();r.classList.add('playing');play.textContent='⏸ Pause';st.textContent='Reading…';return}
+ if(playing){speechSynthesis.pause();r.classList.remove('playing');play.textContent='▶ Play';st.textContent='Paused.';return}
+ speechSynthesis.cancel();chunks=text().match(/[^.!?]+[.!?]+["']?\s*/g)||[text()];chunks=chunks.map(function(s){return s.trim()}).filter(Boolean);
+ idx=0;playing=true;r.classList.add('playing');play.textContent='⏸ Pause';speak()};
+stopB.onclick=function(){playing=false;speechSynthesis&&speechSynthesis.cancel();done('Stopped.')};
+sel.onchange=function(){try{localStorage.setItem('tn-voice',sel.value)}catch(_){}if(playing){speechSynthesis.cancel();speak()}else st.textContent=sel.options[sel.selectedIndex].text+' voice ready.'};
+addEventListener('beforeunload',function(){speechSynthesis&&speechSynthesis.cancel()});
+})();

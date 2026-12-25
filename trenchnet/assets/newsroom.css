@@ -62,3 +62,24 @@ img{max-width:100%;height:auto}
 .tn-modal-in input,.tn-in{width:100%;box-sizing:border-box;background:var(--tn-panel2);border:1px solid var(--tn-line);color:#fff;border-radius:10px;padding:11px 13px;font-size:15px}
 .tn-amt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.tn-amt button{background:var(--tn-panel2);color:#fff;border:1px solid var(--tn-line);border-radius:99px;padding:8px 14px;font-weight:700;cursor:pointer}
 .tn-dim{color:var(--tn-muted);font-size:13px;line-height:1.6}.tn-dim a{color:var(--tn-lilac)}
+/* Read it — AI radio mini rectangle, top right of every article */
+.tn-radio{position:fixed;top:118px;right:14px;z-index:960;width:248px;max-width:calc(100vw - 28px);background:linear-gradient(145deg,rgba(28,8,58,.97),rgba(5,3,12,.97));border:1px solid var(--tn-violet);border-radius:16px;box-shadow:0 14px 44px rgba(0,0,0,.55),0 0 0 1px rgba(196,181,253,.12) inset;padding:11px 12px;color:var(--tn-text);font-family:var(--tn-sans)}
+.tn-radio .hd{display:flex;align-items:center;gap:8px}
+.tn-radio .dot{width:9px;height:9px;border-radius:50%;background:#c4b5fd;box-shadow:0 0 12px #8b5cf6;flex:none}
+.tn-radio.playing .dot{animation:tnp 1s infinite}
+.tn-radio b{font-size:13px;letter-spacing:.06em}.tn-radio small{display:block;color:var(--tn-muted);font-size:10.5px;letter-spacing:.14em}
+.tn-eq{display:flex;align-items:flex-end;gap:3px;height:26px;margin:9px 2px 7px}
+.tn-eq i{flex:1;background:linear-gradient(180deg,#e9d5ff,#8b5cf6);border-radius:3px;height:22%;transition:height .18s}
+.tn-radio.playing .tn-eq i{animation:tneq .7s ease-in-out infinite alternate}
+.tn-eq i:nth-child(2n){animation-delay:.12s}.tn-eq i:nth-child(3n){animation-delay:.24s}.tn-eq i:nth-child(4n){animation-delay:.36s}.tn-eq i:nth-child(5n){animation-delay:.48s}
+@keyframes tneq{from{height:14%}to{height:96%}}
+.tn-radio .row{display:flex;gap:6px;align-items:center}
+.tn-radio button{background:#7c3aed;color:#fff;border:0;border-radius:99px;padding:7px 13px;font-weight:800;font-size:12.5px;cursor:pointer}
+.tn-radio button.ghost{background:var(--tn-panel2);color:var(--tn-text);border:1px solid var(--tn-line);padding:7px 10px}
+.tn-radio select{background:var(--tn-panel2);color:#fff;border:1px solid var(--tn-line);border-radius:99px;padding:6px 8px;font-size:12px;max-width:118px}
+.tn-radio .bar{height:4px;background:#2c1850;border-radius:99px;margin-top:9px;overflow:hidden}.tn-radio .bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#8b5cf6,#e9d5ff)}
+.tn-radio .st{font-size:11px;color:var(--tn-muted);margin-top:5px;min-height:14px}
+@media(max-width:760px){.tn-radio{top:auto;bottom:78px;right:10px;width:228px}}
+/* Brand consistency: every page, same TNet system */
+a{color:var(--tn-lilac)}::selection{background:#7c3aed;color:#fff}
+button,input,select,textarea{font-family:var(--tn-sans)}
