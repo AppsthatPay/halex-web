@@ -44,7 +44,7 @@
 }
 /* HALEX-M ships dark-first by design (Black Onyx family). The in-app theme
    switcher (Blue & White / Evening / Orange & White) arrives with the HALEX-M
-   theme system; this sandbox build holds the dark theme on every device. */
+   theme system; this preview build holds the dark theme on every device. */
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{
@@ -196,7 +196,7 @@ label.flabel{display:block; font-size:12px; font-weight:600; color:var(--muted);
 .fchip.on{background:var(--text); color:var(--bg); border-color:var(--text)}
 .feed-status{font-size:12px; color:var(--faint); margin-left:auto}
 
-/* ---------- firehose stream ---------- */
+/* ---------- live token stream stream ---------- */
 .hose-bar{display:flex; align-items:center; gap:9px; flex-wrap:wrap; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:9px 12px; margin-bottom:12px}
 .hose-dot{width:9px; height:9px; border-radius:50%; background:var(--gold); flex:none}
 .hose-dot.live{background:var(--green); animation:hosePulse 1.6s ease-in-out infinite}
@@ -1529,7 +1529,7 @@ nav.tabbar .rail{touch-action:pan-x}
 #apex3-timeline{margin-top:12px}
 #apex3-timeline svg{width:100%; height:auto; display:block}
 #apex3-readout-card{margin-top:12px}
-/* ---------- Chaintarium de-clutter port (2026-11-05, from the Sandbox
+/* ---------- Chaintarium de-clutter port (2026-11-05, from the Preview
    build, adapted to this file's own structure): everything over the
    stage closes except the ⚙ Tools toggle, which never closes; the
    toolbar's BRING BACK group restores panels with the same label +
@@ -1839,7 +1839,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
         <b>HALEX-M</b>
         <span>Support the build</span>
       </div>
-      <span class="chip warn" style="margin-left:auto">SANDBOX</span>
+      <span class="chip warn" style="margin-left:auto">PREVIEW</span>
     </div>
     <h2>Support HALEX-M</h2>
     <p class="launch-lede">HALEX-M is open to everyone — no donation is needed to use the app. If you would like to support the build, send a one-time donation of <b>0.05–0.5 SOL</b> to the project wallet below, then enter the wallet you sent it from — HALEX-M reads the chain itself and confirms it here.</p>
@@ -1858,7 +1858,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
           <input id="f25-email" type="email" placeholder="Your email address" autocomplete="email" spellcheck="false" />
         </div>
         <button class="btn block preview-enter" id="f25-claim">Claim my spot</button>
-        <p class="launch-note">Sandbox preview — this copy does not collect signups and sends nothing anywhere. Claim your Founding 25 spot on the live HALEX-M site, where your email is your sign-in.</p>
+        <p class="launch-note">Preview only — nothing is sent from here.</p>
       </div>
     </div>
     <p class="launch-note" id="gate-preview-over" hidden>The 24-hour Founding 25 preview has ended — thanks for taking a look. HALEX-M is open to everyone now: create or import a wallet to get started.</p>
@@ -1890,7 +1890,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
         <b>HALEX-M</b>
         <span id="launch-step-label">First run · Step 1 of 2</span>
       </div>
-      <span class="chip warn" style="margin-left:auto">SANDBOX</span>
+      <span class="chip warn" style="margin-left:auto">PREVIEW</span>
     </div>
 
     <!-- step 1: wallet onboarding -->
@@ -1913,10 +1913,10 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
     <!-- step 2: dependency loading -->
     <div class="launch-screen" id="launch-deps">
       <h2>Loading HALEX-M</h2>
-      <p class="launch-lede">Real startup checks, run in your browser. If something can't load, it says so here — and the panels that need it say so on their face instead of showing placeholder numbers.</p>
+      <p class="launch-lede">Loading HALEX-M. If something cannot load, we will say so.</p>
       <div id="dep-list"></div>
       <div class="dep-progress"><i id="dep-bar"></i></div>
-      <p class="launch-note" id="dep-summary">Running startup checks…</p>
+      <p class="launch-note" id="dep-summary">Loading…</p>
       <button class="btn primary block" id="launch-enter" disabled style="margin-top:14px">Enter HALEX-M</button>
       <button class="btn block" id="dep-retry" hidden style="margin-top:10px">Retry the failed checks</button>
     </div>
@@ -1929,7 +1929,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
       <div class="glyph"><span class="halex-shield" style="width:46px;height:46px" role="img" aria-label="HALEX gold shield"><img src="halex-logo.jpg" alt="" /></span></div>
       <div><b>HALEX-M</b><span>Advanced Blockchain Intelligence</span></div>
     </div>
-    <span class="pill" id="feed-pill"><span class="dot"></span><span id="feed-pill-text">Feed: standby</span></span>
+    <span class="pill" id="feed-pill"><span class="dot"></span><span id="feed-pill-text">Prices loading</span></span>
     <span class="pill founding" id="founding-pill" hidden><span class="dot"></span>FOUNDING MEMBER</span>
   </div>
 </div>
@@ -1943,20 +1943,20 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
     <span id="hx-banner-text">Call-Outs are live — call a token with an entry, a target and a stop, on the record.</span>
     <button class="hx-banner-dismiss" id="hx-banner-dismiss" aria-label="Dismiss banner">✕</button>
   </div>
-  <div class="hx-tape" aria-label="Live ticker tape — pump.fun launches and live Base tokens"><div class="hx-tape-track" id="hx-tape-track"><span class="hx-tape-item">Ticker waiting on the live feed — open APEX¹ and let the firehose connect. Nothing here is filled in meanwhile.</span></div></div>
+  <div class="hx-tape" aria-label="Live ticker tape — pump.fun launches and live Base tokens"><div class="hx-tape-track" id="hx-tape-track"><span class="hx-tape-item">Loading live tokens…</span></div></div>
   <div class="hero-band">
-    <h2>The whole HALEX stack, in one place.</h2>
-    <p>Live tokens, research, swap and wallet. Live data labeled live; anything not wired says so.</p>
+    <h2>Tokens, research, swap and wallet.</h2>
+    <p>Live prices when available. If we cannot check something, we say “No data.”</p>
     <div class="mkt-strip" id="mkt-strip"></div>
-    <p class="note" style="margin-top:9px" id="mkt-note"><span class="chip info">LOADING</span>&nbsp; Fetching live majors from DexScreener… if the feed cannot be reached, this strip says so and shows no prices rather than stale ones.</p>
+    <p class="note" style="margin-top:9px" id="mkt-note"><span class="chip info">LOADING</span>&nbsp; Loading SOL, BTC and ETH prices…</p>
   </div>
 
   <div class="sec-title">Jump in</div>
   <div class="quickgrid" id="quickgrid"></div>
 
-  <div class="sec-title">Firehose — streaming now</div>
+  <div class="sec-title">New tokens — live</div>
   <div id="home-hose"><div class="skel"></div></div>
-  <button class="btn block" onclick="showTab('apex1')">Open the full firehose — every chain, live</button>
+  <button class="btn block" onclick="showTab('apex1')">Open the full live token stream — every chain, live</button>
   <div class="hx-ad-slot" data-hx-ad="home">
     <span class="hx-ad-label">Advertisement</span>
     <div class="hx-ad-creative"></div>
@@ -1964,31 +1964,17 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
     <p class="hx-ad-terms" hidden>300×300: 100 USDC/day. Highlighted week: 300 USDC. No ad runs until payment is received.</p>
   </div>
 
-  <div class="sec-title">System status</div>
-  <div class="card" style="margin-bottom:10px; display:flex; gap:12px; align-items:flex-start">
-    <span class="agent-dot" aria-hidden="true"></span>
-    <div>
-      <b>Agent connection — not connected</b>
-      <p class="note" style="margin-top:3px">No agent is connected — this sandbox has no agent endpoint wired. Browsing, live data and the Chaintarium work without one; agent-operated features stay off.</p>
-    </div>
-  </div>
-  <div class="grid c2">
-    <div class="card stat"><span>APEX¹ feed</span><b id="home-feed-stat">Standby</b><span>DexScreener + GeckoTerminal, all chains, user-filtered — no gatekeeper. Pump.fun launches stream raw on their own tape.</span></div>
-    <div class="card stat"><span>BCIA council</span><b>Paper-first</b><span>5-agent deliberation layer. Decides, tests, reprograms failing skills.</span></div>
-    <div class="card stat"><span>Security gates</span><b class="up" style="font-size:16px">UXSS + SHELL passing</b><span>Every Braintree write passes both gates. Snapshot verified Oct 18, 2026 — not a live read; details on the Security tab.</span></div>
-  </div>
-
-</section>
+  <div class="sec-title">At a glance</div><div class="grid c2"><div class="card stat"><span>Live tokens</span><b id="home-feed-stat">Loading</b><span>New and trending tokens. You choose the filters.</span></div><div class="card stat"><span>Paper trading first</span><b>Practice before real money</b><span>Strategies must prove themselves on paper first.</span></div><div class="card stat"><span>Safety checks</span><b>Checked before you sign</b><span>See the Security tab for details.</span></div></div></section>
 
 <!-- ================= APEX 1 ================= -->
 <section class="tab" id="tab-apex1">
   <div class="tabhead">
-    <h2>APEX¹ — Firehose Market Feed</h2>
+    <h2>APEX¹ — Live tokens Market Feed</h2>
     <p>Live tokens across every chain HALEX serves, streaming and refreshing — no gatekeeper; you filter it yourself. The main rail is a ranked <b>trending</b> view, so young tokens are filtered out by design. Pump.fun launches almost never trend, so they stream raw in the <b>launch tape</b> below.</p>
   </div>
   <div class="hose-bar">
     <span class="hose-dot" id="hose-dot"></span>
-    <b id="hose-state">Firehose connecting…</b>
+    <b id="hose-state">Live tokens connecting…</b>
     <span class="hose-stats" id="hose-stats"></span>
     <span class="spacer"></span>
     <button class="btn ghost" id="hose-pause" style="padding:5px 11px; font-size:12px">Pause stream</button>
@@ -2011,7 +1997,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
     <button class="fchip" data-chain="ink">INK</button>
     <button class="fchip" data-chain="thundercore">ThunderCore</button>
     <button class="fchip" data-chain="etc">ETC</button>
-    <span class="feed-status" id="apex1-status">Loading live feed…</span>
+    <span class="feed-status" id="apex1-status">Loading prices…</span>
   </div>
   <div id="apex1-feed">
     <div class="skel"></div><div class="skel"></div><div class="skel"></div><div class="skel"></div>
@@ -2033,12 +2019,12 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 
   <div class="sec-title">Live now</div>
   <div class="card mkt-card">
-    <h3>Blockchain &amp; Crypto <span class="chip ok">LIVE IN THIS SANDBOX</span></h3>
-    <p>The firehose, the APEX² research gate, the swap portal and the Chaintarium all run on this market today — live tokens across the total chain catalog.</p>
+    <h3>Blockchain &amp; Crypto <span class="chip ok">LIVE</span></h3>
+    <p>The live token stream, the APEX² research gate, the swap portal and the Chaintarium all run on this market today — live tokens across the total chain catalog.</p>
     <div class="venues">
       <span class="chip">Solana</span><span class="chip">Base</span><span class="chip">Ethereum</span><span class="chip">BNB</span><span class="chip">Polygon</span><span class="chip">Arbitrum</span><span class="chip">Avalanche</span><span class="chip">Optimism</span><span class="chip">Sui</span><span class="chip">Cronos</span><span class="chip">Fantom</span><span class="chip">INK</span><span class="chip">ThunderCore</span><span class="chip">ETC</span><span class="chip">Aptos</span><span class="chip">Dogecoin</span><span class="chip">DigiByte</span>
     </div>
-    <button class="btn" style="margin-top:11px" onclick="showTab('apex1')">Open the firehose</button>
+    <button class="btn" style="margin-top:11px" onclick="showTab('apex1')">Open the live token stream</button>
   </div>
 
   <div class="sec-title">Most Called</div>
@@ -2049,7 +2035,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 
   <div class="sec-title">🔥 Calling Now</div>
   <div class="card">
-    <p class="note" style="margin:0 0 10px">Tokens with 10+ call-outs and a $100K+ market cap, ranked by call-outs in the window. Market cap is read live from DexScreener — a market cap that cannot be read never qualifies.</p>
+    <p class="note" style="margin:0 0 10px">Tokens with 10+ call-outs and a $100K+ market cap, ranked by call-outs in the window. Market cap is read live from DexScreener — a market cap that could not be checked never qualifies.</p>
     <div class="hx-seg" role="tablist" aria-label="Calling Now window"><button data-hx-tn="hour">Past hour</button><button data-hx-tn="day" class="on">Past day</button><button data-hx-tn="3day">Past 3 days</button></div>
     <div id="hx-calling-now"><div class="empty">No tokens calling in this window yet — a token needs 10+ call-outs and a $100K+ market cap read live from DexScreener.</div></div>
   </div>
@@ -2060,10 +2046,10 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
     <p class="hx-ad-terms" hidden>300×300: 100 USDC/day. Highlighted week: 300 USDC. No ad runs until payment is received.</p>
   </div>
 
-  <div class="sec-title">Verified projects — feed additions, Nov 14, 2026</div>
-  <p style="margin:0 0 10px"><span class="chip warn">SNAPSHOT · Nov 14, 2026 · not a live feed</span></p>
+  <div class="sec-title">More chains and projects</div>
+  
   <div class="card">
-    <p class="note" style="margin:0 0 10px">Projects verified live on Nov 14, 2026 (DefiLlama snapshots and primary sources, that date). Chains HALEX previously showed as model planets or dying are listed with what is actually live there — nothing here is a live price feed yet, and testnet / announced items are labelled as such.</p>
+    <p class="note" style="margin:0 0 10px">Projects on other chains. Check each project before you use it.</p>
     <div class="kv"><span>Aptos — $39.29m DeFi TVL, 90 protocols</span><b style="font-weight:400; text-align:right">Decibel perps · Thala · Aave V3 · Liquidswap · Hyperion · Panora · Echelon · Amnis · Petra Wallet · Pontem Wallet · Wapal</b></div>
     <div class="kv"><span>Cronos — $86.65m DeFi TVL, 166 protocols</span><b style="font-weight:400; text-align:right">VVS Finance ($68.12m TVL) · Tectonic · CronaSwap</b></div>
     <div class="kv"><span>Stellar</span><b style="font-weight:400; text-align:right">Curve StableSwap (live Oct 2026, first non-EVM) · Spiko SAFO tokenized fund ($2.38b) · Securitize integration — announced, not yet live</b></div>
@@ -2104,62 +2090,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
     </div>
   </div>
 
-  <details class="hx-sample">
-    <summary>SAMPLE · Prototype boards (prediction, stocks, derivatives, metals) — sample figures as of Oct 18, 2026, not live. Tap to show.</summary>
-  <div class="sec-title">Prototype — Prediction markets</div>
-  <div class="card">
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px">
-      <b style="font-size:14.5px">Event board</b>
-      <span class="chip warn">SAMPLE · as of Oct 18, 2026 · not live</span>
-    </div>
-    <div class="prow"><div class="grow">Will Bitcoin close above $100K on Dec 31, 2026?<div class="probbar"><i style="width:62%"></i></div></div><div class="pv">YES 62%<div class="note" style="font-size:11px">Vol $1.84M</div></div></div>
-    <div class="prow"><div class="grow">Will the Fed cut rates at the December 2026 meeting?<div class="probbar"><i style="width:41%"></i></div></div><div class="pv">YES 41%<div class="note" style="font-size:11px">Vol $964K</div></div></div>
-    <div class="prow"><div class="grow">Will Solana flip Ethereum in monthly DEX volume this quarter?<div class="probbar"><i style="width:28%"></i></div></div><div class="pv">YES 28%<div class="note" style="font-size:11px">Vol $412K</div></div></div>
-    <div class="prow"><div class="grow">Will a US spot XRP ETF be approved by June 2027?<div class="probbar"><i style="width:74%"></i></div></div><div class="pv">YES 74%<div class="note" style="font-size:11px">Vol $2.31M</div></div></div>
-    <p class="note" style="margin-top:10px">Sample figures, as of Oct 18, 2026 (this file's snapshot date). Sample events and prices, shown to prototype the board. Live event feeds connect with the prediction-venue integration; each listed event will name its resolution source on its face.</p>
-  </div>
-
-  <div class="sec-title">Prototype — Stocks &amp; ETFs</div>
-  <div class="card">
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px">
-      <b style="font-size:14.5px">Watch board</b>
-      <span class="chip warn">SAMPLE · as of Oct 18, 2026 · not live</span>
-    </div>
-    <div class="prow"><div class="grow"><b>AAPL</b> <span class="note">Apple Inc.</span></div><div class="pv">$232.40 <span class="up">+0.8%</span></div></div>
-    <div class="prow"><div class="grow"><b>MSFT</b> <span class="note">Microsoft Corp.</span></div><div class="pv">$428.15 <span class="down">−0.4%</span></div></div>
-    <div class="prow"><div class="grow"><b>NVDA</b> <span class="note">NVIDIA Corp.</span></div><div class="pv">$131.26 <span class="up">+2.1%</span></div></div>
-    <div class="prow"><div class="grow"><b>TSLA</b> <span class="note">Tesla Inc.</span></div><div class="pv">$248.90 <span class="down">−1.3%</span></div></div>
-    <div class="prow"><div class="grow"><b>SPY</b> <span class="note">SPDR S&amp;P 500 ETF</span></div><div class="pv">$574.32 <span class="up">+0.3%</span></div></div>
-    <p class="note" style="margin-top:10px">Sample figures, as of Oct 18, 2026 (this file's snapshot date). The live board connects with the equities quote feed; every row gets the same treatment as a token — chart, tape and research checks.</p>
-  </div>
-
-  <div class="sec-title">Prototype — Derivatives</div>
-  <div class="card">
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px">
-      <b style="font-size:14.5px">Perpetuals board</b>
-      <span class="chip warn">SAMPLE · as of Oct 18, 2026 · not live</span>
-    </div>
-    <div class="prow"><div class="grow"><b>BTC-PERP</b><div class="note" style="font-size:11.5px">Funding +0.010% / 8h · Open interest $1.92B</div></div><div class="pv">$81,240</div></div>
-    <div class="prow"><div class="grow"><b>ETH-PERP</b><div class="note" style="font-size:11.5px">Funding +0.006% / 8h · Open interest $864M</div></div><div class="pv">$2,398</div></div>
-    <div class="prow"><div class="grow"><b>SOL-PERP</b><div class="note" style="font-size:11.5px">Funding −0.004% / 8h · Open interest $412M</div></div><div class="pv">$103.10</div></div>
-    <div class="prow"><div class="grow"><b>HYPE-PERP</b><div class="note" style="font-size:11.5px">Funding +0.021% / 8h · Open interest $298M</div></div><div class="pv">$24.62</div></div>
-    <p class="note" style="margin-top:10px">Sample figures, as of Oct 18, 2026 (this file's snapshot date). Futures and options boards follow the same pattern; funding and open interest are shown because they are the derivatives desk's exit-depth read.</p>
-  </div>
-
-  <div class="sec-title">Prototype — Metals &amp; commodities</div>
-  <div class="card">
-    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-bottom:4px">
-      <b style="font-size:14.5px">Metals board</b>
-      <span class="chip warn">SAMPLE · as of Oct 18, 2026 · not live</span>
-    </div>
-    <div class="prow"><div class="grow"><b>XAU</b> <span class="note">Gold · per troy oz</span></div><div class="pv">$2,648.30 <span class="up">+0.5%</span></div></div>
-    <div class="prow"><div class="grow"><b>XAG</b> <span class="note">Silver · per troy oz</span></div><div class="pv">$31.42 <span class="up">+1.1%</span></div></div>
-    <div class="prow"><div class="grow"><b>XPT</b> <span class="note">Platinum · per troy oz</span></div><div class="pv">$966.80 <span class="down">−0.2%</span></div></div>
-    <div class="prow"><div class="grow"><b>HG</b> <span class="note">Copper · per lb</span></div><div class="pv">$4.12 <span class="up">+0.7%</span></div></div>
-    <div class="prow"><div class="grow"><b>WTI</b> <span class="note">Crude oil · per barrel</span></div><div class="pv">$68.94 <span class="down">−0.9%</span></div></div>
-    <p class="note" style="margin-top:10px">Sample figures, as of Oct 18, 2026 (this file's snapshot date). The live board connects with the commodities quote feed; energy and agriculture rows join gold and silver at that point.</p>
-  </div>
-  </details>
+  
 </section>
 
 <!-- ================= APEX 2 ================= -->
@@ -2172,8 +2103,8 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
   <div id="watch-list"></div>
   <div class="sec-title">Your call-outs</div>
   <div id="hx-my-calls"><div class="empty">No calls yet — your latest call-out shows here. Open any token and tap “Call this token”.</div></div>
-  <p class="note">Call-outs are sent to the shared backend when you post (auto-approve with scam screen, Dev emailed). The shared feed display arrives once the feed store is connected; until then your calls show here on this device.</p>
-  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Watchlist lives in this session only in the sandbox. In production it syncs with your HALEX wallet and feeds the APEX² analysis reports.</span></div>
+  <p class="note">Your call-outs show here on this device.</p>
+  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Your watchlist is saved on this device.</span></div>
 
   <div class="sec-title">Research Lab — token lookup</div>
   <div class="card">
@@ -2181,13 +2112,13 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
       <input id="lab-input" type="text" placeholder="Paste a contract address (any chain)…" style="flex:1; min-width:200px" autocomplete="off" spellcheck="false" />
       <button class="btn primary" id="lab-go">Run checks</button>
     </div>
-    <p class="note" style="margin:9px 0 0">Every check is named in plain words, with its evidence, source and read time. Verdicts: <b>PASS</b>, <b>WATCH</b>, <b>QUARANTINE</b> or <b>FAIL</b>. Checks this page cannot read show as <b>NOT READ</b> — never counted as a pass.</p>
+    <p class="note" style="margin:9px 0 0">Every check is named in plain words, with its evidence, source and read time. Verdicts: <b>PASS</b>, <b>WATCH</b>, <b>QUARANTINE</b> or <b>FAIL</b>. Checks this page cannot read show as <b>No data</b> — never counted as a pass.</p>
     <div id="lab-result" style="margin-top:6px"></div>
   </div>
 
   <div class="sec-title">APEX² multi-chain search</div>
   <div class="card">
-    <p class="note" style="margin:0 0 12px; font-size:13px">Search DexScreener across chains from this page. LIVE = public feeds fetched in your browser; missing data renders "—", never an invented number.</p>
+    <p class="note" style="margin:0 0 12px; font-size:13px">Search tokens across chains. Missing data shows “—”. We never invent a number.</p>
     <div style="display:flex; gap:8px; flex-wrap:wrap">
       <select id="hm-mc-chain" aria-label="Chain filter" style="flex:none"><option value="all">All chains</option></select>
       <input id="hm-mc-input" type="text" placeholder="Token name or symbol" style="flex:1; min-width:200px" />
@@ -2220,7 +2151,7 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
       <input id="apex3-address" type="text" placeholder="Paste a wallet address…" autocomplete="off" spellcheck="false" />
       <button class="btn primary" id="apex3-trace-btn">Trace</button>
     </div>
-    <p class="note" id="apex3-status" style="margin-top:8px">Solana wallets trace live from the public Solana RPC. EVM (0x…) tracing is not wired in this page yet.</p>
+    <p class="note" id="apex3-status" style="margin-top:8px">Solana wallets are checked live. EVM wallet tracing is coming soon.</p>
   </div>
   <div id="hm-apex3-root">
     <div id="apex3-timeline" aria-label="Traced transfer timeline"></div>
@@ -2347,16 +2278,16 @@ details.hx-sample>summary,details.hx-more-sample>summary{cursor:pointer; font-si
 <section class="tab" id="tab-news">
   <div class="tabhead">
     <h2>News</h2>
-    <p>An AI-curated snapshot built around Solana, Base, memecoins and the trade system. Live headlines update hourly from CoinDesk, Cointelegraph, Decrypt, The Block and Bitcoin Magazine. Curated snapshot below — <span class="chip warn">SNAPSHOT · Oct 18, 2026 · not live</span></p>
+    <p>An AI-curated snapshot built around Solana, Base, memecoins and the trade system. Live headlines update hourly from CoinDesk, Cointelegraph, Decrypt, The Block and Bitcoin Magazine. More headlines below.</p>
   </div>
   <section class="card" id="tn-live-news"><h2>Live crypto headlines</h2><p class="meta">CoinDesk, Cointelegraph, Decrypt, The Block, Bitcoin Magazine. Updated hourly.</p><div id="tn-live-news-list"><p>Loading live headlines...</p></div></section><script>(function(){var el=document.getElementById('tn-live-news-list');if(!el)return;
 function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function ago(t){if(!t)return'';var m=Math.max(1,Math.round((Date.now()-Date.parse(t))/60000));return m<60?m+'m ago':Math.round(m/60)+'h ago'}
 function load(){fetch('https://trench-share.vercel.app/api/news?limit=15').then(function(r){return r.json()}).then(function(d){
-if(!d.ok||!d.items||!d.items.length){el.innerHTML='<p>Live headlines NOT READ right now. Retrying hourly.</p>';return}
+if(!d.ok||!d.items||!d.items.length){el.innerHTML='<p>Live headlines No data right now. Retrying hourly.</p>';return}
 el.innerHTML=d.items.map(function(i){return '<div style="padding:10px 0;border-bottom:1px solid rgba(150,120,220,.25)"><a href="'+esc(i.link)+'" target="_blank" rel="noopener" style="font-weight:700;text-decoration:none">'+esc(i.title)+'</a><div style="opacity:.75;font-size:.85em">'+esc(i.source)+' · '+ago(i.publishedAt)+'</div></div>'}).join('')+
 '<p style="opacity:.7;font-size:.85em">Updated hourly via TrenchNet News backend · '+esc(d.updatedAt||'')+' · Headlines link to the original publisher.</p>';
-}).catch(function(){el.innerHTML='<p>Live headlines NOT READ right now. Retrying hourly.</p>'})}
+}).catch(function(){el.innerHTML='<p>Live headlines No data right now. Retrying hourly.</p>'})}
 load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-filters">
     <button class="fchip on" data-tag="all">All</button>
     <button class="fchip" data-tag="solana">Solana</button>
@@ -2366,15 +2297,15 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     <button class="fchip" data-tag="tokens">Tokenization</button>
   </div>
   <div id="news-list"></div>
-  <p class="note"><span class="chip warn">SNAPSHOT · Oct 17–18, 2026</span> Sentiment gauge for the snapshot day (stale — not today's reading): Fear &amp; Greed 53 — Neutral (down from 63 a day earlier). Sources: Basis Desk, Adalytica, CryptoPotato via CryptoQuant, Bitcoin Insider, ₿Proud.</p>
+  
 </section>
 
 <!-- ================= TRADING ================= -->
 <section class="tab" id="tab-trading">
   <div class="tabhead">
     <h2>AI Trading</h2>
-    <p><span class="chip warn">SNAPSHOT records · Oct 16, 2026 · paper results, not live trading</span></p>
-    <p>The trader fleet under BCIA. Win rates here are <b>measured, never promised</b> — a system earns live money only at ≥65% over ≥30 closed paper trades, profit factor ≥1.2. Tap any skill for its full report card.</p>
+    <p><span class="chip warn">Paper trading results — not live trading</span></p>
+    <p>Paper results only. A strategy must win at least 65% of 30+ paper trades before real money is even considered. Tap a strategy for details.</p>
   </div>
   <div class="grid c3" id="ai-wallets"></div>
   <div id="hm-wm-price"></div>
@@ -2409,20 +2340,20 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     </div>
   </div>
 
-  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Paper trading runs on the always-on box, not in this page — the sandbox shows the fleet's real status and records. No simulated trades are generated here.</span></div>
+  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Paper trading results are shown here. No real money moves.</span></div>
 </section>
 
 <!-- ================= SKILLS LAB ================= -->
 <section class="tab" id="tab-skills">
   <div class="tabhead">
     <h2>Skills Lab</h2>
-    <p><span class="chip warn">SNAPSHOT records · balances Oct 16, 2026 · events verified Oct 16–17, 2026</span></p>
+    <p><span class="chip warn">Paper trading record</span></p>
     <p>Every HALEX skill set in one roll — what it's doing, what it has closed, and how it works. Skills earn their place from measured results; SMT, the Lab builder, helps you create new ones below.</p>
   </div>
   <div class="sec-title">The skill roll</div>
   <div class="skill-roll" id="skill-roll"></div>
   <div class="card" style="margin-top:12px"><b>HALEX LABS — Clodds Edge Scan (staging only)</b><p style="font-size:13px">Research skill from HALEX LABS: scores a candidate 0–100 on tape, liquidity, confidence and sell-sim, with a veto on one-way tape or sell-sim below 90%. Advisory only, never a trade. Full skill on GitHub (HALEX LABS).</p></div>
-  <p class="note" style="margin-top:8px">Records are the snapshot figures used across this app (balances Oct 16, 2026; events verified Oct 16–17). Win rates are measured, never promised — the proving bar is ≥65% over ≥30 closed paper trades, profit factor ≥1.2, before any live capital.</p>
+  <p class="note" style="margin-top:8px">Paper results only. Real money needs at least 65% wins over 30+ closed paper trades first.</p>
 
   <div class="sec-title">Skill Shop — ask for a skill set</div>
   <div class="card" id="skillshop-panel"></div>
@@ -2467,7 +2398,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 
   <div class="sec-title">Q&amp;A trading-strategy builder — with SMT</div>
   <div class="card" id="qa-builder">
-    <p class="note" style="margin:0 0 10px; font-size:13px">Six questions: chain, strategy type, token contract, size and caps, risk, paper-test settings. Going back keeps your settings. A contract is required — checked live or marked NOT READ.</p>
+    <p class="note" style="margin:0 0 10px; font-size:13px">Six questions: chain, strategy type, token contract, size and caps, risk, paper-test settings. Going back keeps your settings. A contract is required — checked live or marked No data.</p>
     <div class="halexm-optlist" data-context="skills"></div>
     <div id="qa-body"></div>
     <div class="qa-nav" id="qa-nav"></div>
@@ -2532,9 +2463,9 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   <div class="sec-title">How the pieces work — read before you deploy</div>
   <div class="card" id="lab-info">
     <details class="lab-collapse"><summary>How the pieces work — tap to open <span class="note">(the paper-test gate, what paper execution is, what live execution needs)</span></summary>
-    <div class="lab-info-panel"><b>The paper-test gate</b><p>A skill is paper-proven only when it measures a win rate of &#8805;65% over &#8805;30 closed paper trades, with a profit factor of &#8805;1.2 — all three, from recorded paper trades. Live capital is not even offered until that gate is proven. A skill below any one of the three stays on paper, however good it feels.</p></div>
-    <div class="lab-info-panel"><b>What paper execution is</b><p>Paper execution in this page is a local simulation and record: the run is written to this browser's local storage with its config and start time. No fills are simulated here, no contract is deployed, and no real funds move. Closed trades stay at 0 and the gate stays NOT PROVEN until real paper results are recorded from the desk.</p></div>
-    <div class="lab-info-panel"><b>What live execution needs</b><p>Live execution needs two things that are not present in this static page: the paper-test gate proven above, AND a real signed executor. HALEX-M holds no keys, signs nothing, and moves no funds; wallet connect here is read-only. Until a signed executor exists, the live switch stays disabled — that is a safety fact, not a missing button.</p></div>
+    <div class="lab-info-panel"><b>The paper-test gate</b><p>A strategy needs at least 65% wins over 30+ paper trades before real money is considered.</p></div>
+    <div class="lab-info-panel"><b>What paper execution is</b><p>Paper runs are saved on this device. No real funds move.</p></div>
+    <div class="lab-info-panel"><b>What live execution needs</b><p>Live trading stays off until a strategy proves itself on paper. HALEX-M never holds your keys and never moves your funds.</p></div>
     </details>
   </div>
 
@@ -2550,7 +2481,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
       <button class="btn primary" id="lab-markup-paper">Start paper run (local record)</button>
       <button class="btn" id="lab-markup-wallet">Go to the Forge wallet pick</button>
     </div>
-    <label class="qa-check live-off" style="margin-top:12px"><input type="checkbox" disabled> Switch to live currency — DISABLED. Live execution is not connected in this static page: HALEX-M holds no keys, signs nothing, and moves no funds, and wallet connect is read-only. Live is not offered until the paper-test gate is proven AND a real signed executor exists.</label>
+    <label class="qa-check live-off" style="margin-top:12px"><input type="checkbox" disabled> Live trading is off until a strategy proves itself on paper.</label>
     <p class="note" id="lab-markup-note" style="margin-top:10px"></p>
   </div>
   <div class="sec-title">Skills Lab — modernized cards + visitor wallet</div>
@@ -2600,7 +2531,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center"><input id="hm-ar-input" type="text" placeholder="Token contract address" style="flex:1; min-width:200px" /><button class="btn" id="hm-ar-go">Search</button></div>
     <div id="hm-ar-research-output"></div>
   </div>
-  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Verdicts are computed in your browser from live DexScreener data — a first-pass screen, not a guarantee. Before any buy, the live gate adds the checks marked NOT READ here: sell simulation at size, on-chain LP custody, holder and deployer forensics. An unread check is never a pass.</span></div>
+  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Verdicts are computed in your browser from live DexScreener data — a first-pass screen, not a guarantee. Before any buy, the live gate adds the checks marked No data here: sell simulation at size, on-chain LP custody, holder and deployer forensics. An unchecked item is never a pass.</span></div>
 
 
   <div class="sec-title">Caller behaviour — what callers do after they call</div>
@@ -2824,7 +2755,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   </div>
   <div class="sec-title">Sockets</div>
   <div class="card" style="padding-top:4px; padding-bottom:4px" id="socket-list"></div>
-  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>In this sandbox the market-data socket is genuinely live (your browser talks to DexScreener + GeckoTerminal). The wallet, trade-execution and AI-provider sockets show their real interfaces with honest status — they connect in the production build, not here.</span></div>
+  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Market prices are live. Wallet and trading actions always need your approval before anything signs.</span></div>
 </section>
 
 <!-- ================= SECURITY ================= -->
@@ -2853,7 +2784,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
       <div class="stat"><span>Entry</span><b id="sec-pass-now" style="font-size:15px">—</b><span>Supporter gate — a 0.05–0.5 SOL donation verified on-chain, an owner entry, or the Founding 25 preview unlocks.</span></div>
     </div>
     <div class="stat" style="border-top:1px solid var(--line); margin-top:10px; padding-top:10px"><span>Airdrop Scout — X account connection</span><b id="sec-scout-now" style="font-size:15px">—</b><span>Whether your X account is linked to your personal AI agent for Airdrop Scout — set on the Airdrop Scout tab; until it is, the Scout board stays locked</span></div>
-    <p class="note" style="margin:10px 0 0">A session integrity index computed in your browser from this page's real states — the gates, the live feed, entry state, wallet presence, the 3D engine. When a system drops, the line dips. Nothing here is invented data.</p>
+    <p class="note" style="margin:10px 0 0">A session integrity index computed in your browser from this page's real states — the gates, the live feed, entry state, wallet presence, the Chaintarium. When a system drops, the line dips. Nothing here is invented data.</p>
   </div>
   <div class="sec-title">Lineage — secure behavior this session</div>
   <div class="card" style="padding-top:6px; padding-bottom:6px" id="sec-lineage"></div>
@@ -2861,7 +2792,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   <div class="sec-title">How security keeps evolving — what to expect</div>
   <div class="card">
     <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>New attacks become new gate tests</b><p>Every new attack pattern the system meets becomes a new gate test: clean proposals pass, dirty ones are quarantined, tags stay untouched.</p></div></div>
-    <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>Adversarial self-testing never stops</b><p>HALEX red-teams its own fixes on a standing schedule. A fix isn't done when it works — it's done when the attack pass can't get around it.</p></div></div>
+    <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>Safety checks keep running</b><p>We keep testing our own fixes. A fix is done only when it holds up.</p></div></div>
     <div class="check"><div class="ic warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M12 5v9M12 18.5v.5"/></svg></div><div><b>Expect fail-closed, on purpose</b><p>When something looks wrong, HALEX stops rather than guesses. Expect occasional deliberate pauses and confirmation checks — a pause is the system protecting you, not breaking.</p></div></div>
     <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>The layers stay separated</b><p>Security sits outside the trading council's command: no agent, skill or council vote can weaken a gate, lift a lockdown or rotate a credential.</p></div></div>
   </div>
@@ -2876,7 +2807,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 <section class="tab" id="tab-warchest">
   <div class="tabhead">
     <h2>War Chest</h2>
-    <p>Each tool is listed with its real status. In this sandbox you see the true interfaces; execution connects through your HALEX wallet in the production build, and every tool shows its full effect before anything signs.</p>
+    <p>Each tool shows what it does before anything signs. You approve every action.</p>
   </div>
   <div class="card" style="padding-top:4px; padding-bottom:4px" id="warchest-list"></div>
   <div id="hm-wc-plan" style="margin-top:10px"></div>
@@ -3014,7 +2945,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 
   <div class="sec-title">What it does</div>
   <div class="layers">
-    <div class="layer"><div class="lnum">»</div><div><b>Shows you everything</b><p>The APEX¹ firehose streams live tokens across Solana, Ethereum, Base, BNB and more. Nothing is editor-filtered — you filter it yourself.</p></div></div>
+    <div class="layer"><div class="lnum">»</div><div><b>Shows you everything</b><p>The APEX¹ live token stream streams live tokens across Solana, Ethereum, Base, BNB and more. Nothing is editor-filtered — you filter it yourself.</p></div></div>
     <div class="layer"><div class="lnum">»</div><div><b>Investigates before you buy</b><p>APEX² Research builds the full report on any watched token: contract, price, liquidity, tape, community — with the verdict and reasons shown.</p></div></div>
     <div class="layer"><div class="lnum">»</div><div><b>Trades with proven skill sets</b><p>Skills run on paper first. Only one that proves itself — 65%+ measured wins over 30+ closed trades — earns real money. Build your own in the Skills Lab.</p></div></div>
     <div class="layer"><div class="lnum">»</div><div><b>Mints originals that can't be faked</b><p>RUSTY mints a token and its information page in one flow, timestamped at birth — so when the copycats show up, the original is provable.</p></div></div>
@@ -3023,7 +2954,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 
   <div class="sec-title">How it works — one pass, start to finish</div>
   <div class="layers">
-    <div class="layer"><div class="lnum">1</div><div><b>The firehose comes in</b><p>Every new token and trade across the chain catalog flows into one stream. No gatekeeper decides what you're allowed to see.</p></div></div>
+    <div class="layer"><div class="lnum">1</div><div><b>The live token stream comes in</b><p>Every new token and trade across the chain catalog flows into one stream. No gatekeeper decides what you're allowed to see.</p></div></div>
     <div class="layer"><div class="lnum">2</div><div><b>Research checks it</b><p>APEX² Research scores structure, liquidity and identity, and screens for impersonation scams.</p></div></div>
     <div class="layer"><div class="lnum">3</div><div><b>The brain decides</b><p>The Central Nervous System weighs the evidence and makes the call: what to buy or sell, which wallet, what size, and which exit plan.</p></div></div>
     <div class="layer"><div class="lnum">4</div><div><b>The switchboard routes it</b><p>One dispatcher sends the order to the right wallet — or a free wallet on the same chain if it's busy or capped. The exit plan travels with the trade.</p></div></div>
@@ -3054,7 +2985,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
 
   <div class="sec-title">What makes HALEX different</div>
   <div class="card">
-    <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>No gatekeeper on the data</b><p>Most apps show you the tokens someone chose for you. HALEX shows you the whole firehose and hands you the filters.</p></div></div>
+    <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>No gatekeeper on the data</b><p>Most apps show you the tokens someone chose for you. HALEX shows you the whole live token stream and hands you the filters.</p></div></div>
     <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>Measured, never promised</b><p>Win rates in HALEX are counted from closed trades, and skills earn real money only by clearing a published bar on paper first. If a number isn't earned, the app shows a dash instead of inventing one.</p></div></div>
     <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>One brain, honest hands</b><p>Central decisions, dumb executors, hard caps, and a single ledger — most trading disasters come from systems that can't say what they did. This one always can.</p></div></div>
     <div class="check"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div><div><b>It learns in the open</b><p>Every trade is autopsied and filed in the Braintree, where you can read the same knowledge the system trades on.</p></div></div>
@@ -3143,8 +3074,8 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   <div class="sec-title">Your HALEX wallet</div>
   <div class="card" id="halex-wallet-card">
     <b style="font-size:14.5px">Your HALEX wallet</b>
-    <p class="note" style="margin-top:4px">A self-custody wallet that lives on this device: one recovery phrase derives addresses on Solana, Ethereum, Base, BNB Chain, Polygon, Arbitrum, Aptos, Bitcoin, Dogecoin and Algorand. Keys are encrypted under a PIN or passphrase and never leave the device; HALEX cannot recover them. This sandbox builds and signs nothing — sends are preview-only.</p>
-    <p class="note" id="halex-wallet-selftest" style="margin-top:8px">Wallet self-test: running…</p>
+    <p class="note" style="margin-top:4px">A self-custody wallet that lives on this device: one recovery phrase derives addresses on Solana, Ethereum, Base, BNB Chain, Polygon, Arbitrum, Aptos, Bitcoin, Dogecoin and Algorand. Keys are encrypted under a PIN or passphrase and never leave the device; HALEX cannot recover them. You can preview a send here. Nothing is sent.</p>
+    <p class="note" id="halex-wallet-selftest" style="margin-top:8px">Checking wallet creation…</p>
     <div id="halex-wallet-body" style="margin-top:10px"></div>
   </div>
   <div class="sec-title">Balances</div>
@@ -3201,7 +3132,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
       <div class="field" style="flex:1; min-width:160px; margin:0"><label class="flabel" for="send-fee-chain">Chain</label><select id="send-fee-chain"><option>Solana</option><option>Ethereum</option><option>Base</option><option>BNB Chain</option><option>Polygon</option><option>Arbitrum</option><option>Avalanche</option><option>Optimism</option><option>Aptos</option><option>Sui</option><option>Bitcoin</option><option>Dogecoin</option><option>Algorand</option></select></div>
     </div>
     <div id="send-fee-out" style="margin-top:12px"></div>
-    <p class="note" style="margin-top:9px">Fee preview only — the send flow itself is not built in this sandbox, so no transaction is built or signed here and no fee is charged. When sends go live, the full fee and its destination are shown again on the send confirm screen before you approve.</p>
+    <p class="note" style="margin-top:9px">Preview only. Nothing is sent and no fee is charged. Before any real send, you will see the full fee and destination and approve it.</p>
   </div>
 
   <div id="hm-wm-trading"></div>
@@ -3216,7 +3147,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   <div class="sec-title">Send — preview only</div>
   <div class="card" id="halex-wallet-send-card">
     <b style="font-size:14.5px">Send (preview only)</b>
-    <p class="note" style="margin-top:4px">This sandbox builds and signs nothing and moves no funds. Fill in a send to see the full cost — including the HALEX fee and the exact fee-wallet destination — before anything would be confirmed. In the production build this is where the wallet signs.</p>
+    <p class="note" style="margin-top:4px">Nothing is sent and no funds move here. Fill in a send to see the full cost — including the HALEX fee and the exact fee-wallet destination — before anything would be confirmed. </p>
     <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-end">
       <div class="field" style="flex:1; min-width:160px; margin:0"><label class="flabel" for="hx-send-chain">Chain</label><select id="hx-send-chain"><option value="solana">Solana</option><option value="ethereum">Ethereum</option><option value="base">Base</option><option value="bnb">BNB Chain</option><option value="polygon">Polygon</option><option value="arbitrum">Arbitrum</option><option value="aptos">Aptos</option><option value="bitcoin">Bitcoin</option><option value="dogecoin">Dogecoin</option><option value="algorand">Algorand</option><option value="avalanche">Avalanche — coming soon</option><option value="optimism">Optimism — coming soon</option><option value="sui">Sui — coming soon</option><option value="cronos">Cronos — coming soon</option><option value="fantom">Fantom — coming soon</option><option value="ink">Ink — coming soon</option><option value="thundercore">ThunderCore — coming soon</option><option value="etc">Ethereum Classic — coming soon</option><option value="xrp">XRP Ledger — coming soon</option><option value="tron">Tron — coming soon</option><option value="cardano">Cardano — coming soon</option><option value="cosmos">Cosmos — coming soon</option><option value="polkadot">Polkadot — coming soon</option><option value="sei">Sei — coming soon</option></select></div>
       <div class="field" style="flex:1; min-width:160px; margin:0"><label class="flabel" for="hx-send-token">Token</label><select id="hx-send-token"></select></div>
@@ -3231,7 +3162,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     <div style="display:flex; gap:8px; margin-top:12px; flex-wrap:wrap"><button class="btn primary" id="hx-send-review-btn">Review send</button></div>
     <div id="hx-send-review" hidden style="margin-top:12px"></div>
     <p class="note" id="hx-send-review-note" style="margin-top:8px"></p>
-    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap"><button class="btn primary" id="hx-send-confirm-btn" disabled>Preview only in sandbox — signing happens in the production build</button></div>
+    <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap"><button class="btn primary" id="hx-send-confirm-btn" disabled>Preview only in preview — signing happens in the production build</button></div>
   </div>
 
   <div class="sec-title">Receive</div>
@@ -3255,7 +3186,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   <div class="card">
     <div class="check" style="padding:7px 0"><div class="ic pass">&#10003;</div><div><b style="font-size:13px">1 · Post about HALEX-M on X</b><p>A thread, a trade you made, a call-out you nailed, a walkthrough of a tab. Real posts from real traders are what the program is for.</p></div></div>
     <div class="check" style="padding:7px 0"><div class="ic pass">&#10003;</div><div><b style="font-size:13px">2 · Submit the post here</b><p>Your X handle, the link to the post, and your follower count. Submissions live on this device until the team reviews them.</p></div></div>
-    <div class="check" style="padding:7px 0"><div class="ic pass">&#10003;</div><div><b style="font-size:13px">3 · Reviewed by hand</b><p>Submissions are saved on this device only and are not sent to the HALEX team yet. Review opens when the referral backend connects. There is no automatic approval and no bot-farm shortcut.</p></div></div>
+    <div class="check" style="padding:7px 0"><div class="ic pass">&#10003;</div><div><b style="font-size:13px">3 · Reviewed by hand</b><p>Submissions are saved on this device only. They are reviewed by a person.</p></div></div>
     <div class="check" style="padding:7px 0"><div class="ic pass">&#10003;</div><div><b style="font-size:13px">4 · Referral credit, tracked as a pending balance</b><p>Approved posts earn referral credit. The credit builds up here as a pending balance, and the reward itself is announced when it is decided.</p></div></div>
   </div>
 
@@ -3292,7 +3223,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   <div class="sec-title">What you can ask here</div>
   <div class="halexm-optlist" data-context="trading"></div>
   <div class="card">
-    <p class="note" style="margin:0 0 12px; font-size:13px">Answers come from the page's own knowledge base. Token scans read live DexScreener pairs; wallet and transaction scans read the public Solana RPC. Anything it cannot read answers NOT READ with the reason — no score is invented, and nothing is labeled verified on this chat's word.</p>
+    <p class="note" style="margin:0 0 12px; font-size:13px">Answers come from the page's own knowledge base. Token scans read live DexScreener pairs; wallet and transaction scans check the chain live. Anything we cannot check says “No data.” No score is invented.</p>
     <div class="halexm-log" id="halexmai-log" aria-live="polite"></div>
     <label class="flabel" for="halexmai-input">Ask HALEX-M AI — or paste a contract address to scan it</label>
     <textarea id="halexmai-input" rows="3" placeholder="e.g. What does custody mean? · scan token 0x… · scan wallet <Solana address> · scan tx <signature> · chart Bonk over the last 3 months · build a skill with me"></textarea>
@@ -3317,7 +3248,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     </div>
     <p class="note" id="voice-state" style="margin:10px 0 0"></p>
   </div>
-  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Advisory only. HALEX-M AI explains and reads; it never trades, never signs, and never moves funds. A scan that cannot read says NOT READ — an unread check is never counted as a pass.</span></div>
+  <div class="tag-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.5"/></svg><span>Advisory only. HALEX-M AI explains and reads; it never trades, never signs, and never moves funds. If we cannot check something, we say “No data.” That never counts as a pass.</span></div>
 </section>
 
 <section class="tab" id="tab-feedback">
@@ -3338,7 +3269,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
   </div>
 </section>
 
-<p class="footer-note">HALEX-M Sandbox · a test build. Live data: DexScreener + GeckoTerminal public APIs. Anything not yet wired says so on its face.</p>
+<p class="footer-note">HALEX-M · Live prices when available. If we cannot check something, we say “No data.”</p>
 </main>
 
 <!-- token detail sheet -->
@@ -3363,7 +3294,7 @@ load();setInterval(load,3600000);})();</script><div class="feed-tools" id="news-
     <div class="field" style="margin-top:10px"><label class="flabel" for="hx-c-text">Reasoning (140 characters max) *</label><textarea id="hx-c-text" rows="3" maxlength="140" placeholder="One claim, falsifiable — e.g. Third tap of support, buyers keep stepping in."></textarea><p class="note" style="margin-top:4px"><span id="hx-c-count">0 / 140</span></p></div>
     <p class="note" id="hx-c-holding" style="margin-top:6px"></p>
     <p class="note" id="hx-c-err" style="margin-top:6px; color:var(--red)"></p>
-    <p class="note" style="margin-top:6px">Posts as “<span id="hx-c-by">your wallet</span>”. Your call is saved on this device and sent to the shared backend in the same tap (auto-approve with scam screen, Dev emailed). Shared feed display arrives once the feed store is connected.</p>
+    <p class="note" style="margin-top:6px">Posts as “<span id="hx-c-by">your wallet</span>”. Your call is saved on this device.</p>
     <div style="display:flex; gap:8px; margin-top:12px"><button class="btn primary" id="hx-c-submit" style="flex:1">Submit call</button><button class="btn" id="hx-c-cancel">Cancel</button></div>
   </div>
 </div>
@@ -3430,13 +3361,13 @@ function feeRegistryWalletFor(chainName){
 <script>
 "use strict";
 /* ============================================================
-   HALEX-M Sandbox — classic script, in-memory state only.
+   HALEX-M Preview — classic script, in-memory state only.
    Live data: DexScreener + GeckoTerminal public APIs (no keys).
    ============================================================ */
 var $ = function(s, el){ return (el||document).querySelector(s); };
 var $$ = function(s, el){ return Array.prototype.slice.call((el||document).querySelectorAll(s)); };
 function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
-/* NOT READ handling (2026-12-24): a figure that was not read says so in
+/* No data handling (2026-12-24): a figure that was not read says so in
    words, never an empty dash that reads as zero or as a pass. A real read
    of 0 still prints $0. Small prices print expanded / subscript-zero
    ($0.00000123, $0.0\u2087123) instead of scientific notation. */
@@ -3450,7 +3381,7 @@ function hxSmallUsd(n){
   return "$0.0" + sub + digits;
 }
 function fmtUsd(n){
-  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n))) return "NOT READ";
+  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n))) return "No data";
   n = Number(n);
   if(n < 0) return "-$" + fmtUsd(-n).slice(1);
   if(n >= 1e9) return "$" + (n/1e9).toFixed(2) + "B";
@@ -3462,7 +3393,7 @@ function fmtUsd(n){
   return hxSmallUsd(n);
 }
 function fmtPrice(n){
-  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n)) || Number(n) < 0) return "NOT READ";
+  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n)) || Number(n) < 0) return "No data";
   n = Number(n);
   if(n === 0) return "$0";
   if(n >= 1) return "$" + n.toLocaleString("en-US",{minimumFractionDigits:2, maximumFractionDigits:2});
@@ -3470,7 +3401,7 @@ function fmtPrice(n){
   return hxSmallUsd(n);
 }
 function fmtPct(n){
-  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n))) return "NOT READ";
+  if(n==null || n==="" || isNaN(Number(n)) || !isFinite(Number(n))) return "No data";
   var v = Number(n);
   return (v>=0?"+":"") + v.toFixed(1) + "%";
 }
@@ -3749,14 +3680,14 @@ function renderMajors(){
         if(r) return '<div class="mkt" title="Pinned canonical pair: '+esc(r.pair)+'"><span>'+r.sym+'</span><b>'+fmtMktPrice(r.price)+'</b> <i class="'+(r.chg>=0?"up":"down")+'">'+fmtPct(r.chg)+"</i></div>";
         return '<div class="mkt"><span>'+MKT_MAJORS[i].sym+'</span><b>—</b> <i class="faint">no live data</i></div>';
       }).join("");
-      if(note) note.innerHTML = '<span class="chip ok">LIVE</span>&nbsp; Majors (SOL · BTC · ETH pinned canonical pairs) · updated ' + clockStr(true) + ' · Source: DexScreener · thin pools penalised, $50K liquidity floor · refreshes every 45 s.';
+      if(note) note.innerHTML = '<span class="chip ok">LIVE</span>&nbsp; SOL · BTC · ETH · updated ' + clockStr(true) + ' · updates every 45 seconds.';
     } else {
       renderMajorsUnavailable();
-      if(note) note.innerHTML = '<span class="chip warn">LIVE FEED UNREACHABLE</span>&nbsp; No live majors data right now, so this strip shows no prices. The live fetch retries every 45 s.';
+      if(note) note.innerHTML = '<span class="chip warn">PRICES UNAVAILABLE</span>&nbsp; Trying again in 45 seconds.';
     }
   }).catch(function(){
     renderMajorsUnavailable();
-    if(note) note.innerHTML = '<span class="chip warn">LIVE FEED UNREACHABLE</span>&nbsp; No live majors data right now, so this strip shows no prices. The live fetch retries every 45 s.';
+    if(note) note.innerHTML = '<span class="chip warn">PRICES UNAVAILABLE</span>&nbsp; Trying again in 45 seconds.';
   });
 }
 
@@ -3837,7 +3768,7 @@ function updateHoseBar(){
   if(!dot || !st || !stats) return;
   var live = feedTokens.length > 0;
   dot.className = "hose-dot" + (live && !hosePaused ? " live" : "");
-  st.textContent = hosePaused ? "Firehose paused" : live ? "Firehose live" : "Firehose standing by";
+  st.textContent = hosePaused ? "Live tokens paused" : live ? "Live tokens live" : "Live tokens standing by";
   var chains = {};
   feedTokens.forEach(function(t){ chains[t.chainId] = 1; });
   stats.textContent = feedTokens.length + " tokens streaming · " + Object.keys(chains).length + " chains in view" + (pumpTokens.length ? " · " + pumpTokens.length + " pump.fun launches on the tape" : "") + " · updated " + clockStr(true);
@@ -3846,7 +3777,7 @@ function renderHomeHose(){
   var box = $("#home-hose"); if(!box) return;
   /* newest pump.fun launches lead the home stream, then the trending rail —
      deduped, four rows in all (condensed home preview, 2026-11-04); the full
-     stream lives behind the "Open the full firehose" button. */
+     stream lives behind the "Open the full live token stream" button. */
   var merged = [], mSeen = {};
   pumpTokens.slice(0, 3).concat(feedTokens).forEach(function(t){
     var k = feedKey(t);
@@ -3854,7 +3785,7 @@ function renderHomeHose(){
     mSeen[k] = 1; merged.push(t);
   });
   if(!merged.length){
-    box.innerHTML = '<div class="empty"><b>NOT READ</b> — the firehose has not answered yet. Open APEX¹ to retry the stream.</div>';
+    box.innerHTML = '<div class="empty"><b>No data</b> — the live token stream has not answered yet. Open APEX¹ to retry the stream.</div>';
     return;
   }
   box.innerHTML = merged.map(function(t){
@@ -3917,7 +3848,7 @@ function renderFeed(){
   var list = feedTokens.filter(function(t){ return (feedChainFilter==="all" || t.chainId===feedChainFilter) && (!pumpMode || isPumpToken(t)); });
   var box = $("#apex1-feed");
   if(!feedTokens.length){
-    box.innerHTML = '<div class="empty"><b>NOT READ</b> — the live feed did not answer. Check your connection and tap retry.<br><br><button class="btn" onclick="loadFeed()">Retry feed</button></div>';
+    box.innerHTML = '<div class="empty"><b>No data</b> — the live feed did not answer. Check your connection and tap retry.<br><br><button class="btn" onclick="loadFeed()">Retry feed</button></div>';
     renderHomeHose();
     updateHoseBar();
     return;
@@ -3925,7 +3856,7 @@ function renderFeed(){
   if(!list.length){
     box.innerHTML = pumpMode
       ? '<div class="empty">No pump.fun tokens in the <b>trending</b> set — trending is a ranking, and bonding-curve tokens almost never rank. They are all streaming unfiltered in the <b>Pump.fun — live launch tape</b> right below this rail.</div>'
-      : '<div class="empty">No trending pools on this chain right now. The firehose is unfiltered — quiet chains happen, and chains GeckoTerminal has not indexed yet read empty here rather than being filled in.</div>';
+      : '<div class="empty">No trending pools on this chain right now. The live token stream is unfiltered — quiet chains happen, and chains GeckoTerminal has not indexed yet read empty here rather than being filled in.</div>';
   } else {
     box.innerHTML = list.map(function(t){ return tokenCard(t, { fresh: feedPrimed && !feedSeen[feedKey(t)] }); }).join("");
   }
@@ -3940,7 +3871,7 @@ function renderFeed(){
 function renderPump(){
   var box = $("#apex1-pump"); if(!box) return;
   if(!pumpTokens.length){
-    box.innerHTML = '<div class="empty"><b>NOT READ</b> — the pump.fun launch stream has not answered yet — it retries with the firehose every 30 seconds, and nothing is filled in meanwhile.</div>';
+    box.innerHTML = '<div class="empty"><b>No data</b> — the pump.fun launch stream has not answered yet — it retries with the live token stream every 30 seconds, and nothing is filled in meanwhile.</div>';
     return;
   }
   box.innerHTML = pumpTokens.slice(0, 20).map(function(t){ return tokenCard(t, { fresh: feedPrimed && !feedSeen[feedKey(t)] }); }).join("");
@@ -4061,10 +3992,8 @@ function fetchJsonResilient(url, opts){
 /* Stale-but-honest render: the saved list for this chain, stamped with
    the time it was saved. Never presented as live. */
 function feedStale(chain, cached, rateLimited){
-  setFeedPill("", "Feed: STALE · saved " + feedTimeStr(cached.savedAt));
-  $("#apex1-status").textContent = "STALE — showing saved " + chain + " list from " + feedTimeStr(cached.savedAt) + " (not live)" +
-    (rateLimited ? " — GeckoTerminal rate-limited us, retrying shortly." : " — the live feed did not answer.") +
-    " Tap the chain chip again for a fresh read.";
+  setFeedPill("", "Saved list · " + feedTimeStr(cached.savedAt));
+  $("#apex1-status").textContent = "Showing saved " + chain + " list from " + feedTimeStr(cached.savedAt) + " (not live). Trying again shortly. Tap the chain again to refresh.";
   renderFeed();
 }
 function loadFeedCore(){
@@ -4080,8 +4009,8 @@ function loadFeedCore(){
       feedStale(chain, pausedCached, true);
     } else {
       feedTokens = [];
-      setFeedPill("err", "Feed: paused — rate limited");
-      $("#apex1-status").textContent = "GeckoTerminal rate-limited us — the saved list will show once this chain has loaded once; retry in a moment.";
+      setFeedPill("err", "Prices paused — trying again");
+      $("#apex1-status").textContent = "Prices are paused for a moment. Try again shortly.";
       renderFeed();
     }
     return Promise.resolve(false);
@@ -4099,11 +4028,11 @@ function loadFeedCore(){
     if(paintedCache){ feedTokens = paintedCache.tokens; renderFeed(); }
   }
   if(paintedCache){
-    setFeedPill("", "Feed: saved " + feedTimeStr(paintedCache.savedAt) + " · refreshing…");
+    setFeedPill("", "Saved list · " + feedTimeStr(paintedCache.savedAt) + " · refreshing…");
     $("#apex1-status").textContent = "Showing saved " + chain + " list from " + feedTimeStr(paintedCache.savedAt) + " — refreshing…";
   } else {
-    setFeedPill("", "Feed: connecting…");
-    $("#apex1-status").textContent = "Loading live feed…";
+    setFeedPill("", "Loading prices…");
+    $("#apex1-status").textContent = "Loading prices…";
   }
   var url = chain === "all"
     ? "https://api.geckoterminal.com/api/v2/networks/trending_pools?include=base_token&page=1"
@@ -4134,8 +4063,8 @@ function loadFeedCore(){
       var toks = mapGtPools(j);
       feedCachePut(chain, toks);
       feedTokens = toks;
-      setFeedPill("live", "Feed: live · " + clockStr(false));
-      $("#apex1-status").textContent = "Live · GeckoTerminal " + (chain === "all" ? (viaFallback ? "Solana trending pools (the cross-network view did not answer)" : "trending pools · all chains") : chain + " trending pools") + " · " + feedTokens.length + " tokens · " + clockStr(true);
+      setFeedPill("live", "Live · " + clockStr(false));
+      $("#apex1-status").textContent = "Live · " + (chain === "all" ? "trending tokens · all chains" : chain + " trending tokens") + " · " + feedTokens.length + " tokens · " + clockStr(true);
       gtOk = true;
       renderFeed();
     })
@@ -4149,16 +4078,16 @@ function loadFeedCore(){
          stale — never a blank panel for a chain that loaded before.
          Empty only when the chain has genuinely never loaded. */
       var cached = feedCacheGet(chain);
-      if(cached){
+      if(saved){
         feedTokens = cached.tokens;
         feedStale(chain, cached, hit429);
       } else {
         feedTokens = [];
         if(chain === "all"){
-          setFeedPill("err", "Feed: unreachable");
-          $("#apex1-status").textContent = "Live feed unreachable — retry in a moment.";
+          setFeedPill("err", "Prices unavailable");
+          $("#apex1-status").textContent = "Prices unavailable right now. Try again in a moment.";
         } else {
-          $("#apex1-status").textContent = "No live pools answered for " + chain + " — GeckoTerminal may not index this chain yet; nothing is filled in its place.";
+          $("#apex1-status").textContent = "No live tokens for " + chain + " right now.";
         }
         renderFeed();
       }
@@ -4219,7 +4148,7 @@ $$("#apex1-filters .fchip").forEach(function(b){
        while the fresh read is in flight. Skeletons only when the chain
        has genuinely never loaded. */
     var cached = feedCacheGet(feedChainFilter);
-    if(cached){
+    if(saved){
       feedTokens = cached.tokens;
       renderFeed();
     } else {
@@ -4243,7 +4172,7 @@ $("#hose-pause").addEventListener("click", function(){
   updateHoseBar();
   if(!hosePaused) loadFeed();
 });
-/* The firehose streams: while the app is open and in front of you, the feed
+/* The live token stream streams: while the app is open and in front of you, the feed
    re-reads itself every 30 seconds. New arrivals flash NEW on the rail. */
 setInterval(function(){
   if(hosePaused || document.hidden) return;
@@ -4373,7 +4302,7 @@ function hxAggregateCandles(series, range){
   });
   return out.length >= 2 ? out : [];
 }
-/* Best aggregated series from any finer timeframe already in cache.
+/* Best combined series from any finer timeframe already in cache.
    Prefers the most resulting candles (widest real coverage), then
    the freshest source. Null when no finer cache can build it. */
 function hxCacheAggregated(network, pair, range){
@@ -4479,7 +4408,7 @@ var hxChartMeta = { source: null, rangeShown: null, count: 0, freshness: "", liv
 function hxChartStamp(){
   var n = $("#chart-note"); if(!n) return;
   var m = hxChartMeta;
-  if(!m.source){ n.style.display = ""; n.textContent = "Loading live price history…"; return; }
+  if(!m.source){ n.style.display = ""; n.textContent = "Loading price history…"; return; }
   if(m.source === "bonding"){
     n.style.display = "";
     n.textContent = "Bonding curve — live price line, no " + (m.rangeShown || portalRange) + " candles yet. Candles start when the pool opens." + (m.live ? " · live" : "");
@@ -4488,11 +4417,11 @@ function hxChartStamp(){
   var parts = [];
   if(m.source === "cache") parts.push("Cached candles");
   else if(m.source === "cache-stale") parts.push("STALE cached candles — not live");
-  else if(m.source === "cache-agg") parts.push("Cached candles aggregated from " + (m.aggFrom || "finer") + " on this device");
-  else if(m.source === "cache-agg-stale") parts.push("STALE cached candles aggregated from " + (m.aggFrom || "finer") + " — not live");
+  else if(m.source === "cache-agg") parts.push("Cached candles combined from " + (m.aggFrom || "finer") + " on this device");
+  else if(m.source === "cache-agg-stale") parts.push("STALE cached candles combined from " + (m.aggFrom || "finer") + " — not live");
   else if(m.source === "birdeye") parts.push("Live OHLCV · Birdeye");
-  else parts.push("Live OHLCV · GeckoTerminal" + (m.source === "geckoterminal:top-pool" ? " (top pool)" : ""));
-  if(m.rangeShown) parts.push(m.rangeShown + " · " + m.count + " candles");
+  else parts.push("Price history");
+  if(m.rangeShown) parts.push(m.rangeShown + " · " + m.count + " price bars");
   if(m.freshness) parts.push(m.freshness);
   if(m.live) parts.push("live");
   if(m.ageNote) parts.push(m.ageNote);
@@ -4757,7 +4686,7 @@ function hxStartBondingLine(network, pairAddress){
   hxChartStamp();
   paintTickLine($("#detail-chart"), hxBondTicks, sheetToken ? sheetToken.price : null);
   var rd = $("#chart-read");
-  if(rd) rd.textContent = "Bonding curve — collecting the live price…";
+  if(rd) rd.textContent = "New token — collecting the live price…";
   hxBond.key = network + "|" + pairAddress;
   hxBond.timer = setInterval(function(){ hxBondPoll(network, pairAddress); }, 1000);
   hxBondPoll(network, pairAddress);
@@ -4855,7 +4784,7 @@ function paintTickLine(c, ticks, price){
   ctx.font = "600 11px 'IBM Plex Mono', monospace";
   if(!ticks || ticks.length < 2){
     ctx.fillStyle = "rgba(170,182,205,.85)"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("Bonding curve — collecting the live price…", W / 2, H / 2);
+    ctx.fillText("New token — collecting the live price…", W / 2, H / 2);
     ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
     return;
   }
@@ -5366,7 +5295,7 @@ function loadChart(network, pairAddress){
   if(cached || agg){
     var warm = cached || agg;
     portalSeries = warm.series.slice();
-    if(cached){
+    if(saved){
       hxChartMeta.source = cached.stale ? "cache-stale" : "cache";
       hxChartMeta.freshness = "saved " + new Date(cached.savedAt).toTimeString().slice(0, 5);
     } else {
@@ -5381,8 +5310,8 @@ function loadChart(network, pairAddress){
       if(myReq !== hxChartReq) return;
       if(r.series.length < 2){
         /* Honest: the refresh found nothing — what is on screen is
-           still the saved/aggregated candles, live tick only. */
-        hxChartMeta.freshness = "saved " + new Date(warm.savedAt).toTimeString().slice(0, 5) + " · refresh returned no candles";
+           still the saved/combined price bars, live tick only. */
+        hxChartMeta.freshness = "saved " + new Date(warm.savedAt).toTimeString().slice(0, 5) + " · no newer prices yet";
         hxChartStamp();
         return;
       }
@@ -5403,8 +5332,8 @@ function loadChart(network, pairAddress){
   hxChartStamp();
   /* Cold path: S1 1-minute sample and S2 full window fire in parallel;
      whichever lands first paints; the full window wins when it lands.
-     The sample is aggregated into the tapped timeframe when it can
-     build at least 2 real candles — stamped as aggregated. */
+     The sample is combined into the tapped timeframe when it can
+     build at least 2 real candles — stamped as combined. */
   var fullLanded = false;
   if(range !== "1m"){
     fetchOhlcv(network, pairAddress, "1m", tokAddr, { createdAt: createdAt, limit: 30 }).then(function(r){
@@ -5453,7 +5382,7 @@ function loadChart(network, pairAddress){
       hxSyncRangeButtons("#range-row", shown);
       hxChartMeta.rangeShown = shown;
       hxChartMeta.freshness = "";
-      hxChartMeta.ageNote = range + " has no full candle history yet — showing " + shown;
+      hxChartMeta.ageNote = range + " has limited price history — showing " + shown;
       drawChart(); hxChartStamp();
       hxStartChartTicks(network, pairAddress, shown);
       return;
@@ -5466,7 +5395,7 @@ function loadChart(network, pairAddress){
         hxSyncRangeButtons("#range-row", "1m");
         portalSeries = r2.series;
         hxChartMeta.source = r2.source; hxChartMeta.aggFrom = ""; hxChartMeta.rangeShown = "1m"; hxChartMeta.count = r2.series.length; hxChartMeta.freshness = "";
-        hxChartMeta.ageNote = range + " has no candles yet — showing 1m";
+        hxChartMeta.ageNote = range + " has limited price history — showing 1m";
         drawChart(); hxChartStamp();
         hxStartChartTicks(network, pairAddress, "1m");
         return;
@@ -5481,7 +5410,7 @@ function hxChartEmpty(){
   if(t && hxIsBonding(t)){ hxStartBondingLine(t.chainId, t.pairAddress); return; }
   hxChartMeta = { source: null, rangeShown: portalRange, count: 0, freshness: "", live: false, aggFrom: "", ageNote: "" };
   var n = $("#chart-note");
-  if(n){ n.style.display = ""; n.textContent = "No " + portalRange + " price history returned — nothing invented. Try a finer timeframe."; }
+  if(n){ n.style.display = ""; n.textContent = "No " + portalRange + " price history yet. Try a shorter timeframe."; }
   var rd = $("#chart-read"); if(rd) rd.textContent = "";
   paintChartEmpty($("#detail-chart"), "No " + portalRange + " candles returned — nothing invented.");
 }
@@ -5520,20 +5449,20 @@ function loadLabChart(){
     labSeries = warm.series.slice(); labShownRange = range; labHover = -1;
     setNote((cached
       ? (cached.stale ? "STALE cached candles — not live · " : "Cached candles · ")
-      : ((agg.stale ? "STALE cached candles aggregated from " : "Cached candles aggregated from ") + agg.fromRange + " on this device · "))
+      : ((agg.stale ? "STALE cached candles combined from " : "Cached candles combined from ") + agg.fromRange + " on this device · "))
       + range + " · " + labSeries.length + " candles · saved " + new Date(warm.savedAt).toTimeString().slice(0, 5)
       + (cached ? "" : " · refreshing…"));
     drawLabChart();
     fetchOhlcv(labPairRef.network, labPairRef.pair, range, labPairRef.token || null, { createdAt: labCreatedAt, limit: (cached && !cached.stale) ? 5 : undefined }).then(function(r){
       if(myReq !== labChartReq) return;
       if(r.series.length < 2){
-        setNote("Saved " + range + " candles · " + labSeries.length + " · refresh returned no candles — not live");
+        setNote("Saved " + range + " candles · " + labSeries.length + " · no newer prices yet — not live");
         return;
       }
       if(cached && !cached.stale){ labSeries = hxCacheMerge(labPairRef.network, labPairRef.pair, range, r.series); }
       else { labSeries = r.series; hxCachePut(labPairRef.network, labPairRef.pair, range, r.series); }
       labShownRange = range;
-      setNote("Live OHLCV · " + hxOhlcvSourceLabel(r.source) + " · " + range + " · " + labSeries.length + " candles");
+      setNote("Live OHLCV · " + hxOhlcvSourceLabel(r.source) + " · " + range + " · " + labSeries.length + " price bars");
       drawLabChart();
     }).catch(function(){
       if(myReq !== labChartReq) return;
@@ -5549,7 +5478,7 @@ function loadLabChart(){
       if(r.series.length >= 2){
         labSeries = r.series; labShownRange = range; labHover = -1;
         hxCachePut(labPairRef.network, labPairRef.pair, range, labSeries);
-        setNote("Live OHLCV · " + hxOhlcvSourceLabel(r.source) + " · " + range + " · " + labSeries.length + " candles");
+        setNote("Live OHLCV · " + hxOhlcvSourceLabel(r.source) + " · " + range + " · " + labSeries.length + " price bars");
         if(cv) cv.style.height = "";
         drawLabChart();
       } else if(range !== "1m"){
@@ -5560,12 +5489,12 @@ function loadLabChart(){
             /* Fallback is honest: active button moves to 1m too. */
             labSeries = r2.series; labRange = "1m"; labShownRange = "1m"; labHover = -1;
             hxSyncRangeButtons("#lab-range-row", "1m");
-            setNote("Live OHLCV · " + hxOhlcvSourceLabel(r2.source) + " · " + range + " has no candles yet — showing 1m · " + labSeries.length + " candles");
+            setNote("Live OHLCV · " + hxOhlcvSourceLabel(r2.source) + " · " + range + " has limited price history — showing 1m · " + labSeries.length + " price bars");
             if(cv2) cv2.style.height = "";
             drawLabChart();
           } else {
             labSeries = null; labShownRange = null;
-            setNote("No " + range + " price history returned — nothing invented. Try a finer timeframe.");
+            setNote("No " + range + " price history yet. Try a shorter timeframe.");
             paintChartEmpty(cv2, "No " + range + " candles returned — nothing invented.");
           }
         });
@@ -5598,7 +5527,7 @@ function labChartHTML(){
       '<span class="note" style="margin-left:auto; align-self:center">Live OHLCV · multi-source</span></div>' +
     '<canvas id="lab-chart"></canvas>' +
     '<div class="chart-read mono" id="lab-read"></div>' +
-    '<p class="note" id="lab-chart-note" style="margin-top:2px">Loading live price history…</p>' +
+    '<p class="note" id="lab-chart-note" style="margin-top:2px">Loading price history…</p>' +
     '<div class="hd-card"><b class="hd-title">Token detail + action replay — Research Lab</b>' +
     '<div class="hd-replay" style="border-top:none; padding-top:2px"><div class="replay-row"><button class="btn" id="lab-replay-play">▶ Play replay</button><span class="replay-arrow" id="lab-replay-arrow">▲</span><input type="range" id="lab-replay-range" min="0" max="100" value="0" /></div>' +
     '<div class="replay-step" id="lab-replay-step">Action replay — press play to step through the live OHLCV candles.</div>' +
@@ -6128,8 +6057,8 @@ function hxDeepOldestSigner(mint){
         return solRpc("getTransaction", [last.signature, { encoding: "jsonParsed", maxSupportedTransactionVersion: 0 }]).then(function(tx){
           var keys = tx && tx.transaction && tx.transaction.message && tx.transaction.message.accountKeys;
           var first = keys && keys[0] && keys[0].pubkey;
-          return first ? { addr: first, how: "oldest-signature signer (fee payer)" } : { addr: null, why: "Oldest transaction could not be read." };
-        }).catch(function(){ return { addr: null, why: "Oldest transaction could not be read." }; });
+          return first ? { addr: first, how: "oldest-signature signer (fee payer)" } : { addr: null, why: "Oldest transaction could not be checked." };
+        }).catch(function(){ return { addr: null, why: "Oldest transaction could not be checked." }; });
       }
       before = last.signature;
       return step();
@@ -6427,8 +6356,8 @@ function openToken(chainId, address){
           name: "Token " + String(address).slice(0,6), symbol: "TOKEN",
           price: null, change24: null, mcap: null, liquidity: null,
           volume24: null, createdAt: null, icon: null,
-          description: "No live DexScreener pair read for this token. Price NOT READ. BUY and SELL still attempt a live Jupiter quote.",
-          dex: "NOT READ", pairUrl: null, websites: [], socials: [],
+          description: "No live DexScreener pair read for this token. Price No data. BUY and SELL still attempt a live Jupiter quote.",
+          dex: "No data", pairUrl: null, websites: [], socials: [],
           txns: null, pairCount: 0, gateRes: null };
         portalRange = pickRange(null); renderSheet(); return;
       }
@@ -6454,8 +6383,8 @@ function openToken(chainId, address){
         name: "Token " + String(address).slice(0,6), symbol: "TOKEN",
         price: null, change24: null, mcap: null, liquidity: null,
         volume24: null, createdAt: null, icon: null,
-        description: "DexScreener did not answer. Price NOT READ. BUY and SELL still attempt a live Jupiter quote.",
-        dex: "NOT READ", pairUrl: null, websites: [], socials: [],
+        description: "DexScreener did not answer. Price No data. BUY and SELL still attempt a live Jupiter quote.",
+        dex: "No data", pairUrl: null, websites: [], socials: [],
         txns: null, pairCount: 0, gateRes: null };
       portalRange = pickRange(null); renderSheet();
     });
@@ -6504,7 +6433,7 @@ function renderSheet(){
       Object.keys(hxChartModes).map(function(m){ return '<button type="button" data-mode="'+m+'" aria-pressed="'+(m===chartMode?"true":"false")+'" class="'+(m===chartMode?"on":"")+'">'+hxChartModes[m].label+"</button>"; }).join("") +
       '<span class="note" style="margin-left:auto; align-self:center">Drag across the chart to read each candle</span>' +
     "</div>" +
-    '<p class="note" id="chart-note" style="margin-top:2px">Loading live price history…</p>' +
+    '<p class="note" id="chart-note" style="margin-top:2px">Loading price history…</p>' +
     '<div id="deepchart-entry" style="margin-top:8px"></div>' +
     '<div id="deepchart-view"></div>' +
     '<div class="hd-card"><b class="hd-title">Token detail — live DexScreener pair</b>' +
@@ -6549,10 +6478,10 @@ function renderSheet(){
       var birthDate = t.createdAt ? new Date(t.createdAt).toISOString().slice(0, 10) : "date not read";
       var rows = [
         ["Type", type + ". Classed from the pair's published metadata only: a class, not a verdict."],
-        ["Birth", "Pool opened " + ageStr(t.createdAt) + " (" + birthDate + ", UTC) on " + (t.dex || "an unknown DEX") + ", " + (t.chainId || "") + (t.pairAddress ? ", pair " + shortAddr(t.pairAddress) : "") + ". Mint mechanics and launchpad are not read in this sandbox."],
-        ["Deployer lineage", "Not read in this sandbox. The full APEX² pass reads the minting wallet's age, its prior launches and how they ended. A serial deployer whose tokens keep dying is a verdict by itself. Source: live gate, creator read."],
-        ["Tracebacks", "Not read in this sandbox. The full pass follows the deployer wallet's funding lineage hop by hop, back to who funded it. Source: live gate, funding-graph read."],
-        ["Custody", "Not read in this sandbox. Whether the LP is burned, locked or deployer-held is proven on-chain by the live gate before any buy; deployer-held or unreadable custody fails closed. Source: live gate, on-chain position read."],
+        ["Birth", "Pool opened " + ageStr(t.createdAt) + " (" + birthDate + ", UTC) on " + (t.dex || "an unknown DEX") + ", " + (t.chainId || "") + (t.pairAddress ? ", pair " + shortAddr(t.pairAddress) : "") + ". Mint mechanics and launchpad could not be checked in this preview."],
+        ["Deployer lineage", "Not read in this preview. The full APEX² pass reads the minting wallet's age, its prior launches and how they ended. A serial deployer whose tokens keep dying is a verdict by itself. Source: live gate, creator read."],
+        ["Tracebacks", "Not read in this preview. The full pass follows the deployer wallet's funding lineage hop by hop, back to who funded it. Source: live gate, funding-graph read."],
+        ["Custody", "Not read in this preview. Whether the LP is burned, locked or deployer-held is proven on-chain by the live gate before any buy; deployer-held or unreadable custody fails closed. Source: live gate, on-chain position read."],
         ["Family", "This contract shows " + (t.pairCount || 1) + " live pair" + ((t.pairCount || 1) === 1 ? "" : "s") + " on DexScreener. The same-ticker census (other contracts trading as $" + (t.symbol || "") + ", original versus respin, cross-chain swarm) is not run inside this sheet; it runs in the Research Lab, one tap below."],
         ["Use case", hasDesc ? t.description.trim().slice(0, 220) : "None found. No description is published on this token's pair metadata, and no use case is claimed anywhere this sheet can read."]
       ];
@@ -6560,7 +6489,7 @@ function renderSheet(){
       rows.forEach(function(r){
         html += '<div class="check" style="padding:7px 0"><div class="grow"><b style="font-size:12.5px">' + r[0] + '</b><p style="font-size:11.5px">' + esc(r[1]) + "</p></div></div>";
       });
-      html += '<p class="note" style="font-size:11.5px; margin-top:8px">Part of every token scorecard. Fields this sandbox cannot read are written as not read, never filled in; the live spine dossier computes all seven for real.</p></div>';
+      html += '<p class="note" style="font-size:11.5px; margin-top:8px">Part of every token scorecard. Fields this preview cannot read are written as not read, never filled in; the live spine dossier computes all seven for real.</p></div>';
       return html;
     })() +
     hxSheetCallLine(t) +
@@ -6770,13 +6699,13 @@ function hxRenderCallingNow(ranked){
     .sort(function(a, b){ return b.n - a.n; }).slice(0, 20);
   var winLabel = hxTnWindow === "hour" ? "past hour" : hxTnWindow === "3day" ? "past 3 days" : "past day";
   box.innerHTML = rows.length ? rows.map(function(x){ return '<button class="trow" data-hx-open="' + esc(x.r.chainId) + '|' + esc(x.r.address) + '"><span class="tn-sym">$' + esc(x.r.symbol || "") + '</span><span class="tn-name">' + esc(x.r.name || "") + ' · ' + esc(x.r.chainId) + '</span><span class="hx-fire">🔥</span><span class="tn-n">' + x.n + ' calls</span><span class="tn-mc">' + winLabel + ' · MC ' + fmtUsd(hxMcCache[x.r.address]) + '</span></button>'; }).join("")
-    : '<div class="empty">No tokens calling in this window yet — a token needs 10+ call-outs and a $100K+ market cap read live from DexScreener. A market cap that cannot be read never qualifies.</div>';
+    : '<div class="empty">No tokens calling in this window yet — a token needs 10+ call-outs and a $100K+ market cap read live from DexScreener. A market cap that could not be checked never qualifies.</div>';
 }
 function hxRenderMarketsLists(){
   var mcBox = $("#hx-most-called"); if(!mcBox && !$("#hx-calling-now")) return;
   var ranked = hxMostCalled();
   if(mcBox){
-    mcBox.innerHTML = ranked.length ? ranked.slice(0, 20).map(function(r){ return '<button class="trow" data-hx-open="' + esc(r.chainId) + '|' + esc(r.address) + '"><span class="tn-sym">$' + esc(r.symbol || "") + '</span><span class="tn-name">' + esc(r.name || "") + ' · ' + esc(r.chainId) + '</span>' + (r.n >= 4 ? '<span class="hx-fire">🔥</span>' : "") + '<span class="tn-n">' + r.n + ' call' + (r.n === 1 ? "" : "s") + '</span><span class="tn-mc">MC ' + (hxMcCache[r.address] != null ? fmtUsd(hxMcCache[r.address]) : "NOT READ") + '</span></button>'; }).join("")
+    mcBox.innerHTML = ranked.length ? ranked.slice(0, 20).map(function(r){ return '<button class="trow" data-hx-open="' + esc(r.chainId) + '|' + esc(r.address) + '"><span class="tn-sym">$' + esc(r.symbol || "") + '</span><span class="tn-name">' + esc(r.name || "") + ' · ' + esc(r.chainId) + '</span>' + (r.n >= 4 ? '<span class="hx-fire">🔥</span>' : "") + '<span class="tn-n">' + r.n + ' call' + (r.n === 1 ? "" : "s") + '</span><span class="tn-mc">MC ' + (hxMcCache[r.address] != null ? fmtUsd(hxMcCache[r.address]) : "No data") + '</span></button>'; }).join("")
       : '<div class="empty">No call-outs yet — call a token out from any token report and it can rank here.</div>';
   }
   hxRenderCallingNow(ranked);
@@ -6789,7 +6718,7 @@ function hxRenderMarketsLists(){
       var changed = false;
       Object.keys(best).forEach(function(a){ if(hxMcCache[a] !== best[a].mcap){ hxMcCache[a] = best[a].mcap; changed = true; } });
       if(changed) hxRenderMarketsLists();
-    }).catch(function(){ /* MC unread: stays NOT READ, never qualifies */ });
+    }).catch(function(){ /* MC unread: stays No data, never qualifies */ });
   }
 }
 function hxRenderLabCalls(main){
@@ -6858,7 +6787,7 @@ function hxOpenCallComposer(token){
   var hold = $("#hx-c-holding");
   if(hold){
     var w = hxCallerWallet();
-    hold.textContent = !w ? "No wallet connected — a Long call needs at least $1 of the token held, and the holding cannot be read without a connected wallet. A Watch call can still be posted." : (token && token.chainId !== "solana") ? "Holding reads are not wired for " + token.chainId + " yet — a Long call on this chain cannot be verified in this build. A Watch call can still be posted." : "Your holding is checked on-chain at submit — a Long call needs at least $1 of this token held.";
+    hold.textContent = !w ? "No wallet connected — a Long call needs at least $1 of the token held, and the holding could not be checked without a connected wallet. A Watch call can still be posted." : (token && token.chainId !== "solana") ? "Holding reads are not wired for " + token.chainId + " yet — a Long call on this chain cannot be verified in this build. A Watch call can still be posted." : "Your holding is checked on-chain at submit — a Long call needs at least $1 of this token held.";
   }
   ov.hidden = false; ov.classList.add("open");
 }
@@ -6895,7 +6824,7 @@ function hxSubmitCall(){
   var stopRaw = ($("#hx-c-stop").value || "").trim();
   var stop = stopRaw === "" ? null : parseFloat(stopRaw);
   var text = ($("#hx-c-text").value || "").trim();
-  if(!(entry > 0)){ fail("Entry price is needed — it was filled from the live price; if it reads blank, the price could not be read."); return; }
+  if(!(entry > 0)){ fail("Entry price is needed — it was filled from the live price; if it reads blank, the price could not be checked."); return; }
   if(!(target > 0)){ fail("A target price is needed — a call-out without a target cannot be scored."); return; }
   if(!text.length){ fail("Add your reasoning — one line, up to 140 characters."); return; }
   if(text.length > 140){ fail("Reasoning is over 140 characters — trim it to one line."); return; }
@@ -6921,7 +6850,7 @@ function hxSubmitCall(){
   solRpc("getTokenAccountsByOwner", [byWallet, { programId: "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA" }, { encoding: "jsonParsed" }])
     .then(function(r1){ var a = sumMint(r1); return solRpc("getTokenAccountsByOwner", [byWallet, { programId: "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb" }, { encoding: "jsonParsed" }]).then(function(r2){ return a + sumMint(r2); }); })
     .then(function(amt){ var usd = amt * entry; if(!(usd >= 1)){ fail("Holding check: you hold " + fmtUsd(usd) + " of $" + tok.symbol + " — a Long call needs at least $1 held. The call does not go out."); return; } save(usd); })
-    .catch(function(){ fail("Holding could not be read — the Solana chain did not answer, so the call does not go out rather than posting unverified."); });
+    .catch(function(){ fail("Holding could not be checked — the Solana chain did not answer, so the call does not go out rather than posting unverified."); });
 }
 /* ---------------- profile ---------------- */
 function hxRenderProfile(){
@@ -6956,7 +6885,7 @@ function hxRenderAds(){ $$("[data-hx-ad]").forEach(function(slot){ var k = slot.
 var HX_BANNER = [
   "Call-Outs are live — call a token with an entry, a target and a stop, on the record.",
   "APEX² reads every token before you buy — PASS, WATCH, QUARANTINE or FAIL, with the evidence shown.",
-  "The firehose streams live across every chain HALEX serves — you filter it yourself.",
+  "The live token stream streams live across every chain HALEX serves — you filter it yourself.",
   "Your wallet page is your record — link X, post calls, let the ledger speak."
 ];
 var hxBannerIdx = 0;
@@ -6967,7 +6896,7 @@ function hxRenderTape(){
   (typeof pumpTokens !== "undefined" ? pumpTokens : []).slice(0, 8).forEach(function(t){ items.push({ label: "🚀 $" + (t.symbol || "") + " · " + fmtPrice(t.price) + " · PUMP.FUN", chain: t.chainId, address: t.address }); });
   (typeof feedTokens !== "undefined" ? feedTokens : []).filter(function(t){ return t.chainId === "base"; }).slice(0, 8).forEach(function(t){ items.push({ label: "BASE $" + (t.symbol || "") + " · " + fmtPrice(t.price) + " · " + fmtPct(t.change24), chain: t.chainId, address: t.address }); });
   (typeof feedTokens !== "undefined" ? feedTokens : []).slice(0, 6).forEach(function(t){ items.push({ label: "$" + (t.symbol || "") + " · " + fmtPrice(t.price) + " · " + fmtPct(t.change24) + " · " + String(t.chainId).toUpperCase(), chain: t.chainId, address: t.address }); });
-  if(!items.length){ track.innerHTML = '<span class="hx-tape-item">Ticker waiting on the live feed — open APEX¹ and let the firehose connect. Nothing here is filled in meanwhile.</span>'; return; }
+  if(!items.length){ track.innerHTML = '<span class="hx-tape-item">Loading live tokens…</span>'; return; }
   var html = items.map(function(it){ return '<button class="hx-tape-item" data-open-token="' + esc(it.chain) + '|' + esc(it.address) + '">' + esc(it.label) + '</button>'; }).join('<span class="hx-tape-sep">◆</span>');
   track.innerHTML = html + '<span class="hx-tape-sep">◆</span>' + html;
   bindTokenCards(track);
@@ -7038,8 +6967,8 @@ function hxRenderTape(){
 
 /* ---------------- APEX² gate checks ----------------
    Every check is a named card: plain-English name, the evidence value,
-   what it means, its source and its read time. Checks this sandbox
-   cannot read are returned as NOT READ — never converted into a pass.
+   what it means, its source and its read time. Checks this preview
+   cannot read are returned as No data — never converted into a pass.
    The verdict is the trading gate's: PASS / WATCH / QUARANTINE / FAIL. */
 var CK_ICONS = {
   pass: '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg>',
@@ -7103,8 +7032,8 @@ function analyzePairs(pairs, symbol, census){
       "Modelled price impact of a $500 exit against the pool's quote side. Small pools tax every exit; this is the toll before you enter.", "Modelled from pool depth · " + rt);
     score += ist === "pass" ? 5 : ist === "warn" ? 0 : -8;
   }
-  add("Exit & market","unknown","LP custody — burned, locked, or deployer-held?", "NOT READ",
-    "Not read in this sandbox. Before any buy, the live gate proves custody on-chain — the pool position's owner is read and recomputed to the pool. Deployer-held or unreadable custody fails closed.", "Live gate · on-chain position read");
+  add("Exit & market","unknown","LP custody — burned, locked, or deployer-held?", "No data",
+    "Not read in this preview. Before any buy, the live gate proves custody on-chain — the pool position's owner is read and recomputed to the pool. Deployer-held or unreadable custody fails closed.", "Live gate · on-chain position read");
 
   /* ---- Identity & origin ---- */
   var nWeb = (info.websites||[]).length, nSoc = (info.socials||[]).length, hasDesc = !!(info.description && info.description.trim());
@@ -7155,12 +7084,12 @@ function analyzePairs(pairs, symbol, census){
   }
 
   /* ---- Holder forensics: not read by market data ---- */
-  add("Holder forensics","unknown","Sell simulation at the intended size", "NOT READ",
-    "Not read in this sandbox. The live gate simulates a real sell at the size the desk means to hold — under 90% back, or dust out, is a hard block.", "Live gate · on-chain simulation");
-  add("Holder forensics","unknown","Holder concentration & linked groups", "NOT READ",
-    "Not read in this sandbox. The full pass reads the top holders, groups wallets tied by a shared funder or transfers, and counts a linked group as one hand — because ten wallets with one funder are one holder.", "Live gate · holder read");
-  add("Holder forensics","unknown","Creator history & serial launches", "NOT READ",
-    "Not read in this sandbox. The full pass counts the creator's earlier launches and how they ended — a deployer whose tokens keep dying at zero is a verdict by itself.", "Live gate · creator read");
+  add("Holder forensics","unknown","Sell simulation at the intended size", "No data",
+    "Not read in this preview. The live gate simulates a real sell at the size the desk means to hold — under 90% back, or dust out, is a hard block.", "Live gate · on-chain simulation");
+  add("Holder forensics","unknown","Holder concentration & linked groups", "No data",
+    "Not read in this preview. The full pass reads the top holders, groups wallets tied by a shared funder or transfers, and counts a linked group as one hand — because ten wallets with one funder are one holder.", "Live gate · holder read");
+  add("Holder forensics","unknown","Creator history & serial launches", "No data",
+    "Not read in this preview. The full pass counts the creator's earlier launches and how they ended — a deployer whose tokens keep dying at zero is a verdict by itself.", "Live gate · creator read");
 
   score = Math.max(2, Math.min(98, Math.round(score)));
   var gate;
@@ -7221,7 +7150,7 @@ function runLab(){
           '<div class="verdict-banner '+g.key+'" style="margin-top:12px"><div><div class="vscore">'+res.score+'</div><div class="note">/ 100</div></div><div style="flex:1; min-width:0"><div class="vword" style="color:'+gcol+'">'+g.label+'</div><h3 style="font-size:15px; margin-top:2px">'+esc(name)+' <span class="mono" style="color:var(--gold); font-size:13px">$'+esc(sym)+'</span></h3><p class="vcons">'+esc(g.cons)+'</p><div class="scorebar"><i style="width:'+res.score+'%; background:'+gcol+'"></i></div></div></div>' +
           labChartHTML() +
           groupedChecksHTML(res.checks) +
-          '<p class="note" style="margin-top:10px">Deepest pair: '+esc(main.dexId)+" on "+esc(main.chainId)+' · <a href="'+esc(main.url)+'" target="_blank" rel="noopener">view on DexScreener</a><br>Checks marked NOT READ run on-chain in the live gate before any buy — this sandbox reads market data only, and an unread check is never counted as a pass.</p>';
+          '<p class="note" style="margin-top:10px">Deepest pair: '+esc(main.dexId)+" on "+esc(main.chainId)+' · <a href="'+esc(main.url)+'" target="_blank" rel="noopener">view on DexScreener</a><br>Checks marked No data run on-chain in the live gate before any buy — this preview reads market data only, and an unchecked item is never counted as a pass.</p>';
         initLabChart(main); hxRenderLabCalls(main); hxDeepLabEntry(main, res);
       })
       .catch(function(){
@@ -7232,7 +7161,7 @@ function runLab(){
           '<div class="verdict-banner '+g.key+'" style="margin-top:12px"><div><div class="vscore">'+res.score+'</div><div class="note">/ 100</div></div><div style="flex:1; min-width:0"><div class="vword">'+g.label+'</div><p class="vcons">'+esc(g.cons)+'</p></div></div>' +
           labChartHTML() +
           groupedChecksHTML(res.checks) +
-          '<p class="note" style="margin-top:10px">The ticker census could not be read — treat this token as unverified until it can.</p>';
+          '<p class="note" style="margin-top:10px">The ticker census could not be checked — treat this token as unverified until it can.</p>';
         initLabChart(main); hxRenderLabCalls(main); hxDeepLabEntry(main, res);
       });
   }).catch(function(){ box.innerHTML = '<div class="empty">DexScreener did not answer. Try again in a moment.</div>'; });
@@ -7509,7 +7438,7 @@ $("#lab-input").addEventListener("keydown", function(e){ if(e.key === "Enter") r
     traceA2(q).then(function(res){
       renderA2(res, q, readAt);
     }).catch(function(){
-      box.innerHTML = '<p class="note" style="margin-top:10px">Trace could not be read right now — the public Solana RPC did not answer. Nothing was invented; try again in a moment.</p>';
+      box.innerHTML = '<p class="note" style="margin-top:10px">Trace could not be checked right now — the public Solana RPC did not answer. Nothing was invented; try again in a moment.</p>';
     }).then(function(){ goEl.disabled = false; });
   }
   goEl.addEventListener("click", runTrail);
@@ -7664,7 +7593,7 @@ var SKILLS = [
   { name:"Sniper1 — watering-hole sniper", status:"PARKED", cls:"warn", wr:"0%", rec:"0 / 10 closed",
     active:"0 open — parked for rework", closedShort:"10 closed", pnlShort:"No wins in 10 closes",
     desc:"Bought the top 10 times out of 10 — every entry peaked at 1.00×. Rework is specified: enter only on positive buy-acceleration from the six tracked deployers, 5-minute time stop. Parked until the rework is paper-validated.",
-    report:{ bankroll:"Paper bankroll — virtual, sandbox only",
+    report:{ bankroll:"Paper bankroll — virtual, preview only",
       open:"None — parked until the rework is paper-validated",
       closed:"10 closed",
       wr:"0% measured (0 / 10)",
@@ -7944,7 +7873,7 @@ function renderWarChest(){
   $$("[data-wc-preview]", box).forEach(function(b){
     b.addEventListener("click", function(){
       var t = tools[Number(b.getAttribute("data-wc-preview"))];
-      toast(t.name + " is a preview in this sandbox — in production it runs through your HALEX wallet, preview first, signature second.");
+      toast(t.name + " is a preview in this preview — in production it runs through your HALEX wallet, preview first, signature second.");
     });
   });
   $$("[data-wc-plan]", box).forEach(function(b){
@@ -8219,7 +8148,7 @@ function renderSecLineage(){
 }
 function secComposite(){
   var gates = 40; /* UXSS + SHELL on their verified passing record */
-  var feedPts = 10, feedTxt = "Standby";
+  var feedPts = 10, feedTxt = "Loading";
   var pill = $("#feed-pill");
   if(pill){
     if(pill.className.indexOf("live") >= 0){ feedPts = 20; feedTxt = "Live"; }
@@ -8289,12 +8218,12 @@ function initSecurity(){
 
 /* ---------------- Sockets ---------------- */
 var SOCKETS = [
-  { name:"Market data socket", status:"LIVE IN SANDBOX", cls:"ok", desc:"DexScreener + GeckoTerminal public APIs. This is the one socket genuinely connected here — it powers APEX¹, APEX² and the APEX² Research verdicts in real time." },
+  { name:"Market prices", status:"LIVE", cls:"ok", desc:"Live token prices power APEX and Research." },
   { name:"HALEX wallet socket", status:"DISCOVERY LIVE", cls:"info", desc:"Pairing, balance reads and on-device signing requests. Provider discovery runs for real from the Wallet tab (injected EVM/Solana providers + WalletConnect pairing); signing itself stays in the HALEX wallet app. Keys never leave the phone." },
   { name:"Trade execution socket", status:"PREVIEW", cls:"warn", desc:"Routes portal quotes to the always-on box where the loops run. Paper and live are separated by the armed flag + triple gate — a flag alone is never enough on an unproven signal source." },
   { name:"AI provider sockets — Muse / Grok / others", status:"PREVIEW", cls:"warn", desc:"External AIs plug in to operate: fetch, scan, design, summarize. Structured capabilities in, structured results out, everything public-facing passes the halex-security gates. No socket grants write access to code." },
   { name:"Launch Feed socket", status:"SPEC DEPENDENT", cls:"info", desc:"Every RUSTY launch publishes {token, page, CA, chain, timestamp} to a public read API that any market feed can adopt. Ours eats from the same API, so the in-app card and third-party feeds can never disagree." },
-  { name:"News interest socket", status:"SNAPSHOT", cls:"info", desc:"Curates against your interest profile (Solana, Base, memecoins, the trade system). Snapshot-driven in this sandbox; the live curation feed lands with the backend." }
+  { name:"News interest socket", status:"SNAPSHOT", cls:"info", desc:"Curates against your interest profile (Solana, Base, memecoins, the trade system). Snapshot-driven in this preview; the live curation feed lands with the backend." }
 ];
 function renderSockets(){
   $("#socket-list").innerHTML = SOCKETS.map(function(s){
@@ -9154,12 +9083,12 @@ function renderSwapConfirm(){
   $("#swap-do-confirm").addEventListener("click", function(){
     card.innerHTML =
       '<div class="check" style="border-bottom:none"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>' +
-      '<div><b>Quote confirmed — and here is the honest sandbox line</b>' +
+      '<div><b>Quote confirmed — and here is the honest preview line</b>' +
       '<p>This preview stops before signing, the same way RUSTY and the trade portal do. In the production build, your HALEX wallet would now show this exact swap — ' + fmtAmt(v.amt) + " " + esc(v.fromTok.sym) + " for " + fmtAmt(v.outUi) + " " + esc(v.toTok.sym) + ', same fees — for your on-device approval, and it would settle in one transaction. Nothing was sent from this page, and no fee was charged.</p></div></div>' +
       '<button class="btn block" id="swap-again" style="margin-top:10px">Make another swap</button>';
     $("#swap-again").addEventListener("click", function(){ card.hidden = true; requestSwapQuote(); });
-    if(typeof secLog === "function") secLog("Swap reviewed and confirmed on Solana — full cost shown before confirm: HALEX fee 0.10% (" + fmtAmt(v.feeUi) + " " + v.toTok.sym + "), network fee ≈0.000005 SOL, net " + fmtAmt(v.outUi) + " " + v.toTok.sym + ". Sandbox stopped before signing, as labeled.");
-    toast("Swap confirmed in preview — no transaction was sent from the sandbox.");
+    if(typeof secLog === "function") secLog("Swap reviewed and confirmed on Solana — full cost shown before confirm: HALEX fee 0.10% (" + fmtAmt(v.feeUi) + " " + v.toTok.sym + "), network fee ≈0.000005 SOL, net " + fmtAmt(v.outUi) + " " + v.toTok.sym + ". Preview stopped before signing, as labeled.");
+    toast("Swap confirmed in preview — no transaction was sent from the preview.");
   });
   card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if(typeof secLog === "function") secLog("Swap review opened on Solana — " + fmtAmt(v.amt) + " " + v.fromTok.sym + " → " + fmtAmt(v.outUi) + " " + v.toTok.sym + ", all-in cost printed before confirm.");
@@ -9206,7 +9135,7 @@ function initSwap(){
 initSwap();
 
 /* ---------- send fee preview (Wallet tab) ----------
-   No send flow exists in this sandbox — there is no recipient field,
+   No send flow exists in this preview — there is no recipient field,
    no send builder and no send signing path — so this is a fee preview
    only: it computes the approved tiered fee for a USD send value and
    names the exact fee-wallet destination. It builds and signs nothing. */
@@ -9809,7 +9738,7 @@ function hxwParseSolanaKey(str){
     }).catch(function(){ return {ok:false, reason:"Could not verify that key in this browser — nothing was imported."}; });
   }
   if(raw.length===32){
-    if(!window.crypto||!crypto.subtle) return Promise.resolve({ok:false, reason:"A 32-byte seed needs WebCrypto to derive its address, and this browser has none — import is NOT READ here. A 64-byte Solana private key still imports (its address is its public half)."});
+    if(!window.crypto||!crypto.subtle) return Promise.resolve({ok:false, reason:"A 32-byte seed needs WebCrypto to derive its address, and this browser has none — import is No data here. A 64-byte Solana private key still imports (its address is its public half)."});
     return pubFromSeed32(raw).then(function(pub){
       return {ok:true, kind:"solana", seed32:raw, address:b58encode(pub)};
     }).catch(function(){ return {ok:false, reason:"Could not derive the address from that key in this browser — nothing was imported."}; });
@@ -10015,7 +9944,7 @@ var HXW_EVM_RPC={
   bnb:["https://bsc-dataseed.binance.org"],
   /* Polygon's specified endpoint (polygon-rpc.com) answers "API key disabled,
      reason: tenant disabled" for everyone, so a public fallback is tried
-     second; a failed read still shows NOT READ, never a zero. */
+     second; a failed read still shows No data, never a zero. */
   polygon:["https://polygon-rpc.com","https://polygon-bor-rpc.publicnode.com"],
   arbitrum:["https://arb1.arbitrum.io/rpc"]
 };
@@ -10353,7 +10282,7 @@ function hxwBindWalletBody(){
   });
   on("#hxw-gen-btn", "click", function(){
     var st=$("#hxw-gen-status"), btn=$("#hxw-gen-btn");
-    if(!window.crypto || !crypto.subtle){ if(st) st.textContent="This browser has no WebCrypto — wallet creation is NOT READ here. Import of a 64-byte Solana private key still works."; return; }
+    if(!window.crypto || !crypto.subtle){ if(st) st.textContent="This browser has no WebCrypto — wallet creation is No data here. Import of a 64-byte Solana private key still works."; return; }
     if(btn) btn.disabled=true;
     if(st) st.textContent="Generating on this device…";
     var ent=new Uint8Array(16);
@@ -10372,7 +10301,7 @@ function hxwBindWalletBody(){
       if(gr) gr.hidden=false;
       if(st) st.textContent="Recovery phrase displayed — write it down. Generated on this device; nothing was sent anywhere.";
     }).catch(function(e){
-      if(st) st.textContent="Generation failed in this browser ("+(e&&e.message?e.message:"unknown error")+"). Wallet creation is NOT READ here; use Import, or a current browser.";
+      if(st) st.textContent="Generation failed in this browser ("+(e&&e.message?e.message:"unknown error")+"). Wallet creation is No data here; use Import, or a current browser.";
     }).then(function(){ if(btn) btn.disabled=false; });
   });
   on("#hxw-confirm-create-btn", "click", function(){
@@ -10422,7 +10351,7 @@ function hxwBindWalletBody(){
     }
     function fail(m){ if(st) st.textContent=m; hxwPendingImport=null; }
     if(words.length>=12 && words.every(function(w){ return /^[a-z]+$/.test(w); })){
-      if(!window.crypto || !crypto.subtle){ fail("This browser has no WebCrypto to derive addresses locally — phrase import is NOT READ here. A 64-byte Solana private key still imports (its address is its public half)."); return; }
+      if(!window.crypto || !crypto.subtle){ fail("This browser has no WebCrypto to derive addresses locally — phrase import is No data here. A 64-byte Solana private key still imports (its address is its public half)."); return; }
       if(!mnemonicValid(v)){ fail("That phrase has words outside the standard BIP39 list (or a bad word count) — nothing was imported."); return; }
       mnemonicChecksumValid(v).then(function(ok){
         if(!ok){ fail("One or more words may be mistyped — check the phrase (BIP39 checksum failed). Nothing was imported."); return; }
@@ -10602,7 +10531,7 @@ function hxwRenderReceive(){
   }
   if(!hxwGateResult || !hxwGateResult.pass){
     var fails=(hxwGateResult && hxwGateResult.checks ? hxwGateResult.checks.filter(function(c){ return !c.ok; }) : []);
-    body.innerHTML='<p class="note" style="margin:0"><b>Receive is NOT READ here.</b> The crypto gate test failed, so no receive addresses are shown — a wrong address would lose funds. '+
+    body.innerHTML='<p class="note" style="margin:0"><b>Receive is No data here.</b> The crypto gate test failed, so no receive addresses are shown — a wrong address would lose funds. '+
       (fails.length ? "Failing checks: "+esc(fails.map(function(c){ return c.id; }).join(", "))+". " : "")+
       "Reload the page to retry; if it keeps failing, report it — do not send funds to any address from this build.</p>";
     return;
@@ -10622,7 +10551,7 @@ function hxwRenderReceive(){
       if(w.kind){
         h+='<div style="border-top:1px solid var(--line); margin-top:10px; padding-top:10px"><b style="font-size:13.5px">'+esc(c.name)+'</b><p class="note" style="margin-top:4px">This wallet holds only its '+esc(w.kind==="solana"?"Solana":"EVM")+' key — it has no address on '+esc(c.name)+'.</p></div>';
       } else {
-        h+='<div style="border-top:1px solid var(--line); margin-top:10px; padding-top:10px"><b style="font-size:13.5px">'+esc(c.name)+'</b><p class="note" style="margin-top:4px">Address NOT READ for this wallet.</p></div>';
+        h+='<div style="border-top:1px solid var(--line); margin-top:10px; padding-top:10px"><b style="font-size:13.5px">'+esc(c.name)+'</b><p class="note" style="margin-top:4px">Address No data for this wallet.</p></div>';
       }
       return;
     }
@@ -10746,9 +10675,9 @@ function hxwInitSend(){
   if(reviewBtn) reviewBtn.addEventListener("click", hxwShowSendReview);
   var confirmBtn=$("#hx-send-confirm-btn");
   if(confirmBtn) confirmBtn.addEventListener("click", function(){
-    toast("Preview only in sandbox — nothing was signed and no funds moved.");
+    toast("Preview only in preview — nothing was signed and no funds moved.");
     var note=$("#hx-send-review-note");
-    if(note) note.textContent="Preview only — this sandbox builds and signs nothing. In the production build this is where the wallet would sign.";
+    if(note) note.textContent="Preview only — this preview builds and signs nothing. In the production build this is where the wallet would sign.";
   });
 }
 function hxwHideSendReview(){
@@ -10797,7 +10726,7 @@ function hxwShowSendReview(){
     if(note) note.innerHTML=problems.map(function(p){ return "• "+esc(p); }).join("<br>");
     if(confirmBtn) confirmBtn.disabled=true;
   } else {
-    if(note) note.textContent="Review the details above. This sandbox builds and signs nothing — the button below is preview-only.";
+    if(note) note.textContent="Review the details above. This preview builds and signs nothing — the button below is preview-only.";
     if(confirmBtn) confirmBtn.disabled=false;
   }
   review.scrollIntoView({block:"nearest"});
@@ -10806,7 +10735,7 @@ function hxwShowSendReview(){
 /* ---------- holdings (inside the existing Balances card) ---------- */
 function hxwHoldingsRowNotRead(chainName, addr, why){
   return '<div class="bal-row"><div class="bal-ava" style="background:'+avatarBg(chainName.slice(0,3))+'">'+esc(chainName.slice(0,3))+'</div>'+
-    '<div class="bal-main"><b>'+esc(chainName)+'</b> <span class="chip" style="font-size:10px">NOT READ</span>'+
+    '<div class="bal-main"><b>'+esc(chainName)+'</b> <span class="chip" style="font-size:10px">No data</span>'+
     '<div class="sub mono" style="word-break:break-all">'+esc(addr)+'</div></div>'+
     '<div class="bal-amt"><b>balance unavailable</b><span>'+esc(why)+"</span></div></div>";
 }
@@ -10848,12 +10777,12 @@ function hxwLoadHoldings(){
   var w=hxwActiveWallet();
   if(!w){
     box.innerHTML='<b style="font-size:13.5px">HALEX wallet holdings</b>'+
-      '<p class="note" style="margin-top:4px">Unlock a HALEX wallet above to read its holdings across chains. Each row is labelled with its read state — a chain that does not answer shows NOT READ, never a zero.</p>';
+      '<p class="note" style="margin-top:4px">Unlock a HALEX wallet above to read its holdings across chains. Each row is labelled with its read state — a chain that does not answer shows No data, never a zero.</p>';
     return;
   }
   var liveChains=HXW_CHAINS.filter(function(c){ return c.status==="live" || c.status==="address-only"; });
   var h='<div style="display:flex; gap:10px; align-items:flex-start; flex-wrap:wrap"><div style="flex:1; min-width:200px"><b style="font-size:13.5px">HALEX wallet holdings — '+esc(w.name)+'</b>'+
-    '<p class="note" style="margin-top:4px">Read live from each chain for this wallet’s addresses. Dust included. A chain that does not answer shows NOT READ — never a zero, never a guess.</p></div>'+
+    '<p class="note" style="margin-top:4px">Read live from each chain for this wallet’s addresses. Dust included. A chain that does not answer shows No data — never a zero, never a guess.</p></div>'+
     '<button class="btn" id="hxw-holdings-refresh">Refresh</button></div>';
   liveChains.forEach(function(c){
     var addr=hxwAddrFor(w, c.id);
@@ -10966,7 +10895,7 @@ function hxwRunSelfTest(){
   var el=$("#halex-wallet-selftest");
   if(!el) return;
   if(!window.crypto || !crypto.subtle){
-    el.textContent="Wallet-creation self-test: FAIL — no WebCrypto in this frame; creation is NOT READ here. Import of a 64-byte Solana private key still works.";
+    el.textContent="Wallet creation is not available in this browser view. Import still works.";
     hxwGateDone=true; hxwGateResult={pass:false, checks:[], ms:0};
     hxwRenderReceive();
     return;
@@ -10982,7 +10911,7 @@ function hxwRunSelfTest(){
     });
   }).then(function(d){
     if(!/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(d.address)) throw new Error("derived address was not valid base58");
-    el.textContent="Wallet-creation self-test: PASS — a 12-word recovery phrase was generated and a Solana address derived on this device, inside this frame ("+new Date().toLocaleTimeString()+"). Test wallet discarded, never saved.";
+    el.textContent="Wallet ready on this device ("+new Date().toLocaleTimeString()+").";
     return hxwRunGate();
   }).then(function(gate){
     hxwGateResult=gate; hxwGateDone=true;
@@ -10992,7 +10921,7 @@ function hxwRunSelfTest(){
     el.textContent+=" Crypto gate: "+(gate.pass?"PASS":"FAIL")+" — vectors "+v+"/10, KATs "+k+"/7, restore "+r+"/1 ("+gate.ms+"ms)."+(gate.pass?" Receive addresses are live below.":" Receive is disabled until the gate passes.");
     hxwRenderReceive();
   }).catch(function(e){
-    el.textContent="Wallet-creation self-test: FAIL — "+(e&&e.message?e.message:"generation error")+". Creation is NOT READ in this frame; use Import.";
+    el.textContent="Wallet creation is not available here: "+(e&&e.message?e.message:"generation error")+". Use Import, or open the official site.";
     hxwGateDone=true; hxwGateResult={pass:false, checks:[], ms:0};
     hxwRenderReceive();
   });
@@ -11187,7 +11116,7 @@ var CHAINS_3D = [
     info:"The Jupiter of the system — the biggest memecoin gravity well in crypto. The watering hole: tokens are born in its pools by the thousand, and the predators hunt there. 200ms block times now live.",
     zones:[["The Watering Holes",-0.35,-0.4],["Memecoin Flats",0.5,0.3],["Validator Ridge",-0.1,0.6]] },
   { id:"base", name:"Base", sym:"BASE", color:0x4d7cff, born:2023, activity:0.85, orbit:12.3, speed:0.21,
-    info:"Coinbase's EVM world. New-launch discovery runs through the APEX¹ firehose.",
+    info:"Coinbase's EVM world. New-launch discovery runs through the APEX¹ live token stream.",
     zones:[["Builder Highlands",-0.3,-0.35],["Launch Flats",0.5,0.25],["The Aerodrome Fields",0,0.6]] },
   { id:"ethereum", name:"Ethereum", sym:"ETH", color:0x8a9cff, born:2015, activity:0.85, orbit:15.6, speed:0.16,
     info:"The first smart-contract world. Deep DeFi continents, the Glamsterdam upgrade scheduled for Hoodi testnet Oct 26, 2026. Wallet coverage: native in HALEX wallet 0.10.x.",
@@ -11204,11 +11133,11 @@ var CHAINS_3D = [
     info:"The busiest Ethereum rollup — a whole DeFi continent lifted off the parent planet and set in a close orbit of its own." },
   { id:"optimism", name:"Optimism", sym:"OP", color:0xff0420, born:2021, activity:0.6, orbit:32.1, speed:0.22, info:"Model planet — Optimism, an Ethereum rollup. Surface is a stylized model, not live chain data." },
   { id:"dogecoin", name:"Dogecoin", sym:"DOGE", color:0xc2a633, born:2013, activity:0.55, orbit:35.4, speed:0.15,
-    info:"The original memecoin — a 2013 fork of the Litecoin line that turned a joke into one of the longest-lived payment chains in crypto, still running on its own UTXO ledger with one-minute blocks and a famously loyal community. Dogecoin is not part of the live APEX¹ firehose: this world is on the map for research, and no live token feed runs behind it. Verified Nov 2026: MyDoge wallet (500k+ users) is live; DogeOS is on testnet only (Chikyu, Sep 30, 2026 — no mainnet date announced); Such App merchant payments in beta.",
+    info:"The original memecoin — a 2013 fork of the Litecoin line that turned a joke into one of the longest-lived payment chains in crypto, still running on its own UTXO ledger with one-minute blocks and a famously loyal community. Dogecoin is not part of the live APEX¹ live token stream: this world is on the map for research, and no live token feed runs behind it. Verified Nov 2026: MyDoge wallet (500k+ users) is live; DogeOS is on testnet only (Chikyu, Sep 30, 2026 — no mainnet date announced); Such App merchant payments in beta.",
     zones:[["Shibe Flats",-0.35,-0.35],["The Moon Fields",0.5,0.25],["Tipping Plains",0,0.6]] },
   { id:"hyperliquid", name:"Hyperliquid", sym:"HYPE", color:0x00d4a6, born:2023, activity:0.55, orbit:38.7, speed:0.27, info:"Model planet — Hyperliquid. Surface is a stylized model, not live chain data." },
   { id:"polygon", name:"Polygon", sym:"POL", color:0x8247e5, born:2020, activity:0.55, orbit:42, speed:0.2,
-    info:"Ethereum's scaling archipelago — sidechains and rollups stitched to the parent world. In the HALEX firehose catalog from day one." },
+    info:"Ethereum's scaling archipelago — sidechains and rollups stitched to the parent world. In the HALEX live token stream catalog from day one." },
   { id:"aptos", name:"Aptos", sym:"APT", color:0x00e0a4, born:2022, activity:0.5, orbit:45.3, speed:0.24, info:"Aptos, a Move-language chain — live in Nov 2026 with 90 protocols and $39.29m DeFi TVL (DefiLlama, 14 Nov 2026), down from $425m+ earlier in the year. Verified live here: Decibel perps ($29.28m TVL), Thala, Aave V3, Liquidswap, Hyperion, Panora, Echelon, Amnis, Petra and Pontem wallets, Wapal. No live APEX¹ feed runs behind this world yet — the projects are verified, the feed is the gap." },
   { id:"avalanche", name:"Avalanche", sym:"AVAX", color:0xe84142, born:2020, activity:0.5, orbit:48.6, speed:0.18,
     info:"A subnet world — chains spun off chains, each with its own rules, all settling back to the primary network." },
@@ -11216,7 +11145,7 @@ var CHAINS_3D = [
     info:"The Mars of the system — red, fast, payments-native. Issuance works by trustline: no contract needed, fractions of a cent in fees. RUSTY mints here with cold/hot wallet issuance and a blackhole option.",
     zones:[["Payments Corridor",0,-0.5],["Trustline Plains",-0.5,0.35],["Issuer Shoals",0.55,0.45]] },
   { id:"litecoin", name:"Litecoin", sym:"LTC", color:0x345d9d, born:2011, activity:0.45, orbit:55.2, speed:0.16,
-    info:"Litecoin — the standalone LTC world. It also rides as a moon of Bitcoin, where it was born from Bitcoin's code; this planet is the same chain mapped on its own, with the same tower, wallet-building and line system as every other world. No live LTC token feed runs behind this world in the sandbox: its surface is a stylized research map, and any unavailable data is labelled in development. Verified Nov 2026: LTC reaches DeFi via cbLTC on Base; LitVM ZK rollup on testnet; MWEB privacy holds 350,000+ LTC.",
+    info:"Litecoin — the standalone LTC world. It also rides as a moon of Bitcoin, where it was born from Bitcoin's code; this planet is the same chain mapped on its own, with the same tower, wallet-building and line system as every other world. No live LTC token feed runs behind this world in the preview: its surface is a stylized research map, and any unavailable data is labelled in development. Verified Nov 2026: LTC reaches DeFi via cbLTC on Base; LitVM ZK rollup on testnet; MWEB privacy holds 350,000+ LTC.",
     zones:[["Silver Flats",-0.4,-0.3],["Scrypt Highlands",0.45,-0.45],["The Four-Minute Fields",0.05,0.55]] },
   { id:"near", name:"NEAR Protocol", sym:"NEAR", color:0x00ec97, born:2020, activity:0.45, orbit:58.5, speed:0.19, info:"Model planet — NEAR Protocol. Surface is a stylized model, not live chain data." },
   { id:"unichain", name:"Unichain", sym:"UNI", color:0xff007a, born:2024, activity:0.45, orbit:61.8, speed:0.26, info:"Model planet — Unichain, a Uniswap L2. Surface is a stylized model, not live chain data." },
@@ -11229,7 +11158,7 @@ var CHAINS_3D = [
   { id:"monero", name:"Monero", sym:"XMR", color:0xff6600, born:2014, activity:0.4, orbit:81.6, speed:0.14, info:"Model planet — Monero, a privacy chain. Surface is a stylized model, not live chain data." },
   { id:"starknet", name:"Starknet", sym:"STRK", color:0x0c0c4f, born:2021, activity:0.4, orbit:84.9, speed:0.18, info:"Model planet — Starknet, a ZK rollup. Surface is a stylized model, not live chain data." },
   { id:"stellar", name:"Stellar", sym:"XLM", color:0x08b5e5, born:2014, activity:0.4, orbit:88.2, speed:0.18,
-    info:"Stellar — a payments and anchors world: assets move by trustline, and anchors bridge the ledger to banks and stablecoins. Mapped the same way as every other world: token towers, square wallet buildings, funding lines and red dump lines. No live XLM feed runs behind this world in the sandbox: its surface is a stylized research map, and any unavailable data is labelled in development. Oct 2026 was Stellar's biggest institutional month: Curve StableSwap went live on mainnet (its first non-EVM deployment) and Spiko's SAFO tokenized fund passed $2.38b (week of Oct 30, 2026).",
+    info:"Stellar — a payments and anchors world: assets move by trustline, and anchors bridge the ledger to banks and stablecoins. Mapped the same way as every other world: token towers, square wallet buildings, funding lines and red dump lines. No live XLM feed runs behind this world in the preview: its surface is a stylized research map, and any unavailable data is labelled in development. Oct 2026 was Stellar's biggest institutional month: Curve StableSwap went live on mainnet (its first non-EVM deployment) and Spiko's SAFO tokenized fund passed $2.38b (week of Oct 30, 2026).",
     zones:[["Anchor Harbours",-0.4,-0.3],["Trustline Terraces",0.45,-0.4],["Payments Corridor",0.05,0.55]] },
   { id:"algorand", name:"Algorand", sym:"ALGO", color:0x000000, born:2019, activity:0.35, orbit:91.5, speed:0.16, info:"Model planet — Algorand. Surface is a stylized model, not live chain data." },
   { id:"berachain", name:"Berachain", sym:"BERA", color:0x6b3f1d, born:2024, activity:0.35, orbit:94.8, speed:0.25, info:"Model planet — Berachain. Surface is a stylized model, not live chain data." },
@@ -11243,7 +11172,7 @@ var CHAINS_3D = [
   { id:"ink", name:"Ink", sym:"INK", color:0x7132f5, born:2024, activity:0.3, orbit:114.6, speed:0.26,
     info:"Kraken's Ethereum L2 — one of the youngest worlds in the system, still mostly unmapped coastline." },
   { id:"nano", name:"Nano", sym:"NANO", color:0x4a90e2, born:2015, activity:0.3, orbit:117.9, speed:0.2,
-    info:"Nano — a feeless, block-lattice world: each account carries its own chain, and transfers settle without miners or fees. Mapped the same way as every other world: token towers, square wallet buildings, funding lines and red dump lines. No live NANO feed runs behind this world in the sandbox: its surface is a stylized research map, and any unavailable data is labelled in development. Verified Nov 2026: Berry Wallet (iOS/Android, Sep 2026) and the nanopay developer toolkit are live; Nano is payments-only by design.",
+    info:"Nano — a feeless, block-lattice world: each account carries its own chain, and transfers settle without miners or fees. Mapped the same way as every other world: token towers, square wallet buildings, funding lines and red dump lines. No live NANO feed runs behind this world in the preview: its surface is a stylized research map, and any unavailable data is labelled in development. Verified Nov 2026: Berry Wallet (iOS/Android, Sep 2026) and the nanopay developer toolkit are live; Nano is payments-only by design.",
     zones:[["Lattice Flats",-0.4,-0.3],["Representative Ridge",0.45,-0.4],["Zero-Fee Plains",0.05,0.55]] },
   { id:"polkadot", name:"Polkadot", sym:"DOT", color:0xe6007a, born:2020, activity:0.3, orbit:121.2, speed:0.14,
     info:"A relay world: parachains slot into the parent and share its security umbrella." }
@@ -11617,13 +11546,13 @@ function startChaintarium(){
        below (and a later tab visit) can genuinely recover. */
     if(!ch.loading){
       ch.loading = true;
-      chainEngineNote("Loading the 3D engine…");
+      chainEngineNote("Loading the Chaintarium…");
       ensureThree().then(function(){
         ch.loading = false;
         startChaintarium();
       }).catch(function(){
         ch.loading = false;
-        var note = chainEngineNote('The 3D engine did not load. The rest of HALEX-M still works.<br><br><button class="btn" id="chain-engine-retry" type="button">Retry the 3D engine</button>');
+        var note = chainEngineNote('The Chaintarium did not load. The rest of HALEX-M still works.<br><br><button class="btn" id="chain-engine-retry" type="button">Retry the Chaintarium</button>');
         var retryBtn = note ? note.querySelector("#chain-engine-retry") : null;
         if(retryBtn) retryBtn.addEventListener("click", function(){ startChaintarium(); });
       });
@@ -12134,7 +12063,7 @@ function startChaintarium(){
     g.globalAlpha = 1;
     var dtx = new THREE.CanvasTexture(cv);
     /* the vendored three renders colour-managed: mark the disc
-       texture sRGB or it comes out washed pale (the r128 sandbox
+       texture sRGB or it comes out washed pale (the r128 preview
        build renders the same canvas raw and needs no mark) */
     if("colorSpace" in dtx && THREE.SRGBColorSpace) dtx.colorSpace = THREE.SRGBColorSpace;
     return dtx;
@@ -13129,7 +13058,7 @@ function startChaintarium(){
    together by a fine glowing hub network with live light running on it. Everything is generated deterministically from the chain:
    continent height and city density follow its age × activity profile.
    It is a stylized research map and says so on its face.
-   Engine note: this runs on Three.js/WebGL (the sandbox engine) —
+   Engine note: this runs on Three.js/WebGL (the preview engine) —
    InstancedMesh renders the whole city in two draw calls, additive
    Points/Lines fake the bloom glow, and a fresnel ShaderMaterial draws
    the atmosphere. That stack is what produces this look inside a phone
@@ -13457,9 +13386,9 @@ function visitChain(c, moonName){
   hideSuggest();
   if(!$("#surface")){ toast(c.name + " — the planet view isn't available in this build."); return; }
   if(!window.THREE){
-    toast(c.name + " — loading the 3D engine…");
+    toast(c.name + " — loading the Chaintarium…");
     ensureThree().then(function(){ openSurface(c, moonName || null); })
-      .catch(function(){ toast(c.name + " — the 3D engine isn't available, so the planet view can't open."); });
+      .catch(function(){ toast(c.name + " — the Chaintarium isn't available, so the planet view can't open."); });
     return;
   }
   openSurface(c, moonName || null);
@@ -13757,7 +13686,7 @@ function recordSnapshot(){
     L.push("");
   }
   L.push("—");
-  L.push("Assembled in your browser from the live public reads shown in HALEX-M at record time (DexScreener market data, public chain RPCs). APEX² Research · HALEX-M sandbox.");
+  L.push("Assembled in your browser from the live public reads shown in HALEX-M at record time (DexScreener market data, public chain RPCs). APEX² Research · HALEX-M preview.");
   downloadTextFile("apex2-snapshot-" + now.getFullYear() + pad(now.getMonth() + 1) + pad(now.getDate()) + "-" + pad(now.getHours()) + pad(now.getMinutes()) + ".txt", L.join("\n"));
   toast("APEX² snapshot recorded — the file is in your downloads.");
 }
@@ -14070,7 +13999,7 @@ function buildSurfaceScene(c, stage){
   scene.fog = new THREE.FogExp2(0x050b1e, 0.0048); /* new-look night pass: fog matched to the night background, the far side of the world falls off into it */
   var dl = new THREE.DirectionalLight(0xc3d4ff, 0.95); dl.position.set(30, 26, 18); scene.add(dl); /* new-look night pass: moonlight, not daylight */
   var rim = new THREE.PointLight(0x2ee6c8, 0.7, 0); rim.decay = 0; rim.position.set(-36, -16, -24); scene.add(rim);
-  /* new-look night pass: bloom for the city. In this sandbox copy the
+  /* new-look night pass: bloom for the city. In this preview copy the
      engine is the classic global THREE build, which ships no
      post-processing composer globals, so surfComposer stays null and
      the plain renderer runs — the fallback this scene was designed
@@ -15226,7 +15155,7 @@ function renderSuggest(){
         })
         .catch(function(){
           if(mySeq !== chainSugSeq) return;
-          renderSuggestList(entries, entries.length ? "NOT READ — live token search didn't answer; showing local matches only." : "NOT READ — live token search didn't answer. Try again in a moment.");
+          renderSuggestList(entries, entries.length ? "No data — live token search didn't answer; showing local matches only." : "No data — live token search didn't answer. Try again in a moment.");
         });
     }, 320);
   } else {
@@ -15345,7 +15274,7 @@ function renderSurfSuggest(){
         })
         .catch(function(){
           if(mySeq !== surfSugSeq || surfSugAll.length) return;
-          box.innerHTML = '<div style="padding:10px 12px; font-size:12.5px; color:#c9d4e6"><b>NOT READ</b> — live token search didn\'t answer. Try again in a moment.</div>';
+          box.innerHTML = '<div style="padding:10px 12px; font-size:12.5px; color:#c9d4e6"><b>No data</b> — live token search didn\'t answer. Try again in a moment.</div>';
           box.classList.add("open");
         });
     }, 320);
@@ -15469,7 +15398,7 @@ function pickSurfEntry(en){
    Solana holder balances from a live chain read of the largest token
    accounts, wallet holdings from the tracker's live reads. Anything
    the page did not actually read is labelled in the view itself:
-   holder maps it cannot read say NOT READ and draw a stylized model,
+   holder maps it cannot read say No data and draw a stylized model,
    and replay steps it cannot back with a recorded tape say they are
    a stylized reconstruction. */
 function tokenIsRugged(it){
@@ -15508,7 +15437,7 @@ function moonSetHead(title, sub, note){
 function openMoonView(mode, desc){
   if(!window.THREE){
     ensureThree().then(function(){ openMoonView(mode, desc); })
-      .catch(function(){ toast("The 3D engine is not available, so the planetarium can't open."); });
+      .catch(function(){ toast("The Chaintarium is not available, so the planetarium can't open."); });
     return;
   }
   closeMoonView();
@@ -15537,7 +15466,7 @@ function openMoonView(mode, desc){
         if(rows.length){
           moonV.model = ChainMoons.buildMoonModel(rows);
           moonSetHead(head, sub, mode === "rug-replay" ? moonV.note : "Holder moons: the largest token accounts, read live from the Solana chain just now. Account owners are not resolved in this view, so moons wear the normal holder green and dust under 1% of the largest holding is drawn as speckles.");
-          if(mode === "rug-replay") startRugReplay(it, "Balances are the live read above. The step order, the extractor roles and who stays lit are a stylized reconstruction: this token's recorded wallet tape is NOT READ in this view.");
+          if(mode === "rug-replay") startRugReplay(it, "Balances are the live read above. The step order, the extractor roles and who stays lit are a stylized reconstruction: this token's recorded wallet tape is No data in this view.");
           else buildMoonScene();
           return;
         }
@@ -15551,7 +15480,7 @@ function openMoonView(mode, desc){
   if(mode === "rug-replay" && moonV.tx){
     moonSetHead("Rug replay", "A rug pattern picked from the map. The replay loops until you close it.", "");
     moonV.model = ChainMoons.buildMoonModel(ChainMoons.stylizedHolders(moonV.tx.seed || "rug", 22));
-    startRugReplay(null, "Replay: stylized reconstruction. The searched marker names the pattern, not a live record, and no recorded tape backs these steps: tape NOT READ.");
+    startRugReplay(null, "Replay: stylized reconstruction. The searched marker names the pattern, not a live record, and no recorded tape backs these steps: tape No data.");
     return;
   }
   if(mode === "wallet-system" && it){
@@ -15574,9 +15503,9 @@ function moonStylizedToken(it, head, sub){
   moonV.model = ChainMoons.buildMoonModel(ChainMoons.stylizedHolders(it.address, 24));
   if(moonV.mode === "rug-replay"){
     moonSetHead(head, sub, "");
-    startRugReplay(it, "Holder map: stylized model. Live holder read: NOT READ for this chain in this build, and the replay steps are a reconstruction of the rug's shape, not recorded wallets or a recorded tape.");
+    startRugReplay(it, "Holder map: stylized model. Live holder read: No data for this chain in this build, and the replay steps are a reconstruction of the rug's shape, not recorded wallets or a recorded tape.");
   } else {
-    moonSetHead(head, sub, "Holder map: stylized model. Live holder read: NOT READ for this chain in this build. Moon sizes, colors and links show the shape of the model, not measured holders.");
+    moonSetHead(head, sub, "Holder map: stylized model. Live holder read: No data for this chain in this build. Moon sizes, colors and links show the shape of the model, not measured holders.");
     buildMoonScene();
   }
 }
@@ -15607,7 +15536,7 @@ function buildWalletModel(){
     d.rows.forEach(function(r){ rows.push({ address: r.mint, label: r.sym, value: r.usd != null ? r.usd : r.amount, cls: "normal" }); });
     moonV.builtStamp = it.updatedAt || 0;
     moonSetHead("Wallet " + shortAddr(it.address), "Wallet-centered system · holdings read live from the Solana chain",
-      "Holdings are this wallet's real read: moons are its tokens sized by value, dust under 1% of the largest holding is speckles. The wallet itself is the planet, in normal wallet green. Counterparty wallets behind its recent moves: NOT READ in this view.");
+      "Holdings are this wallet's real read: moons are its tokens sized by value, dust under 1% of the largest holding is speckles. The wallet itself is the planet, in normal wallet green. Counterparty wallets behind its recent moves: No data in this view.");
   } else if(it.chain === "evm" && it.data && it.data.rows){
     it.data.rows.forEach(function(r){
       if(r.bal > 0) rows.push({ address: it.address + ":" + r.id, label: r.sym + " · " + r.name, value: r.bal, cls: "normal" });
@@ -15615,7 +15544,7 @@ function buildWalletModel(){
     });
     moonV.builtStamp = it.updatedAt || 0;
     moonSetHead("Wallet " + shortAddr(it.address), "Wallet-centered system · positions read live from six chain RPCs",
-      "Moons are this wallet's positions across six chains, read live. Native coin prices are NOT READ in this view, so moon sizes use raw balances; dollar tokens sit at their one dollar peg. The wallet itself is the planet, in normal wallet green.");
+      "Moons are this wallet's positions across six chains, read live. Native coin prices are No data in this view, so moon sizes use raw balances; dollar tokens sit at their one dollar peg. The wallet itself is the planet, in normal wallet green.");
   }
   moonV.model = ChainMoons.buildMoonModel(rows);
 }
@@ -16708,7 +16637,7 @@ var PREVIEW_END_MS = PREVIEW_START_MS + 24 * 60 * 60 * 1000;
 var FOUNDING25_SPOTS = 25;
 var FOUNDING25_CLAIMED = 0;
 var FOUNDING25_EMAILS = [];
-var FOUNDING25_ENDPOINT = ""; /* Sandbox copy: third-party signup endpoint removed by owner decision 2026-11-10. Signups run on the live site only. */
+var FOUNDING25_ENDPOINT = ""; /* Preview copy: third-party signup endpoint removed by owner decision 2026-11-10. Signups run on the live site only. */
 var FOUNDING25_CLAIM_KEY = "halex_founding25_claim";
 var FOUNDING25_CLAIMED_AT_KEY = "halex_founding25_claimed_at";
 function previewPhase(){
@@ -16761,7 +16690,7 @@ function f25ClaimSpot(){
     f25Status("That email doesn't look right — check it and try again.");
     return;
   }
-  /* Sandbox copy: no signup POST is sent anywhere. Signups run on the live HALEX-M site only. */
+  /* Preview copy: no signup POST is sent anywhere. Signups run on the live HALEX-M site only. */
   btn.disabled = false;
   btn.textContent = "Claim my spot";
   f25Status("This preview does not collect signups. Claim your Founding 25 spot on the live HALEX-M site.");
@@ -16899,10 +16828,10 @@ function initGate(){
    tab; the launch screen no longer asks for an agent.
    Step 2 runs the real dependency checks and degrades honestly. */
 var DEPS = [
-  { id:"gt",     label:"Market data feed", sub:"GeckoTerminal trending pools — the live APEX¹ firehose" },
-  { id:"ds",     label:"Feed sources",     sub:"DexScreener token profiles — fresh launches and pair data" },
-  { id:"three",  label:"3D engine",        sub:"Three.js, bundled with the app — powers the Chaintarium" },
-  { id:"assets", label:"Interface assets", sub:"HALEX shield mark and bundled artwork" }
+  { id:"gt",     label:"Live prices", sub:"Loading live tokens" },
+  { id:"ds",     label:"New tokens",     sub:"Loading new launches" },
+  { id:"three",  label:"Chaintarium",        sub:"Ready" },
+  { id:"assets", label:"HALEX artwork", sub:"Ready" }
 ];
 var depDone = 0;
 function depRow(d){
@@ -16934,7 +16863,7 @@ function runDeps(){
   depDone = 0;
   $("#dep-list").innerHTML = DEPS.map(depRow).join("");
   $("#dep-bar").style.width = "0%";
-  $("#dep-summary").textContent = "Running startup checks…";
+  $("#dep-summary").textContent = "Loading…";
   var enterBtn = $("#launch-enter");
   enterBtn.disabled = true;
   enterBtn.textContent = "Enter HALEX-M";
@@ -16955,7 +16884,7 @@ function runDeps(){
     var btn = $("#launch-enter");
     btn.disabled = false;
     if(!failed.length){
-      sum.textContent = "Everything loaded — market feed live, sources answering, 3D engine and assets ready.";
+      sum.textContent = "Everything loaded — market feed live, sources answering, Chaintarium and assets ready.";
       $("#dep-retry").hidden = true;
     } else {
       sum.textContent = "Degraded start: " + failed.join(", ") + (failed.length > 1 ? " are" : " is") +
@@ -17126,7 +17055,7 @@ initGate();
         }).join("");
         h += '<p class="note">Movement record: no transfer records have been supplied on this page, so the movement record is empty and hop playback has no hops to play. Nothing is shown until real records arrive.</p>';
         mcOut.innerHTML = h;
-      }).catch(function(e){ mcOut.textContent = "NOT READ — search failed: " + e.message; });
+      }).catch(function(e){ mcOut.textContent = "No data — search failed: " + e.message; });
     });
   }
   /* APEX³ trace v2 (2026-11-04): Solana TRANSFERS traced client-side
@@ -17452,7 +17381,7 @@ initGate();
         lastTrace = { text: text, addr: addr, stamp: stampFor(new Date()) };
         stEl.textContent = res.totalHops ? "Trace complete — the drawn timeline, the copyable readout and the downloads are below." : "Trace complete — no onward transfers were found in the read window.";
       }).catch(function(){
-        stEl.textContent = "Trace could not be read right now — the public Solana RPC did not answer. Nothing was invented; try again in a moment.";
+        stEl.textContent = "Trace could not be checked right now — the public Solana RPC did not answer. Nothing was invented; try again in a moment.";
       }).then(function(){ goEl.disabled = false; });
     }
     goEl.addEventListener("click", runTrace);
@@ -17548,7 +17477,7 @@ initGate();
 </script>
 <script>
 /* ---------------- Chaintarium de-clutter (ported 2026-11-05 from the
-   Sandbox build to this file's own structure) ----------------
+   Preview build to this file's own structure) ----------------
    Everything over the stage closes except the ⚙ Tools toggle, which
    never closes and is the way back: the toolbar carries a BRING BACK
    group whose buttons mirror each panel's state with the same

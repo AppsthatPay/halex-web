@@ -5,7 +5,7 @@
    Percentage leg rides inside the swap as OpenOcean referrerFee.
    Flat leg is converted to the native coin at the live quote-time price
    and sent as a separate plain transfer after the swap confirms, so it
-   is never paid on a swap that did not land. Price NOT READ = refused.
+   is never paid on a swap that did not land. Price No data = refused.
    Keys never leave this browser. Exact-amount approvals only.
    Verify before sign on every quote. Mayhem mode is a Solana Pump.fun
    mode and cannot be traded on this EVM path.
@@ -241,7 +241,7 @@ function feeBpsForUsd(usd){
  if(usd===null||usd===undefined||isNaN(usd)||usd<0)return null;
  return usd>=200?3:2;
 }
-/* $0.05 in wei at nativeUsdPrice, ceiling rounded. Null when NOT READ. */
+/* $0.05 in wei at nativeUsdPrice, ceiling rounded. Null when No data. */
 function flatFeeWei(nativeUsdPrice){
  if(!nativeUsdPrice||isNaN(nativeUsdPrice)||!isFinite(nativeUsdPrice)||nativeUsdPrice<=0)return null;
  /* exact decimal via string price to avoid float drift */
@@ -460,11 +460,11 @@ function executeSwap(opts,onStatus){
    verifyQuoteShape(chain,pricing,!opts.tokenIn,opts.amountRaw);
    var usdValue=(pricing.inUsd&&pricing.inUsd>0)?pricing.inUsd*parseFloat(opts.amountUi):null;
    var bps=feeBpsForUsd(usdValue);
-   if(bps===null)throw new Error("The TrenchSwap fee could not be priced for this swap (the token price is NOT READ). The swap is refused rather than executed with no fee routed. Nothing was signed or sent.");
+   if(bps===null)throw new Error("The TrenchSwap fee could not be priced for this swap (the token price is No data). The swap is refused rather than executed with no fee routed. Nothing was signed or sent.");
    return ooNativePrice(chain,pricing,!opts.tokenIn,!opts.tokenOut,opts.tokenIn,opts.tokenOut,user)
     .then(function(nativeUsd){
      var flatWei=flatFeeWei(nativeUsd);
-     if(flatWei===null)throw new Error("The flat $0.05 TrenchSwap fee could not be priced for this swap (the "+chain.sym+" price is NOT READ). The swap is refused rather than executed with the flat fee guessed. Nothing was signed or sent.");
+     if(flatWei===null)throw new Error("The flat $0.05 TrenchSwap fee could not be priced for this swap (the "+chain.sym+" price is No data). The swap is refused rather than executed with the flat fee guessed. Nothing was signed or sent.");
      if(opts.tokenOut){
       var swapValue=opts.tokenIn?0n:opts.amountRaw;
       if(nativeBal<=swapValue+flatWei)
@@ -671,7 +671,7 @@ function resolveToken(chain,token){
  if(!token.address)return Promise.resolve(token);
  return Promise.all([erc20Decimals(chain,token.address),erc20Symbol(chain,token.address)])
   .then(function(r){token.decimals=r[0];token.symbol=r[1]||"Token";return token;})
-  .catch(function(){throw new Error("Could not read that token contract on "+chain.name+" (decimals NOT READ). Check the address and chain.");});
+  .catch(function(){throw new Error("Could not read that token contract on "+chain.name+" (decimals No data). Check the address and chain.");});
 }
 function refreshBalance(){
  var balEl=document.getElementById("evmPayBal");
@@ -690,7 +690,7 @@ function refreshBalance(){
    if(raw!==null&&raw!==undefined)balEl.textContent=formatAmount(raw,token.decimals,8)+" "+(token.symbol||"Token");
   });
  }catch(e){balEl.textContent="-";return;}
- p.catch(function(){balEl.textContent="NOT READ";});
+ p.catch(function(){balEl.textContent="No data";});
 }
 
 /* ---------- wallet panel ---------- */
@@ -715,7 +715,7 @@ function vaultLoad(pin){
   .then(function(k){return subtle().deriveKey({name:"PBKDF2",salt:hexToBytes(rec.salt),iterations:600000,hash:"SHA-256"},k,{name:"AES-GCM",length:256},false,["decrypt"]);})
   .then(function(key){return subtle().decrypt({name:"AES-GCM",iv:hexToBytes(rec.iv)},key,hexToBytes(rec.ct));})
   .then(function(pt){return new TextDecoder().decode(pt);})
-  .catch(function(){throw new Error("Wrong PIN, or the saved EVM wallet could not be read.");});
+  .catch(function(){throw new Error("Wrong PIN, or the saved EVM wallet could not be checked.");});
 }
 function setSession(priv,source){
  session.priv=priv;session.address=addressFromPriv(priv);session.source=source;
@@ -771,7 +771,7 @@ function refreshWalletPanel(){
  });
  document.getElementById("evmCreate").addEventListener("click",function(){
   var words=window.BIP39_WORDS;
-  if(!words){msg("Word list NOT READ on this page. Use your TrenchSwap passphrase wallet instead.");return;}
+  if(!words){msg("Word list No data on this page. Use your TrenchSwap passphrase wallet instead.");return;}
   var list=words.split(" ");
   var entropy=crypto.getRandomValues(new Uint8Array(16));
   subtle().digest("SHA-256",entropy).then(function(h){
@@ -833,7 +833,7 @@ function feeBreakdownHtml(ctx){
   '<div class="kv"><span>Total TrenchSwap fee</span><b>about '+formatUsd(totalUsd)+'</b></div>'+
   '<div class="kv"><span>OpenOcean cut</span><b>inside the quoted output, see note</b></div>'+
   '<p class="fee" style="margin-top:6px">Honest fee note: OpenOcean, the aggregator routing this swap, charges its own tiered fee inside the route and keeps 20% of the percentage fee above, so TrenchSwap receives 80% of that percentage leg. '+
-  'OpenOcean does not itemize its own cut in the quote, so the exact amount is NOT READ here. It is already reflected in the quoted output above, not added on top. '+
+  'OpenOcean does not itemize its own cut in the quote, so the exact amount is No data here. It is already reflected in the quoted output above, not added on top. '+
   'The flat $0.05 is sent to the TrenchSwap fee wallet in a separate transfer after the swap confirms, so you never pay it on a swap that did not land. '+
   'Network gas is separate: you pay the swap gas, plus the gas for the flat-fee transfer, which varies by chain. '+
   'ERC-20 sells approve the exact sell amount only, never unlimited.</p>';
@@ -858,11 +858,11 @@ function getQuote(){
    verifyQuoteShape(chain,pricing,!pay.address,amountRaw);
    var usdValue=(pricing.inUsd&&pricing.inUsd>0)?pricing.inUsd*parseFloat(amountUi):null;
    var bps=feeBpsForUsd(usdValue);
-   if(bps===null)throw new Error("The TrenchSwap fee could not be priced (token price NOT READ), so no quote is shown. Nothing was signed or sent.");
+   if(bps===null)throw new Error("The TrenchSwap fee could not be priced (token price No data), so no quote is shown. Nothing was signed or sent.");
    return ooNativePrice(chain,pricing,!pay.address,!recv.address,pay.address,recv.address,session.address)
     .then(function(nativeUsd){
      var flatWei=flatFeeWei(nativeUsd);
-     if(flatWei===null)throw new Error("The flat $0.05 fee could not be priced ("+chain.sym+" price NOT READ), so no quote is shown. Nothing was signed or sent.");
+     if(flatWei===null)throw new Error("The flat $0.05 fee could not be priced ("+chain.sym+" price No data), so no quote is shown. Nothing was signed or sent.");
      return ooQuote(chain,inAddr,outAddr,amountUi,bps,session.address).then(function(quote){
       verifyQuoteShape(chain,quote,!pay.address,amountRaw);
       ui.quote=quote;

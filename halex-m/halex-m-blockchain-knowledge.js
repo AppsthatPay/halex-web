@@ -3,7 +3,7 @@
  * Not wired into the live page. Not pushed to any branch.
  *
  * Pattern (same as halex-m-ai.js): explain functions build text ONLY
- * from supplied fields, and name every missing field NOT READ. Nothing
+ * from supplied fields, and name every missing field No data. Nothing
  * here reads a chain, opens a connection, signs, moves funds, or runs
  * user-supplied text as code. Returned values are plain strings; a host
  * page must render them with textContent (or escaped construction),
@@ -15,7 +15,7 @@
 (function (global) {
   'use strict';
 
-  var NOT_READ = 'NOT READ';
+  var NOT_READ = 'No data';
 
   function isPresent(v) {
     return v !== undefined && v !== null && String(v).trim() !== '';
@@ -194,7 +194,7 @@
     if (win === null) missing.push('measured win rate');
     if (pf === null) missing.push('profit factor');
     if (missing.length) {
-      return { proven: false, reason: 'NOT PROVEN: missing (NOT READ): ' + missing.join(', ') + '. Live is not offered until all three legs are recorded and met.' };
+      return { proven: false, reason: 'NOT PROVEN: missing (No data): ' + missing.join(', ') + '. Live is not offered until all three legs are recorded and met.' };
     }
     if (closed >= 30 && win >= 65 && pf >= 1.2) {
       return { proven: true, reason: 'PROVEN: ' + closed + ' closed paper trades, ' + win + '% win rate, profit factor ' + pf + ' — all three legs of the standing bar met.' };
