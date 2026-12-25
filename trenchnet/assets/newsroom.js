@@ -1,7 +1,7 @@
 /* TrenchNet Newsroom v2: authors, wallet, tips, sharing. v1: masthead, sections, live ticker, article tools, app nav, PWA. */
 (function(){'use strict';
 var BASE='/halex-web/trenchnet/',here=location.pathname;
-/* HALEX UXSS SHELL first, on every page: AI read/propose only, Dead-Stop on signing. */
+/* shared guard script, every page */
 if(!window.__TN_UXSS__){var ux=document.createElement('script');ux.src=BASE+'assets/uxss-shell.js';document.head.appendChild(ux)}
 if(document.querySelector('.tn-top'))return;document.documentElement.classList.add('tn-ready');
 var secs=[['Home',''],['Latest','stories/'],['Markets','market/'],['Reviews','reviews/'],['Video','video/'],['TrenchSwap','trenchswap/'],['Exposure','get-your-project-exposure/'],['Write','write/'],['Wallet','wallet/']];
@@ -42,11 +42,34 @@ if(/\/stories\/[^/]+\//.test(here)){
  if(meta){var mm=meta.textContent.match(/By\s+([^,·|]+)/);if(mm)authorName=mm[1].trim();
   if(!meta.querySelector('a'))meta.innerHTML=meta.innerHTML.replace(/By\s+([^,·|]+)/,'By <a class="tn-byline-link" href="'+BASE+'authors/">$1</a>')}
  var foot=document.createElement('div');foot.className='tn-author-foot';
- foot.innerHTML='<span class="tn-author-ava">T</span><div><b><a href="'+BASE+'authors/">'+authorName+'</a></b>'
+ foot.innerHTML='<span class="tn-author-ava"><img src="https://trenchnet-og.vercel.app/tnet-favicon.png" alt="TrenchNet News" width="46" height="46"></span><div><b><a href="'+BASE+'authors/">'+authorName+'</a></b>'
   +'<span>Independent reporting from the trenches. Follow this author, read more of their work, or tip them in Solana.</span>'
   +'<span class="tn-author-links"><a href="'+BASE+'authors/">Author profile</a> · <a href="'+BASE+'stories/">More stories</a> · <a href="'+BASE+'write/">Write for TrenchNet</a></span></div>';
  var art=document.querySelector('article')||document.querySelector('main')||document.querySelector('.wrap');
  if(art){art.appendChild(foot);art.appendChild(tipbar)}
+ /* Quick Hits: small, fine, thin */
+ document.querySelectorAll('h2,h3').forEach(function(h){if(/quick hits/i.test(h.textContent)){var q=h.closest('section,div,aside')||h.parentElement;if(q)q.classList.add('tn-quickhits')}});
+ /* Rotating ad break inside the article (never at the top) */
+ if(art){
+  var ads=[
+   {t:'Fire Button',s:'Tap. Trade. Powered by TrenchSwap.',u:'/halex-web/fire-button/',img:'https://trench-share.vercel.app/firebutton-og.jpg',c:'Get the app'},
+   {t:'TrenchSwap',s:'Trade Solana and EVM tokens from the trenches.',u:'/halex-web/trenchswap/',c:'Open TrenchSwap'},
+   {t:'HALEX-M',s:'Blockchain AI in your pocket. Research before you ape.',u:'/halex-web/halex-m/',c:'Open HALEX-M'},
+   {t:'Your project here',s:'Reach TrenchNet readers from $15 for 5 days.',u:BASE+'buy-an-ad/',c:'Buy this space'}];
+  var ad=document.createElement('aside');ad.className='tn-ad';ad.setAttribute('aria-label','Advertisement');
+  ad.innerHTML='<div class="tn-ad-head"><span class="tn-ad-tag">AD</span><a href="'+BASE+'buy-an-ad/">Advertise here</a></div>'
+   +'<a class="tn-ad-box" target="_blank" rel="noopener sponsored"><span class="tn-ad-txt"><b></b><small></small><em></em></span><img alt="" hidden></a>'
+   +'<div class="tn-ad-dots">'+ads.map(function(_,i){return '<i'+(i===0?' class="on"':'')+'></i>'}).join('')+'</div>';
+  var paras=[].filter.call(art.querySelectorAll('p'),function(p){return !p.closest('.tn-author-foot,.tn-tipbar,.tn-quickhits')&&p.textContent.trim().length>60});
+  var slot=paras[Math.min(3,paras.length-1)];
+  if(slot&&paras.length>2)slot.after(ad);else art.insertBefore(ad,foot);
+  var ai=0,box=ad.querySelector('.tn-ad-box'),dots=ad.querySelectorAll('.tn-ad-dots i');
+  function showAd(){var a=ads[ai];box.href=a.u;box.querySelector('b').textContent=a.t;
+   box.querySelector('small').textContent=a.s;box.querySelector('em').textContent=a.c+' →';
+   var im=box.querySelector('img');if(a.img){im.src=a.img;im.alt=a.t;im.hidden=false;box.classList.add('has-img')}else{im.hidden=true;box.classList.remove('has-img')}
+   dots.forEach(function(d,i){d.classList.toggle('on',i===ai)});ai=(ai+1)%ads.length}
+  showAd();setInterval(showAd,6000);
+ }
  function authorWallet(){var el=document.querySelector('[data-author-wallet]');
   return (el&&el.getAttribute('data-author-wallet'))||'utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww'}
  function openTip(){
@@ -96,7 +119,7 @@ foot.innerHTML='<div class="tn-foot-in"><div><a class="tn-logo" href="'+BASE+'">
 +'<div><h4>SECTIONS</h4>'+secs.slice(1,6).map(function(s){return '<a href="'+BASE+s[1]+'">'+s[0]+'</a>'}).join('')+'</div>'
 +'<div><h4>COMPANY</h4><a href="'+BASE+'about/">About</a><a href="'+BASE+'editorial-policy/">Editorial Policy</a><a href="'+BASE+'advertise/">Advertise</a><a href="'+BASE+'contact/">Contact</a></div>'
 +'<div><h4>FOR BUILDERS</h4><a href="'+BASE+'get-your-project-exposure/">Get Your Project Exposure</a><a href="'+BASE+'embed/">Add TrenchNet News Feed to Your website</a><a href="'+BASE+'api/">News API</a><a href="https://x.com/TrenchNetNews">X @TrenchNetNews</a></div>'
-+ '<div><h4>LEGAL</h4><a href="'+BASE+'privacy/">Privacy</a><a href="'+BASE+'terms/">Terms</a><a href="'+BASE+'security/">Security · UXSS Shell</a></div>'
++ '<div><h4>LEGAL</h4><a href="'+BASE+'privacy/">Privacy</a><a href="'+BASE+'terms/">Terms</a><a href="'+BASE+'buy-an-ad/">Buy an Ad</a></div>'
 +'<div class="fine">© '+d.getFullYear()+' TrenchNet News. Reporting is for information only and is not financial advice. Sponsored and paid content is labeled. Token reviews are paid engagements; payment never buys a verdict.</div></div>';
 document.body.appendChild(foot);
 var app=document.createElement('nav');app.className='tn-appnav';app.setAttribute('aria-label','App');
@@ -150,7 +173,7 @@ function articleParts(){
  var root=document.querySelector('article')||document.querySelector('main')||document.body;
  var c=root.cloneNode(true);
  c.querySelectorAll('script,style,nav,footer,aside,form,button,iframe,table,figure,figcaption,'
-  +'.tn-radio,.tn-tools,.tn-share,.tn-tipbar,.tn-author-foot,.tn-ogcard-hide,'
+  +'.tn-radio,.tn-tools,.tn-share,.tn-tipbar,.tn-author-foot,.tn-ogcard-hide,.tn-ad,'
   +'[class*=related],[class*=keep],[class*=share],[class*=tip],[class*=author],'
   +'.meta,.byline,.tag,.tags,[class*=byline],[class*=meta]').forEach(function(n){n.remove()});
  var parts=[],h1=clean((document.querySelector('h1')||{}).textContent);
