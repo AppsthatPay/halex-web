@@ -198,17 +198,18 @@ fixOut(document);
 if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js').catch(function(){});
 })();
 /* Read it — TrenchNet AI Radio agent: Maya + Cole duet, article-only reading.
-   Voices: best available device voice ranked (Natural/Neural/Online/Google/Microsoft
-   premium voices first, robotic voices last). No external TTS, no keys, nothing sent. */
+   Voices: Kokoro-82M neural (Apache, on-device WebGPU/WASM, lazy-loaded on first
+   play and cached by the browser), Piper neural fallback (OPFS-cached), then best
+   device voice. No keys, no per-use cost, article text never leaves the device. */
 (function(){'use strict';if(!/\/stories\/[^/]+\//.test(location.pathname))return;
 var r=document.createElement('div');r.className='tn-radio';r.setAttribute('role','region');r.setAttribute('aria-label','Read it, TrenchNet AI Radio');
-r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>MAYA + COLE · NATURAL RADIO</small></span>'
+r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>MAYA + COLE · KOKORO NEURAL RADIO</small></span>'
 +'<button class="cls" aria-label="Close Read it radio">×</button></div>'
 +'<div class="tn-eq" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'
 +'<div class="row"><button class="play">▶</button><button class="ghost stop" aria-label="Stop">■</button>'
 +'<select class="voice" aria-label="Reading mode"><option value="duet">🎙 Duet</option>'
 +'<option value="en-AU">🇦🇺 Australian</option><option value="en-GB">🇬🇧 UK</option><option value="en-US">🇺🇸 American</option></select></div>'
-+'<div class="bar"><i></i></div><div class="st">Tap ▶ — Maya and Cole read this article.</div>';
++'<div class="bar"><i></i></div><div class="st">Tap ▶ — Maya and Cole read this article. First play downloads free neural voices, then cached on your device.</div>';
 document.body.appendChild(r);
 var play=r.querySelector('.play'),stopB=r.querySelector('.stop'),sel=r.querySelector('.voice'),
     st=r.querySelector('.st'),bar=r.querySelector('.bar i');
@@ -306,49 +307,152 @@ function buildScript(){
  add('M','If it helped you trade smarter, tip the author in Solana. It keeps independent reporting alive.');
  add('F','I am Maya.');add('M','I am Cole. Stay sharp in the trenches.');
  return segs}
-/* ---- playback ---- */
-var segs=[],idx=0,playing=false;
+/* ---- playback: Kokoro neural -> Piper neural -> browser voice ---- */
+var segs=[],idx=0,playing=false,pausedFlag=false,gen=0;
+var engine=null,engineP=null,kokoroTTS=null,piperMod=null,failed={};
+var synthCache={},synthQueue=Promise.resolve(),audioEl=null,curUrl=null;
 function voiceFor(who){var mode=sel.value;
  if(mode==='duet')return{lang:who==='F'?'en-AU':'en-GB',gender:who};
  return{lang:mode,gender:'F'}}
-var gen=0;
+function neuralVoice(eng,seg){var mode=sel.value;
+ if(eng==='kokoro'){
+  if(mode==='duet')return seg.who==='F'?'af_heart':'bm_fable';
+  return mode==='en-US'?'af_heart':'bf_emma'}
+ if(mode==='duet')return seg.who==='F'?'en_GB-jenny_dioco-medium':'en_GB-alan-medium';
+ return mode==='en-US'?'en_US-amy-medium':'en_GB-jenny_dioco-medium'}
 function pauseAfter(seg,next){if(!next)return 0;
  if(next.who!==seg.who)return 300;
  if(seg.kind==='h'&&seg.last)return 480;
  if(seg.last)return 340;
  if(/[.!?]["”']?$/.test(seg.text))return 210;
  return 105}
-function speak(){if(idx>=segs.length){done('Finished. Thanks for listening to TrenchNet Radio.');return}
- var seg=segs[idx],cfg=voiceFor(seg.who),myGen=gen;
+function statusSeg(seg){
+ r.classList.toggle('cole',seg.who==='M'&&sel.value==='duet');
+ var eng=engine==='kokoro'?'Kokoro neural':engine==='piper'?'Piper neural':'device voice';
+ st.textContent=(sel.value==='duet'?(seg.who==='F'?'🎙 Maya':'🎙 Cole')+' · ':'Reading · ')
+  +eng+' · '+(idx+1)+' / '+segs.length;
+ bar.style.width=(idx/segs.length*100)+'%'}
+/* lazy-load Kokoro only on first play; model + voices cached by the browser */
+function loadKokoro(){
+ return import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm').then(function(mod){
+  var device=('gpu' in navigator)?'webgpu':'wasm';
+  return mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
+   dtype:'q8',device:device,
+   progress_callback:function(pr){
+    if(pr&&pr.status==='progress'&&pr.total)
+     st.textContent='Downloading Kokoro neural voices… '+Math.round(pr.loaded/pr.total*100)+'% (one time, then cached)'}});
+ }).then(function(tts){kokoroTTS=tts;return'kokoro'})}
+function loadPiper(){
+ return import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm')
+ .then(function(mod){piperMod=mod;
+  var voices=sel.value==='duet'
+   ?['en_GB-jenny_dioco-medium','en_GB-alan-medium']
+   :[neuralVoice('piper',{who:'F'})];
+  return voices.reduce(function(chain,v){return chain.then(function(){
+   return mod.download(v,function(pr){
+    if(pr&&pr.total)st.textContent='Downloading Piper neural voice… '
+     +Math.round(pr.loaded/pr.total*100)+'% (one time, then cached)'})})},Promise.resolve());
+ }).then(function(){return'piper'})}
+function withTimeout(promise,ms){return Promise.race([promise,
+ new Promise(function(_,rej){setTimeout(function(){rej(new Error('voice load timeout'))},ms)})])}
+function ensureEngine(){
+ if(engine)return Promise.resolve(engine);
+ if(engineP)return engineP;
+ st.textContent='Loading best free neural voices…';
+ engineP=(failed.kokoro?Promise.reject(new Error('kokoro unavailable'))
+   :withTimeout(loadKokoro(),240000))
+  .catch(function(){failed.kokoro=true;
+   st.textContent='Kokoro unavailable here. Loading Piper neural voices…';
+   return withTimeout(loadPiper(),240000)})
+  .catch(function(){failed.piper=true;return'browser'})
+  .then(function(eng){engine=eng;engineP=null;return eng});
+ return engineP}
+function synthRaw(seg){
+ if(engine==='kokoro')
+  return kokoroTTS.generate(seg.text,{voice:neuralVoice('kokoro',seg),
+   speed:seg.who==='F'?0.98:0.96}).then(function(a){return a.toBlob()});
+ return piperMod.predict({text:seg.text,voiceId:neuralVoice('piper',seg)})}
+/* synthesize one segment; on engine failure drop to the next engine and retry */
+function synthSegment(seg,myGen){
+ return ensureEngine().then(function(eng){
+  if(eng==='browser')return null;
+  return synthRaw(seg).catch(function(err){
+   if(myGen!==gen)throw err;
+   failed[eng]=true;engine=null;engineP=null;
+   st.textContent=(eng==='kokoro'?'Kokoro':'Piper')+' hit a snag. Switching voices…';
+   return synthSegment(seg,myGen)})})}
+/* serialized synthesis queue + look-ahead prefetch keeps the duet fluid */
+function prefetch(i,myGen){
+ if(i>=segs.length||synthCache[i])return;
+ var seg=segs[i];
+ synthCache[i]=synthQueue.then(function(){
+  if(myGen!==gen)return null;
+  return synthSegment(seg,myGen)}).catch(function(){return null});
+ synthQueue=synthCache[i].then(function(){},function(){})}
+function advance(seg,myGen){
+ if(!playing||myGen!==gen)return;
+ idx++;bar.style.width=(idx/segs.length*100)+'%';
+ setTimeout(function(){if(playing&&myGen===gen)speak()},pauseAfter(seg,segs[idx]))}
+function speakBrowser(seg,myGen){
+ var cfg=voiceFor(seg.who);
  var ut=new SpeechSynthesisUtterance(seg.text);ut.lang=cfg.lang;
  var v=pick(cfg.lang,cfg.gender);if(v)ut.voice=v;
- var wave=Math.sin(idx*1.7)*0.018, question=/\?$/.test(seg.text), numbery=/\d/.test(seg.text);
+ var wave=Math.sin(idx*1.7)*0.018,question=/\?$/.test(seg.text),numbery=/\d/.test(seg.text);
  ut.rate=(seg.who==='F'?0.955:0.94)+wave-(question?0.025:0)-(numbery?0.02:0);
  ut.pitch=(seg.who==='F'?1.04:0.95)+Math.cos(idx*1.3)*0.025+(question?0.045:0);
  ut.volume=1;
- ut.onend=function(){if(!playing||myGen!==gen)return;idx++;
-  bar.style.width=(idx/segs.length*100)+'%';
-  setTimeout(function(){if(playing&&myGen===gen)speak()},pauseAfter(seg,segs[idx]))};
- ut.onerror=function(){if(playing&&myGen===gen){idx++;speak()}};
- speechSynthesis.speak(ut);
- r.classList.toggle('cole',seg.who==='M'&&sel.value==='duet');
- st.textContent=(sel.value==='duet'?(seg.who==='F'?'🎙 Maya':'🎙 Cole')+' · ':'Reading · ')
-  +(idx+1)+' / '+segs.length}
-function done(m){playing=false;r.classList.remove('playing','cole');play.textContent='▶';
- st.textContent=m;bar.style.width='0';var b=speakerBtn();if(b)b.classList.remove('live')}
-play.onclick=function(){if(!('speechSynthesis' in window)){
-  st.textContent='Voice reading is not supported on this browser.';return}
- if(playing&&speechSynthesis.paused){speechSynthesis.resume();r.classList.add('playing');
-  play.textContent='⏸';st.textContent='Reading…';return}
- if(playing){speechSynthesis.pause();r.classList.remove('playing');
-  play.textContent='▶';st.textContent='Paused.';return}
- gen++;speechSynthesis.cancel();segs=buildScript();idx=0;
+ ut.onend=function(){advance(seg,myGen)};
+ ut.onerror=function(){advance(seg,myGen)};
+ speechSynthesis.speak(ut)}
+function speak(){
+ if(idx>=segs.length){done('Finished. Thanks for listening to TrenchNet Radio.');return}
+ var seg=segs[idx],myGen=gen;
+ statusSeg(seg);
+ if(engine==='browser'){speakBrowser(seg,myGen);return}
+ prefetch(idx,myGen);prefetch(idx+1,myGen);prefetch(idx+2,myGen);
+ synthCache[idx].then(function(blob){
+  if(!playing||myGen!==gen)return;
+  if(!blob||engine==='browser'){speakBrowser(seg,myGen);return}
+  if(curUrl)URL.revokeObjectURL(curUrl);
+  curUrl=URL.createObjectURL(blob);
+  if(!audioEl)audioEl=new Audio();
+  audioEl.src=curUrl;
+  audioEl.onended=function(){advance(seg,myGen)};
+  audioEl.onerror=function(){advance(seg,myGen)};
+  var pr=audioEl.play();
+  if(pr&&pr.catch)pr.catch(function(){if(playing&&myGen===gen&&!pausedFlag)speakBrowser(seg,myGen)});
+  prefetch(idx+3,myGen)})}
+function haltAudio(){
+ if(audioEl){audioEl.pause();audioEl.removeAttribute('src')}
+ if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
+ if('speechSynthesis' in window)speechSynthesis.cancel()}
+function done(m){playing=false;pausedFlag=false;r.classList.remove('playing','cole');
+ play.textContent='▶';st.textContent=m;bar.style.width='0';
+ var b=speakerBtn();if(b)b.classList.remove('live')}
+play.onclick=function(){
+ if(playing&&pausedFlag){pausedFlag=false;r.classList.add('playing');
+  play.textContent='⏸';st.textContent='Reading…';
+  if(engine==='browser'&&'speechSynthesis' in window)speechSynthesis.resume();
+  else if(audioEl)audioEl.play();
+  return}
+ if(playing){pausedFlag=true;r.classList.remove('playing');
+  play.textContent='▶';st.textContent='Paused.';
+  if(engine==='browser'&&'speechSynthesis' in window)speechSynthesis.pause();
+  else if(audioEl)audioEl.pause();
+  return}
+ gen++;haltAudio();synthCache={};synthQueue=Promise.resolve();
+ segs=buildScript();idx=0;
  if(!segs.length){st.textContent='No article text found to read.';return}
- playing=true;r.classList.add('playing');play.textContent='⏸';
- var b=speakerBtn();if(b)b.classList.add('live');speak()};
-stopB.onclick=function(){gen++;playing=false;if('speechSynthesis' in window)speechSynthesis.cancel();done('Stopped.')};
+ playing=true;pausedFlag=false;r.classList.add('playing');play.textContent='⏸';
+ var b=speakerBtn();if(b)b.classList.add('live');
+ var myGen=gen;
+ ensureEngine().then(function(){if(playing&&myGen===gen)speak()})};
+stopB.onclick=function(){gen++;haltAudio();synthCache={};done('Stopped.')};
 sel.onchange=function(){try{localStorage.setItem('tn-readmode',sel.value)}catch(_){}
- if(playing){gen++;speechSynthesis.cancel();segs=buildScript();idx=0;speak()}
+ if(playing){gen++;haltAudio();synthCache={};synthQueue=Promise.resolve();
+  segs=buildScript();idx=0;pausedFlag=false;
+  var myGen=gen;
+  ensureEngine().then(function(){if(playing&&myGen===gen)speak()})}
  else st.textContent=sel.options[sel.selectedIndex].text+' ready. Tap ▶.'};
-addEventListener('beforeunload',function(){if('speechSynthesis' in window)speechSynthesis.cancel()});
+addEventListener('beforeunload',function(){haltAudio()});
 })();
