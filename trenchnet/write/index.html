@@ -1,0 +1,123 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Write for TrenchNet News | Author Article Editor, Earn Solana Tips</title>
+<meta name="description" content="Write for TrenchNet News: full article editor with images, YouTube, X and Facebook embeds and links. Up to 3 articles a day, every submission checked, earn Solana tips from readers.">
+<meta name="keywords" content="write crypto articles earn Solana, TrenchNet author editor, Publish0x alternative, earn SOL writing, crypto journalist tips">
+<link rel="canonical" href="https://appsthatpay.github.io/halex-web/trenchnet/write/">
+<meta property="og:title" content="Write for TrenchNet News and Earn Solana Tips"><meta property="og:type" content="website">
+<meta property="og:image" content="https://trenchnet-og.vercel.app/home.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/newsroom.css"><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#05030c">
+<style>.wrap{max-width:1180px;margin:auto;padding:26px 16px 40px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--tn-panel);border:1px solid var(--tn-line);border-radius:16px;padding:20px;margin:14px 0}
+h1{font-size:34px;margin:6px 0}label{display:block;font-size:13px;font-weight:700;color:var(--tn-lilac);margin:14px 0 6px}
+textarea.tn-in{min-height:90px;resize:vertical}.btn{background:var(--tn-panel2);color:#fff;border:1px solid var(--tn-line);border-radius:99px;padding:9px 16px;font-weight:700;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.block{border:1px dashed var(--tn-line);border-radius:12px;padding:12px;margin:10px 0}
+.block b{color:var(--tn-lilac);font-size:12px;letter-spacing:.1em}.block .del{float:right;background:none;border:0;color:#f87171;cursor:pointer;font-weight:800}
+#preview h1{font-family:Georgia,serif;font-size:32px;line-height:1.15}#preview img{border-radius:12px;width:100%}
+#preview iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.pill{display:inline-block;background:#7c3aed;color:#fff;border-radius:99px;padding:3px 11px;font-size:12px;font-weight:800}
+select.tn-in{appearance:none}</style></head><body><main class="wrap">
+<p class="tn-dim">TRENCHNET NEWS · AUTHORS</p>
+<h1>Write for TrenchNet News</h1>
+<p class="tn-dim">Publish up to <b>3 articles a day</b>. Every submission is checked by the desk before it goes live. Published articles carry share buttons for every social outlet and a <b>Tip this Author</b> button: readers tip in Solana, you keep <b>99.91%</b>, withdraw from your <a href="../wallet/">TrenchNet Wallet</a> at $3+. New here? <a href="../authors/">Create your author profile first</a> (independent author, project owner, or influencer).</p>
+<p><span class="pill" id="quota">0 of 3 submissions today</span></p>
+<div class="grid"><div>
+<div class="card"><h2>Your profile</h2>
+<label>Author name<input class="tn-in" id="a-name" placeholder="Display name"></label>
+<label>Email<input class="tn-in" id="a-email" type="email" placeholder="you@example.com"></label>
+<label>Profile type<select class="tn-in" id="a-type">
+<option>Independent author</option><option>Project owner</option><option>Social media influencer</option></select></label>
+<label>X handle<input class="tn-in" id="a-x" placeholder="@yourhandle"></label>
+<label>Other socials (links, comma separated)<input class="tn-in" id="a-socials" placeholder="Telegram, Facebook, YouTube…"></label>
+<label>Your TrenchNet Wallet address (tips land here)<input class="tn-in" id="a-wallet" placeholder="Solana wallet address"></label>
+<p class="tn-dim" id="wallet-note"></p></div>
+
+<div class="card"><h2>Article</h2>
+<label>Headline<input class="tn-in" id="t-title" placeholder="Clear, specific, no clickbait"></label>
+<label>Standfirst / summary<input class="tn-in" id="t-dek" placeholder="One or two sentences that sell the story"></label>
+<label>Section<select class="tn-in" id="t-section"><option>Latest</option><option>Markets</option><option>Reviews</option><option>Video</option><option>World</option></select></label>
+<label>SEO keywords (short-tail and long-tail, comma separated)<input class="tn-in" id="t-kw" placeholder="solana, solana memecoin launch guide 2026…"></label>
+<label>Hero image URL<input class="tn-in" id="t-hero" placeholder="https://… (you must own it or have rights)"></label>
+<label>Hero caption and credit<input class="tn-in" id="t-cap" placeholder="What it shows · credit"></label>
+<div id="blocks"></div>
+<div class="row">
+<button class="btn" data-add="p">+ Paragraph</button><button class="btn" data-add="h">+ Heading</button>
+<button class="btn" data-add="img">+ Image</button><button class="btn" data-add="yt">+ YouTube</button>
+<button class="btn" data-add="x">+ X post</button><button class="btn" data-add="fb">+ Facebook post</button>
+<button class="btn" data-add="link">+ Link</button><button class="btn" data-add="quote">+ Quote</button></div>
+<label><input type="checkbox" id="t-orig"> This is my original work, facts are sourced, media is mine or licensed, and any project interest is disclosed.</label>
+<div class="row"><button class="btn" id="save-draft">Save draft</button>
+<button class="tn-tipbtn" id="submit">Submit for review</button></div>
+<p class="tn-dim" id="msg" role="status"></p>
+<p class="tn-dim">Desk rules: no plagiarism, no fake engagement, no guaranteed-return claims, sponsored or project content is labeled, token reviews are paid engagements and payment never buys a verdict. Submissions that break rules are declined and repeat abuse ends the account.</p>
+</div></div>
+<div><div class="card"><h2>Live preview</h2><div id="preview"><p class="tn-dim">Start writing. Your article preview, embeds included, appears here exactly as readers will see it.</p></div></div></div>
+</div></main>
+<script src="../assets/tnet-wallet.js"></script>
+<script>
+var $=function(id){return document.getElementById(id)},W=window.TNetWallet;
+function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function today(){return new Date().toISOString().slice(0,10)}
+function subs(){try{return JSON.parse(localStorage.getItem('tn-subs')||'[]')}catch(e){return[]}}
+function quota(){var n=subs().filter(function(d){return d===today()}).length;
+ $('quota').textContent=n+' of 3 submissions today';return n}
+quota();
+var w=W.stored();if(w){$('a-wallet').value=w.addr;$('wallet-note').textContent='Filled from your TrenchNet Wallet on this device.'}
+else $('wallet-note').innerHTML='No wallet on this device yet. <a href="../wallet/">Create one free</a> so tips can reach you.';
+var LABELS={p:'PARAGRAPH',h:'HEADING',img:'IMAGE URL + CAPTION',yt:'YOUTUBE URL',x:'X POST URL',fb:'FACEBOOK POST URL',link:'LINK (URL | TEXT)',quote:'QUOTE'};
+function addBlock(type,val){var d=document.createElement('div');d.className='block';d.dataset.type=type;
+ d.innerHTML='<b>'+LABELS[type]+'</b><button class="del" aria-label="Remove block">✕</button>'+
+ (type==='p'||type==='quote'?'<textarea class="tn-in" placeholder="Write…">'+esc(val||'')+'</textarea>'
+  :'<input class="tn-in" placeholder="'+(type==='img'?'https://image… | caption and credit':type==='link'?'https://… | Link text':'Paste URL')+'" value="'+esc(val||'')+'">');
+ d.querySelector('.del').onclick=function(){d.remove();preview()};
+ d.querySelector('textarea,input').addEventListener('input',preview);
+ $('blocks').appendChild(d);preview()}
+document.querySelectorAll('[data-add]').forEach(function(b){b.onclick=function(){addBlock(b.dataset.add)}});
+function ytId(u){var m=String(u).match(/(?:youtube\.com\/(?:watch\?v=|shorts\/|embed\/)|youtu\.be\/)([\w-]{6,})/);return m?m[1]:null}
+function blockHtml(type,v){v=(v||'').trim();if(!v)return'';
+ if(type==='p')return '<p>'+esc(v).replace(/\n/g,'<br>')+'</p>';
+ if(type==='h')return '<h2>'+esc(v)+'</h2>';
+ if(type==='quote')return '<blockquote>'+esc(v)+'</blockquote>';
+ if(type==='img'){var p=v.split('|');return /^https:\/\//.test(p[0].trim())?'<figure><img src="'+esc(p[0].trim())+'" alt="'+esc((p[1]||'').trim())+'"><figcaption class="tn-dim">'+esc((p[1]||'').trim())+'</figcaption></figure>':''}
+ if(type==='yt'){var id=ytId(v);return id?'<iframe loading="lazy" src="https://www.youtube-nocookie.com/embed/'+id+'" title="YouTube video" allowfullscreen></iframe>':''}
+ if(type==='x')return /^https:\/\/(x|twitter)\.com\//.test(v)?'<blockquote class="twitter-tweet"><a href="'+esc(v)+'">View post on X</a></blockquote>':'';
+ if(type==='fb')return /^https:\/\/(www\.)?facebook\.com\//.test(v)?'<iframe loading="lazy" src="https://www.facebook.com/plugins/post.php?href='+encodeURIComponent(v)+'&show_text=true" title="Facebook post"></iframe>':'';
+ if(type==='link'){var q=v.split('|');return /^https:\/\//.test(q[0].trim())?'<p><a href="'+esc(q[0].trim())+'" target="_blank" rel="noopener">'+esc((q[1]||q[0]).trim())+'</a></p>':''}
+ return''}
+function articleHtml(){var blocks=[].map.call(document.querySelectorAll('#blocks .block'),function(d){
+  return blockHtml(d.dataset.type,d.querySelector('textarea,input').value)}).join('\n');
+ return '<article data-author-wallet="'+esc($('a-wallet').value.trim())+'">\n<h1>'+esc($('t-title').value)+'</h1>\n'
+  +'<p class="dek">'+esc($('t-dek').value)+'</p>\n'
+  +(/^https:\/\//.test($('t-hero').value.trim())?'<figure><img src="'+esc($('t-hero').value.trim())+'" alt="'+esc($('t-cap').value)+'"><figcaption>'+esc($('t-cap').value)+'</figcaption></figure>\n':'')
+  +blocks+'\n<p class="byline">By '+esc($('a-name').value)+' · '+esc($('a-type').value)+' · TrenchNet News</p>\n</article>'}
+function preview(){$('preview').innerHTML=articleHtml()||'<p class="tn-dim">Start writing…</p>'}
+['t-title','t-dek','t-hero','t-cap','a-name','a-type','a-wallet'].forEach(function(id){$(id).addEventListener('input',preview)});
+addBlock('p','');preview();
+$('save-draft').onclick=function(){var d={};['a-name','a-email','a-type','a-x','a-socials','a-wallet','t-title','t-dek','t-section','t-kw','t-hero','t-cap']
+ .forEach(function(id){d[id]=$(id).value});
+ d.blocks=[].map.call(document.querySelectorAll('#blocks .block'),function(b){return[t=b.dataset.type,b.querySelector('textarea,input').value]});
+ localStorage.setItem('tn-draft',JSON.stringify(d));$('msg').textContent='Draft saved on this device ✓'};
+try{var dr=JSON.parse(localStorage.getItem('tn-draft')||'null');
+ if(dr){Object.keys(dr).forEach(function(id){if($(id))$(id).value=dr[id]});
+  if(dr.blocks&&dr.blocks.length){$('blocks').innerHTML='';dr.blocks.forEach(function(b){addBlock(b[0],b[1])})}
+  preview()}}catch(e){}
+$('submit').onclick=function(){
+ if(quota()>=3){$('msg').textContent='Daily limit reached: 3 articles a day. Come back tomorrow.';return}
+ if(!$('a-name').value.trim()||!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test($('a-email').value)){$('msg').textContent='Add your author name and a valid email.';return}
+ if(!W.validAddr($('a-wallet').value.trim())){$('msg').textContent='Add a valid Solana wallet address so tips can reach you.';return}
+ if($('t-title').value.trim().length<12){$('msg').textContent='Headline is too short. Make it clear and specific.';return}
+ if(!$('t-orig').checked){$('msg').textContent='Confirm the originality and disclosure box first.';return}
+ var payload={_subject:'TrenchNet article submission: '+$('t-title').value,
+  author:$('a-name').value,email:$('a-email').value,profile_type:$('a-type').value,x_handle:$('a-x').value,
+  socials:$('a-socials').value,tip_wallet:$('a-wallet').value.trim(),section:$('t-section').value,
+  keywords:$('t-kw').value,headline:$('t-title').value,standfirst:$('t-dek').value,
+  article_html:articleHtml(),submitted_at:new Date().toISOString()};
+ $('msg').textContent='Submitting to the desk…';
+ fetch('https://formsubmit.co/ajax/sharpchefjeff@gmail.com',{method:'POST',
+  headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+ .then(function(r){return r.json()}).then(function(j){
+  if(j.success==='true'||j.success===true){var s=subs();s.push(today());localStorage.setItem('tn-subs',JSON.stringify(s));quota();
+   $('msg').textContent='Submitted ✓ The desk checks every article before publishing. Watch your email for the verdict.'}
+  else throw new Error('Desk inbox refused it. Try again in a few minutes.')})
+ .catch(function(e){$('msg').textContent=e.message+' Your draft is still saved on this device.'})};
+</script>
+<script defer src="../assets/newsroom.js"></script></body></html>
