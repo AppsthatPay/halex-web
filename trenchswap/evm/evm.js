@@ -753,8 +753,10 @@ function refreshWalletPanel(){
   (hasVault?'<div class="row" style="margin-top:8px"><input type="password" id="evmPin" class="grow" placeholder="PIN for saved EVM wallet" inputmode="numeric">'+
    '<button class="btn small" id="evmUnlock" type="button">Unlock</button></div>':"")+
   '<button class="btn small ghost" id="evmCreate" type="button" style="margin-top:8px">Create new passphrase wallet</button>'+
-  '<textarea id="evmImport" rows="2" placeholder="Import: seed phrase, or EVM private key (0x...)" style="width:100%;margin-top:8px"></textarea>'+
-  '<button class="btn small ghost" id="evmImportBtn" type="button" style="margin-top:6px">Import EVM wallet</button>'+
+  '<details style="margin-top:8px"><summary class="fee" style="cursor:pointer">Advanced: import EVM wallet (seed phrase / private key)</summary>'+
+  '<p class="fee" style="color:#fbbf24">Warning: anyone with a seed phrase or private key controls the wallet. Only import on the official TrenchSwap site, never share it. Creating or reusing your passphrase wallet above is safer.</p>'+
+  '<input type="password" id="evmImport" autocomplete="off" placeholder="Seed phrase, or EVM private key (0x...)" style="width:100%;margin-top:8px">'+
+  '<button class="btn small ghost" id="evmImportBtn" type="button" style="margin-top:6px">Import EVM wallet</button></details>'+
   '<div id="evmWalletMsg" class="fee" style="margin-top:6px"></div></div>';
  var msg=function(t){document.getElementById("evmWalletMsg").textContent=t;};
  if(hasMnemonic)document.getElementById("evmUsePassphrase").addEventListener("click",function(){
@@ -769,7 +771,7 @@ function refreshWalletPanel(){
  });
  document.getElementById("evmCreate").addEventListener("click",function(){
   var words=window.BIP39_WORDS;
-  if(!words){msg("Word list NOT READ on this page. Import a seed phrase instead.");return;}
+  if(!words){msg("Word list NOT READ on this page. Use your TrenchSwap passphrase wallet instead.");return;}
   var list=words.split(" ");
   var entropy=crypto.getRandomValues(new Uint8Array(16));
   subtle().digest("SHA-256",entropy).then(function(h){
