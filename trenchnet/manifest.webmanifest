@@ -1,0 +1,1 @@
+{"name": "TrenchNet News", "short_name": "TNet News", "start_url": "/halex-web/trenchnet/", "scope": "/halex-web/trenchnet/", "display": "standalone", "background_color": "#05030c", "theme_color": "#05030c", "icons": [{"src": "favicon.svg", "sizes": "any", "type": "image/svg+xml"}]}
