@@ -99,6 +99,7 @@ r.innerHTML='<div class="hd"><span class="dot"></span><span><b>READ IT</b><small
 +'<select class="voice" aria-label="Voice accent"><option value="en-AU">🇦🇺 Australian</option><option value="en-GB">🇬🇧 UK</option><option value="en-US">🇺🇸 American</option></select></div>'
 +'<div class="bar"><i></i></div><div class="st">Tap Play, she reads the article.</div>';
 document.body.appendChild(r);
+var minB=r.querySelector('.min');minB.onclick=function(e){e.stopPropagation();r.classList.toggle('min');minB.textContent=r.classList.contains('min')?'+':'–'};r.querySelector('.hd').onclick=function(){if(r.classList.contains('min')){r.classList.remove('min');minB.textContent='–'}};
 var play=r.querySelector('.play'),stopB=r.querySelector('.stop'),sel=r.querySelector('.voice'),st=r.querySelector('.st'),bar=r.querySelector('.bar i');
 try{sel.value=localStorage.getItem('tn-voice')||'en-AU'}catch(_){}
 var FEM=/female|zira|samantha|karen|catherine|serena|kate|fiona|moira|tessa|veena|aria|jenny|michelle|emma|amy|joanna|salli|kimberly|nicole|hazel|susan|libby|sonia|natasha|clara|ava|allison|siri/i;

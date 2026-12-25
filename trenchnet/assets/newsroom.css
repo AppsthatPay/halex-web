@@ -97,3 +97,23 @@ button,input,select,textarea{font-family:var(--tn-sans)}
 @media(min-width:761px){.tn-appnav{display:none!important}}
 /* One masthead, one tab menu: hide legacy page brand/nav/ticker once newsroom JS is running */
 html.tn-ready .brand,html.tn-ready nav:not(.tn-nav):not(.tn-appnav),html.tn-ready .ticker{display:none!important}
+
+/* QA 2026-12-25: consistent tabs/branding phone fixes */
+.tn-nav{flex-wrap:nowrap!important}
+.tn-nav a{flex:none!important}
+.tag{background:rgba(139,92,246,.14)!important;border:1px solid rgba(139,92,246,.55)!important;color:var(--tn-lilac)!important}
+.btn{background:linear-gradient(90deg,#7c3aed,#a855f7)!important}
+.tn-share a{padding:6px 11px!important;font-size:12.5px!important}
+.tn-tools button{padding:6px 11px!important;font-size:12.5px!important}
+.tn-radio .min{margin-left:auto;background:#7c3aed!important;color:#fff!important;border:1px solid var(--tn-line)!important;border-radius:99px;width:28px;height:28px;padding:0!important;font-size:15px!important;line-height:1}
+.tn-radio.min .tn-eq,.tn-radio.min .row,.tn-radio.min .bar,.tn-radio.min .st,.tn-radio.min small{display:none!important}
+.tn-radio.min{width:auto!important;padding:8px 10px!important;cursor:pointer}
+@media(max-width:760px){
+ .tn-date{display:none!important}
+ .tn-search{display:flex!important}
+ .tn-search input{width:104px!important;padding:6px 11px!important;font-size:12.5px!important}
+ .tn-top-in{gap:9px!important;padding:8px 12px!important}
+ .tn-radio{width:204px!important;bottom:74px!important;right:8px!important;padding:9px 10px!important}
+ .tn-radio select{max-width:96px!important}
+ .tn-radio .st{display:none!important}
+}
