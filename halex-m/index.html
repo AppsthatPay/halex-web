@@ -9016,7 +9016,7 @@ function requestSwapQuote(){
     var impact = Number(j.priceImpactPct || 0);
     var venues = (j.routePlan || []).length;
     swapView = { fromTok: fromTok, toTok: toTok, amt: amt, outUi: outUi, minUi: minUi, feeUi: feeUi,
-      inUsd: inUsd, netUsd: netUsd, feeUsd: feeUsd, netFeeUsd: netFeeUsd, impact: impact, venues: venues, slip: slip };
+      inUsd: inUsd, netUsd: netUsd, feeUsd: feeUsd, netFeeUsd: netFeeUsd, impact: impact, venues: venues, slip: slip , quoteJson: j };
     swapQuoteKey = key; swapQuoteAt = Date.now();
     out.value = fmtAmt(outUi);
     $("#swap-from-usd").textContent = inUsd != null ? ("≈ " + fmtUsd(inUsd)) : "";
@@ -9052,6 +9052,132 @@ function requestSwapQuote(){
     });
   });
 }
+
+/* ---- Live swap execution (2026-12-24): pinned-ATA Jupiter build ----
+   Same fix as TrenchSwap/Fire Button: Jupiter is pinned to this
+   wallet's ATAs for both mints (sourceTokenAccount /
+   destinationTokenAccount) plus the fee wallet's output ATA
+   (feeAccount). Unpinned, Jupiter may route via a non-ATA or
+   temporary wSOL account, which breaks route-account verification
+   and can fail simulation. The built transaction is simulated
+   before the connected wallet is asked to sign; a failed simulation
+   refuses the swap and nothing is signed. */
+var HM_ATA_PROGRAM = "ATokenGPvbdGVxr1b2hvZbsiqW5xWH25efTNsLJA8knL";
+var HM_TOKEN_PROGRAM = "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA";
+function hmB58Decode(str){
+  var alpha = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  var bytes = [0];
+  for(var i = 0; i < str.length; i++){
+    var c = alpha.indexOf(str[i]); if(c < 0) throw new Error("bad base58");
+    var carry = c;
+    for(var j = 0; j < bytes.length; j++){ carry += bytes[j] * 58; bytes[j] = carry & 255; carry >>= 8; }
+    while(carry){ bytes.push(carry & 255); carry >>= 8; }
+  }
+  var zeros = 0; while(zeros < str.length && str[zeros] === "1") zeros++;
+  var out = new Uint8Array(zeros + bytes.length);
+  for(var k = 0; k < bytes.length; k++) out[zeros + k] = bytes[bytes.length - 1 - k];
+  return out;
+}
+function hmB58Encode(bytes){
+  var alpha = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz";
+  var zeros = 0; while(zeros < bytes.length && bytes[zeros] === 0) zeros++;
+  var digits = [0];
+  for(var i = zeros; i < bytes.length; i++){
+    var carry = bytes[i];
+    for(var j = 0; j < digits.length; j++){ carry += digits[j] << 8; digits[j] = carry % 58; carry = (carry / 58) | 0; }
+    while(carry){ digits.push(carry % 58); carry = (carry / 58) | 0; }
+  }
+  var out = ""; for(var z = 0; z < zeros; z++) out += "1";
+  for(var k = digits.length - 1; k >= 0; k--) out += alpha[digits[k]];
+  return out;
+}
+function hmOnCurve(b){
+  var P = (1n << 255n) - 19n;
+  function pw(a, e){ var r = 1n; a %= P; if(a < 0n) a += P; while(e > 0n){ if(e & 1n) r = r * a % P; a = a * a % P; e >>= 1n; } return r; }
+  var d = (-121665n * pw(121666n, P - 2n)) % P; if(d < 0n) d += P;
+  var y = 0n; for(var i = 31; i >= 0; i--) y = (y << 8n) | BigInt(b[i]);
+  var sign = (b[31] >> 7) & 1; y &= (1n << 255n) - 1n;
+  if(y >= P) return false;
+  var u = (y * y - 1n) % P; if(u < 0n) u += P;
+  var v = (d * y * y + 1n) % P;
+  var x2 = u * pw(v, P - 2n) % P;
+  var x = pw(x2, (P + 3n) / 8n);
+  if((x * x - x2) % P !== 0n) x = x * pw(2n, (P - 1n) / 4n) % P;
+  if((x * x - x2) % P !== 0n) return false;
+  if(x === 0n && sign) return false;
+  return true;
+}
+function hmAta(owner, mint, tokenProgram){
+  var seeds = [hmB58Decode(owner), hmB58Decode(tokenProgram || HM_TOKEN_PROGRAM), hmB58Decode(mint)];
+  var prog = hmB58Decode(HM_ATA_PROGRAM);
+  var marker = new TextEncoder().encode("ProgramDerivedAddress");
+  function tryBump(bump){
+    var parts = seeds.concat([new Uint8Array([bump]), prog, marker]);
+    var len = parts.reduce(function(a, x){ return a + x.length; }, 0);
+    var buf = new Uint8Array(len), off = 0;
+    parts.forEach(function(x){ buf.set(x, off); off += x.length; });
+    return crypto.subtle.digest("SHA-256", buf).then(function(h){
+      var bytes = new Uint8Array(h);
+      if(!hmOnCurve(bytes)) return hmB58Encode(bytes);
+      if(bump === 0) throw new Error("no ATA bump");
+      return tryBump(bump - 1);
+    });
+  }
+  return tryBump(255);
+}
+function hmMintProgram(mint){
+  return solRpc("getAccountInfo", [mint, { encoding: "base64" }]).then(function(v){
+    return (v && v.owner) || HM_TOKEN_PROGRAM;
+  }).catch(function(){ return HM_TOKEN_PROGRAM; });
+}
+function hmExecuteSwap(v, card){
+  var w = connectedWallet;
+  if(!v.quoteJson) return Promise.reject(new Error("This quote has no Jupiter route to execute (PumpPortal preview) — use TrenchSwap or Fire Button for this token. Nothing was signed."));
+  if(!w || w.kind !== "solana" || !w.address || !w.provider)
+    return Promise.reject(new Error("Connect a Solana wallet first (Wallet tab), then confirm again. Nothing was signed."));
+  var provider = w.provider;
+  if(typeof provider.signAndSendTransaction !== "function" && typeof provider.signTransaction !== "function")
+    return Promise.reject(new Error("The connected wallet cannot sign Solana transactions here. Nothing was signed."));
+  return Promise.all([hmMintProgram(v.fromTok.mint), hmMintProgram(v.toTok.mint)]).then(function(tps){
+    return Promise.all([
+      hmAta(w.address, v.fromTok.mint, tps[0]),
+      hmAta(w.address, v.toTok.mint, tps[1]),
+      hmAta(HALEX_FEES.wallets.solana, v.toTok.mint, tps[1])
+    ]);
+  }).then(function(atas){
+    var body = { quoteResponse: v.quoteJson, userPublicKey: w.address,
+      wrapAndUnwrapSol: true, dynamicComputeUnitLimit: true,
+      prioritizationFeeLamports: "auto", feeAccount: atas[2],
+      sourceTokenAccount: atas[0], destinationTokenAccount: atas[1] };
+    return fetch("https://api.jup.ag/swap/v1/swap", { method: "POST",
+      headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) })
+      .then(function(r){ return r.json(); }).then(function(d){
+        if(!d || !d.swapTransaction) throw new Error("Jupiter did not return a transaction for this quote (it may have expired). Nothing was signed.");
+        return d.swapTransaction;
+      });
+  }).then(function(txB64){
+    return solRpc("simulateTransaction", [txB64, { encoding: "base64", sigVerify: false }])
+      .then(function(sim){
+        var val = sim && sim.value ? sim.value : sim;
+        if(val && val.err) throw new Error("Simulation failed — swap refused, nothing signed. " + JSON.stringify(val.err));
+        return txB64;
+      });
+  }).then(function(txB64){
+    var bytes = Uint8Array.from(atob(txB64), function(c){ return c.charCodeAt(0); });
+    var tx = { serialize: function(){ return bytes; },
+      signatures: [{ publicKey: null, signature: null }] };
+    if(typeof provider.signAndSendTransaction === "function"){
+      return provider.signAndSendTransaction(tx).then(function(res){
+        return (res && (res.signature || res)) || "";
+      });
+    }
+    return provider.signTransaction(tx).then(function(signed){
+      var raw = signed && typeof signed.serialize === "function" ? signed.serialize() : bytes;
+      var b64 = btoa(String.fromCharCode.apply(null, Array.from(raw)));
+      return solRpc("sendTransaction", [b64, { encoding: "base64", maxRetries: 2 }]);
+    });
+  });
+}
 function renderSwapConfirm(){
   var v = swapView; if(!v) return;
   var key = v.fromTok.mint + "|" + v.toTok.mint + "|" + parseFloat($("#swap-amt").value) + "|" + (parseInt($("#swap-slip").value, 10) || 50);
@@ -9081,14 +9207,22 @@ function renderSwapConfirm(){
     '<p class="note" style="margin-top:9px">One approval in your wallet settles the whole thing at once — the swap and the HALEX fee ride in the same transaction, so the fee can never be taken without the swap happening.</p>';
   $("#swap-do-back").addEventListener("click", function(){ card.hidden = true; });
   $("#swap-do-confirm").addEventListener("click", function(){
-    card.innerHTML =
-      '<div class="check" style="border-bottom:none"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>' +
-      '<div><b>Quote confirmed — and here is the honest preview line</b>' +
-      '<p>This preview stops before signing, the same way RUSTY and the trade portal do. In the production build, your HALEX wallet would now show this exact swap — ' + fmtAmt(v.amt) + " " + esc(v.fromTok.sym) + " for " + fmtAmt(v.outUi) + " " + esc(v.toTok.sym) + ', same fees — for your on-device approval, and it would settle in one transaction. Nothing was sent from this page, and no fee was charged.</p></div></div>' +
-      '<button class="btn block" id="swap-again" style="margin-top:10px">Make another swap</button>';
-    $("#swap-again").addEventListener("click", function(){ card.hidden = true; requestSwapQuote(); });
-    if(typeof secLog === "function") secLog("Swap reviewed and confirmed on Solana — full cost shown before confirm: HALEX fee 0.10% (" + fmtAmt(v.feeUi) + " " + v.toTok.sym + "), network fee ≈0.000005 SOL, net " + fmtAmt(v.outUi) + " " + v.toTok.sym + ". Preview stopped before signing, as labeled.");
-    toast("Swap confirmed in preview — no transaction was sent from the preview.");
+    var btn = $("#swap-do-confirm"); btn.disabled = true; btn.textContent = "Building + simulating…";
+    hmExecuteSwap(v, card).then(function(sig){
+      card.innerHTML =
+        '<div class="check" style="border-bottom:none"><div class="ic pass"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M4 12l5 5L20 6"/></svg></div>' +
+        '<div><b>Swap sent</b><p>' + fmtAmt(v.amt) + " " + esc(v.fromTok.sym) + " for about " + fmtAmt(v.outUi) + " " + esc(v.toTok.sym) +
+        (sig ? '. Signature: <span class="mono" style="word-break:break-all">' + esc(String(sig)) + "</span>" : "") +
+        '</p></div></div>' +
+        '<button class="btn block" id="swap-again" style="margin-top:10px">Make another swap</button>';
+      $("#swap-again").addEventListener("click", function(){ card.hidden = true; requestSwapQuote(); });
+      if(typeof secLog === "function") secLog("Swap executed on Solana via pinned-ATA Jupiter route, simulated before signing. HALEX fee 0.10%.");
+      toast("Swap sent — check your wallet for confirmation.");
+    }).catch(function(e){
+      btn.disabled = false; btn.textContent = "Confirm swap";
+      toast(e && e.message ? e.message : "Swap failed — nothing was signed.");
+      if(typeof secLog === "function") secLog("Swap refused/failed before signing: " + (e && e.message ? e.message : "unknown"));
+    });
   });
   card.scrollIntoView({ behavior: "smooth", block: "nearest" });
   if(typeof secLog === "function") secLog("Swap review opened on Solana — " + fmtAmt(v.amt) + " " + v.fromTok.sym + " → " + fmtAmt(v.outUi) + " " + v.toTok.sym + ", all-in cost printed before confirm.");
