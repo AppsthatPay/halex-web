@@ -1,6 +1,8 @@
 /* TrenchNet Newsroom v2: authors, wallet, tips, sharing. v1: masthead, sections, live ticker, article tools, app nav, PWA. */
 (function(){'use strict';
 var BASE='/halex-web/trenchnet/',here=location.pathname;
+/* HALEX UXSS SHELL first, on every page: AI read/propose only, Dead-Stop on signing. */
+if(!window.__TN_UXSS__){var ux=document.createElement('script');ux.src=BASE+'assets/uxss-shell.js';document.head.appendChild(ux)}
 if(document.querySelector('.tn-top'))return;document.documentElement.classList.add('tn-ready');
 var secs=[['Home',''],['Latest','stories/'],['Markets','market/'],['Reviews','reviews/'],['Video','video/'],['TrenchSwap','trenchswap/'],['Exposure','get-your-project-exposure/'],['Write','write/'],['Wallet','wallet/']];
 function on(p){return p===''?here===BASE:here.indexOf(BASE+p)===0}
@@ -94,7 +96,7 @@ foot.innerHTML='<div class="tn-foot-in"><div><a class="tn-logo" href="'+BASE+'">
 +'<div><h4>SECTIONS</h4>'+secs.slice(1,6).map(function(s){return '<a href="'+BASE+s[1]+'">'+s[0]+'</a>'}).join('')+'</div>'
 +'<div><h4>COMPANY</h4><a href="'+BASE+'about/">About</a><a href="'+BASE+'editorial-policy/">Editorial Policy</a><a href="'+BASE+'advertise/">Advertise</a><a href="'+BASE+'contact/">Contact</a></div>'
 +'<div><h4>FOR BUILDERS</h4><a href="'+BASE+'get-your-project-exposure/">Get Your Project Exposure</a><a href="'+BASE+'embed/">Add TrenchNet News Feed to Your website</a><a href="'+BASE+'api/">News API</a><a href="https://x.com/TrenchNetNews">X @TrenchNetNews</a></div>'
-+'<div><h4>LEGAL</h4><a href="'+BASE+'privacy/">Privacy</a><a href="'+BASE+'terms/">Terms</a></div>'
++ '<div><h4>LEGAL</h4><a href="'+BASE+'privacy/">Privacy</a><a href="'+BASE+'terms/">Terms</a><a href="'+BASE+'security/">Security · UXSS Shell</a></div>'
 +'<div class="fine">© '+d.getFullYear()+' TrenchNet News. Reporting is for information only and is not financial advice. Sponsored and paid content is labeled. Token reviews are paid engagements; payment never buys a verdict.</div></div>';
 document.body.appendChild(foot);
 var app=document.createElement('nav');app.className='tn-appnav';app.setAttribute('aria-label','App');

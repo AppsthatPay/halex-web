@@ -1,4 +1,7 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-5Wazjq5Fkg5IDElX3/68LnwaML50yH/cDAuQ5Qkq75k='; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self' data:; connect-src 'self' https://api.mainnet-beta.solana.com https://api.coingecko.com https://api.dexscreener.com; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="ai-permissions" content="read,propose-unsigned; signing=user-only; wallet=dead-stop">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TrenchNet Wallet | Tip Authors and Earn Solana Tips</title>
 <meta name="description" content="Create a free TrenchNet Wallet: a real Solana wallet in your browser. Fund it, tip TrenchNet News authors in SOL, earn tips on your articles, withdraw at $3 and over.">
 <meta name="keywords" content="TrenchNet wallet, Solana tip wallet, tip authors SOL, earn crypto writing, Publish0x alternative Solana">
@@ -18,7 +21,7 @@ label{display:block;font-size:13px;font-weight:700;color:var(--tn-lilac);margin:
 
 <div class="card" id="create-box">
 <h2 id="create-h">Create your wallet</h2>
-<label>Wallet password (encrypts your keys on this device)<input class="tn-in" id="pw" type="password" autocomplete="new-password" placeholder="At least 8 characters"></label>
+<label>Wallet password (encrypts your keys on this device)<input class="tn-in" id="pw" type="password" autocomplete="new-password" placeholder="At least 10 characters"></label>
 <div class="row"><button class="tn-tipbtn" id="create">Create wallet</button>
 <button class="btn" id="show-import">Import secret key instead</button></div>
 <div id="import-box" hidden><label>Secret key (base58, 32-byte seed)<input class="tn-in" id="seed" autocomplete="off" placeholder="Paste secret key"></label>
@@ -49,8 +52,10 @@ label{display:block;font-size:13px;font-weight:700;color:var(--tn-lilac);margin:
 
 <div class="card"><h2>How tipping works</h2>
 <p class="tn-dim">Every TrenchNet article carries a <b>Tip this Author</b> button. Your tip is one Solana transaction: 99.91% goes straight to the author's wallet and 0.09% to the TrenchNet gas-reserve wallet, with a memo naming the article. No middleman holds your money. Authors earn directly and withdraw at $3+. Tips are voluntary, final, and SOL price moves, so values change. This is not financial advice and tipping never buys coverage or a verdict.</p></div>
+<div class="card"><h2>HALEX UXSS SHELL security</h2>
+<p class="tn-dim">Your keys never leave this device. Signing needs your real tap plus your password: AI agents, scripts, and embedded frames get the <b>AI Dead-Stop</b> (denied, logged, and told a joke). The vault is quantum-ready AES-256-GCM with PBKDF2-SHA256 at 600,000 rounds. <a href="../security/">How TrenchNet security works</a></p></div>
 </main>
-<script src="../assets/tnet-wallet.js"></script>
+<script src="../assets/uxss-shell.js"></script><script src="../assets/tnet-wallet.js"></script>
 <script>
 var W=window.TNetWallet,$=function(id){return document.getElementById(id)};
 function show(addr){$('create-box').hidden=true;$('wallet-box').hidden=false;$('addr').textContent=addr;
@@ -62,14 +67,14 @@ function refresh(){var w=W.stored();if(!w)return;Promise.all([W.balance(w.addr),
 var existing=W.stored();if(existing)show(existing.addr);
 $('show-import').onclick=function(){$('import-box').hidden=false};
 $('create').onclick=function(){var pw=$('pw').value;
- if(pw.length<8){$('create-msg').textContent='Use a password of at least 8 characters.';return}
+ if(pw.length<10){$('create-msg').textContent='Use a password of at least 10 characters.';return}
  if(existing&&!confirm('A wallet already exists on this device. Creating a new one replaces it. Continue only if you saved the old secret key.'))return;
  W.create(pw).then(function(r){$('backup').hidden=false;$('seed-out').textContent=r.seedB58;
   $('create-msg').textContent='Wallet created. Save the secret key below, then refresh.';
   setTimeout(function(){show(r.addr);$('create-box').hidden=false},400)})
  .catch(function(e){$('create-msg').textContent=e.message})};
 $('import').onclick=function(){var pw=$('pw').value;
- if(pw.length<8){$('create-msg').textContent='Set a password of at least 8 characters first.';return}
+ if(pw.length<10){$('create-msg').textContent='Set a password of at least 10 characters first.';return}
  try{W.importSeed($('seed').value,pw).then(function(r){show(r.addr)})
   .catch(function(e){$('create-msg').textContent=e.message})}catch(e){$('create-msg').textContent=e.message}};
 $('copy-seed').onclick=function(){navigator.clipboard.writeText($('seed-out').textContent);this.textContent='Copied ✓'};
@@ -83,7 +88,7 @@ $('withdraw').onclick=function(){var to=$('wd-to').value.trim(),amt=parseFloat($
  .then(function(sig){$('wd-msg').innerHTML='Withdrawal sent ✓ <a target="_blank" rel="noopener" href="https://solscan.io/tx/'+sig+'">View on Solscan</a>';refresh()})
  .catch(function(e){$('wd-msg').textContent=e.message})};
 try{var h=JSON.parse(localStorage.getItem('tn-tip-history')||'[]');
- if(h.length)$('history').innerHTML=h.slice(-10).reverse().map(function(x){
-  return '<p>'+x.amt+' SOL · '+x.when+' · <a target="_blank" rel="noopener" href="https://solscan.io/tx/'+x.sig+'">Solscan</a></p>'}).join('')}catch(e){}
+ if(h.length)$('history').innerHTML=h.slice(-10).reverse().filter(function(x){return /^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(x.sig||'')}).map(function(x){
+  return '<p>'+(parseFloat(x.amt)||0)+' SOL · '+String(x.when||'').replace(/[<>&"]/g,'')+' · <a target="_blank" rel="noopener" href="https://solscan.io/tx/'+x.sig+'">Solscan</a></p>'}).join('')}catch(e){}
 </script>
 <script defer src="../assets/newsroom.js"></script></body></html>

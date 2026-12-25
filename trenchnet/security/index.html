@@ -1,0 +1,46 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<meta name="ai-permissions" content="read,propose-unsigned; signing=user-only; wallet=dead-stop">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TrenchNet Security: HALEX UXSS Shell and AI Dead-Stop | TrenchNet News</title>
+<meta name="description" content="How TrenchNet News secures author wallets and Solana tips: HALEX UXSS Shell, AI Dead-Stop anti-hack jokes, human-only signing, quantum-ready AES-256 vault, CSP. AI may read and propose, never sign or move funds.">
+<meta name="keywords" content="TrenchNet security, HALEX UXSS Shell, AI Dead-Stop, Solana wallet security, tip author safely, quantum-ready wallet">
+<link rel="canonical" href="https://appsthatpay.github.io/halex-web/trenchnet/security/">
+<meta property="og:title" content="TrenchNet Security: HALEX UXSS Shell and AI Dead-Stop"><meta property="og:type" content="website">
+<meta property="og:image" content="https://trenchnet-og.vercel.app/home.png"><meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="../assets/newsroom.css"><link rel="manifest" href="../manifest.webmanifest"><meta name="theme-color" content="#05030c">
+<style>.wrap{max-width:820px;margin:auto;padding:26px 16px 40px}.card{background:var(--tn-panel);border:1px solid var(--tn-line);border-radius:16px;padding:22px;margin:16px 0}h1{font-size:34px;margin:6px 0}li{margin:8px 0;line-height:1.6}</style>
+</head><body><main class="wrap">
+<p class="tn-dim">TRENCHNET NEWS · SECURITY</p>
+<h1>HALEX UXSS Shell + AI Dead-Stop</h1>
+<p class="tn-dim">TrenchNet wallets hold real Solana, so the rule is simple and it does not bend: <b>AI may read and propose. AI may never sign, transfer, withdraw, unlock a wallet, or move funds.</b> Only the wallet owner, with a real tap and their own password, on their own device, can sign.</p>
+
+<div class="card"><h2>The AI Dead-Stop</h2>
+<p class="tn-dim">Every TrenchNet page carries the HALEX UXSS Shell. The only AI surface is read-only: read the article, check the security manifest, or propose an unsigned tip for a human to review. Ask it to sign, transfer, withdraw, unlock, or export a seed and it dead-stops: denied, logged, and answered with a joke instead of anything useful to an attacker.</p>
+<p class="tn-dim">Try it in your browser console: <code>TrenchNetAI.sign()</code> — you will get a joke, not a signature.</p></div>
+
+<div class="card"><h2>How your funds are protected</h2>
+<ul>
+<li><b>Keys stay on your device.</b> Your TrenchNet Wallet seed is generated in your browser and encrypted with AES-256-GCM. TrenchNet never sees your keys, seed, or password, and cannot move your funds.</li>
+<li><b>Human-only signing.</b> A tip or withdrawal needs a real, browser-trusted tap or click plus your password. Synthetic clicks from scripts or agents do not arm signing.</li>
+<li><b>Brute-force lockout.</b> Repeated wrong passwords lock the wallet with growing delays.</li>
+<li><b>Seed hygiene.</b> The seed is wiped from memory after every send, successful or not. Dangerous wallet internals are not exposed to page scripts or agents.</li>
+<li><b>Frame guard.</b> Wallet and Write pages refuse to run inside another site's frame, blocking clickjacking.</li>
+<li><b>Content Security Policy.</b> Wallet, Write, and this page ship a strict CSP: no third-party scripts, no objects, connections only to the Solana RPC and price sources the wallet needs.</li>
+<li><b>Sanity caps.</b> Tips are capped at 10 SOL per transaction, destinations are validated, and a bad RPC response stops signing before anything is sent.</li>
+</ul></div>
+
+<div class="card"><h2>Quantum-ready, honestly</h2>
+<p class="tn-dim">The wallet vault uses AES-256-GCM with PBKDF2-SHA256 at 600,000 rounds. Symmetric 256-bit encryption is the quantum-resistant side of the design: even Grover's algorithm only halves its effective strength. Solana itself signs with Ed25519, which is the chain standard today and is not post-quantum; when Solana migrates its signatures, TrenchNet wallets migrate with it. We say <b>quantum-ready</b>, never quantum-proof, because that is the truth.</p></div>
+
+<div class="card"><h2>Your part</h2>
+<ul>
+<li>Never share your secret key or password. TrenchNet staff and AI will never ask for them. Anyone who does is scamming you.</li>
+<li>Use a wallet password of at least 10 characters that you use nowhere else.</li>
+<li>Keep only tipping money in the browser wallet. Withdraw earnings at $3 and over to your own personal wallet.</li>
+</ul>
+<p class="tn-dim"><a href="../wallet/">Open your TrenchNet Wallet</a> · <a href="../authors/">Become an author</a> · <a href="../write/">Write for TrenchNet</a></p></div>
+</main>
+<script src="../assets/uxss-shell.js"></script>
+<script defer src="../assets/newsroom.js"></script></body></html>
