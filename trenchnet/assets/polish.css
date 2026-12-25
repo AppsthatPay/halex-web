@@ -51,3 +51,36 @@ nav::-webkit-scrollbar{display:none;width:0;height:0}
 nav a{flex:0 0 auto!important;white-space:nowrap!important;scroll-snap-align:start;margin-right:0!important}
 @media(max-width:560px){nav{scroll-padding-left:8px}nav a{min-height:40px;display:inline-flex;align-items:center}}
 p,li,td,th,h1,h2,h3,.card{overflow-wrap:anywhere}
+
+/* TNet identity 2026-12-24: glossy black / deep purple, professional lockup */
+:root{--tn-bg:#05030c;--tn-deep:#1c083a;--tn-violet:#8b5cf6;--tn-flame:#8b5cf6;--tn-gold:#c4b5fd;--tn-panel:rgba(28,8,58,.55);--tn-line:rgba(139,92,246,.38)}
+body{background:radial-gradient(1000px 520px at 88% -12%,rgba(139,92,246,.34),transparent 62%),radial-gradient(820px 520px at -12% 0%,rgba(28,8,58,.9),transparent 58%),linear-gradient(180deg,#0a0418 0%,#05030c 380px)!important;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.045) 50%,transparent 58%);z-index:0}
+.wrap{position:relative;z-index:1}
+.brand{display:inline-flex!important;align-items:center;gap:14px;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important;color:#fff!important;filter:none!important;text-transform:none!important;letter-spacing:0!important;text-decoration:none!important}
+.brand img.tnet-mark{width:58px;height:58px;flex:0 0 auto;filter:drop-shadow(0 6px 18px rgba(139,92,246,.45))}
+.brand .tnet-word{display:block;font-size:2rem;font-weight:900;letter-spacing:.01em;line-height:1;color:#fff}
+.brand .tnet-word span{color:#a78bfa!important}
+.brand .tnet-news{display:flex;align-items:center;gap:10px;margin-top:7px;font-size:.95rem;font-weight:900;letter-spacing:.42em;color:#fff}
+.brand .tnet-news::before{content:"";width:5px;height:18px;background:#8b5cf6;border-radius:2px}
+.brand .tnet-news::after{content:"";height:1px;flex:1;min-width:44px;background:linear-gradient(90deg,rgba(167,139,250,.85),transparent)}
+.brand small{display:block;margin-top:6px;font-size:.68rem;font-weight:800;letter-spacing:.3em;color:#b7a8d9!important}
+@media(max-width:560px){.brand img.tnet-mark{width:46px;height:46px}.brand .tnet-word{font-size:1.55rem}.brand .tnet-news{font-size:.8rem}}
+h1{background:linear-gradient(94deg,#fff 32%,#d8ccff 68%,#a78bfa)!important;-webkit-background-clip:text!important;background-clip:text!important}
+.card{background:linear-gradient(160deg,rgba(28,8,58,.72),rgba(5,3,12,.88))!important;border:1px solid rgba(139,92,246,.34)!important;box-shadow:0 18px 44px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.07)!important;backdrop-filter:blur(10px)}
+.card.lead{border-color:rgba(167,139,250,.65)!important;background:linear-gradient(140deg,rgba(28,8,58,.95),rgba(5,3,12,.92))!important}
+.tag{color:#a78bfa!important}
+.btn{background:linear-gradient(92deg,#6d28d9,#8b5cf6)!important;box-shadow:0 8px 24px rgba(109,40,217,.45)}
+nav{background:rgba(5,3,12,.82)!important;border-color:rgba(139,92,246,.4)!important}
+nav a[aria-current]{background:linear-gradient(92deg,#6d28d9,#8b5cf6)!important;box-shadow:0 6px 20px rgba(109,40,217,.5)!important}
+input:focus,textarea:focus,select:focus{outline:2px solid rgba(139,92,246,.8)!important}
+img.hero{background:linear-gradient(120deg,#1c083a,#6d28d9 60%,#05030c)!important}
+footer .tnet-foot-mark{width:54px;height:54px}
+.brand,.brand *{-webkit-text-fill-color:initial!important}
+.brand .tnet-word{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.brand .tnet-word span{color:#a78bfa!important;-webkit-text-fill-color:#a78bfa!important}
+.brand .tnet-news{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.brand small{color:#b7a8d9!important;-webkit-text-fill-color:#b7a8d9!important}
+.brand img.tnet-mark,footer img.tnet-foot-mark{border-radius:0!important;background:none!important}
+.brand img.tnet-mark,footer img.tnet-foot-mark{border:none!important;box-shadow:none!important}
+.brand small{letter-spacing:.22em!important;font-size:.62rem!important;white-space:nowrap}
