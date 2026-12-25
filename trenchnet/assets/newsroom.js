@@ -23,16 +23,27 @@ if(/\/stories\/[^/]+\//.test(here)){
   ['Reddit','https://www.reddit.com/submit?url='+url+'&title='+ttl],
   ['LinkedIn','https://www.linkedin.com/sharing/share-offsite/?url='+url],
   ['Email','mailto:?subject='+ttl+'&body='+url]];
+ var icons={X:'𝕏',Facebook:'f',Telegram:'➤',WhatsApp:'✆',Reddit:'◉',LinkedIn:'in',Email:'✉'};
  var tools=document.createElement('div');tools.className='tn-tools tn-share';
- tools.innerHTML='<span class="tn-share-lab">SHARE</span>'+shares.map(function(x){
-   return '<a target="_blank" rel="noopener" href="'+x[1]+'">'+x[0]+'</a>'}).join('')
-  +'<button data-a="copy">Copy link</button><button data-a="save">Save</button>'
-  +'<button data-a="big">A+</button><button data-a="small">A−</button>'
-  +'<button data-a="tip" class="tn-tipbtn">◎ Tip this Author</button>';
+ tools.innerHTML=shares.map(function(x){
+   return '<a target="_blank" rel="noopener" title="Share on '+x[0]+'" aria-label="Share on '+x[0]+'" href="'+x[1]+'">'+icons[x[0]]+'</a>'}).join('')
+  +'<button data-a="save" title="Save article" aria-label="Save article">☆</button>'
+  +'<span class="tn-tools-sep"></span><button data-a="small" title="Smaller text" aria-label="Smaller text">A−</button><button data-a="big" title="Larger text" aria-label="Larger text">A+</button>'
+  +'<button data-a="tip" class="tn-tipbtn" title="Tip this Author in Solana">◎ Tip</button>';
  var h1=document.querySelector('h1');if(h1)h1.after(tools);
  var tipbar=document.createElement('div');tipbar.className='tn-tipbar';
  tipbar.innerHTML='<div><b>Enjoyed this reporting?</b><span>Tip the author in Solana. Author receives 99.91%, 0.09% covers gas reserve. No account needed with a TrenchNet Wallet.</span></div><button data-a="tip" class="tn-tipbtn">◎ Tip this Author</button>';
- var art=document.querySelector('article')||document.querySelector('main');if(art)art.appendChild(tipbar);
+ document.querySelectorAll('img[src*="trenchnet-og.vercel.app"]').forEach(function(im){var f=im.closest('figure')||im;f.classList.add('tn-ogcard-hide')});
+ var meta=document.querySelector('.meta,.byline,[class*=byline]');
+ var authorName='TrenchNet News Desk';
+ if(meta){var mm=meta.textContent.match(/By\s+([^,·|]+)/);if(mm)authorName=mm[1].trim();
+  if(!meta.querySelector('a'))meta.innerHTML=meta.innerHTML.replace(/By\s+([^,·|]+)/,'By <a class="tn-byline-link" href="'+BASE+'authors/">$1</a>')}
+ var foot=document.createElement('div');foot.className='tn-author-foot';
+ foot.innerHTML='<span class="tn-author-ava">T</span><div><b><a href="'+BASE+'authors/">'+authorName+'</a></b>'
+  +'<span>Independent reporting from the trenches. Follow this author, read more of their work, or tip them in Solana.</span>'
+  +'<span class="tn-author-links"><a href="'+BASE+'authors/">Author profile</a> · <a href="'+BASE+'stories/">More stories</a> · <a href="'+BASE+'write/">Write for TrenchNet</a></span></div>';
+ var art=document.querySelector('article')||document.querySelector('main')||document.querySelector('.wrap');
+ if(art){art.appendChild(foot);art.appendChild(tipbar)}
  function authorWallet(){var el=document.querySelector('[data-author-wallet]');
   return (el&&el.getAttribute('data-author-wallet'))||'utJ3CPNT6zHiaQvr356vURiQVQ3GhobWUDbRMUybHww'}
  function openTip(){
@@ -73,8 +84,8 @@ if(/\/stories\/[^/]+\//.test(here)){
   return walletP}
  document.addEventListener('click',function(e){var a=e.target.dataset&&e.target.dataset.a;if(!a)return;
   if(a==='tip')openTip();
-  if(a==='copy'){navigator.clipboard&&navigator.clipboard.writeText(location.href);e.target.textContent='Link copied ✓'}
-  if(a==='save'){var s=[];try{s=JSON.parse(localStorage.getItem('tn-saved')||'[]')}catch(_){}if(!s.includes(location.href))s.push(location.href);localStorage.setItem('tn-saved',JSON.stringify(s));e.target.textContent='Saved ✓'}
+  if(a==='copy'){navigator.clipboard&&navigator.clipboard.writeText(location.href);e.target.textContent='✓'}
+  if(a==='save'){var s=[];try{s=JSON.parse(localStorage.getItem('tn-saved')||'[]')}catch(_){}if(!s.includes(location.href))s.push(location.href);localStorage.setItem('tn-saved',JSON.stringify(s));e.target.textContent='★'}
   if(a==='big'||a==='small'){var cur=parseFloat(getComputedStyle(document.body).fontSize)||16;document.body.style.fontSize=(cur+(a==='big'?1:-1))+'px'}});
 }
 var foot=document.createElement('footer');foot.className='tn-foot';

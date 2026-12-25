@@ -117,3 +117,36 @@ html.tn-ready .brand,html.tn-ready nav:not(.tn-nav):not(.tn-appnav),html.tn-read
  .tn-radio select{max-width:96px!important}
  .tn-radio .st{display:none!important}
 }
+
+/* CONDENSE 2026-12-25: NYT/CoinDesk slim article toolbar, no orange, author footnote, compact tabs */
+.tn-tools{max-width:760px;margin:12px auto 4px!important;padding:8px 0!important;display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:4px!important;border-top:1px solid var(--tn-line);border-bottom:1px solid var(--tn-line);overflow-x:auto;scrollbar-width:none}
+.tn-tools::-webkit-scrollbar{display:none}
+.tn-share a,.tn-tools button{flex:none!important;width:25px!important;height:25px!important;padding:0!important;display:inline-flex!important;align-items:center;justify-content:center;border-radius:50%!important;font-size:11.5px!important;font-weight:700;background:transparent!important;border:1px solid var(--tn-line)!important;color:var(--tn-text)!important;text-decoration:none;cursor:pointer}
+.tn-share a:hover,.tn-tools button:hover{border-color:var(--tn-violet)!important;color:#fff!important;background:rgba(139,92,246,.18)!important}
+.tn-tools-sep{flex:none;width:1px;height:20px;background:var(--tn-line);margin:0 2px}
+.tn-tools .tn-tipbtn{width:auto!important;height:25px!important;padding:0 9px!important;border-radius:99px!important;background:linear-gradient(135deg,#7c3aed,#a855f7)!important;color:#fff!important;border:0!important;font-size:11.5px!important;margin-left:auto}
+.tn-ogcard-hide{display:none!important}
+.brand span{color:#a78bfa!important}
+blockquote{border-left-color:#8b5cf6!important;color:#e9e2ff!important}
+.tag,.btn{border-color:#7c3aed!important;color:#c9a7ff!important;background:rgba(124,58,237,.12)!important}
+h2,h3{color:#fff}
+.card{border-color:#3a2166!important}
+[class*=label],[class*=kicker],[class*=section-tag]{background:rgba(124,58,237,.16)!important;border-color:#7c3aed!important;color:#c9a7ff!important}
+.tn-byline-link{color:#c9a7ff;font-weight:700;text-decoration:none;border-bottom:1px solid #7c3aed}
+.tn-author-foot{max-width:760px;margin:34px auto 0;padding:16px;display:flex;gap:14px;align-items:flex-start;border-top:1px solid var(--tn-line);border-bottom:1px solid var(--tn-line)}
+.tn-author-ava{flex:none;width:46px;height:46px;border-radius:12px;background:linear-gradient(135deg,#ede9fe,#8b5cf6);color:#1c083a;font-weight:900;font-size:22px;display:flex;align-items:center;justify-content:center}
+.tn-author-foot b a{color:#fff;text-decoration:none;font-size:15.5px}
+.tn-author-foot span{display:block;color:var(--tn-muted);font-size:13px;line-height:1.55;margin-top:2px}
+.tn-author-links a{color:#c9a7ff;text-decoration:none;font-weight:650}
+.tn-nav a{font-size:12.5px!important;padding:7px 9px!important}
+.tn-logo b{font-size:17px!important}
+.tn-tipbar{max-width:760px;margin:16px auto 0}
+@media(max-width:640px){
+ h1{font-size:1.62rem!important;line-height:1.16!important}
+ .dek{font-size:1rem!important;line-height:1.55!important}
+ .tag{font-size:.72rem!important;padding:0 8px!important}
+ .meta{font-size:.82rem!important}
+ .tn-top-in{padding:6px 12px!important}
+ .tn-appnav a{font-size:10.5px!important;padding:5px 0 6px!important}
+ .tn-author-foot{margin-left:0;margin-right:0}
+}
