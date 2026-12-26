@@ -465,3 +465,6 @@ sel.onchange=function(){try{localStorage.setItem('tn-readmode',sel.value)}catch(
  else st.textContent=sel.options[sel.selectedIndex].text+' ready. Tap ▶.'};
 addEventListener('beforeunload',function(){haltAudio()});
 })();
+
+/* Umami analytics (cookieless pageviews only) */
+(function(){if(window.__tnUmami)return;window.__tnUmami=1;var s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="71c3bc93-ee2c-41fc-b1e7-d55eaa20effe";document.head.appendChild(s);})();
