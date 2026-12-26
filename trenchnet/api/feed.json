@@ -2,8 +2,16 @@
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
  "updated": "2026-12-25",
- "count": 33,
+ "count": 34,
  "items": [
+  {
+   "title": "AI at Christmas 2026: Grok, Muse, Claude and the Fight Over Who Controls the Machine",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ai-events-problems-grok-muse-claude-government-jobs-markets-december-2026/",
+   "date": "2026-12-25",
+   "section": "stories",
+   "summary": "Four states sued to pause frontier AI, Google paid a record $1 billion over Gemini and children, Grok sits inside the Pentagon while investigations pile up, and AI stocks crashed from their highs. TrenchNet reads the ratings, the contracts, the jobs data and the crime reports, and asks who the rules are really for.",
+   "image": "https://trenchnet-og.vercel.app/stories-ai-events-problems-grok-muse-claude-government-jobs-markets-december-2026.png"
+  },
   {
    "title": "California KOL Arrest Claim Checked: Upland FBI Raid, No Arrests Announced, and Who Is Really on the Radar",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/california-kol-arrest-claim-upland-fbi-raid-crypto-influencers-radar-december-2026/",
