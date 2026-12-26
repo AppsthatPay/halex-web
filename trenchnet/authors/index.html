@@ -52,4 +52,4 @@ const id='TNET-'+Math.random().toString(36).slice(2,8).toUpperCase()+'-'+Date.no
 document.getElementById('vid').textContent=id+' @TrenchNetNews';
 document.getElementById('f').addEventListener('submit',async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));d.verification_id=id;d._subject='TrenchNet author application: '+d.display_name;
 try{const r=await fetch('https://formsubmit.co/ajax/sharpchefjeff@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(d)});document.getElementById('msg').textContent=r.ok?'Application received. Keep your verification ID and post link safe.':'Could not send. Email sharpchefjeff@gmail.com with your verification ID.'}catch(_){document.getElementById('msg').textContent='Could not send. Email sharpchefjeff@gmail.com with your verification ID.'}});
-</script><script defer src="../assets/newsroom.js"></script></body></html>
+</script><script defer src="../assets/newsroom.js?v=18"></script></body></html>

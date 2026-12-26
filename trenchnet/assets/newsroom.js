@@ -195,7 +195,7 @@ app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','m
 document.body.appendChild(app);
 try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div');ck.className='tn-cookie';ck.setAttribute('role','region');ck.setAttribute('aria-label','Cookie notice');ck.innerHTML='<span>We use essential storage and third-party embeds. See our <a href="'+BASE+'cookies/">Cookie Policy</a>.</span><button type="button">Accept</button>';ck.querySelector('button').onclick=function(){try{localStorage.setItem('tn-cookie-ok','1')}catch(_){}ck.remove()};document.body.appendChild(ck)}}catch(_){}
 fixOut(document);
-if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js').catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=18',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
 })();
 /* Read it — TrenchNet AI Radio agent: Maya + Cole duet, article-only reading.
    Voices: Kokoro-82M neural (Apache, on-device WebGPU/WASM, lazy-loaded on first
@@ -209,7 +209,7 @@ r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ 
 +'<div class="row"><button class="play">▶</button><button class="ghost stop" aria-label="Stop">■</button>'
 +'<select class="voice" aria-label="Reading mode"><option value="duet">🎙 Duet</option>'
 +'<option value="en-AU">🇦🇺 Australian</option><option value="en-GB">🇬🇧 UK</option><option value="en-US">🇺🇸 American</option></select></div>'
-+'<div class="bar"><i></i></div><div class="st">Tap ▶ — Maya and Cole read this article. Starts instantly; free neural voices load in the background first time, then cached.</div>';
++'<div class="bar"><i></i></div><div class="st">Tap ▶ — Maya and Cole read this article.</div>';
 document.body.appendChild(r);
 var play=r.querySelector('.play'),stopB=r.querySelector('.stop'),sel=r.querySelector('.voice'),
     st=r.querySelector('.st'),bar=r.querySelector('.bar i');
@@ -342,9 +342,7 @@ function loadKokoro(){
   var device=('gpu' in navigator)?'webgpu':'wasm';
   return mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
    dtype:'q8',device:device,
-   progress_callback:function(pr){lastProgress=Date.now();
-    if(pr&&pr.status==='progress'&&pr.total&&!playing)
-     st.textContent='Downloading Kokoro neural voices… '+Math.round(pr.loaded/pr.total*100)+'% (one time, then cached)'}});
+   progress_callback:function(pr){lastProgress=Date.now()}});
  }).then(function(tts){kokoroTTS=tts;
   try{localStorage.setItem('tn-neural-ready','kokoro')}catch(_){}
   return'kokoro'});
@@ -357,38 +355,24 @@ function loadPiper(){
    ?['en_GB-jenny_dioco-medium','en_GB-alan-medium']
    :[neuralVoice('piper',{who:'F'})];
   return voices.reduce(function(chain,v){return chain.then(function(){
-   return mod.download(v,function(pr){
-    if(pr&&pr.total&&!playing)st.textContent='Downloading Piper neural voice… '
-     +Math.round(pr.loaded/pr.total*100)+'% (one time, then cached)'})})},Promise.resolve());
+   return mod.download(v,function(pr){})})},Promise.resolve());
  }).then(function(){try{localStorage.setItem('tn-neural-ready','piper')}catch(_){}return'piper'})}
 function withTimeout(promise,ms){return Promise.race([promise,
  new Promise(function(_,rej){setTimeout(function(){rej(new Error('voice load timeout'))},ms)})])}
 function ensureEngine(){
  if(engine&&engine!=='browser')return Promise.resolve(engine);
- if(engineP)return engineP;
+ if(engineP)return Promise.resolve('browser');
  var cached=false;try{cached=!!localStorage.getItem('tn-neural-ready')}catch(_){}
- /* First time (nothing cached): never block playback on a tens-of-MB download.
-    Start on the device voice instantly, load neural in the background, and
-    switch at the next segment boundary when it is ready. */
- if(!cached&&!failed.kokoro){
-  engine='browser';
-  engineP=withTimeout(loadKokoro(),150000)
-   .catch(function(){failed.kokoro=true;return withTimeout(loadPiper(),120000)})
-   .then(function(eng){engineP=null;
-    if(eng&&eng!=='browser'){engine=eng;synthCache={};
-     if(playing)st.textContent='Neural voices ready — switching Maya and Cole over…'}
-    return engine},
-   function(){failed.piper=true;engineP=null;return engine});
-  return Promise.resolve('browser')}
- if(!playing)st.textContent='Loading best free neural voices…';
+ engine='browser';
  engineP=(failed.kokoro?Promise.reject(new Error('kokoro unavailable'))
-   :withTimeout(loadKokoro(),30000))
+   :withTimeout(loadKokoro(),cached?60000:150000))
   .catch(function(){failed.kokoro=true;
-   if(!playing)st.textContent='Kokoro unavailable here. Loading Piper neural voices…';
-   return withTimeout(loadPiper(),25000)})
-  .catch(function(){failed.piper=true;return'browser'})
-  .then(function(eng){engine=eng;engineP=null;return eng});
- return engineP}
+   return withTimeout(loadPiper(),cached?45000:120000)})
+  .then(function(eng){engineP=null;
+   if(eng&&eng!=='browser'){engine=eng;synthCache={}}
+   return engine},
+  function(){failed.piper=true;engineP=null;return engine});
+ return Promise.resolve('browser')}
 function synthRaw(seg){
  if(engine==='kokoro')
   return withTimeout(kokoroTTS.generate(seg.text,{voice:neuralVoice('kokoro',seg),
@@ -423,14 +407,17 @@ function speakBrowser(seg,myGen){
  ut.rate=(seg.who==='F'?0.955:0.94)+wave-(question?0.025:0)-(numbery?0.02:0);
  ut.pitch=(seg.who==='F'?1.04:0.95)+Math.cos(idx*1.3)*0.025+(question?0.045:0);
  ut.volume=1;
- ut.onend=function(){advance(seg,myGen)};
- ut.onerror=function(){advance(seg,myGen)};
+ var doneU=false,watch=setTimeout(function(){if(!doneU){doneU=true;
+  try{speechSynthesis.cancel()}catch(_){}advance(seg,myGen)}},
+  Math.max(6000,seg.text.length*130));
+ ut.onend=function(){if(!doneU){doneU=true;clearTimeout(watch);advance(seg,myGen)}};
+ ut.onerror=function(){if(!doneU){doneU=true;clearTimeout(watch);advance(seg,myGen)}};
  speechSynthesis.speak(ut)}
 function speak(){
  if(idx>=segs.length){done('Finished. Thanks for listening to TrenchNet Radio.');return}
  var seg=segs[idx],myGen=gen;
  statusSeg(seg);
- if(engine==='browser'){speakBrowser(seg,myGen);return}
+ if(engine==='browser'&&'speechSynthesis' in window){speakBrowser(seg,myGen);return}
  prefetch(idx,myGen);prefetch(idx+1,myGen);prefetch(idx+2,myGen);
  synthCache[idx].then(function(blob){
   if(!playing||myGen!==gen)return;

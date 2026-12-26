@@ -116,4 +116,4 @@ try{var h=JSON.parse(localStorage.getItem('tn-tip-history')||'[]');
  if(h.length)$('history').innerHTML=h.slice(-10).reverse().filter(function(x){return /^[1-9A-HJ-NP-Za-km-z]{32,88}$/.test(x.sig||'')}).map(function(x){
   return '<p>'+(parseFloat(x.amt)||0)+' '+String(x.cur||'SOL').replace(/[<>&"]/g,'')+' · '+String(x.when||'').replace(/[<>&"]/g,'')+' · <a target="_blank" rel="noopener" href="https://solscan.io/tx/'+x.sig+'">Solscan</a></p>'}).join('')}catch(e){}
 </script>
-<script defer src="../assets/newsroom.js"></script></body></html>
+<script defer src="../assets/newsroom.js?v=18"></script></body></html>
