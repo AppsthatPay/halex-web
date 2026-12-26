@@ -468,3 +468,6 @@ addEventListener('beforeunload',function(){haltAudio()});
 
 /* Umami analytics (cookieless pageviews only) */
 (function(){if(window.__tnUmami)return;window.__tnUmami=1;var s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="71c3bc93-ee2c-41fc-b1e7-d55eaa20effe";document.head.appendChild(s);})();
+
+/* Cloudflare Web Analytics (cookieless pageviews only) */
+(function(){if(window.__tnCf)return;window.__tnCf=1;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token":"3b82ee7618a4498987964bf67e23d5fc"}');document.head.appendChild(s);})();
