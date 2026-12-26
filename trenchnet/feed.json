@@ -2,8 +2,16 @@
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
  "updated": "2026-12-25",
- "count": 31,
+ "count": 32,
  "items": [
+  {
+   "title": "Coinbase Christmas Update: The Theft and the Trail and what will Brian Armstrong do now?",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/coinbase-christmas-update-theft-trail-brian-armstrong-december-2026/",
+   "date": "2026-12-25",
+   "section": "stories",
+   "summary": "Coinbase says a deposit bug took corporate cash and customer funds are safe. Trackers traced $80 million to $85.6 million into ETH and DAI. The gap between those sentences is now Brian Armstrong's problem.",
+   "image": "https://trenchnet-og.vercel.app/stories-coinbase-christmas-update-theft-trail-brian-armstrong-december-2026.png"
+  },
   {
    "title": "MASTR independent report: One of the greatest assets in blockchain fighting for the industry and accountability.",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/mastr-independent-report-crypto-greatest-assets-december-2026/",
