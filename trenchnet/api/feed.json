@@ -1,9 +1,17 @@
 {
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
- "updated": "2026-12-25",
- "count": 34,
+ "updated": "2026-12-26",
+ "count": 35,
  "items": [
+  {
+   "title": "Suspected Spies Carried Terabytes of MrBeast Out of London. Elon Musk Still Cannot Buy That Catalog for X",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/mrbeast-spy-sting-london-hard-drive-elon-musk-x-december-2026/",
+   "date": "2026-12-26",
+   "section": "stories",
+   "summary": "A hijacked Signal tip line, a fake whistleblower, a GPS-tracked dead drop in Hyde Park and an encrypted drive full of 4K MrBeast: the Hewa Network sting is funny until you read what it says about source safety, state tradecraft and who really owns attention online.",
+   "image": "https://trenchnet-og.vercel.app/stories-mrbeast-spy-sting-london-hard-drive-elon-musk-x-december-2026.png"
+  },
   {
    "title": "AI at Christmas 2026: Grok, Muse, Claude and the Fight Over Who Controls the Machine",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/ai-events-problems-grok-muse-claude-government-jobs-markets-december-2026/",
