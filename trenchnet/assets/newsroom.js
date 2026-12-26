@@ -209,7 +209,7 @@ r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ 
 +'<div class="row"><button class="play">▶</button><button class="ghost stop" aria-label="Stop">■</button>'
 +'<select class="voice" aria-label="Reading mode"><option value="duet">🎙 Duet</option>'
 +'<option value="en-AU">🇦🇺 Australian</option><option value="en-GB">🇬🇧 UK</option><option value="en-US">🇺🇸 American</option></select></div>'
-+'<div class="bar"><i></i></div><div class="st">Tap ▶ — Maya and Cole read this article. First play downloads free neural voices, then cached on your device.</div>';
++'<div class="bar"><i></i></div><div class="st">Tap ▶ — Maya and Cole read this article. Starts instantly; free neural voices load in the background first time, then cached.</div>';
 document.body.appendChild(r);
 var play=r.querySelector('.play'),stopB=r.querySelector('.stop'),sel=r.querySelector('.voice'),
     st=r.querySelector('.st'),bar=r.querySelector('.bar i');
@@ -334,14 +334,22 @@ function statusSeg(seg){
  bar.style.width=(idx/segs.length*100)+'%'}
 /* lazy-load Kokoro only on first play; model + voices cached by the browser */
 function loadKokoro(){
- return import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm').then(function(mod){
+ var lastProgress=Date.now(),stallTimer=null;
+ var stall=new Promise(function(_,rej){stallTimer=setInterval(function(){
+  if(Date.now()-lastProgress>25000){clearInterval(stallTimer);
+   rej(new Error('kokoro download stalled'))}},5000)});
+ var load=import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm').then(function(mod){
   var device=('gpu' in navigator)?'webgpu':'wasm';
   return mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
    dtype:'q8',device:device,
-   progress_callback:function(pr){
-    if(pr&&pr.status==='progress'&&pr.total)
+   progress_callback:function(pr){lastProgress=Date.now();
+    if(pr&&pr.status==='progress'&&pr.total&&!playing)
      st.textContent='Downloading Kokoro neural voices… '+Math.round(pr.loaded/pr.total*100)+'% (one time, then cached)'}});
- }).then(function(tts){kokoroTTS=tts;return'kokoro'})}
+ }).then(function(tts){kokoroTTS=tts;
+  try{localStorage.setItem('tn-neural-ready','kokoro')}catch(_){}
+  return'kokoro'});
+ return Promise.race([load,stall]).then(function(e){clearInterval(stallTimer);return e},
+  function(err){clearInterval(stallTimer);throw err})}
 function loadPiper(){
  return import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm')
  .then(function(mod){piperMod=mod;
@@ -350,28 +358,42 @@ function loadPiper(){
    :[neuralVoice('piper',{who:'F'})];
   return voices.reduce(function(chain,v){return chain.then(function(){
    return mod.download(v,function(pr){
-    if(pr&&pr.total)st.textContent='Downloading Piper neural voice… '
+    if(pr&&pr.total&&!playing)st.textContent='Downloading Piper neural voice… '
      +Math.round(pr.loaded/pr.total*100)+'% (one time, then cached)'})})},Promise.resolve());
- }).then(function(){return'piper'})}
+ }).then(function(){try{localStorage.setItem('tn-neural-ready','piper')}catch(_){}return'piper'})}
 function withTimeout(promise,ms){return Promise.race([promise,
  new Promise(function(_,rej){setTimeout(function(){rej(new Error('voice load timeout'))},ms)})])}
 function ensureEngine(){
- if(engine)return Promise.resolve(engine);
+ if(engine&&engine!=='browser')return Promise.resolve(engine);
  if(engineP)return engineP;
- st.textContent='Loading best free neural voices…';
+ var cached=false;try{cached=!!localStorage.getItem('tn-neural-ready')}catch(_){}
+ /* First time (nothing cached): never block playback on a tens-of-MB download.
+    Start on the device voice instantly, load neural in the background, and
+    switch at the next segment boundary when it is ready. */
+ if(!cached&&!failed.kokoro){
+  engine='browser';
+  engineP=withTimeout(loadKokoro(),150000)
+   .catch(function(){failed.kokoro=true;return withTimeout(loadPiper(),120000)})
+   .then(function(eng){engineP=null;
+    if(eng&&eng!=='browser'){engine=eng;synthCache={};
+     if(playing)st.textContent='Neural voices ready — switching Maya and Cole over…'}
+    return engine},
+   function(){failed.piper=true;engineP=null;return engine});
+  return Promise.resolve('browser')}
+ if(!playing)st.textContent='Loading best free neural voices…';
  engineP=(failed.kokoro?Promise.reject(new Error('kokoro unavailable'))
-   :withTimeout(loadKokoro(),240000))
+   :withTimeout(loadKokoro(),30000))
   .catch(function(){failed.kokoro=true;
-   st.textContent='Kokoro unavailable here. Loading Piper neural voices…';
-   return withTimeout(loadPiper(),240000)})
+   if(!playing)st.textContent='Kokoro unavailable here. Loading Piper neural voices…';
+   return withTimeout(loadPiper(),25000)})
   .catch(function(){failed.piper=true;return'browser'})
   .then(function(eng){engine=eng;engineP=null;return eng});
  return engineP}
 function synthRaw(seg){
  if(engine==='kokoro')
-  return kokoroTTS.generate(seg.text,{voice:neuralVoice('kokoro',seg),
-   speed:seg.who==='F'?0.98:0.96}).then(function(a){return a.toBlob()});
- return piperMod.predict({text:seg.text,voiceId:neuralVoice('piper',seg)})}
+  return withTimeout(kokoroTTS.generate(seg.text,{voice:neuralVoice('kokoro',seg),
+   speed:seg.who==='F'?0.98:0.96}).then(function(a){return a.toBlob()}),45000);
+ return withTimeout(piperMod.predict({text:seg.text,voiceId:neuralVoice('piper',seg)}),45000)}
 /* synthesize one segment; on engine failure drop to the next engine and retry */
 function synthSegment(seg,myGen){
  return ensureEngine().then(function(eng){
