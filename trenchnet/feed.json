@@ -2,8 +2,16 @@
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
  "updated": "2026-12-26",
- "count": 35,
+ "count": 36,
  "items": [
+  {
+   "title": "Kroger Got Named. AI Took the Bigger Bite: White-Collar Jobs Are Leaving by Plane and by Prompt",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/kroger-overseas-jobs-ai-white-collar-losses-smoke-mirrors-december-2026/",
+   "date": "2026-12-26",
+   "section": "stories",
+   "summary": "The White House Christmas Eve memo calls out Kroger for shipping 3,000 corporate jobs overseas. I read it twice. Then I read the AI jobs data. One of these stories has a villain you can boycott. The other has no border, no boycott, and a much bigger appetite. That is the smoke, and that is the mirror.",
+   "image": "https://trenchnet-og.vercel.app/stories-kroger-overseas-jobs-ai-white-collar-losses-smoke-mirrors-december-2026.png"
+  },
   {
    "title": "Suspected Spies Carried Terabytes of MrBeast Out of London. Elon Musk Still Cannot Buy That Catalog for X",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/mrbeast-spy-sting-london-hard-drive-elon-musk-x-december-2026/",
