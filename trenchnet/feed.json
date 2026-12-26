@@ -2,8 +2,16 @@
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
  "updated": "2026-12-25",
- "count": 30,
+ "count": 31,
  "items": [
+  {
+   "title": "MASTR Independent Report: One of Crypto's Greatest Assets Is Still Fighting for Credit",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/mastr-independent-report-crypto-greatest-assets-december-2026/",
+   "date": "2026-12-25",
+   "section": "stories",
+   "summary": "A pseudonymous Solana security researcher mapped wallet drains, launchpad factories and a $142.2 million WLFI debt position, then built a full app suite. The credit record is better than the legend. The support record is not.",
+   "image": "https://trenchnet-og.vercel.app/stories-mastr-independent-report-crypto-greatest-assets-december-2026.png"
+  },
   {
    "title": "Crypto Christmas 2026 Report: Green Candles, a $9 Billion Expiry, and a Year That Still Hurts",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/crypto-christmas-2026-report-december-25/",
