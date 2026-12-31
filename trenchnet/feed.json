@@ -1,9 +1,41 @@
 {
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
- "updated": "2026-12-27",
- "count": 37,
+ "updated": "2026-12-31",
+ "count": 41,
  "items": [
+  {
+   "title": "Prediction Markets at the Supreme Court Door, Ukraine Taxes Crypto at 23 Percent",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/prediction-markets-supreme-court-ukraine-crypto-tax-december-29-2026/",
+   "date": "2026-12-29",
+   "section": "stories",
+   "summary": "On January 8 the Supreme Court decides whether to hear three prediction market cases. Ukraine signed a 23 percent crypto profit tax from July 2027. Regulation ends 2026 loud.",
+   "image": "https://trenchnet-og.vercel.app/stories-prediction-markets-supreme-court-ukraine-crypto-tax-december-29-2026.png"
+  },
+  {
+   "title": "Wall Street Reopened and Answered: ETF Money Came Back, Then Wobbled",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/wall-street-reopens-crypto-etf-test-december-28-2026/",
+   "date": "2026-12-28",
+   "section": "stories",
+   "summary": "December 28 brought $147.8 million into spot bitcoin ETFs. December 29 took $12.7 million back. December 30 added $53.2 million. The Christmas bounce was real, and fragile.",
+   "image": "https://trenchnet-og.vercel.app/stories-wall-street-reopens-crypto-etf-test-december-28-2026.png"
+  },
+  {
+   "title": "Quantum Fear, Real Work: Anthropic, Ethereum Izar, and Crypto's Post-Quantum Race",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/quantum-crypto-fear-anthropic-ethereum-izar-december-27-2026/",
+   "date": "2026-12-27",
+   "section": "stories",
+   "summary": "Anthropic published 222 Claude-written cryptography notes and bitcoin bounced. Ethereum picked PQ Orbit for Izar. The fear is real enough to price, and the engineering finally has dates.",
+   "image": "https://trenchnet-og.vercel.app/stories-quantum-crypto-fear-anthropic-ethereum-izar-december-27-2026.png"
+  },
+  {
+   "title": "65 Billion Barrels: The Venezuela Oil Trail, the Tankers, and Who Actually Profits",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/venezuela-oil-65-billion-barrels-trump-tankers-trail-december-2026/",
+   "date": "2026-12-27",
+   "section": "stories",
+   "summary": "Trump says 65 billion barrels of Venezuelan oil belong to America. TrenchNet follows the tankers, ports, production and money, separating fact from claim.",
+   "image": "https://trenchnet-og.vercel.app/stories-venezuela-oil-65-billion-barrels-trump-tankers-trail-december-2026.png"
+  },
   {
    "title": "Trump Put Cuba on a Two-Week Clock. Diaz-Canel Answered: No Surrender",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/trump-cuba-threats-diaz-canel-no-surrender-us-navy-caribbean-december-2026/",
