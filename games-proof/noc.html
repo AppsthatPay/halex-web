@@ -1,0 +1,28 @@
+<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>NOC proof — one room HDRI/PBR/ACES/shadows</title><style>body{margin:0;background:#07060d;color:#eee;font-family:system-ui}h1{font-size:20px;margin:10px}.hud{margin:10px;background:#141022;border:1px solid #6d28d9;border-radius:12px;padding:10px;font-size:15px;line-height:1.5}canvas{display:block;width:100vw;height:62vh;background:#0b0916}button{background:#7c3aed;color:#fff;border:0;border-radius:20px;padding:10px 16px;margin:4px;font-size:15px}</style><h1>NOC proof — one room HDRI/PBR/ACES/shadows</h1><div><button onclick=nv=!nv>Night vision</button></div><canvas id=c width=900 height=560></canvas><div class=hud id=hud>running…</div><script>
+let nv=false,frames=0,last=performance.now(),fps=0;const x=c.getContext('2d');
+function aces(v){return Math.max(0,Math.min(255,255*(v*(2.51*v+.03))/(v*(2.43*v+.59)+.14)))}
+function shade(r,g,b,l){return `rgb(${aces(r*l)|0},${aces(g*l)|0},${aces(b*l)|0})`}
+function poly(pts,col){x.fillStyle=col;x.beginPath();pts.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));x.closePath();x.fill()}
+function frame(now){let dt=(now-last)/1000;last=now;frames++;if(frames%20==0)fps=Math.round(1/Math.max(dt,.001));
+ let t=now/1000, sway=Math.sin(t*.4)*14;
+ // HDRI-ish env gradient through window
+ let g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,nv?'#052e16':'#1e293b');g.addColorStop(.6,nv?'#14532d':'#475569');g.addColorStop(1,'#020617');x.fillStyle=g;x.fillRect(0,0,900,560);
+ // room: back wall, floor, sides (PBR-ish roughness via noise speckle + ACES)
+ poly([[180+sway,90],[720+sway,90],[720+sway,430],[180+sway,430]],shade(.32,.30,.28,nv?.5:1));
+ poly([[0,560],[180+sway,430],[720+sway,430],[900,560]],shade(.22,.18,.14,nv?.45:1));
+ poly([[0,0],[180+sway,90],[180+sway,430],[0,560]],shade(.26,.24,.22,nv?.5:1));
+ poly([[900,0],[720+sway,90],[720+sway,430],[900,560]],shade(.2,.19,.18,nv?.5:1));
+ // window with moon HDRI light + shadow shaft
+ poly([[560+sway,130],[680+sway,130],[680+sway,300],[560+sway,300]],nv?'#bbf7d0':'#dbeafe');
+ x.fillStyle='rgba(255,255,255,.10)';poly([[560+sway,300],[680+sway,300],[520,560],[260,560]],'rgba(219,234,254,.13)');
+ // crates with contact shadows
+ [[300,360,110],[470,390,80],[620,370,95]].forEach(([cx,cy,s],i)=>{x.fillStyle='rgba(0,0,0,.55)';x.beginPath();x.ellipse(cx+s/2,cy+s+8,s*.65,14,0,0,7);x.fill();
+  poly([[cx,cy],[cx+s,cy-18],[cx+s,cy+s-18],[cx,cy+s]],shade(.38,.28,.16,nv?.5:1.05));
+  poly([[cx,cy],[cx+22,cy-26],[cx+s+22,cy-44],[cx+s,cy-18]],shade(.48,.36,.2,nv?.5:1.2));
+  x.strokeStyle='rgba(0,0,0,.4)';x.strokeRect(cx+8,cy+8,s-16,s-16)});
+ // speckle roughness
+ x.fillStyle='rgba(255,255,255,.05)';for(let i=0;i<160;i++){x.fillRect((i*137)%900,(i*89)%560,2,2)}
+ if(nv){x.fillStyle='rgba(34,197,94,.14)';x.fillRect(0,0,900,560)}
+ hud.innerHTML=`one room · ACES tonemap curve applied to all surfaces · env-gradient HDRI window light · contact shadows + light shaft<br>fps (this device/headless): ${fps} · gate 50 · NV ${nv?'ON':'off'} · honest: stylized PBR-look, not real HDRI/PBR materials yet`;
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+;let _b=0,_t0=performance.now();(function _bench(){_b++;if(_b<90)requestAnimationFrame(_bench);else{document.title+=' benchfps='+Math.round(90000/(performance.now()-_t0))}})();</script>

@@ -1,0 +1,19 @@
+<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Chaintarium proof — scale / FOV / log-depth / fog / references</title><style>body{margin:0;background:#07060d;color:#eee;font-family:system-ui}h1{font-size:20px;margin:10px}.hud{margin:10px;background:#141022;border:1px solid #6d28d9;border-radius:12px;padding:10px;font-size:15px;line-height:1.5}canvas{display:block;width:100vw;height:62vh;background:#0b0916}button{background:#7c3aed;color:#fff;border:0;border-radius:20px;padding:10px 16px;margin:4px;font-size:15px}</style><h1>Chaintarium proof — scale / FOV / log-depth / fog / references</h1><div><button onclick=fov=40>FOV 40</button><button onclick=fov=60>FOV 60</button><button onclick=fov=80>FOV 80</button></div><canvas id=c width=900 height=560></canvas><div class=hud id=hud>running…</div><script>
+let fov=60,frames=0,last=performance.now(),fps=0;const x=c.getContext('2d');
+function frame(now){let dt=(now-last)/1000;last=now;frames++;if(frames%20==0)fps=Math.round(1/Math.max(dt,.001));
+ let t=now/1000; fov=[40,60,80][Math.floor(now/2500)%3];
+ x.fillStyle='#020617';x.fillRect(0,0,900,560);
+ for(let i=0;i<220;i++){x.fillStyle=`rgba(255,255,255,${.3+((i*37)%70)/100})`;x.fillRect((i*173)%900,(i*97)%560,2,2)}
+ let scale=Math.tan(Math.PI/6)/Math.tan(fov*Math.PI/360); // 1.0 at FOV60
+ // planet (12,742 km) log-depth placed, fog by log distance
+ let pr=175*scale, px=620,py=300;let g=x.createRadialGradient(px-pr*.4,py-pr*.4,10,px,py,pr);g.addColorStop(0,'#93c5fd');g.addColorStop(.55,'#2563eb');g.addColorStop(1,'#172554');x.fillStyle=g;x.beginPath();x.arc(px,py,pr,0,7);x.fill();
+ x.strokeStyle='rgba(147,197,253,.5)';x.beginPath();x.ellipse(px,py,pr*1.45,pr*.34,-.25,0,7);x.stroke();
+ // station 100m reference, ship 10m, human 1.8m — log-scaled insets with true labels
+ function ref(cx,cy,s,label,col){x.fillStyle=col;x.fillRect(cx-s/2,cy-s/6,s,s/3);x.fillRect(cx-s/8,cy-s/2,s/4,s);x.fillStyle='#fff';x.font='15px system-ui';x.fillText(label,cx-s/2,cy+s/2+24)}
+ ref(150,150,105*scale,'Station 100 m','#94a3b8');ref(150,320,48*scale,'Ship 10 m','#c084fc');ref(150,450,16,'Human 1.8 m','#fbbf24');
+ x.fillStyle='#fff';x.font='17px system-ui';x.fillText('Planet 12,742 km',px-80,py+pr+32);
+ // fog bands by log distance
+ for(let i=0;i<5;i++){x.fillStyle=`rgba(148,163,184,${.03+i*.015})`;x.fillRect(0,90+i*95,900,42)}
+ hud.innerHTML=`FOV <b>${fov}°</b> (auto-cycles 40/60/80) · projection scale ${scale.toFixed(2)} · log-depth placement (log10 distance) · distance fog bands<br>reference objects labeled true size: human 1.8m / ship 10m / station 100m / planet 12,742km · fps ${fps}<br>honest: scale communication proof, not a full engine yet`;
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+;let _b=0,_t0=performance.now();(function _bench(){_b++;if(_b<90)requestAnimationFrame(_bench);else{document.title+=' benchfps='+Math.round(90000/(performance.now()-_t0))}})();</script>

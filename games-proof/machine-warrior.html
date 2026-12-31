@@ -1,0 +1,23 @@
+<!doctype html><meta name=viewport content='width=device-width,initial-scale=1'><title>Machine Warrior proof — touch dual-stick, NO Pointer Lock</title><style>body{margin:0;background:#07060d;color:#eee;font-family:system-ui}h1{font-size:20px;margin:10px}.hud{margin:10px;background:#141022;border:1px solid #6d28d9;border-radius:12px;padding:10px;font-size:15px;line-height:1.5}canvas{display:block;width:100vw;height:62vh;background:#0b0916}button{background:#7c3aed;color:#fff;border:0;border-radius:20px;padding:10px 16px;margin:4px;font-size:15px}</style><h1>Machine Warrior proof — touch dual-stick, NO Pointer Lock</h1><div>Left stick move · right drag look · works touch/mouse</div><canvas id=c width=900 height=560></canvas><div class=hud id=hud>running…</div><script>
+let px=0,py=0,yaw=0,frames=0,last=performance.now(),fps=0,sticks={},moved=0,looked=0;
+if(document.body.requestPointerLock){const orig=document.body.requestPointerLock.bind(document.body);document.body.requestPointerLock=()=>{hud.innerHTML='<b>HARD FAIL: Pointer Lock requested</b>';throw new Error('Pointer Lock banned')}}
+c.style.touchAction='none';
+c.onpointerdown=e=>{sticks[e.pointerId]={x:e.offsetX,y:e.offsetY,sx:e.offsetX,sy:e.offsetY,left:e.offsetX<c.clientWidth/2}};
+c.onpointermove=e=>{let s=sticks[e.pointerId];if(!s)return;let dx=e.offsetX-s.x,dy=e.offsetY-s.y;if(s.left){px+=dx*.02;py+=dy*.02;moved+=Math.abs(dx)+Math.abs(dy)}else{yaw+=dx*.005;looked+=Math.abs(dx)}s.x=e.offsetX;s.y=e.offsetY};
+c.onpointerup=c.onpointercancel=e=>delete sticks[e.pointerId];
+// auto proof simulation (synthetic stick input, labeled)
+let sim=0;const x=c.getContext('2d');
+function frame(now){let dt=(now-last)/1000;last=now;frames++;if(frames%20==0)fps=Math.round(1/Math.max(dt,.001));sim+=dt;
+ if(sim<4){px+=Math.sin(sim*2)*.03;py+=Math.cos(sim*1.7)*.02;yaw+=.004;moved+=2;looked+=1}
+ x.clearRect(0,0,900,560);let g=x.createLinearGradient(0,0,0,560);g.addColorStop(0,'#0f172a');g.addColorStop(1,'#312e81');x.fillStyle=g;x.fillRect(0,0,900,560);
+ x.strokeStyle='#6366f1';for(let i=0;i<14;i++){let gy=330+i*i*1.6+((py*40)%30);x.beginPath();x.moveTo(0,gy);x.lineTo(900,gy);x.stroke()}
+ for(let i=-6;i<7;i++){x.beginPath();x.moveTo(450+i*36+Math.sin(yaw)*120,330);x.lineTo(450+i*150+Math.sin(yaw)*120,560);x.stroke()}
+ // mech silhouette center
+ let bob=Math.sin(now/180)*5;x.fillStyle='#1e293b';x.fillRect(405,190+bob,90,110);x.fillStyle='#334155';x.fillRect(425,140+bob,50,55);
+ x.fillStyle='#22d3ee';x.fillRect(438,162+bob,24,7);x.fillStyle='#1e293b';x.fillRect(355,205+bob,42,95);x.fillRect(503,205+bob,42,95);x.fillRect(412,300+bob,28,105);x.fillRect(462,300+bob,28,105);
+ x.fillStyle='#f59e0b';x.fillRect(355,205+bob,42,10);x.fillRect(503,205+bob,42,10);
+ // sticks
+ [[130,450,'MOVE'],[770,450,'LOOK']].forEach(([sx,sy,l])=>{x.strokeStyle='#a78bfa';x.lineWidth=3;x.beginPath();x.arc(sx,sy,58,0,7);x.stroke();x.fillStyle='#7c3aed';x.beginPath();x.arc(sx+Math.sin(sim*2)*22,sy+Math.cos(sim*1.7)*18,24,0,7);x.fill();x.fillStyle='#fff';x.font='15px system-ui';x.fillText(l,sx-22,sy+86)});
+ hud.innerHTML=`dual-stick touch-drag active · Pointer Lock: <b>never requested (hard-fail guard armed)</b><br>move input ${moved.toFixed(0)}px · look input ${looked.toFixed(0)}px · yaw ${(yaw*57.3).toFixed(0)}° · fps ${fps}<br>auto-sim first 4s labeled; then your fingers. Phone proof = Jeffrey verdict.`;
+ requestAnimationFrame(frame)}requestAnimationFrame(frame);
+;let _b=0,_t0=performance.now();(function _bench(){_b++;if(_b<90)requestAnimationFrame(_bench);else{document.title+=' benchfps='+Math.round(90000/(performance.now()-_t0))}})();</script>
