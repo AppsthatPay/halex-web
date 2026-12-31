@@ -195,7 +195,7 @@ app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','m
 document.body.appendChild(app);
 try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div');ck.className='tn-cookie';ck.setAttribute('role','region');ck.setAttribute('aria-label','Cookie notice');ck.innerHTML='<span>We use essential storage and third-party embeds. See our <a href="'+BASE+'cookies/">Cookie Policy</a>.</span><button type="button">Accept</button>';ck.querySelector('button').onclick=function(){try{localStorage.setItem('tn-cookie-ok','1')}catch(_){}ck.remove()};document.body.appendChild(ck)}}catch(_){}
 fixOut(document);
-if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=18',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=20',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
 })();
 /* Read it v2 — instant, human-paced. No model download ever blocks playback:
    best natural device voice starts immediately and stays for the whole article

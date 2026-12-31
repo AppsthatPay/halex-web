@@ -77,3 +77,13 @@ document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){
   det.innerHTML="<summary>Route, slippage & trust details</summary><p>Quote shows per-leg route, minimum received, price impact and explorer verification before any signing in the execution panel.</p>";
   ms.appendChild(det);}
 },900);});
+/* bootfix2: replace old-flame house ad art with current logo, compact */
+document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){
+ var m=document.getElementById("tsLogoMaster");if(!m)return;
+ document.querySelectorAll('img[src*="promo/trenchswap"]').forEach(function(i){i.src=m.src;i.alt="TrenchSwap";i.style.cssText="width:100%;max-height:150px;object-fit:contain;background:#0b0614;border-radius:12px"});
+},700);});
+/* bootfix2 ad art swap whenever injected */
+(function(){function swap(){var m=document.getElementById("tsLogoMaster");if(!m)return;
+ document.querySelectorAll('img[src*="promo/trenchswap"]').forEach(function(i){if(i.src!==m.src){i.src=m.src;i.alt="TrenchSwap";i.style.cssText="width:100%;height:148px;object-fit:contain;background:#0b0614;border-radius:12px"}})}
+ var n=0,t=setInterval(function(){swap();if(++n>20)clearInterval(t)},1000);
+ if(window.MutationObserver)new MutationObserver(swap).observe(document.body,{childList:true,subtree:true});})();
