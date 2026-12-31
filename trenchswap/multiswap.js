@@ -34,13 +34,16 @@ function build(){
  var card=document.createElement("div");card.className="card";card.id="multiswapCard";card.style.marginTop="12px";
  card.innerHTML=
  '<div class="row" style="justify-content:space-between"><b class="head" style="font-size:20px">Multiswap</b><span class="live">MULTICHAIN + CROSS-CHAIN QUOTES</span></div>'+
- '<p class="fee" style="margin-top:6px">TrenchSwap vs Pump.fun, head to head: one swap box for Solana and EVM, with cross-chain routes Pump.fun's Solana launchpad does not offer in one box. Same-chain quotes route through Jupiter (Solana) or OpenOcean (EVM) and execute in the verified panels below. Cross-chain quotes route through Relay. A quote is only shown when a real route answers.</p>'+
+ '<p class="fee" style="margin-top:6px">TrenchSwap vs Pump.fun, head to head: one swap box for Solana and EVM, with cross-chain routes Pump.fun Solana launchpad does not offer in one box. Same-chain quotes route through Jupiter (Solana) or OpenOcean (EVM) and execute in the verified panels below. Cross-chain quotes route through Relay. A quote is only shown when a real route answers.</p>'+
  '<div class="field"><label class="lbl">FROM</label><div class="row"><select id="msFromChain" class="grow"></select><select id="msFromTok"></select></div>'+
  '<input type="number" id="msAmt" class="grow" value="0.1" min="0" step="any" style="width:100%;margin-top:6px" aria-label="Amount"></div>'+
  '<div class="divider"><button type="button" id="msFlip" aria-label="Flip direction">&#8646;</button></div>'+
  '<div class="field"><label class="lbl">TO</label><div class="row"><select id="msToChain" class="grow"></select><select id="msToTok"></select></div></div>'+
  '<div id="msAddrs" style="display:none"><div class="field"><label class="lbl">YOUR SENDING ADDRESS (FROM CHAIN)</label><input type="text" id="msFromAddr" style="width:100%" placeholder="Your wallet address on the from chain"></div>'+
  '<div class="field"><label class="lbl">YOUR RECEIVING ADDRESS (TO CHAIN)</label><input type="text" id="msToAddr" style="width:100%" placeholder="Your wallet address on the to chain"></div></div>'+
+ '<div class="field"><label class="lbl">SLIPPAGE TOLERANCE</label><div class="row" id="msSlip">'+
+  [10,50,100,300].map(function(b){return '<button type="button" data-bps="'+b+'" class="'+(b===50?'on':'')+'" style="min-height:44px;padding:8px 14px">'+(b/100)+'%</button>'}).join("")+
+  '</div></div>'+
  '<button class="btn" id="msQuoteBtn" type="button" style="margin-top:10px">Get live quote</button>'+
  '<div id="msResult" class="notice" style="margin-top:10px;display:none"></div>'+
  '<p class="fee" style="margin-top:8px">Cross-chain: quote and route steps are live; in-app cross-chain signing is still in build, so no cross-chain funds move from this box yet. Never send funds to an address a quote shows you.</p>';
@@ -54,28 +57,33 @@ function build(){
  $("msFlip").onclick=function(){var a=fc.value,b=$("msFromTok").value;fc.value=tc.value;tc.value=a;sync();
   $("msFromTok").value=$("msToTok").value;$("msToTok").value=b;};
  $("msQuoteBtn").onclick=quote;
+ document.querySelectorAll("#msSlip button").forEach(function(b){b.onclick=function(){
+  document.querySelectorAll("#msSlip button").forEach(function(x){x.classList.toggle("on",x===b)});};});
 }
 function show(html){var r=$("msResult");r.style.display="block";r.innerHTML=html}
+function slipBps(){var b=document.querySelector("#msSlip button.on");return b?Number(b.dataset.bps):50}
+function trust(fc,ft){var ex=fc.id==="solana"?"https://solscan.io/token/"+ft.addr:"https://etherscan.io/token/"+ft.addr;
+ return '<br><small>Trust check: quote simulated live, nothing signed. Fee shown in execution panel before signing. Verify token: <a href="'+ex+'" target="_blank" rel="noopener">explorer ↗</a></small>'}
 function quote(){
  var fc=chain($("msFromChain").value),tc=chain($("msToChain").value);
  var ft=tok(fc,$("msFromTok").value),tt=tok(tc,$("msToTok").value);
  var amt=parseFloat($("msAmt").value); if(!(amt>0)){show("Enter an amount above zero.");return}
- show("Getting live quote…");
+ show("⏳ Getting live quote… route, minimum received and fees will show here. Nothing is signed.");var _qb=$("msQuoteBtn");_qb.disabled=true;setTimeout(function(){_qb.disabled=false},12000);
  var raw=BigInt(Math.round(amt*Math.pow(10,ft.dec)));
  if(fc.id==="solana"&&tc.id==="solana"){
-  fetch("https://lite-api.jup.ag/swap/v1/quote?inputMint="+ft.addr+"&outputMint="+tt.addr+"&amount="+raw.toString()+"&slippageBps=50")
+  fetch("https://lite-api.jup.ag/swap/v1/quote?inputMint="+ft.addr+"&outputMint="+tt.addr+"&amount="+raw.toString()+"&slippageBps="+slipBps())
   .then(function(r){return r.json()}).then(function(j){
    if(!j.outAmount)throw new Error("No Jupiter route");
-   var route=(j.routePlan||[]).map(function(x){return x.swapInfo.label}).join(" → ");
-   show("<b>"+amt+" "+ft.sym+" → "+fmt(j.outAmount,tt.dec)+" "+tt.sym+"</b><br>Route: "+esc(route||"Jupiter")+"<br>Price impact: "+(Number(j.priceImpactPct)*100).toFixed(3)+"% · Minimum: "+fmt(j.otherAmountThreshold,tt.dec)+" "+tt.sym+"<br>Execute in the Solana swap panel below — it re-quotes and verifies before you sign.");
-  }).catch(function(e){show("Jupiter will not route that mint. House tokens (TRSW/FIRE/ZINIUM) execute in the Solana panel below via the verified PumpPortal fallback. Nothing was signed or sent.")});
+   var route=(j.routePlan||[]).map(function(x,i){return "Leg "+(i+1)+": "+x.swapInfo.label+" ("+x.percent+"%)"}).join("<br>");
+   show("<b>"+amt+" "+ft.sym+" → "+fmt(j.outAmount,tt.dec)+" "+tt.sym+"</b><br>Route: "+esc(route||"Jupiter")+"<br>Slippage: "+(slipBps()/100)+"% · Price impact: "+(Number(j.priceImpactPct)*100).toFixed(3)+"% · Minimum: "+fmt(j.otherAmountThreshold,tt.dec)+" "+tt.sym+"<br>Execute in the Solana swap panel below — it re-quotes and verifies before you sign."+trust(fc,ft));
+  }).catch(function(e){show("❌ No route: Jupiter will not route that mint. House tokens (TRSW/FIRE/ZINIUM) execute in the Solana panel below via the verified PumpPortal fallback. Nothing was signed or sent.")});
  } else if(fc.id===tc.id){
-  var p=new URLSearchParams({inTokenAddress:ft.addr,outTokenAddress:tt.addr,amount:String(amt),gasPrice:"3",slippage:"0.5",account:"0x0000000000000000000000000000000000000001"});
+  var p=new URLSearchParams({inTokenAddress:ft.addr,outTokenAddress:tt.addr,amount:String(amt),gasPrice:"3",slippage:String(slipBps()/100),account:"0x0000000000000000000000000000000000000001"});
   fetch("https://open-api.openocean.finance/v3/"+fc.slug+"/swap_quote?"+p.toString())
   .then(function(r){return r.json()}).then(function(j){
    if(!j||j.code!==200||!j.data)throw new Error("No OpenOcean route");
-   show("<b>"+amt+" "+ft.sym+" → "+fmt(j.data.outAmount,tt.dec)+" "+tt.sym+"</b> on "+fc.name+"<br>Minimum: "+fmt(j.data.minOutAmount,tt.dec)+" "+tt.sym+"<br>Execute in the EVM panel (tab menu) — it re-quotes, dry-runs, and verifies before you sign.");
-  }).catch(function(e){show("No live route answered on "+fc.name+" for that pair right now. Nothing was signed or sent.")});
+   show("<b>"+amt+" "+ft.sym+" → "+fmt(j.data.outAmount,tt.dec)+" "+tt.sym+"</b> on "+fc.name+"<br>Minimum: "+fmt(j.data.minOutAmount,tt.dec)+" "+tt.sym+"<br>Execute in the EVM panel (tab menu) — it re-quotes, dry-runs, and verifies before you sign."+trust(fc,ft));
+  }).catch(function(e){show("❌ Route failed: no live route answered on "+fc.name+" for that pair right now. Nothing was signed or sent.")});
  } else {
   var fa=$("msFromAddr").value.trim(),ta=$("msToAddr").value.trim();
   if(!fa||!ta){show("Cross-chain quotes need your sending and receiving addresses. Enter both — they are only used to price the route.");return}
@@ -86,9 +94,9 @@ function quote(){
    amount:raw.toString(),tradeType:"EXACT_INPUT",recipient:ta})})
   .then(function(r){return r.json()}).then(function(j){
    if(!j.details||!j.details.currencyOut)throw new Error("No Relay route");
-   var steps=(j.steps||[]).map(function(s){return s.description}).join(" · ");
-   show("<b>"+amt+" "+ft.sym+" ("+fc.name+") → "+fmt(j.details.currencyOut.amount,tt.dec)+" "+tt.sym+" ("+tc.name+")</b><br>Route steps: "+esc(steps)+"<br>Estimated time: "+(j.details.timeEstimate||"—")+"s<br>Quote is live. In-app cross-chain signing is still in build — no funds move from this box yet.");
-  }).catch(function(e){show("No live cross-chain route answered for that pair right now. Nothing was signed or sent.")});
+   var steps=(j.steps||[]).map(function(s,i){return "Leg "+(i+1)+": "+s.description}).join("<br>");
+   show("<b>"+amt+" "+ft.sym+" ("+fc.name+") → "+fmt(j.details.currencyOut.amount,tt.dec)+" "+tt.sym+" ("+tc.name+")</b><br>Route steps: "+esc(steps)+"<br>Estimated time: "+(j.details.timeEstimate||"—")+"s<br>Quote is live. In-app cross-chain signing is still in build — no funds move from this box yet."+trust(fc,ft));
+  }).catch(function(e){show("❌ Route failed: no live cross-chain route answered for that pair right now. Nothing was signed or sent.")});
  }
 }
 /* ---- 4 Solana feeds, same data: original buttons stay as the engine ---- */
