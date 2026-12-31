@@ -56,3 +56,24 @@ function init(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",function(){setTimeout(init,600)});
 else setTimeout(init,600);
 })();
+/* Grok tab-by-tab UI additions (no trade logic) */
+document.addEventListener("DOMContentLoaded",function(){setTimeout(function(){
+ var mint=document.getElementById("tab-mint");
+ if(mint&&!mint.querySelector(".ts-steps")){var d=document.createElement("div");d.className="ts-steps";
+  d.innerHTML="<span>1 Details</span><span>2 Image</span><span>3 Preview</span><span>4 Launch</span>";
+  mint.insertBefore(d,mint.children[1]||null);}
+ var house=document.getElementById("tab-house");
+ if(house&&!house.querySelector(".ts-empty-cta")){var b=document.createElement("button");
+  b.className="ts-empty-cta";b.type="button";b.textContent="Post your first Trench House update";
+  b.onclick=function(){var t=house.querySelector("textarea,input");if(t){t.focus();t.scrollIntoView({behavior:"smooth"});}};
+  house.insertBefore(b,house.children[1]||null);}
+ var wallet=document.getElementById("tab-wallet");
+ if(wallet&&!wallet.querySelector(".ts-empty-cta")){var w=document.createElement("button");
+  w.className="ts-empty-cta";w.type="button";w.textContent="⇄ Swap — balance & top holdings above";
+  w.onclick=function(){var f=document.getElementById("tsSwapFab");if(f)f.click();};
+  wallet.insertBefore(w,wallet.children[1]||null);}
+ var ms=document.getElementById("multiswapCard");
+ if(ms&&!ms.querySelector(".ts-details")){var det=document.createElement("details");det.className="ts-details";
+  det.innerHTML="<summary>Route, slippage & trust details</summary><p>Quote shows per-leg route, minimum received, price impact and explorer verification before any signing in the execution panel.</p>";
+  ms.appendChild(det);}
+},900);});

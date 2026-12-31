@@ -195,7 +195,7 @@ app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','m
 document.body.appendChild(app);
 try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div');ck.className='tn-cookie';ck.setAttribute('role','region');ck.setAttribute('aria-label','Cookie notice');ck.innerHTML='<span>We use essential storage and third-party embeds. See our <a href="'+BASE+'cookies/">Cookie Policy</a>.</span><button type="button">Accept</button>';ck.querySelector('button').onclick=function(){try{localStorage.setItem('tn-cookie-ok','1')}catch(_){}ck.remove()};document.body.appendChild(ck)}}catch(_){}
 fixOut(document);
-if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=19',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=18',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
 })();
 /* Read it v2 — instant, human-paced. No model download ever blocks playback:
    best natural device voice starts immediately and stays for the whole article
@@ -374,12 +374,21 @@ play.onclick=function(){
  var meta=document.querySelector('meta[name="tn-audio"]');
  if(meta&&meta.content){
   if(!audioEl)audioEl=new Audio();
-  audioEl.src=meta.content;audioEl.playbackRate=parseFloat(spd.value)||1;
+  audioEl.preload='metadata';var _parts=meta.content.split(',');var _pi=0;audioEl._parts=[];
+ if(_parts[0].slice(-4)==='.b64'){st.textContent='Loading studio audio…';
+  fetch(_parts[0]).then(function(r){return r.text()}).then(function(t){
+   var bin=atob(t.trim());var bytes=new Uint8Array(bin.length);
+   for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
+   audioEl.src=URL.createObjectURL(new Blob([bytes],{type:'audio/ogg'}));
+   audioEl.playbackRate=parseFloat(spd.value)||1;audioEl.play();
+   st.textContent='🎙 TrenchNet studio audio (pre-rendered)';})
+  .catch(function(){startSynth()});}
+ else audioEl.src=_parts[0];audioEl._parts=_parts;audioEl.playbackRate=parseFloat(spd.value)||1;
   playing=true;r.classList.add('playing');play.textContent='⏸';
-  st.textContent='🎙 TrenchNet studio audio';
+  st.textContent='🎙 TrenchNet studio audio (pre-rendered)';
   var b0=speakerBtn();if(b0)b0.classList.add('live');
   audioEl.ontimeupdate=function(){if(audioEl.duration)bar.style.width=(audioEl.currentTime/audioEl.duration*100)+'%'};
-  audioEl.onended=function(){done('Finished. Thanks for listening to TrenchNet Radio.')};
+  audioEl.onended=function(){var ps=audioEl._parts||[];_pi++;if(_pi<ps.length){audioEl.src=ps[_pi];audioEl.play();st.textContent='🎙 TrenchNet studio audio · part '+(_pi+1)+' of '+ps.length;}else done('Finished. Thanks for listening to TrenchNet Radio.')};
   var pr=audioEl.play();
   if(pr&&pr.catch)pr.catch(function(){audioEl.removeAttribute('src');startSynth()});
   return}
