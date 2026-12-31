@@ -2,8 +2,16 @@
  "site": "TrenchNet News",
  "home": "https://appsthatpay.github.io/halex-web/trenchnet/",
  "updated": "2026-12-31",
- "count": 41,
+ "count": 42,
  "items": [
+  {
+   "title": "The Cuban Report: The Full Analysis on the Cuban Strikes",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/the-cuban-report-full-analysis-us-strikes-havana-december-2026/",
+   "date": "2026-12-31",
+   "section": "stories",
+   "summary": "US F-35s bombed a Havana naval shipyard on December 28. Trump calls it a precision strike on a drone threat. Cuba, the UN, and now a reported CIA assessment say the threat case does not hold. Maps, timelines, the drone evidence, Congress and impeachment, world reaction, cobalt, coffee, and the people inside Cuba, with verified separated from claimed.",
+   "image": "https://trenchnet-og.vercel.app/stories-the-cuban-report-full-analysis-us-strikes-havana-december-2026.png"
+  },
   {
    "title": "Prediction Markets at the Supreme Court Door, Ukraine Taxes Crypto at 23 Percent",
    "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/prediction-markets-supreme-court-ukraine-crypto-tax-december-29-2026/",
