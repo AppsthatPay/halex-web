@@ -34,7 +34,7 @@ function build(){
  var card=document.createElement("div");card.className="card";card.id="multiswapCard";card.style.marginTop="12px";
  card.innerHTML=
  '<div class="row" style="justify-content:space-between"><b class="head" style="font-size:20px">Multiswap</b><span class="live">MULTICHAIN + CROSS-CHAIN QUOTES</span></div>'+
- '<p class="fee" style="margin-top:6px">One swap box for Solana and EVM. Same-chain quotes route through Jupiter (Solana) or OpenOcean (EVM) and execute in the verified panels below. Cross-chain quotes route through Relay. A quote is only shown when a real route answers.</p>'+
+ '<p class="fee" style="margin-top:6px">TrenchSwap vs Pump.fun, head to head: one swap box for Solana and EVM, with cross-chain routes Pump.fun's Solana launchpad does not offer in one box. Same-chain quotes route through Jupiter (Solana) or OpenOcean (EVM) and execute in the verified panels below. Cross-chain quotes route through Relay. A quote is only shown when a real route answers.</p>'+
  '<div class="field"><label class="lbl">FROM</label><div class="row"><select id="msFromChain" class="grow"></select><select id="msFromTok"></select></div>'+
  '<input type="number" id="msAmt" class="grow" value="0.1" min="0" step="any" style="width:100%;margin-top:6px" aria-label="Amount"></div>'+
  '<div class="divider"><button type="button" id="msFlip" aria-label="Flip direction">&#8646;</button></div>'+
@@ -68,7 +68,7 @@ function quote(){
    if(!j.outAmount)throw new Error("No Jupiter route");
    var route=(j.routePlan||[]).map(function(x){return x.swapInfo.label}).join(" → ");
    show("<b>"+amt+" "+ft.sym+" → "+fmt(j.outAmount,tt.dec)+" "+tt.sym+"</b><br>Route: "+esc(route||"Jupiter")+"<br>Price impact: "+(Number(j.priceImpactPct)*100).toFixed(3)+"% · Minimum: "+fmt(j.otherAmountThreshold,tt.dec)+" "+tt.sym+"<br>Execute in the Solana swap panel below — it re-quotes and verifies before you sign.");
-  }).catch(function(e){show("No live route answered for that pair right now. Nothing was signed or sent.")});
+  }).catch(function(e){show("Jupiter will not route that mint. House tokens (TRSW/FIRE/ZINIUM) execute in the Solana panel below via the verified PumpPortal fallback. Nothing was signed or sent.")});
  } else if(fc.id===tc.id){
   var p=new URLSearchParams({inTokenAddress:ft.addr,outTokenAddress:tt.addr,amount:String(amt),gasPrice:"3",slippage:"0.5",account:"0x0000000000000000000000000000000000000001"});
   fetch("https://open-api.openocean.finance/v3/"+fc.slug+"/swap_quote?"+p.toString())
