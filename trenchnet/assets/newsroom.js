@@ -197,273 +197,207 @@ try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div
 fixOut(document);
 if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=18',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
 })();
-/* Read it — TrenchNet AI Radio agent: Maya + Cole duet, article-only reading.
-   Voices: Kokoro-82M neural (Apache, on-device WebGPU/WASM, lazy-loaded on first
-   play and cached by the browser), Piper neural fallback (OPFS-cached), then best
-   device voice. No keys, no per-use cost, article text never leaves the device. */
+/* Read it v2 — instant, human-paced. No model download ever blocks playback:
+   best natural device voice starts immediately and stays for the whole article
+   (no mid-article voice switch). AI prosody preprocessing expands numbers,
+   money, dates and acronyms, chunks at clause boundaries, and pauses like a
+   newsreader. If the article ships a pre-rendered studio MP3
+   (<meta name="tn-audio">), that plays instead — zero synthesis. */
 (function(){'use strict';if(!/\/stories\/[^/]+\//.test(location.pathname))return;
-var r=document.createElement('div');r.className='tn-radio';r.setAttribute('role','region');r.setAttribute('aria-label','Read it, TrenchNet AI Radio');
-r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>MAYA + COLE · KOKORO NEURAL RADIO</small></span>'
+var r=document.createElement('div');r.className='tn-radio';r.setAttribute('role','region');r.setAttribute('aria-label','Read it, TrenchNet Radio');
+r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>TRENCHNET RADIO · INSTANT VOICE</small></span>'
 +'<button class="cls" aria-label="Close Read it radio">×</button></div>'
 +'<div class="tn-eq" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'
 +'<div class="row"><button class="play">▶</button><button class="ghost stop" aria-label="Stop">■</button>'
-+'<select class="voice" aria-label="Reading mode"><option value="duet">🎙 Duet</option>'
-+'<option value="en-AU">🇦🇺 Australian</option><option value="en-GB">🇬🇧 UK</option><option value="en-US">🇺🇸 American</option></select></div>'
-+'<div class="bar"><i></i></div><div class="st">Tap ▶ — Maya and Cole read this article.</div>';
++'<select class="voice" aria-label="Voice"><option value="maya">🎙 Maya</option><option value="cole">🎙 Cole</option>'
++'<option value="duet">🎙 Duet</option></select>'
++'<select class="spd" aria-label="Speed"><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.12">1.1×</option></select></div>'
++'<div class="bar"><i></i></div><div class="st">Tap ▶ — starts instantly, no download.</div>';
 document.body.appendChild(r);
 var play=r.querySelector('.play'),stopB=r.querySelector('.stop'),sel=r.querySelector('.voice'),
-    st=r.querySelector('.st'),bar=r.querySelector('.bar i');
-try{sel.value=localStorage.getItem('tn-readmode')||'duet'}catch(_){}
+    spd=r.querySelector('.spd'),st=r.querySelector('.st'),bar=r.querySelector('.bar i');
+try{sel.value=localStorage.getItem('tn-voice2')||'maya'}catch(_){}
 function speakerBtn(){return document.querySelector('.tn-speaker')}
 function setOpen(open){r.classList.toggle('closed',!open);
  var b=speakerBtn();if(b)b.classList.toggle('live',playing)}
 r.querySelector('.cls').onclick=function(){setOpen(false)};
 document.addEventListener('click',function(e){
  if(e.target.closest&&e.target.closest('[data-a="radio"]'))setOpen(r.classList.contains('closed'))});
-/* ---- voice ranking: real good voices first ---- */
-var FEM=/female|zira|samantha|karen|catherine|serena|kate|fiona|moira|tessa|veena|aria|jenny|michelle|emma|amy|joanna|salli|kimberly|nicole|hazel|susan|libby|sonia|natasha|clara|ava|allison|heather|joelle|ana|elsa|leah|olivia|isla|neerja|priya/i;
-var MALE=/\bmale\b|david|daniel|alex|fred|jorge|thomas|guy|christopher|eric|brian|matthew|justin|joey|kevin|russell|william|arthur|george|ryan|liam|noah|oliver|james|aaron|gordon|lee|wayne|prabhat|roger|steffan/i;
-var GOOD=/natural|neural|wavenet|studio|journey|multilingual|online|premium|enhanced|google|microsoft|siri/i;
-var BEST=/natasha|william|libby|sonia|ryan|aria|jenny|michelle|emma|ava|joanna|samantha|karen|daniel|arthur/i;
-var BAD=/espeak|robot|compact|eloquence|bad news|bubbles|cellos|organ|trinoids|whisper|zarvox|boing|bells|hysterical|pipe organ|deranged|good news/i;
-function score(v,lang,gender){var n=v.name||'',l=(v.lang||'').replace('_','-').toLowerCase(),sc=0;
- if(l.indexOf(lang.toLowerCase())===0)sc+=50;else if(l.indexOf('en')===0)sc+=18;
+/* ---- voice ranking: natural/neural first, novelty/robot voices never ---- */
+var FEM=/female|zira|samantha|karen|catherine|serena|kate|fiona|moira|tessa|aria|jenny|michelle|emma|amy|joanna|salli|kimberly|nicole|hazel|susan|libby|sonia|natasha|clara|ava|allison|ana|elsa|leah|olivia|neerja|priya|google us english/i;
+var MALE=/\bmale\b|david|daniel|alex|fred|thomas|guy|christopher|eric|brian|matthew|justin|joey|kevin|russell|william|arthur|george|ryan|liam|noah|oliver|james|aaron|gordon|roger|steffan/i;
+var GOOD=/natural|neural|wavenet|studio|journey|multilingual|online|premium|enhanced/i;
+var BEST=/aria|jenny|michelle|emma|ava|joanna|libby|sonia|ryan|samantha|karen|daniel|natasha|william|google us english/i;
+var BAD=/espeak|robot|compact|eloquence|bad news|bubbles|cellos|organ|trinoids|whisper|zarvox|boing|bells|hysterical|pipe organ|deranged|good news|fred/i;
+function score(v,gender){var n=v.name||'',l=(v.lang||'').replace('_','-').toLowerCase(),sc=0;
+ if(l==='en-us')sc+=55;else if(l.indexOf('en')===0)sc+=30;else sc-=60;
  if(gender==='F'&&FEM.test(n))sc+=45;if(gender==='M'&&MALE.test(n))sc+=45;
- if(gender==='F'&&MALE.test(n)&&!FEM.test(n))sc-=45;
- if(gender==='M'&&FEM.test(n)&&!MALE.test(n))sc-=45;
- if(GOOD.test(n))sc+=42;if(BEST.test(n))sc+=18;if(v.localService===false)sc+=14;if(BAD.test(n))sc-=90;if(v.default)sc+=3;return sc}
-function pick(lang,gender){var vs=('speechSynthesis' in window&&speechSynthesis.getVoices())||[];
+ if(gender==='F'&&MALE.test(n)&&!FEM.test(n))sc-=50;
+ if(gender==='M'&&FEM.test(n)&&!MALE.test(n))sc-=50;
+ if(GOOD.test(n))sc+=45;if(BEST.test(n))sc+=22;
+ if(/google/i.test(n))sc+=16;if(/microsoft/i.test(n))sc+=12;
+ if(v.localService===false)sc+=10;if(BAD.test(n))sc-=120;if(v.default)sc+=2;return sc}
+var voiceCache={};
+function pick(gender){if(voiceCache[gender])return voiceCache[gender];
+ var vs=('speechSynthesis' in window&&speechSynthesis.getVoices())||[];
  if(!vs.length)return null;
- return vs.slice().sort(function(a,b){return score(b,lang,gender)-score(a,lang,gender)})[0]}
+ var v=vs.slice().sort(function(a,b){return score(b,gender)-score(a,gender)})[0];
+ voiceCache[gender]=v;return v}
 if('speechSynthesis' in window){speechSynthesis.getVoices();
- speechSynthesis.onvoiceschanged=function(){speechSynthesis.getVoices()}}
-/* ---- article-only extraction: headline, dek, headings, paragraphs, lists, quotes.
-        Never nav, share, tip, author foot, related cards, embeds, tables, captions. ---- */
+ speechSynthesis.onvoiceschanged=function(){voiceCache={};speechSynthesis.getVoices()}}
+/* ---- extraction (article only) with element refs for follow-along highlight ---- */
 function clean(t){return (t||'').replace(/\s+/g,' ')
  .replace(/https?:\/\/\S+/g,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim()}
 function articleParts(){
  var root=document.querySelector('article')||document.querySelector('main')||document.body;
- var c=root.cloneNode(true);
- c.querySelectorAll('script,style,nav,footer,aside,form,button,iframe,table,figure,figcaption,'
-  +'.tn-radio,.tn-tools,.tn-share,.tn-tipbar,.tn-author-foot,.tn-ogcard-hide,.tn-ad,'
-  +'[class*=related],[class*=keep],[class*=share],[class*=tip],[class*=author],'
-  +'.meta,.byline,.tag,.tags,[class*=byline],[class*=meta]').forEach(function(n){n.remove()});
- var parts=[],h1=clean((document.querySelector('h1')||{}).textContent);
- if(h1)parts.push({kind:'h1',text:h1});
- c.querySelectorAll('.dek,h2,h3,p,li,blockquote').forEach(function(el){
+ var parts=[],h1el=document.querySelector('h1'),h1=clean(h1el&&h1el.textContent);
+ if(h1)parts.push({kind:'h1',text:h1,el:h1el});
+ root.querySelectorAll('.dek,h2,h3,p,li,blockquote').forEach(function(el){
+  if(el.closest('nav,footer,aside,form,figure,.tn-radio,.tn-tools,.tn-share,.tn-tipbar,.tn-author-foot,.tn-ad,[class*=related],[class*=share],[class*=tip],[class*=author],[class*=byline],[class*=meta]'))return;
   var t=clean(el.innerText||el.textContent);
   if(!t||t===h1)return;
   if(el.tagName==='P'&&t.length<25)return;
-  if(/^(share|tip this|watch the story|keep reading|read more|subscribe|follow us)/i.test(t))return;
+  if(/^(share|tip this|watch the story|keep reading|read more|subscribe|follow us|sources?:)/i.test(t))return;
   if(parts.length&&parts[parts.length-1].text===t)return;
-  parts.push({kind:el.tagName==='H2'||el.tagName==='H3'?'h':(el.classList.contains('dek')?'dek':'p'),text:t})});
+  parts.push({kind:el.tagName==='H2'||el.tagName==='H3'?'h':(el.classList.contains('dek')?'dek':'p'),text:t,el:el})});
  return parts}
-/* ---- the agent: builds a Maya/Cole conversation around the article ---- */
-function spoken(t){return clean(t)
- .replace(/\bBTC\b/g,'Bitcoin').replace(/\bETH\b/g,'Ether').replace(/\bSOL\b/g,'Solana')
- .replace(/\bUSDC\b/g,'U S D C').replace(/\bUSDT\b/g,'U S D T').replace(/\bETF(s)?\b/g,'E T F$1')
- .replace(/\bAI\b/g,'A I').replace(/\bUTC\b/g,'U T C').replace(/\bCEO\b/g,'C E O')
- .replace(/\$([\d,]+(?:\.\d+)?)\s*(billion|million|trillion)/gi,'$1 $2 dollars')
- .replace(/\$([\d,]+(?:\.\d+)?)/g,'$1 dollars')
- .replace(/(\d+(?:\.\d+)?)\s*%/g,'$1 percent')
- .replace(/(\d+):00\b/g,'$1 o clock').replace(/(\d+):(\d{2})\b/g,'$1 $2')
- .replace(/(\d)\.(\d)/g,'$1 point $2') .replace(/\s*[—–]\s*/g,', ').replace(/\s*[:;]\s*/g,', ')
- .replace(/\(([^)]+)\)/g,', $1,').replace(/\s+/g,' ').replace(/,+/g,',').trim()}
+/* ---- AI prosody preprocessing: write it the way a human would say it ---- */
+var ACR={BTC:'Bitcoin',ETH:'Ether',SOL:'Solana',USDC:'U S D C',USDT:'U S D T',ETF:'E T F',ETFs:'E T Fs',
+ AI:'A I',CEO:'C E O',CFO:'C F O',SEC:'S E C',FBI:'F B I',CIA:'C I A',UN:'U N',US:'U S',USA:'U S A',
+ UTC:'U T C',EST:'Eastern',EDT:'Eastern',API:'A P I',NFT:'N F T',DeFi:'Dee Fie',TVL:'T V L',
+ CPI:'C P I',GDP:'G D P',IPO:'I P O',ATH:'all-time high',KOL:'K O L',OG:'O G',USD:'U S dollars',
+ EUR:'euros',EVM:'E V M',DEX:'dex',CEX:'centralized exchange',APY:'A P Y',APR:'A P R',DAO:'dow',
+ NFTS:'N F Ts',RWA:'R W A',ZK:'zero knowledge',L2:'layer two',L1:'layer one',ATHs:'all-time highs'};
+function spoken(t){var s=clean(t);
+ s=s.replace(/\$([\d,]+(?:\.\d+)?)\s*(trillion|billion|million|thousand|bn|mn|k)\b/gi,function(_,n,u){
+   return n+' '+({bn:'billion',mn:'million',k:'thousand'}[u.toLowerCase()]||u.toLowerCase())+' dollars'});
+ s=s.replace(/\$([\d,]+(?:\.\d+)?)/g,'$1 dollars');
+ s=s.replace(/([\d,]+(?:\.\d+)?)\s*%/g,'$1 percent');
+ s=s.replace(/\b(\d{1,2}):(\d{2})\s*(a\.?m\.?|p\.?m\.?)?/gi,function(_,h,m,ap){
+   return h+(m==='00'?' o clock':' '+m)+(ap?' '+ap.replace(/\./g,'').toUpperCase():'')});
+ s=s.replace(/(\d)\.(\d)/g,'$1 point $2');
+ s=s.replace(/(\d)\s*[-–—]\s*(\d)/g,'$1 to $2');
+ s=s.replace(/\b(19|20)(\d{2})\b/g,function(_,c,y){return c==='20'&&y==='00'?'two thousand':c+' '+y});
+ s=s.replace(/\b([A-Z][A-Za-z0-9]{1,9})\b/g,function(w){return ACR[w]||w});
+ s=s.replace(/&/g,' and ').replace(/\s*[—–]\s*/g,', ').replace(/\s*[:;]\s*/g,', ');
+ s=s.replace(/\(([^)]+)\)/g,', $1,').replace(/["“”]/g,'').replace(/\s+/g,' ')
+    .replace(/,+/g,',').replace(/,\s*([.!?])/g,'$1').trim();
+ return s}
+/* chunk at clause boundaries, ~200 chars: long enough for natural phrasing,
+   short enough to dodge Chrome's long-utterance cutoff */
 function sentences(t){var out=[];
  (spoken(t).match(/[^.!?]+[.!?]+["”']?\s*/g)||[spoken(t)]).forEach(function(sent){
   sent=clean(sent);if(!sent)return;
-  while(sent.length>118){var cut=sent.lastIndexOf(',',118);
-   if(cut<55)cut=sent.lastIndexOf(' ',118);
-   if(cut<40)break;
+  while(sent.length>205){var cut=sent.lastIndexOf(',',205);
+   if(cut<90)cut=sent.lastIndexOf(' ',205);
+   if(cut<60)break;
    out.push(sent.slice(0,cut+1).trim());sent=sent.slice(cut+1).trim()}
   if(sent)out.push(sent)});
  return out.filter(Boolean)}
-var REACT_F=['That is the line I would underline.','Receipts over hype, every time.',
- 'That part matters more than the headline suggests.','Okay, that got my attention.'];
-var REACT_M=['And that is where the money usually moves.','Worth watching closely, that one.',
- 'The trenches will have opinions on that.','No fluff there, just the signal.'];
-function statIn(t){var m=t.match(/\$[\d,]+(?:\.\d+)?\s?(?:billion|million|trillion)?|\d+(?:\.\d+)?\s?%|\d+(?:\.\d+)?\s?(?:billion|million)/i);
- return m?m[0]:null}
 function buildScript(){
  var parts=articleParts(),mode=sel.value,segs=[];
- function add(who,text,kind){var ss=sentences(text);ss.forEach(function(s,i){if(s)segs.push({who:who,text:s,kind:kind||'p',last:i===ss.length-1})})}
+ function add(who,text,kind,el){sentences(text).forEach(function(s,i,arr){
+  segs.push({who:who,text:s,kind:kind,el:el,last:i===arr.length-1})})}
  if(!parts.length)return segs;
- if(mode!=='duet'){parts.forEach(function(p){add('F',p.text,p.kind)});return segs}
  var title=parts[0].kind==='h1'?parts[0].text:'this story';
- add('F','Welcome to TrenchNet Radio, I am Maya.');
- add('M','And I am Cole. Today on the desk: '+title+'.');
- add('F','Receipts out, hype down. Let us get into it.');
- var turn='F',sinceReact=0,ri=0;
- parts.slice(1).forEach(function(p){
-  if(p.kind==='h'){add('M','Next up. '+p.text,'h');turn='F';return}
-  add(turn,p.text,p.kind);sinceReact++;
-  if(sinceReact>=4){var stat=statIn(p.text);
-   var other=turn==='F'?'M':'F';
-   if(stat)add(other,(other==='F'?REACT_F[ri%4]:REACT_M[ri%4])+' '+stat+', that is a number to remember.');
-   else add(other,other==='F'?REACT_F[ri%4]:REACT_M[ri%4]);
-   ri++;sinceReact=0}
-  turn=turn==='F'?'M':'F'});
- add('F','That is the story, straight from the TrenchNet desk.');
- add('M','If it helped you trade smarter, tip the author in Solana. It keeps independent reporting alive.');
- add('F','I am Maya.');add('M','I am Cole. Stay sharp in the trenches.');
+ if(mode==='duet'){
+  add('F','Welcome to TrenchNet Radio. I am Maya.','intro',null);
+  add('M','And I am Cole. '+title+'.','h1',parts[0].el);
+  var turn='F';
+  parts.slice(1).forEach(function(p){
+   if(p.kind==='h'){add('M',p.text,'h',p.el);turn='F';return}
+   add(turn,p.text,p.kind,p.el);turn=turn==='F'?'M':'F'});
+  add('F','That is the story, from the TrenchNet desk.','outro',null);
+ }else{
+  var who=mode==='cole'?'M':'F';
+  add(who,title+'.','h1',parts[0].el);
+  parts.slice(1).forEach(function(p){add(who,p.text,p.kind,p.el)});
+  add(who,'That is the story, from the TrenchNet desk.','outro',null);
+ }
  return segs}
-/* ---- playback: Kokoro neural -> Piper neural -> browser voice ---- */
-var segs=[],idx=0,playing=false,pausedFlag=false,gen=0;
-var engine=null,engineP=null,kokoroTTS=null,piperMod=null,failed={};
-var synthCache={},synthQueue=Promise.resolve(),audioEl=null,curUrl=null;
-function voiceFor(who){var mode=sel.value;
- if(mode==='duet')return{lang:who==='F'?'en-AU':'en-GB',gender:who};
- return{lang:mode,gender:'F'}}
-function neuralVoice(eng,seg){var mode=sel.value;
- if(eng==='kokoro'){
-  if(mode==='duet')return seg.who==='F'?'af_heart':'bm_fable';
-  return mode==='en-US'?'af_heart':'bf_emma'}
- if(mode==='duet')return seg.who==='F'?'en_GB-jenny_dioco-medium':'en_GB-alan-medium';
- return mode==='en-US'?'en_US-amy-medium':'en_GB-jenny_dioco-medium'}
+/* ---- playback ---- */
+var segs=[],idx=0,playing=false,pausedFlag=false,gen=0,audioEl=null,hlEl=null;
 function pauseAfter(seg,next){if(!next)return 0;
- if(next.who!==seg.who)return 300;
- if(seg.kind==='h'&&seg.last)return 480;
- if(seg.last)return 340;
- if(/[.!?]["”']?$/.test(seg.text))return 210;
- return 105}
+ if(seg.kind==='h1')return 650;
+ if(seg.kind==='h'&&seg.last)return 560;
+ if(next.who!==seg.who)return 260;
+ if(seg.last)return 420;
+ if(/[.!?]$/.test(seg.text))return 190;
+ return 90}
+function highlight(el){if(hlEl)hlEl.style.outline='';
+ hlEl=el||null;
+ if(hlEl){hlEl.style.outline='2px solid rgba(139,92,246,.55)';hlEl.style.outlineOffset='4px';
+  try{hlEl.scrollIntoView({block:'center',behavior:'smooth'})}catch(_){}}}
 function statusSeg(seg){
- r.classList.toggle('cole',seg.who==='M'&&sel.value==='duet');
- var eng=engine==='kokoro'?'Kokoro neural':engine==='piper'?'Piper neural':'device voice';
- st.textContent=(sel.value==='duet'?(seg.who==='F'?'🎙 Maya':'🎙 Cole')+' · ':'Reading · ')
-  +eng+' · '+(idx+1)+' / '+segs.length;
+ r.classList.toggle('cole',seg.who==='M');
+ var v=pick(seg.who);
+ st.textContent=(sel.value==='duet'?(seg.who==='F'?'🎙 Maya':'🎙 Cole')+' · ':'🎙 ')
+  +((v&&v.name)||'device voice')+' · '+(idx+1)+' / '+segs.length;
  bar.style.width=(idx/segs.length*100)+'%'}
-/* lazy-load Kokoro only on first play; model + voices cached by the browser */
-function loadKokoro(){
- var lastProgress=Date.now(),stallTimer=null;
- var stall=new Promise(function(_,rej){stallTimer=setInterval(function(){
-  if(Date.now()-lastProgress>25000){clearInterval(stallTimer);
-   rej(new Error('kokoro download stalled'))}},5000)});
- var load=import('https://cdn.jsdelivr.net/npm/kokoro-js@1.2.1/+esm').then(function(mod){
-  var device=('gpu' in navigator)?'webgpu':'wasm';
-  return mod.KokoroTTS.from_pretrained('onnx-community/Kokoro-82M-v1.0-ONNX',{
-   dtype:'q8',device:device,
-   progress_callback:function(pr){lastProgress=Date.now()}});
- }).then(function(tts){kokoroTTS=tts;
-  try{localStorage.setItem('tn-neural-ready','kokoro')}catch(_){}
-  return'kokoro'});
- return Promise.race([load,stall]).then(function(e){clearInterval(stallTimer);return e},
-  function(err){clearInterval(stallTimer);throw err})}
-function loadPiper(){
- return import('https://cdn.jsdelivr.net/npm/@diffusionstudio/vits-web@1.0.3/+esm')
- .then(function(mod){piperMod=mod;
-  var voices=sel.value==='duet'
-   ?['en_GB-jenny_dioco-medium','en_GB-alan-medium']
-   :[neuralVoice('piper',{who:'F'})];
-  return voices.reduce(function(chain,v){return chain.then(function(){
-   return mod.download(v,function(pr){})})},Promise.resolve());
- }).then(function(){try{localStorage.setItem('tn-neural-ready','piper')}catch(_){}return'piper'})}
-function withTimeout(promise,ms){return Promise.race([promise,
- new Promise(function(_,rej){setTimeout(function(){rej(new Error('voice load timeout'))},ms)})])}
-function ensureEngine(){
- if(engine&&engine!=='browser')return Promise.resolve(engine);
- if(engineP)return Promise.resolve('browser');
- var cached=false;try{cached=!!localStorage.getItem('tn-neural-ready')}catch(_){}
- engine='browser';
- engineP=(failed.kokoro?Promise.reject(new Error('kokoro unavailable'))
-   :withTimeout(loadKokoro(),cached?60000:150000))
-  .catch(function(){failed.kokoro=true;
-   return withTimeout(loadPiper(),cached?45000:120000)})
-  .then(function(eng){engineP=null;
-   if(eng&&eng!=='browser'){engine=eng;synthCache={}}
-   return engine},
-  function(){failed.piper=true;engineP=null;return engine});
- return Promise.resolve('browser')}
-function synthRaw(seg){
- if(engine==='kokoro')
-  return withTimeout(kokoroTTS.generate(seg.text,{voice:neuralVoice('kokoro',seg),
-   speed:seg.who==='F'?0.98:0.96}).then(function(a){return a.toBlob()}),45000);
- return withTimeout(piperMod.predict({text:seg.text,voiceId:neuralVoice('piper',seg)}),45000)}
-/* synthesize one segment; on engine failure drop to the next engine and retry */
-function synthSegment(seg,myGen){
- return ensureEngine().then(function(eng){
-  if(eng==='browser')return null;
-  return synthRaw(seg).catch(function(err){
-   if(myGen!==gen)throw err;
-   failed[eng]=true;engine=null;engineP=null;
-   st.textContent=(eng==='kokoro'?'Kokoro':'Piper')+' hit a snag. Switching voices…';
-   return synthSegment(seg,myGen)})})}
-/* serialized synthesis queue + look-ahead prefetch keeps the duet fluid */
-function prefetch(i,myGen){
- if(i>=segs.length||synthCache[i])return;
- var seg=segs[i];
- synthCache[i]=synthQueue.then(function(){
-  if(myGen!==gen)return null;
-  return synthSegment(seg,myGen)}).catch(function(){return null});
- synthQueue=synthCache[i].then(function(){},function(){})}
 function advance(seg,myGen){
  if(!playing||myGen!==gen)return;
  idx++;bar.style.width=(idx/segs.length*100)+'%';
  setTimeout(function(){if(playing&&myGen===gen)speak()},pauseAfter(seg,segs[idx]))}
-function speakBrowser(seg,myGen){
- var cfg=voiceFor(seg.who);
- var ut=new SpeechSynthesisUtterance(seg.text);ut.lang=cfg.lang;
- var v=pick(cfg.lang,cfg.gender);if(v)ut.voice=v;
- var wave=Math.sin(idx*1.7)*0.018,question=/\?$/.test(seg.text),numbery=/\d/.test(seg.text);
- ut.rate=(seg.who==='F'?0.955:0.94)+wave-(question?0.025:0)-(numbery?0.02:0);
- ut.pitch=(seg.who==='F'?1.04:0.95)+Math.cos(idx*1.3)*0.025+(question?0.045:0);
- ut.volume=1;
- var doneU=false,watch=setTimeout(function(){if(!doneU){doneU=true;
-  try{speechSynthesis.cancel()}catch(_){}advance(seg,myGen)}},
-  Math.max(6000,seg.text.length*130));
- ut.onend=function(){if(!doneU){doneU=true;clearTimeout(watch);advance(seg,myGen)}};
- ut.onerror=function(){if(!doneU){doneU=true;clearTimeout(watch);advance(seg,myGen)}};
- speechSynthesis.speak(ut)}
 function speak(){
  if(idx>=segs.length){done('Finished. Thanks for listening to TrenchNet Radio.');return}
  var seg=segs[idx],myGen=gen;
- statusSeg(seg);
- if(engine==='browser'&&'speechSynthesis' in window){speakBrowser(seg,myGen);return}
- prefetch(idx,myGen);prefetch(idx+1,myGen);prefetch(idx+2,myGen);
- synthCache[idx].then(function(blob){
-  if(!playing||myGen!==gen)return;
-  if(!blob||engine==='browser'){speakBrowser(seg,myGen);return}
-  if(curUrl)URL.revokeObjectURL(curUrl);
-  curUrl=URL.createObjectURL(blob);
-  if(!audioEl)audioEl=new Audio();
-  audioEl.src=curUrl;
-  audioEl.onended=function(){advance(seg,myGen)};
-  audioEl.onerror=function(){advance(seg,myGen)};
-  var pr=audioEl.play();
-  if(pr&&pr.catch)pr.catch(function(){if(playing&&myGen===gen&&!pausedFlag)speakBrowser(seg,myGen)});
-  prefetch(idx+3,myGen)})}
-function haltAudio(){
- if(audioEl){audioEl.pause();audioEl.removeAttribute('src')}
- if(curUrl){URL.revokeObjectURL(curUrl);curUrl=null}
- if('speechSynthesis' in window)speechSynthesis.cancel()}
+ statusSeg(seg);highlight(seg.el);
+ var ut=new SpeechSynthesisUtterance(seg.text);
+ ut.lang='en-US';var v=pick(seg.who);if(v)ut.voice=v;
+ var base=parseFloat(spd.value)||1;
+ ut.rate=base*(seg.kind==='h1'?0.94:seg.kind==='h'?0.96:0.985);
+ ut.pitch=seg.who==='F'?1.0:0.96;
+ ut.volume=1;
+ var doneU=false,watch=setTimeout(function(){if(!doneU){doneU=true;
+   try{speechSynthesis.cancel()}catch(_){}advance(seg,myGen)}},
+  Math.max(7000,seg.text.length*150/base));
+ ut.onend=function(){if(!doneU){doneU=true;clearTimeout(watch);advance(seg,myGen)}};
+ ut.onerror=function(e){if(!doneU&&(!e||e.error!=='interrupted')){doneU=true;clearTimeout(watch);advance(seg,myGen)}};
+ speechSynthesis.speak(ut)}
+function halt(){if(audioEl){audioEl.pause();audioEl.removeAttribute('src')}
+ if('speechSynthesis' in window)speechSynthesis.cancel();highlight(null)}
 function done(m){playing=false;pausedFlag=false;r.classList.remove('playing','cole');
- play.textContent='▶';st.textContent=m;bar.style.width='0';
+ play.textContent='▶';st.textContent=m;bar.style.width='0';highlight(null);
  var b=speakerBtn();if(b)b.classList.remove('live')}
 play.onclick=function(){
- if(playing&&pausedFlag){pausedFlag=false;r.classList.add('playing');
-  play.textContent='⏸';st.textContent='Reading…';
-  if(engine==='browser'&&'speechSynthesis' in window)speechSynthesis.resume();
-  else if(audioEl)audioEl.play();
+ if(playing&&pausedFlag){pausedFlag=false;r.classList.add('playing');play.textContent='⏸';
+  st.textContent='Reading…';
+  if(audioEl&&audioEl.src)audioEl.play();
+  else if('speechSynthesis' in window)speechSynthesis.resume();
   return}
- if(playing){pausedFlag=true;r.classList.remove('playing');
-  play.textContent='▶';st.textContent='Paused.';
-  if(engine==='browser'&&'speechSynthesis' in window)speechSynthesis.pause();
-  else if(audioEl)audioEl.pause();
+ if(playing){pausedFlag=true;r.classList.remove('playing');play.textContent='▶';st.textContent='Paused.';
+  if(audioEl&&audioEl.src)audioEl.pause();
+  else if('speechSynthesis' in window)speechSynthesis.pause();
   return}
- gen++;haltAudio();synthCache={};synthQueue=Promise.resolve();
+ gen++;halt();
+ /* pre-rendered studio audio wins when the article ships it */
+ var meta=document.querySelector('meta[name="tn-audio"]');
+ if(meta&&meta.content){
+  if(!audioEl)audioEl=new Audio();
+  audioEl.src=meta.content;audioEl.playbackRate=parseFloat(spd.value)||1;
+  playing=true;r.classList.add('playing');play.textContent='⏸';
+  st.textContent='🎙 TrenchNet studio audio';
+  var b0=speakerBtn();if(b0)b0.classList.add('live');
+  audioEl.ontimeupdate=function(){if(audioEl.duration)bar.style.width=(audioEl.currentTime/audioEl.duration*100)+'%'};
+  audioEl.onended=function(){done('Finished. Thanks for listening to TrenchNet Radio.')};
+  var pr=audioEl.play();
+  if(pr&&pr.catch)pr.catch(function(){audioEl.removeAttribute('src');startSynth()});
+  return}
+ startSynth()};
+function startSynth(){
  segs=buildScript();idx=0;
  if(!segs.length){st.textContent='No article text found to read.';return}
+ if(!('speechSynthesis' in window)){st.textContent='This browser has no voice. Try Chrome.';return}
  playing=true;pausedFlag=false;r.classList.add('playing');play.textContent='⏸';
  var b=speakerBtn();if(b)b.classList.add('live');
- var myGen=gen;
- ensureEngine().then(function(){if(playing&&myGen===gen)speak()})};
-stopB.onclick=function(){gen++;haltAudio();synthCache={};done('Stopped.')};
-sel.onchange=function(){try{localStorage.setItem('tn-readmode',sel.value)}catch(_){}
- if(playing){gen++;haltAudio();synthCache={};synthQueue=Promise.resolve();
-  segs=buildScript();idx=0;pausedFlag=false;
-  var myGen=gen;
-  ensureEngine().then(function(){if(playing&&myGen===gen)speak()})}
- else st.textContent=sel.options[sel.selectedIndex].text+' ready. Tap ▶.'};
-addEventListener('beforeunload',function(){haltAudio()});
+ speak()}
+stopB.onclick=function(){gen++;halt();done('Stopped.')};
+sel.onchange=function(){try{localStorage.setItem('tn-voice2',sel.value)}catch(_){}
+ voiceCache={};
+ if(playing&&!(audioEl&&audioEl.src)){gen++;halt();startSynth()}
+ else if(!playing)st.textContent=sel.options[sel.selectedIndex].text+' ready. Tap ▶.'};
+spd.onchange=function(){if(audioEl&&audioEl.src)audioEl.playbackRate=parseFloat(spd.value)||1};
+addEventListener('beforeunload',function(){halt()});
 })();
 
 /* Umami analytics (cookieless pageviews only) */
