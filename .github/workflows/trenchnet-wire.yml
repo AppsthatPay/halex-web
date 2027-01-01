@@ -1,10 +1,18 @@
 # Install as .github/workflows/trenchnet-wire.yml on the MAIN branch of
 # AppsthatPay/halex-web, with trenchbot.py at scripts/trenchbot.py on main.
-# Runs free on GitHub Actions (public repo). No API keys, no Allen credits.
+# Runs free on GitHub Actions (public repo), no Allen credits.
+# Optional GEMINI_API_KEY secret = full articles; absent/failing = thin brief.
 name: TrenchNet Wire
 on:
   schedule:
-    - cron: "21 21 * * *"   # 16:21 EST / 17:21 EDT daily, AFTER Allen 10:21 AM ET run: fallback only
+    # Articles target 10am / 5pm ET + 10pm ET possible 3rd (Jeffrey).
+    # Allen automation is primary at those ET times; Wire is fallback
+    # 30 min later, publishing only if that slot is missing. Max 3/day.
+    # GitHub cron is UTC: these are EST times; in EDT they land 1h later
+    # ET (11:30/18:30/23:30), still after Allen, still slot-gated.
+    - cron: "30 15 * * *"   # 10:30 EST, slot 1 fallback
+    - cron: "30 22 * * *"   # 17:30 EST, slot 2 fallback
+    - cron: "30 3 * * *"    # 22:30 EST, slot 3 fallback (strong news only)
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -21,6 +29,13 @@ jobs:
           ref: gh-pages
           path: site
       - name: Run TrenchNet Wire (gates fail = publish nothing)
+        env:
+          # Optional: repo Settings -> Secrets and variables -> Actions ->
+          # New repository secret, name GEMINI_API_KEY. Never commit the key.
+          # Absent secret = empty string = thin-brief fallback, still publishes.
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.8-flash' }}
+          WIRE_SLOT: ${{ github.event.schedule == '30 15 * * *' && '1' || github.event.schedule == '30 22 * * *' && '2' || github.event.schedule == '30 3 * * *' && '3' || '' }}
         run: |
           set +e
           python3 scripts/trenchbot.py --site site
@@ -34,5 +49,5 @@ jobs:
           git config user.email "wire@trenchnet.local"
           git add -A
           if git diff --cached --quiet; then echo "No changes."; exit 0; fi
-          git commit -m "TrenchNet Wire automated brief $(date -u +%F)"
+          git commit -m "TrenchNet Wire article $(date -u +%F)"
           git push origin gh-pages
