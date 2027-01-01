@@ -376,8 +376,8 @@ play.onclick=function(){
   if(!audioEl)audioEl=new Audio();
   audioEl.preload='metadata';var _parts=meta.content.split(',');var _pi=0;audioEl._parts=[];
  if(_parts[0].slice(-4)==='.b64'){st.textContent='Loading studio audio…';
-  fetch(_parts[0]).then(function(r){return r.text()}).then(function(t){
-   var bin=atob(t.trim());var bytes=new Uint8Array(bin.length);
+  Promise.all(_parts.map(function(u){return fetch(u).then(function(r){return r.text()})})).then(function(ts){
+   var bin=atob(ts.join('').replace(/\s/g,''));var bytes=new Uint8Array(bin.length);
    for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);
    audioEl.src=URL.createObjectURL(new Blob([bytes],{type:'audio/ogg'}));
    audioEl.playbackRate=parseFloat(spd.value)||1;audioEl.play();
