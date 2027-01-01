@@ -19,7 +19,7 @@ function fixOut(scope){(scope||document).querySelectorAll('a[href]').forEach(fun
 /* shared guard script, every page */
 if(!window.__TN_UXSS__){var ux=document.createElement('script');ux.src=BASE+'assets/uxss-shell.js';document.head.appendChild(ux)}
 if(document.querySelector('.tn-top'))return;document.documentElement.classList.add('tn-ready');
-var secs=[['Home',''],['Latest','stories/'],['Markets','market/'],['Reviews','reviews/'],['Video','video/'],['TrenchSwap','go/k7x2/'],['Exposure','get-your-project-exposure/'],['Write','write/'],['Wallet','wallet/']];
+var secs=[['Home',''],['Latest','stories/'],['Markets','market/'],['Trending','trending/'],['Reviews','reviews/'],['Video','video/'],['TrenchSwap','go/k7x2/'],['Exposure','get-your-project-exposure/'],['Write','write/'],['Wallet','wallet/']];
 function on(p){return p===''?here===BASE:here.indexOf(BASE+p)===0}
 var d=new Date(),date=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 var top=document.createElement('div');top.className='tn-top';
@@ -195,7 +195,7 @@ app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','m
 document.body.appendChild(app);
 try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div');ck.className='tn-cookie';ck.setAttribute('role','region');ck.setAttribute('aria-label','Cookie notice');ck.innerHTML='<span>We use essential storage and third-party embeds. See our <a href="'+BASE+'cookies/">Cookie Policy</a>.</span><button type="button">Accept</button>';ck.querySelector('button').onclick=function(){try{localStorage.setItem('tn-cookie-ok','1')}catch(_){}ck.remove()};document.body.appendChild(ck)}}catch(_){}
 fixOut(document);
-if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=21',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=22',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
 })();
 /* Read it v2 — instant, human-paced. No model download ever blocks playback:
    best natural device voice starts immediately and stays for the whole article
@@ -414,3 +414,228 @@ addEventListener('beforeunload',function(){halt()});
 
 /* Cloudflare Web Analytics (cookieless pageviews only) */
 (function(){if(window.__tnCf)return;window.__tnCf=1;var s=document.createElement("script");s.defer=true;s.src="https://static.cloudflareinsights.com/beacon.min.js";s.setAttribute("data-cf-beacon",'{"token":"3b82ee7618a4498987964bf67e23d5fc"}');document.head.appendChild(s);})();
+
+/* TrenchNet UI lean Jan1: TrenchSwap trending tape + reader callouts +
+   article trending/ad blocks + fast buttons. Sitewide via newsroom.js.
+   Tape data: GeckoTerminal Solana trending pools (same live source
+   TrenchSwap uses). Callouts are local to this device (no backend yet)
+   and expire after 10 minutes — labeled as such, never faked global. */
+(function(){'use strict';
+var BASE='/halex-web/trenchnet/';
+if(window.__tnLean)return;window.__tnLean=1;
+function esc(t){return String(t==null?'':t).replace(/[<>&"]/g,function(c){
+ return{'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;'}[c]})}
+function fmtP(p){p=parseFloat(p);if(!isFinite(p)||p<=0)return'—';
+ if(p>=1000)return'$'+p.toLocaleString(undefined,{maximumFractionDigits:0});
+ if(p>=1)return'$'+p.toFixed(2);if(p>=0.01)return'$'+p.toFixed(4);
+ if(p>=0.0001)return'$'+p.toFixed(6);return'$'+p.toExponential(2)}
+function swapLink(mint){return BASE+'go/k7x2/#'+(mint?'?token='+encodeURIComponent(mint):'')}
+var OUTREL='nofollow sponsored ugc noopener noreferrer';
+/* ---- reader callouts (local, 10 min) ---- */
+var CKEY='tn-callouts-v1';
+function loadCallouts(){try{var a=JSON.parse(localStorage.getItem(CKEY)||'[]');
+ var now=Date.now();a=a.filter(function(c){return c&&c.exp>now&&c.ticker&&c.url});
+ localStorage.setItem(CKEY,JSON.stringify(a));return a}catch(_){return[]}}
+function saveCallouts(a){try{localStorage.setItem(CKEY,JSON.stringify(a))}catch(_){}}
+function sourceOf(u){try{var h=new URL(u).hostname.toLowerCase();
+ if(/trenchswap|appsthatpay\.github\.io/.test(h))return'TrenchSwap';
+ if(/pump\.fun$/.test(h))return'Pump.fun';
+ if(/dexscreener/.test(h))return'DexScreener';
+ if(/jup\.ag|jupiter/.test(h))return'Jupiter';
+ return h.replace(/^www\./,'')}catch(_){return'link'}}
+/* ---- trending fetch (shared by tape + article block) ---- */
+var trendP=null;
+function trending(){if(trendP)return trendP;
+ trendP=fetch('https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1',
+  {headers:{'Accept':'application/json'}})
+ .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+ .then(function(j){return (j.data||[]).map(function(p){var a=p.attributes||{};
+   var rel=(p.relationships&&p.relationships.base_token&&p.relationships.base_token.data)||{};
+   var mint=String(rel.id||'').replace(/^solana_/,'');
+   var sym=String(a.name||'').split('/')[0].trim().replace(/^\$/,'').slice(0,14);
+   var ch=a.price_change_percentage&&parseFloat(a.price_change_percentage.h24);
+   return{sym:sym,price:a.base_token_price_usd,ch:isFinite(ch)?ch:null,
+    mint:/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)?mint:''}})
+  .filter(function(t){return t.sym&&t.price}).slice(0,14)});
+ return trendP}
+/* ---- tape under header ---- */
+function tapeItem(t){var up=t.ch==null?'':(t.ch>=0?' up':' dn');
+ var ch=t.ch==null?'':' <i class="tn-tape-ch'+up+'">'+(t.ch>=0?'▲':'▼')+
+  Math.abs(t.ch).toFixed(1)+'%</i>';
+ return '<a class="tn-tape-item" rel="'+OUTREL+'" href="'+swapLink(t.mint)+
+  '" title="Trade $'+esc(t.sym)+' on TrenchSwap"><b>$'+esc(t.sym)+'</b> '+
+  fmtP(t.price)+ch+'</a>'}
+function calloutItem(c){var mins=Math.max(1,Math.ceil((c.exp-Date.now())/60000));
+ return '<a class="tn-tape-item callout" target="_blank" rel="nofollow ugc noopener noreferrer" href="'+
+  esc(c.url)+'" title="Reader callout via '+esc(sourceOf(c.url))+
+  ' — on this device only, not financial advice"><em>CALLOUT</em><b>$'+
+  esc(c.ticker)+'</b> <span>'+esc(sourceOf(c.url))+' · '+mins+'m left</span></a>'}
+var tape,track,tapeNote;
+function renderTape(live){
+ if(!track)return;
+ var calls=loadCallouts().map(calloutItem);
+ var items=(live||[]).map(tapeItem);
+ if(live==='loading'&&!calls.length){
+  track.innerHTML='<span class="tn-tape-item dim">Loading live trending tokens…</span>';
+  track.classList.add('still');if(tapeNote)tapeNote.textContent='Loading live Solana trending via GeckoTerminal…';return}
+ if(!items.length&&!calls.length){
+  track.innerHTML='<span class="tn-tape-item dim">Trending feed unavailable right now — '+
+   '<a rel="'+OUTREL+'" href="'+swapLink('')+'">open TrenchSwap</a></span>';
+  track.classList.add('still');return}
+ var seq=calls.concat(items).join('<span class="tn-tape-dot">◆</span>');
+ track.innerHTML='<div class="tn-tape-seq">'+seq+'</div><div class="tn-tape-seq" aria-hidden="true">'+seq+'</div>';
+ track.classList.remove('still');
+ track.style.animationDuration=Math.max(28,(calls.length+items.length)*4.2)+'s';
+ if(tapeNote)tapeNote.textContent=live==='loading'?'Loading live trending…':(live&&live.length?
+  'Live · GeckoTerminal Solana trending · tap to trade on TrenchSwap':
+  'Reader callouts on this device · live feed unavailable');
+}
+function buildTape(){
+ var anchor=document.querySelector('.tn-ticker')||document.querySelector('.tn-top');
+ if(!anchor||document.querySelector('.tn-tape'))return;
+ tape=document.createElement('div');tape.className='tn-tape';
+ tape.setAttribute('aria-label','TrenchSwap trending tokens');
+ tape.innerHTML='<a class="tn-tape-brand" rel="'+OUTREL+'" href="'+swapLink('')+
+  '">TRENCHSWAP<br>TRENDING</a><div class="tn-tape-view"><div class="tn-tape-track">'+
+  '<span class="tn-tape-item dim">Loading live trending tokens…</span></div></div>'+
+  '<button type="button" class="tn-callout-btn">＋ Call out a token</button>';
+ anchor.after(tape);track=tape.querySelector('.tn-tape-track');
+ var form=document.createElement('form');form.className='tn-callout-form';form.hidden=true;
+ form.innerHTML='<div class="tn-callout-in"><b>Call out a token</b>'+
+  '<span>Rides the tape for 10 minutes on this device. No backend yet, so other readers '+
+  'won\'t see it — share the link to spread it. Not financial advice; do your own research.</span>'+
+  '<label>Ticker<input name="ticker" maxlength="12" placeholder="e.g. TRSW" autocomplete="off" required></label>'+
+  '<label>Trading link (https)<input name="url" type="url" inputmode="url" '+
+  'placeholder="TrenchSwap, Pump.fun, DexScreener or any https link" required></label>'+
+  '<div class="tn-callout-row"><button type="submit" class="tn-callout-go">Put it on the tape · 10 min</button>'+
+  '<button type="button" class="tn-callout-cancel">Cancel</button></div>'+
+  '<p class="tn-callout-msg" role="status"></p></div>';
+ tape.after(form);
+ tapeNote=document.createElement('div');tapeNote.className='tn-tape-note';
+ tapeNote.textContent='Live · GeckoTerminal Solana trending · tap to trade on TrenchSwap';
+ form.after(tapeNote);
+ var btn=tape.querySelector('.tn-callout-btn'),msg=form.querySelector('.tn-callout-msg');
+ btn.onclick=function(){form.hidden=!form.hidden;
+  if(!form.hidden)form.querySelector('[name=ticker]').focus()};
+ form.querySelector('.tn-callout-cancel').onclick=function(){form.hidden=true};
+ form.addEventListener('submit',function(e){e.preventDefault();
+  var ticker=form.ticker.value.trim().replace(/^\$/,'').toUpperCase();
+  var url=form.url.value.trim();
+  if(!/^[A-Z0-9][A-Z0-9._-]{1,11}$/.test(ticker)){
+   msg.textContent='Ticker: 2–12 letters or numbers.';return}
+  var u;try{u=new URL(url)}catch(_){msg.textContent='That link does not parse. Paste the full https link.';return}
+  if(u.protocol!=='https:'){msg.textContent='Https links only.';return}
+  if(u.username||u.password){msg.textContent='Links with embedded credentials are not accepted.';return}
+  var calls=loadCallouts();
+  if(calls.length>=3){msg.textContent='Three callouts already riding. Wait for one to expire (10 min each).';return}
+  if(calls.some(function(c){return c.ticker===ticker})){
+   msg.textContent='$'+ticker+' is already on your tape.';return}
+  calls.unshift({ticker:ticker,url:u.href,exp:Date.now()+10*60*1000});
+  saveCallouts(calls);form.reset();form.hidden=true;
+  trending().then(renderTape).catch(function(){renderTape(null)});
+  tape.scrollIntoView({block:'nearest',behavior:'smooth'})});
+ renderTape('loading');
+ trending().then(renderTape).catch(function(){renderTape(null)});
+ setInterval(function(){trending().then(renderTape).catch(function(){})},120000);
+}
+/* ---- article blocks + fast buttons ---- */
+function buildArticle(){
+ if(!/\/stories\/[^/]+\//.test(location.pathname))return;
+ var art=document.querySelector('article')||document.querySelector('main')||document.querySelector('.wrap');
+ if(!art||document.querySelector('.tn-fast'))return;
+ /* Trending tokens + token ad block, before author foot / tip bar */
+ var block=document.createElement('section');block.className='tn-trendblock';
+ block.id='tn-trending-tokens';
+ block.innerHTML='<div class="tn-sec-head"><h2>TrenchSwap Trending Tokens</h2>'+
+  '<a rel="'+OUTREL+'" href="'+swapLink('')+'">Trade on TrenchSwap →</a></div>'+
+  '<p class="tn-trend-note">Live Solana trending pools via GeckoTerminal — the same feed '+
+  'TrenchSwap surfaces. Prices move fast; this is not financial advice.</p>'+
+  '<div class="tn-trend-rows"><p class="tn-trend-note">Loading live trending tokens…</p></div>'+
+  '<aside class="tn-tokenad" aria-label="Advertisement"><span class="tn-ad-tag">AD</span>'+
+  '<div><b>Your token here</b><span>Put your project in front of TrenchNet readers, '+
+  'in the tape, the article, and the reviews. Paid placement, labeled, verdicts never for sale.</span></div>'+
+  '<a href="'+BASE+'buy-an-ad/">Buy this space →</a></aside>';
+ var foot=art.querySelector('.tn-author-foot');
+ if(foot)art.insertBefore(block,foot);else art.appendChild(block);
+ trending().then(function(live){
+  var rows=block.querySelector('.tn-trend-rows');
+  if(!live.length){rows.innerHTML='<p class="tn-trend-note">Live feed unavailable right now. '+
+   '<a rel="'+OUTREL+'" href="'+swapLink('')+'">See trending on TrenchSwap</a>.</p>';return}
+  rows.innerHTML=live.slice(0,5).map(function(t,i){
+   var up=t.ch==null?'':(t.ch>=0?' up':' dn');
+   return '<a class="tn-trend-row" rel="'+OUTREL+'" href="'+swapLink(t.mint)+'">'+
+    '<span class="tn-trend-rank">'+(i+1)+'</span><b>$'+esc(t.sym)+'</b>'+
+    '<span class="tn-trend-price">'+fmtP(t.price)+'</span>'+
+    '<span class="tn-trend-ch'+up+'">'+(t.ch==null?'—':(t.ch>=0?'▲ ':'▼ ')+
+     Math.abs(t.ch).toFixed(1)+'% 24h')+'</span><em>Trade →</em></a>'}).join('');
+ }).catch(function(){block.querySelector('.tn-trend-rows').innerHTML=
+  '<p class="tn-trend-note">Live feed unavailable right now. <a rel="'+OUTREL+
+  '" href="'+swapLink('')+'">See trending on TrenchSwap</a>.</p>'});
+ /* second ad space, late in the article (first rotating ad already exists) */
+ var paras=[].filter.call(art.querySelectorAll('p'),function(p){
+  return !p.closest('.tn-author-foot,.tn-tipbar,.tn-ad,.tn-trendblock')&&
+   p.textContent.trim().length>60});
+ if(paras.length>=7&&!art.querySelector('.tn-ad2')){
+  var ad2=document.createElement('aside');ad2.className='tn-ad tn-ad2';
+  ad2.setAttribute('aria-label','Advertisement');
+  ad2.innerHTML='<div class="tn-ad-head"><span class="tn-ad-tag">AD</span>'+
+   '<a href="'+BASE+'buy-an-ad/">Advertise here</a></div>'+
+   '<a class="tn-ad-box" href="'+BASE+'get-your-project-exposure/">'+
+   '<span class="tn-ad-txt"><b>Get your project exposure</b>'+
+   '<small>Reviews, tape placement and article ads for builders in the trenches.</small>'+
+   '<em>See packages →</em></span></a>';
+  paras[Math.floor(paras.length*0.72)].after(ad2);
+ }
+ /* fast buttons */
+ var watched=false;
+ try{watched=(JSON.parse(localStorage.getItem('tn-watch')||'[]')).indexOf(location.pathname)>=0}catch(_){}
+ var fast=document.createElement('nav');fast.className='tn-fast';
+ fast.setAttribute('aria-label','Article quick actions');
+ fast.innerHTML=
+  '<button type="button" data-f="report">⚑ Report</button>'+
+  '<button type="button" data-f="tip">◎ Tip</button>'+
+  '<button type="button" data-f="share">↗ Share</button>'+
+  '<a href="#tn-trending-tokens">▲ Trending</a>'+
+  '<button type="button" data-f="watch" aria-pressed="'+watched+'">'+
+  (watched?'★ Watching':'☆ Watch')+'</button>';
+ document.body.appendChild(fast);
+ fast.addEventListener('click',function(e){
+  var b=e.target.closest('[data-f]');if(!b)return;var a=b.dataset.f;
+  if(a==='tip'){var t=document.querySelector('.tn-tools [data-a="tip"]')||
+    document.querySelector('[data-a="tip"]');
+   if(t)t.click();else location.href=BASE+'wallet/'}
+  if(a==='share'){var data={title:document.title,url:location.href};
+   if(navigator.share)navigator.share(data).catch(function(){});
+   else if(navigator.clipboard)navigator.clipboard.writeText(location.href)
+    .then(function(){b.textContent='✓ Link copied';
+     setTimeout(function(){b.textContent='↗ Share'},1800)});
+   else prompt('Copy this link:',location.href)}
+  if(a==='watch'){try{var w=JSON.parse(localStorage.getItem('tn-watch')||'[]');
+    var i=w.indexOf(location.pathname);
+    if(i>=0)w.splice(i,1);else w.push(location.pathname);
+    localStorage.setItem('tn-watch',JSON.stringify(w));
+    var on=i<0;b.textContent=on?'★ Watching':'☆ Watch';
+    b.setAttribute('aria-pressed',on)}catch(_){}}
+  if(a==='report'){
+   var m=document.createElement('div');m.className='tn-modal';
+   m.setAttribute('role','dialog');m.setAttribute('aria-label','Report this article');
+   m.innerHTML='<div class="tn-modal-in"><button class="tn-x" aria-label="Close">×</button>'+
+    '<h3>⚑ Report this article</h3>'+
+    '<p class="tn-dim">Wrong fact, broken link, impersonation, or a rights issue? '+
+    'Send the desk the article link and what is wrong. Corrections are published, not buried.</p>'+
+    '<p><a class="tn-report-go" href="'+BASE+'contact/?report='+
+    encodeURIComponent(location.pathname)+'">Open the contact page →</a></p>'+
+    '<button type="button" class="tn-report-copy">Copy article link for your report</button>'+
+    '<p class="tn-dim" role="status"></p></div>';
+   document.body.appendChild(m);
+   m.querySelector('.tn-x').onclick=function(){m.remove()};
+   m.addEventListener('click',function(ev){if(ev.target===m)m.remove()});
+   m.querySelector('.tn-report-copy').onclick=function(){
+    if(navigator.clipboard)navigator.clipboard.writeText(location.href);
+    m.querySelector('[role=status]').textContent='Link copied: '+location.href};
+  }});
+}
+function init(){buildTape();buildArticle()}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);
+else init();
+})();
