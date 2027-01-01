@@ -289,7 +289,7 @@ function render(failed){
     b.style.borderColor = on ? "rgba(167,139,250,.8)" : "rgba(124,58,237,.28)";
     b.style.boxShadow = on ? "0 2px 10px rgba(124,58,237,.45)" : "none";
   });
-  if(card) card.style.display = state.mode==="solana" ? "none" : ""; var _sol=document.getElementById("solanaMarkets"); if(_sol) _sol.style.display = state.mode==="solana" ? "" : "none";
+  if(card) card.style.display = ""; var _sol=document.getElementById("solanaMarkets"); if(_sol) _sol.style.display = state.mode==="solana" ? "" : "none";
   if(title) title.textContent = state.mode === "mix" ? "Mix Market" : state.mode === "solana" ? "Solana Market" : state.chain.name + " Market";
   if(!list) return;
   if(head) head.textContent = (state.query ? "Search" : "Trending") + " — " + modeLabel()
@@ -347,11 +347,14 @@ function applyOrder(scroll){
   menu.style.position="sticky"; menu.style.zIndex="21";
   menu.style.background="var(--bg)"; menu.style.paddingTop="8px";
   if(hd) menu.style.top=Math.round(hd.getBoundingClientRect().height)+"px";
+  /* Uniform rendering: same market card, fields and order for
+     Solana, Mix and every EVM chain. Solana-only feeds sit below
+     the uniform card, never instead of it. */
   sol.style.display = state.mode==="solana" ? "" : "none";
-  card.style.display = state.mode==="solana" ? "none" : "";
+  card.style.display = "";
   var track=document.getElementById("chainTrack");
   if(track && track.scrollWidth && track.scrollLeft < track.scrollWidth/6) track.scrollLeft = track.scrollWidth/3;
-  var shown = state.mode==="solana" ? sol : card;
+  var shown = card;
   shown.style.transition="opacity .18s ease"; shown.style.opacity="0.35";
   requestAnimationFrame(function(){requestAnimationFrame(function(){shown.style.opacity="1"})});
 }
