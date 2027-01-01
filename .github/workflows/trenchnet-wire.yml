@@ -1,0 +1,38 @@
+# Install as .github/workflows/trenchnet-wire.yml on the MAIN branch of
+# AppsthatPay/halex-web, with trenchbot.py at scripts/trenchbot.py on main.
+# Runs free on GitHub Actions (public repo). No API keys, no Allen credits.
+name: TrenchNet Wire
+on:
+  schedule:
+    - cron: "21 21 * * *"   # 16:21 EST / 17:21 EDT daily, AFTER Allen 10:21 AM ET run: fallback only
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: trenchnet-wire
+  cancel-in-progress: false
+jobs:
+  wire:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4            # main: the script
+      - uses: actions/checkout@v4            # gh-pages: the live site
+        with:
+          ref: gh-pages
+          path: site
+      - name: Run TrenchNet Wire (gates fail = publish nothing)
+        run: |
+          set +e
+          python3 scripts/trenchbot.py --site site
+          code=$?
+          if [ "$code" = "2" ]; then echo "Quality gate hold: nothing published today."; exit 0; fi
+          exit $code
+      - name: Publish to gh-pages if changed
+        working-directory: site
+        run: |
+          git config user.name "TrenchNet Wire"
+          git config user.email "wire@trenchnet.local"
+          git add -A
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "TrenchNet Wire automated brief $(date -u +%F)"
+          git push origin gh-pages
