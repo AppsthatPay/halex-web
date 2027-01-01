@@ -222,8 +222,8 @@ function rowHtml(t, i){
     + '<div style="text-align:right"><div style="font-weight:800">'+fmtPrice(t.price)+'</div>'
     + '<div style="font-size:12px;font-weight:700;color:'+chColor+'">'+fmtPct(t.change24)+' 24h</div></div>'
     + '<div style="display:flex;flex-direction:column;gap:4px">'
-    + '<button type="button" class="evm-buy" data-i="'+i+'" style="background:#16A34A;color:#fff;border:0;border-radius:9px;padding:6px 14px;font-weight:800;cursor:pointer">BUY</button>'
-    + '<button type="button" class="evm-sell" data-i="'+i+'" style="background:#DC2626;color:#fff;border:0;border-radius:9px;padding:6px 14px;font-weight:800;cursor:pointer">SELL</button>'
+    + '<button type="button" class="evm-buy" data-i="'+i+'" style="background:rgba(74,222,128,.10);color:#86EFAC;border:1px solid rgba(74,222,128,.35);border-radius:9px;padding:6px 14px;font-weight:800;cursor:pointer">BUY</button>'
+    + '<button type="button" class="evm-sell" data-i="'+i+'" style="background:rgba(248,113,113,.08);color:#FCA5A5;border:1px solid rgba(248,113,113,.32);border-radius:9px;padding:6px 14px;font-weight:800;cursor:pointer">SELL</button>'
     + '</div></div>';
 }
 
@@ -245,8 +245,8 @@ function detailHtml(t){
     + '<div class="kv"><span>FDV</span><b>'+fmtUsd(t.fdv)+'</b></div>'
     + '<div class="fee" style="word-break:break-all;margin-top:6px">Contract: '+esc(t.address)+'</div>'
     + '<div style="display:flex;gap:8px;margin-top:10px">'
-    + '<button type="button" id="evmDetailBuy" style="flex:1;background:#16A34A;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;cursor:pointer">BUY '+esc(t.symbol)+'</button>'
-    + '<button type="button" id="evmDetailSell" style="flex:1;background:#DC2626;color:#fff;border:0;border-radius:12px;padding:13px;font-weight:800;cursor:pointer">SELL '+esc(t.symbol)+'</button>'
+    + '<button type="button" id="evmDetailBuy" style="flex:1;background:rgba(74,222,128,.10);color:#86EFAC;border:1px solid rgba(74,222,128,.35);border-radius:12px;padding:13px;font-weight:800;cursor:pointer">BUY '+esc(t.symbol)+'</button>'
+    + '<button type="button" id="evmDetailSell" style="flex:1;background:rgba(248,113,113,.08);color:#FCA5A5;border:1px solid rgba(248,113,113,.32);border-radius:12px;padding:13px;font-weight:800;cursor:pointer">SELL '+esc(t.symbol)+'</button>'
     + '</div></div>';
 }
 
