@@ -294,7 +294,7 @@ function render(failed){
   if(!list) return;
   if(head) head.textContent = (state.query ? "Search" : "Trending") + " — " + modeLabel()
     + (state.loading ? " — loading…" : " — " + state.tokens.length + " tokens live");
-  if(state.loading && !state.tokens.length){ list.innerHTML = '<p class="sub">Fetching live '+esc(modeLabel())+' tokens…</p>'; return; }
+  if(state.loading && !state.tokens.length){ var sk=''; for(var i=0;i<6;i++) sk+='<div style="height:58px;border-bottom:1px solid var(--line);opacity:'+(0.5-i*0.06)+';display:flex;align-items:center;gap:10px"><span style="width:38px;height:38px;border-radius:50%;background:#2A1B42"></span><span style="flex:1;height:14px;border-radius:7px;background:#2A1B42"></span><span style="width:64px;height:14px;border-radius:7px;background:#2A1B42"></span></div>'; list.innerHTML='<p class="sub">Fetching live '+esc(modeLabel())+' tokens…</p>'+sk; return; }
   if(failed){ list.innerHTML = '<p class="sub">Feed NOT READ for '+esc(modeLabel())+' right now. Tap the chain again to retry.</p>'; return; }
   if(!state.tokens.length){ list.innerHTML = '<p class="sub">No tokens read for that search in '+esc(modeLabel())+'.</p>'; return; }
   list.innerHTML = state.tokens.map(rowHtml).join("")
@@ -326,7 +326,7 @@ function pillHtml(mode, chain, label){
   return '<button type="button" class="chain-mkt-pill" data-mode="'+mode+'"'
     + (chain ? ' data-chain="'+chain.id+'"' : '')
     + ' style="border:1px solid var(--line);background:var(--raised);color:var(--muted);'
-    + 'border-radius:999px;padding:8px 14px;font-weight:800;cursor:pointer;white-space:nowrap">'
+    + 'border-radius:999px;padding:5px 9px;font-size:12px;line-height:1.2;font-weight:800;flex:0 0 auto;cursor:pointer;white-space:nowrap">'
     + esc(label)+'</button>';
 }
 
@@ -349,6 +349,11 @@ function applyOrder(scroll){
   if(hd) menu.style.top=Math.round(hd.getBoundingClientRect().height)+"px";
   sol.style.display = state.mode==="solana" ? "" : "none";
   card.style.display = state.mode==="solana" ? "none" : "";
+  var track=document.getElementById("chainTrack");
+  if(track && track.scrollWidth && track.scrollLeft < track.scrollWidth/6) track.scrollLeft = track.scrollWidth/3;
+  var shown = state.mode==="solana" ? sol : card;
+  shown.style.transition="opacity .18s ease"; shown.style.opacity="0.35";
+  requestAnimationFrame(function(){requestAnimationFrame(function(){shown.style.opacity="1"})});
 }
 
 function selectMode(mode, chain, scroll){
@@ -368,12 +373,14 @@ function build(){
   var menu = document.createElement("div");
   menu.id = "chainMarketMenu";
   menu.style.marginTop = "12px";
-  menu.innerHTML =
-    '<div style="display:flex;gap:5px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none">'
-    + pillHtml("solana", null, "Solana")
+  var pills = pillHtml("solana", null, "Solana")
     + pillHtml("mix", null, "Mix")
-    + CHAINS.map(function(c){ return pillHtml("evm", c, c.name); }).join("")
-    + '</div>';
+    + CHAINS.map(function(c){ return pillHtml("evm", c, c.name); }).join("");
+  /* Triple set = wrap-around spin: scroll either way forever,
+     Solana flows into Base and every chain, no dead end. */
+  menu.innerHTML =
+    '<div id="chainTrack" style="display:flex;gap:4px;overflow-x:auto;padding:2px 0 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-behavior:auto">'
+    + pills + pills + pills + '</div>';
 
   /* Chain/Mix market card (hidden while Solana is selected). */
   var card = document.createElement("div");
@@ -419,6 +426,17 @@ function build(){
       selectMode(mode, chain, false);
     });
   });
+  var track=document.getElementById("chainTrack");
+  if(track){
+    var setW=function(){return track.scrollWidth/3};
+    requestAnimationFrame(function(){track.scrollLeft=setW()});
+    var wrapping=false;
+    track.addEventListener("scroll",function(){
+      if(wrapping)return; var w=setW(); if(!w)return;
+      if(track.scrollLeft < w*0.5){wrapping=true;track.scrollLeft+=w;requestAnimationFrame(function(){wrapping=false})}
+      else if(track.scrollLeft > w*1.5){wrapping=true;track.scrollLeft-=w;requestAnimationFrame(function(){wrapping=false})}
+    },{passive:true});
+  }
   var input = document.getElementById("evmMktSearch");
   var timer = null;
   function doSearch(){ state.query = input.value; state.detail = null; load(); }
