@@ -306,3 +306,44 @@ article h2::before,main .tn-sec-head h2::before{content:"";display:block;width:4
 .tn-tokenad b{font-size:12.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tn-tokenad>a{font-size:12px;padding:5px 10px}
 @media(max-width:640px){.tn-trendblock{margin:18px 12px;padding:9px 10px}.tn-trend-row{gap:6px;padding:5px 7px}.tn-trend-row b{min-width:54px}}
+
+/* PRO NEWS v3 2027-01-01: BBC/CNN editorial surface. Black masthead, white reading page. */
+body{background:#fff!important;color:#141414!important}
+.wrap{max-width:680px!important;margin:0 auto!important;padding:28px 20px 56px!important;background:#fff;color:#141414;font-size:17px;line-height:1.65}
+.wrap h1{font-family:var(--tn-sans)!important;font-size:36px!important;line-height:1.12!important;font-weight:800!important;letter-spacing:-.02em;color:#0d0d0d;margin:10px 0 12px}
+.wrap .dek{font-size:19px!important;line-height:1.45!important;color:#444!important;font-weight:400;margin:0 0 16px}
+.wrap .meta,.wrap .byline{font-size:13px!important;color:#666!important;border-top:1px solid #e3e3e3;border-bottom:1px solid #e3e3e3;padding:10px 0;margin:0 0 20px}
+.wrap p{font-size:17px;line-height:1.68;color:#1c1c1c;margin:0 0 18px}
+.wrap h2{font-family:var(--tn-sans)!important;font-size:23px!important;font-weight:800;color:#0d0d0d;margin:36px 0 12px;line-height:1.25}
+.wrap h2::before{display:none!important}
+.wrap h3{color:#0d0d0d;font-size:18px}
+.wrap a{color:#5b21b6;text-decoration:underline;text-underline-offset:2px}
+.wrap .tag{background:none!important;border:0!important;color:#b8001f!important;font-size:12px!important;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:0!important}
+.wrap .card{background:#f6f6f6!important;border:0!important;border-left:4px solid #6d28d9!important;border-radius:0!important;padding:18px 20px!important;margin:26px 0!important;font-size:16px!important;line-height:1.6!important;color:#1c1c1c;box-shadow:none!important}
+.wrap .card h2{font-size:18px!important;margin:0 0 10px!important}
+.wrap .card li{margin:8px 0!important}
+.wrap figure{margin:26px 0!important}
+.wrap figure img{border-radius:2px!important;width:100%}
+.wrap figcaption{font-size:13px!important;line-height:1.5!important;color:#666!important;padding:8px 0 0!important;border-bottom:1px solid #e3e3e3;padding-bottom:12px!important}
+.wrap table{font-size:15px;border-collapse:collapse;width:100%}
+.wrap th{background:#141414;color:#fff;text-align:left;padding:10px;border:0!important}
+.wrap td{padding:10px;border:0!important;border-bottom:1px solid #ddd!important;vertical-align:top}
+.wrap tr:nth-child(even) td{background:#f6f6f6}
+.wrap .leadlist a,.wrap .card a{color:#0d0d0d;text-decoration:none}
+.wrap .leadlist a:hover,.wrap h2 a:hover{text-decoration:underline}
+.wrap .leadlist{list-style:none;padding:0;margin:0}
+.wrap .leadlist li{padding:14px 0;border-bottom:1px solid #e3e3e3;font-size:17px;font-weight:700;line-height:1.35}
+.wrap .leadlist .tag{display:block;margin-bottom:4px}
+.wrap .grid{display:grid;grid-template-columns:1fr 1fr;gap:0 28px}
+.wrap .grid .card{background:#fff!important;border-left:0!important;border-top:3px solid #141414!important;padding:14px 0!important;margin:0 0 10px!important}
+.wrap img{border-radius:2px}
+.tn-tools{max-width:680px!important;border-color:#e3e3e3!important}
+.tn-share a,.tn-tools button{border-color:#ccc!important;color:#333!important;background:#fff!important}
+.tn-author-foot{max-width:680px;border-color:#e3e3e3!important;color:#333}
+.tn-author-foot span{color:#666}.tn-author-foot b a{color:#0d0d0d}
+.tn-tipbar{max-width:680px;background:#f6f6f6!important;border:1px solid #ddd!important;color:#141414}
+.tn-tipbar span{color:#555}
+.tn-fast{display:none!important}
+@media(max-width:640px){.wrap{padding:20px 16px 48px!important}.wrap h1{font-size:29px!important}.wrap .dek{font-size:18px!important}.wrap .grid{grid-template-columns:1fr}}
+
+.tn-tape-note{background:#fff;color:#666!important;padding-top:5px;padding-bottom:5px}
