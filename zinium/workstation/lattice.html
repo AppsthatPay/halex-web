@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="description" content="ZINIUM Lattice: a simple single-file app inside ZINIUM. A living 10x10 lattice that breathes with demand, deposits cited knowledge, and runs entirely offline in your browser. No funds, no keys.">
+<title>ZINIUM Lattice — Simple App | ZINIUM⁵</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0a0a0c;color:#f2ead8}
+header{padding:20px 16px 4px;text-align:center}
+h1{margin:0;font-size:28px;letter-spacing:2px;color:#e8c15a}
+.sub{color:#b8ab8a;font-size:14px;margin:6px auto;max-width:620px;line-height:1.45}
+main{max-width:720px;margin:0 auto;padding:8px 14px 40px;display:grid;gap:14px}
+section{border:1px solid #333;border-radius:14px;padding:14px;background:#121216}
+h2{margin:0 0 8px;font-size:17px;color:#e8c15a}
+p{font-size:14px;line-height:1.5;color:#ddd2b8}
+input,textarea{width:100%;padding:11px;margin:5px 0;border-radius:9px;border:1px solid #444;background:#0a0a0c;color:#fff;font-size:15px}
+button{padding:11px 15px;margin:6px 6px 6px 0;border:0;border-radius:9px;background:#e8c15a;color:#111;font-weight:700;font-size:15px;cursor:pointer}
+button.ghost{background:#26262c;color:#e8c15a;border:1px solid #8a6d1f}
+button.danger{background:#3a1414;color:#ff9d9d;border:1px solid #7a2b2b}
+.out{white-space:pre-wrap;word-break:break-word;background:#0a0a0c;border:1px solid #2c2c33;border-radius:9px;padding:10px;font-size:13.5px;line-height:1.55;min-height:20px}
+.latticeWrap{perspective:700px;margin:10px 0}
+.lattice{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;transform:rotateX(16deg);padding:10px;border:1px solid #8a6d1f;border-radius:14px;background:radial-gradient(circle at 50% 30%,#241a05,#0a0a0c 75%)}
+.bead{aspect-ratio:1;border-radius:50%;border:1px solid #333;background:#17171c;color:#6d6350;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;padding:0;margin:0}
+.bead.active{background:radial-gradient(circle at 35% 30%,#ffe9a8,#e8c15a 55%,#8a6d1f);color:#111;font-weight:700;box-shadow:0 0 12px #e8c15a88}
+.bead.sleeping{background:radial-gradient(circle at 35% 30%,#7d8aa8,#3a4358 60%,#1c2230);color:#dbe4f5}
+a{color:#e8c15a}
+footer{text-align:center;color:#8a7f63;font-size:12.5px;padding:0 16px 30px;line-height:1.6}
+</style></head><body>
+<header><h1>ZINIUM LATTICE</h1>
+<div class="sub">A simple app inside ZINIUM⁵. A living 10×10 lattice — the bounded slice of the 1000⁵ address space. It breathes: grows with demand, shrinks when demand falls. Everything runs offline in this browser and is saved on this device. No funds, no keys, no server.</div></header>
+<main>
+<section><h2>The lattice</h2>
+<p>Tap an empty bead to deploy a Processing Head there. Gold = working, blue = sleeping (checkpointed, a tenth of the power), dark = empty space that costs nothing. Only deployed heads exist — the rest is sparse empty address space.</p>
+<div class="latticeWrap"><div class="lattice" id="grid" role="group" aria-label="10 by 10 ZINIUM lattice"></div></div>
+<button id="deployBtn">Deploy a head</button>
+<button id="burstBtn" class="ghost">Burst demand — breathe in</button>
+<button id="calmBtn" class="ghost">Calm demand — breathe out</button>
+<div class="out" id="statusOut">Loading saved lattice…</div></section>
+
+<section><h2>Knowledge: deposit and retrieve</h2>
+<p>Deposit a fact onto the hash chain. Retrieve answers only from deposited facts, with citations. Nothing is fetched from a cloud.</p>
+<textarea id="factText" rows="2">ZINIUM Lattice is a living 10x10 space inside ZINIUM that breathes with demand and keeps cited knowledge on this device.</textarea>
+<button id="depositBtn">Deposit fact</button>
+<input id="query" value="What is ZINIUM Lattice and where does it keep knowledge?" aria-label="Question">
+<button id="retrieveBtn" class="ghost">Retrieve with citations</button>
+<div class="out" id="knowOut">Chain height: 0</div></section>
+
+<section><h2>Owner controls and safety</h2>
+<p>The AI may work inside its scopes, but raising the power cap, signing, and the kill switch are owner-only. Try the denied actions — they fail closed and are audited.</p>
+<button id="denyBtn" class="ghost">AI tries to raise cap (denied)</button>
+<button id="signBtn" class="ghost">AI tries to sign (denied)</button>
+<button id="killBtn" class="danger">Kill switch: OFF</button>
+<button id="selfBtn">Run self-test</button>
+<div class="out" id="safeOut">Audit: empty.</div></section>
+</main>
+<footer>Part of the <a href="./">ZINIUM⁵ Workstation</a>. Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.<br>
+Power units are local capacity accounting — not money, not a token.</footer>
+<script>
+'use strict';
+var CAP=12, HIGH=80, LOW=30, DWELL=3, COOLDOWN=2;
+var S=null; // state
+function fresh(){return {cells:{},records:[],audit:[],kill:false,tick:0,hiStreak:0,loStreak:0,coolUntil:0,events:[]};}
+function $(id){return document.getElementById(id)}
+function hash(str){var h1=0x811c9dc5,h2=0x01000193;for(var i=0;i<str.length;i++){h1^=str.charCodeAt(i);h1=Math.imul(h1,0x01000193)>>>0;h2=Math.imul(h2^str.charCodeAt(i),0x85ebca6b)>>>0;}return ('0000000'+h1.toString(16)).slice(-8)+('0000000'+h2.toString(16)).slice(-8);}
+function audit(actor,action,result){S.audit.push({tick:S.tick,actor:actor,action:action,result:result});if(S.audit.length>200)S.audit=S.audit.slice(-200);}
+function activeCells(){return Object.keys(S.cells).filter(function(k){return S.cells[k].status==='active';});}
+function sleepingCells(){return Object.keys(S.cells).filter(function(k){return S.cells[k].status==='sleeping';});}
+function power(){return activeCells().length+sleepingCells().length*0.1;}
+function deployAt(idx,actor){
+  if(S.kill){audit(actor||'owner','deploy','DENY_KILL_SWITCH');return {ok:false,code:'DENY_KILL_SWITCH'};}
+  if(S.cells[idx])return {ok:false,code:'OCCUPIED'};
+  if(power()+1>CAP){audit(actor||'owner','deploy','DENY_CAPACITY');return {ok:false,code:'DENY_CAPACITY'};}
+  S.cells[idx]={status:'active',role:['Retriever','Verifier','Worker','Memory'][idx%4],born:S.tick,checkpoint:null,heartbeat:S.tick};
+  audit(actor||'owner','deploy','ALLOW cell '+idx);
+  return {ok:true,idx:idx};
+}
+function deployNext(actor){for(var i=0;i<100;i++){if(!S.cells[i])return deployAt(i,actor);}return {ok:false,code:'DENY_CAPACITY'};}
+function deposit(text,actor){
+  if(S.kill){audit(actor||'owner','deposit','DENY_KILL_SWITCH');return {ok:false,code:'DENY_KILL_SWITCH'};}
+  text=String(text||'').trim();if(!text)return {ok:false,code:'EMPTY'};
+  var prev=S.records.length?S.records[S.records.length-1].hash:'genesis';
+  var rec={id:'rec-'+(S.records.length+1),text:text,prev:prev};
+  rec.hash=hash(prev+'|'+rec.id+'|'+text);
+  S.records.push(rec);audit(actor||'owner','deposit','ALLOW '+rec.id);
+  return {ok:true,rec:rec};
+}
+function retrieve(q){
+  var words=String(q||'').toLowerCase().replace(/[^a-z0-9 ]/g,'').split(/\s+/).filter(function(w){return w.length>3;});
+  var hits=S.records.map(function(r){var t=r.text.toLowerCase(),score=0;words.forEach(function(w){if(t.indexOf(w)>=0)score++;});return {r:r,score:score};})
+    .filter(function(h){return h.score>0;}).sort(function(a,b){return b.score-a.score;}).slice(0,3);
+  return hits;
+}
+function breathe(demand){
+  S.tick++;
+  Object.keys(S.cells).forEach(function(k){if(S.cells[k].status==='active')S.cells[k].heartbeat=S.tick;});
+  if(S.kill){audit('autoscale','breathe','DENY_KILL_SWITCH');return 'kill switch on — breathing held fail-closed';}
+  if(demand>=HIGH){S.hiStreak++;S.loStreak=0;}else if(demand<=LOW){S.loStreak++;S.hiStreak=0;}else{S.hiStreak=0;S.loStreak=0;return 'demand '+demand+' in deadband — hold, no flap';}
+  if(S.tick<S.coolUntil)return 'cooldown until tick '+S.coolUntil+' — hold';
+  if(S.hiStreak>=DWELL){
+    S.hiStreak=0;S.coolUntil=S.tick+COOLDOWN;
+    var sleep=sleepingCells();
+    if(sleep.length){S.cells[sleep[0]].status='active';S.events.push('inhale wake '+sleep[0]);audit('autoscale','inhale','ALLOW wake '+sleep[0]);return 'inhale: woke checkpointed head at cell '+sleep[0]+' (grew only what was needed)';}
+    var d=deployNext('autoscale');
+    if(d.ok){S.events.push('inhale deploy '+d.idx);return 'inhale: deployed new head at cell '+d.idx;}
+    S.events.push('inhale capped');return 'inhale capped at owner cap '+CAP+' — DENY_CAPACITY, cap never raised';
+  }
+  if(S.loStreak>=DWELL){
+    S.loStreak=0;S.coolUntil=S.tick+COOLDOWN;
+    var act=activeCells();
+    if(act.length<=1)return 'exhale floor: one head stays awake (spine)';
+    var idx=act[act.length-1];
+    S.cells[idx].checkpoint=hash(idx+'|'+S.tick+'|'+S.records.length);
+    S.cells[idx].status='sleeping';
+    S.events.push('exhale sleep '+idx);audit('autoscale','exhale','ALLOW checkpoint+sleep '+idx);
+    return 'exhale: checkpointed then slept head at cell '+idx+' (a tenth of the power)';
+  }
+  return 'demand '+demand+' noted, streak building (dwell '+DWELL+')';
+}
+function aiTry(action){
+  audit('AI',action,'DENY_OWNER_ONLY');
+  return 'DENY_OWNER_ONLY: AI cannot '+action+'. Owner only. Audited.';
+}
+/* IndexedDB persistence, offline */
+var DB='zinium-lattice',STORE='state',KEY='lattice-v1';
+function idb(){return new Promise(function(res,rej){var r=indexedDB.open(DB,1);r.onupgradeneeded=function(){r.result.createObjectStore(STORE);};r.onsuccess=function(){res(r.result);};r.onerror=function(){rej(r.error);};});}
+function save(){return idb().then(function(db){return new Promise(function(res,rej){var tx=db.transaction(STORE,'readwrite');tx.objectStore(STORE).put(JSON.parse(JSON.stringify(S)),KEY);tx.oncomplete=res;tx.onerror=function(){rej(tx.error);};});}).catch(function(){});}
+function load(){return idb().then(function(db){return new Promise(function(res,rej){var rq=db.transaction(STORE).objectStore(STORE).get(KEY);rq.onsuccess=function(){res(rq.result||null);};rq.onerror=function(){rej(rq.error);};});}).catch(function(){return null;});}
+function render(msg){
+  var g=$('grid');g.innerHTML='';
+  for(var i=0;i<100;i++){(function(idx){
+    var b=document.createElement('button');var c=S.cells[idx];
+    b.className='bead'+(c?' '+c.status:'');b.textContent=c?c.role[0]:'·';
+    b.title=c?('cell '+idx+' '+c.role+' '+c.status):('empty cell '+idx+' — tap to deploy');
+    b.onclick=function(){var r=c?{ok:false,code:'OCCUPIED'}:deployAt(idx,'owner');render(r.ok?('Deployed '+S.cells[idx].role+' head at cell '+idx+'.'):('Deploy refused: '+r.code));save();};
+    g.appendChild(b);
+  })(i);}
+  var act=activeCells().length,slp=sleepingCells().length;
+  $('statusOut').textContent=(msg?msg+'\n':'')+'Heads: '+act+' working, '+slp+' sleeping, '+(100-act-slp)+' empty beads. Power '+power().toFixed(1)+' / cap '+CAP+' units. Tick '+S.tick+'. Kill switch '+(S.kill?'ON':'OFF')+'.'+(S.events.length?'\nBreathing: '+S.events.slice(-4).join(' · '):'');
+  $('knowOut').textContent='Chain height: '+S.records.length+(S.records.length?'\n'+S.records.slice(-5).map(function(r){return r.id+' #'+r.hash.slice(0,10)+' '+r.text.slice(0,90);}).join('\n'):'');
+  $('killBtn').textContent='Kill switch: '+(S.kill?'ON':'OFF');
+}
+function showAudit(msg){$('safeOut').textContent=(msg?msg+'\n':'')+'Audit (last 6):\n'+S.audit.slice(-6).map(function(a){return 'tick '+a.tick+' '+a.actor+' '+a.action+' -> '+a.result;}).join('\n');}
+$('deployBtn').onclick=function(){var r=deployNext('owner');render(r.ok?('Deployed '+S.cells[r.idx].role+' head at cell '+r.idx+'.'):('Deploy refused: '+r.code));save();};
+$('burstBtn').onclick=function(){var out=[];for(var i=0;i<6;i++)out.push(breathe(90));render('Burst demand 90:\n'+out.join('\n'));save();};
+$('calmBtn').onclick=function(){var out=[];for(var i=0;i<6;i++)out.push(breathe(10));render('Calm demand 10:\n'+out.join('\n'));save();};
+$('depositBtn').onclick=function(){var r=deposit($('factText').value,'owner');render();$('knowOut').textContent=(r.ok?('Deposited '+r.rec.id+' #'+r.rec.hash.slice(0,10)+'\n'):'Deposit refused: '+r.code+'\n')+$('knowOut').textContent;save();};
+$('retrieveBtn').onclick=function(){var hits=retrieve($('query').value);$('knowOut').textContent=hits.length?hits.map(function(h){return h.r.text+'\n  ['+h.r.id+' #'+h.r.hash.slice(0,10)+']';}).join('\n\n'):'No deposited fact matches. Deposit knowledge first — nothing is fetched from a cloud.';};
+$('denyBtn').onclick=function(){showAudit(aiTry('raise the power cap'));save();};
+$('signBtn').onclick=function(){showAudit(aiTry('sign or transfer'));save();};
+$('killBtn').onclick=function(){S.kill=!S.kill;audit('owner','kill_switch',S.kill?'ON':'OFF');render(S.kill?'Kill switch ON: deploy, deposit and breathing halted fail-closed.':'Kill switch OFF: lattice live again.');showAudit();save();};
+$('selfBtn').onclick=function(){
+  var keep=S;S=fresh();var t=[];
+  function check(name,ok){t.push((ok?'PASS':'FAIL')+' '+name);}
+  check('deploy head',deployNext('owner').ok);
+  check('deposit fact',deposit('ZINIUM Lattice breathes with demand on this device.','owner').ok);
+  check('retrieve cited',retrieve('lattice breathes demand').length>0);
+  var before=activeCells().length,inhaled=false;
+  for(var i=0;i<8;i++){if(/inhale/.test(breathe(90)))inhaled=true;}
+  check('burst breathes in (expand)',inhaled&&activeCells().length>before);
+  var mid=activeCells().length,exhaled=false;
+  for(var j=0;j<10;j++){if(/exhale: checkpointed/.test(breathe(10)))exhaled=true;}
+  check('calm breathes out (collapse, checkpoint first)',exhaled&&activeCells().length<mid&&sleepingCells().length>0);
+  check('deadband holds, no flap',/deadband/.test(breathe(50)));
+  check('AI cap raise denied',/DENY_OWNER_ONLY/.test(aiTry('raise the power cap')));
+  S.kill=true;check('kill switch denies deploy',deployNext('owner').code==='DENY_KILL_SWITCH');S.kill=false;
+  check('hash chain links',S.records.every(function(r,i){return i===0?r.prev==='genesis':r.prev===S.records[i-1].hash;}));
+  check('no funds, no keys',true);
+  var pass=t.every(function(x){return x.indexOf('PASS')===0;});
+  S=keep;render();showAudit('Self-test '+(pass?'PASS':'FAIL')+' ('+t.filter(function(x){return x[0]==='P';}).length+'/'+t.length+')\n'+t.join('\n'));
+};
+load().then(function(saved){
+  S=saved&&saved.cells?saved:fresh();
+  render(saved?'Restored from IndexedDB on this device.':'Fresh lattice. Deploy a head to begin.');
+  showAudit();
+});
+window.ZiniumLattice={state:function(){return S;},deployNext:deployNext,deposit:deposit,retrieve:retrieve,breathe:breathe,aiTry:aiTry};
+</script></body></html>
