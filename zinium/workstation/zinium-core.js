@@ -48,23 +48,71 @@
     var c={id:'client-'+(++this.seq),name:p.client,capabilities:p.capabilities,status:'connected',socketedAt:new Date().toISOString()};
     this.clients.push(c); return c;
   };
-  function headId(name,role){return 'head-'+String(name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+String(role||'worker').toLowerCase().replace(/[^a-z0-9]+/g,'-');}
+  function headId(name,role){return 'head-'+String(name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+String(role||'worker').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');}
+  function inferRole(h){var s=String((h&&h.name)||'')+' '+String((h&&h.purpose)||'')+' '+String((h&&h.function)||'');
+    return /retriev/i.test(s)?'Retriever':/verif/i.test(s)?'Verifier':/memory/i.test(s)?'Memory':/task|worker/i.test(s)?'Worker':'Worker';}
+  function validTime(v){return typeof v==='string'&&!isNaN(Date.parse(v))?new Date(v).toISOString():null;}
+  /* Legacy snapshots (pre-durable-Heads) restored heads with no role,
+     no heartbeatAt and non-canonical ids, so the page showed
+     "undefined" and re-registering accumulated duplicates. Normalize
+     every head to the canonical stable id head-<name>-<role>, fill
+     role/heartbeat/created/executions, merge duplicates (max
+     executions, earliest created, latest heartbeat), and remap queue
+     headId references from any legacy id to the canonical id. */
+  Workstation.prototype.normalizeHeads=function(){
+    var now=new Date().toISOString(),byId={},order=[],idMap={};
+    (Array.isArray(this.heads)?this.heads:[]).forEach(function(h){
+      if(!h||typeof h!=='object')return;
+      var name=String(h.name||'Worker Head').trim()||'Worker Head';
+      var role=String(h.role||'').trim()||inferRole(h);
+      var id=headId(name,role);
+      if(h.id)idMap[h.id]=id;
+      var heartbeat=validTime(h.heartbeatAt)||validTime(h.heartbeat)||now;
+      var created=validTime(h.createdAt)||heartbeat;
+      var executions=Number.isFinite(+h.executions)?Math.max(0,+h.executions):0;
+      var cur=byId[id];
+      if(!cur){
+        cur={id:id,name:name,role:role,chain:h.chain||'knowledge',
+          purpose:h.purpose||(role+' work'),function:h.function||(role+' execute'),
+          holdsFunds:false,holdsKeys:false,
+          status:h.status==='working'?'working':'ready',
+          createdAt:created,heartbeatAt:heartbeat,executions:executions};
+        byId[id]=cur;order.push(cur);
+      }else{
+        if(created<cur.createdAt)cur.createdAt=created;
+        if(heartbeat>cur.heartbeatAt)cur.heartbeatAt=heartbeat;
+        cur.executions=Math.max(cur.executions,executions);
+        if(!cur.purpose&&h.purpose)cur.purpose=h.purpose;
+        if(!cur.function&&h.function)cur.function=h.function;
+        if(h.status==='working')cur.status='working';
+      }
+    });
+    this.heads=order;
+    if(Array.isArray(this.queue))this.queue.forEach(function(t){
+      if(t&&t.headId&&idMap[t.headId])t.headId=idMap[t.headId];
+      if(t&&!t.role)t.role=t.type==='verify'?'Verifier':'Retriever';
+    });
+    return this.heads;
+  };
   Workstation.prototype.registerHead=function(req){
     rejectSecrets(req);
     if(!req||!req.name||!req.purpose||!req.function)throw new Error('Processing Head needs name, purpose, function (assignment only).');
-    var role=req.role||(/retriev/i.test(req.name)?'Retriever':/verif/i.test(req.name)?'Verifier':/memory/i.test(req.name)?'Memory':'Worker');
-    var id=req.id||headId(req.name,role);
+    this.normalizeHeads();
+    var role=String(req.role||'').trim()||inferRole(req);
+    var id=headId(req.name,role); /* canonical stable id; legacy/custom ids never fork a duplicate */
     var existing=this.heads.find(function(h){return h.id===id;});
-    if(existing){existing.heartbeatAt=new Date().toISOString();existing.status='ready';return existing;}
+    if(existing){existing.role=role;existing.chain=existing.chain||req.chain||'knowledge';
+      existing.purpose=existing.purpose||req.purpose;existing.function=existing.function||req.function;
+      existing.heartbeatAt=new Date().toISOString();existing.status='ready';return existing;}
     if(this.heads.length>=this.tier.maxHeads)throw new Error('Tier capacity: max '+this.tier.maxHeads+' Processing Heads.');
     var now=new Date().toISOString();
     var h={id:id,name:req.name,role:role,chain:req.chain||'knowledge',purpose:req.purpose,function:req.function,
       holdsFunds:false,holdsKeys:false,status:'ready',createdAt:now,heartbeatAt:now,executions:0};
     this.heads.push(h); return h;
   };
-  Workstation.prototype.heartbeatHeads=function(){var now=new Date().toISOString();this.heads.forEach(function(h){h.heartbeatAt=now;if(h.status!=='working')h.status='ready';});return this.heads;};
+  Workstation.prototype.heartbeatHeads=function(){this.normalizeHeads();var now=new Date().toISOString();this.heads.forEach(function(h){h.heartbeatAt=now;if(h.status!=='working')h.status='ready';});return this.heads;};
   Workstation.prototype.enqueueHeadTask=function(req){
-    rejectSecrets(req); req=req||{};
+    rejectSecrets(req); req=req||{}; this.normalizeHeads();
     var role=req.role||(req.type==='verify'?'Verifier':'Retriever');
     var head=this.heads.find(function(h){return h.role===role;})||this.registerHead({name:role+' Head',role:role,chain:'knowledge',purpose:role==='Verifier'?'check citations and numbers':'rank records for a question',function:role==='Verifier'?'verify citations':'retrieve cited records'});
     var task={id:'job-'+(++this.seq)+'-'+Date.now().toString(36),headId:head.id,role:role,type:req.type||(role==='Verifier'?'verify':'retrieve'),
@@ -155,6 +203,7 @@
     return {ok:true,height:this.records.length,head:prev};
   };
   Workstation.prototype.exportChain=function(extra){
+    this.normalizeHeads();
     var snap={app:'zinium-workstation-proof',version:2,tier:this.tier.label,exportedAt:new Date().toISOString(),
       storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,seq:this.seq};
     if(extra&&extra.audit)snap.audit=extra.audit;
@@ -164,8 +213,9 @@
     var backup=this.records; this.records=data.records||[];
     var v=await this.verifyChain();
     if(!v.ok){this.records=backup;throw new Error('Import refused: chain verification failed at '+v.at+' ('+v.reason+').');}
-    this.heads=data.heads||this.heads; this.queue=data.queue||[]; this.seq=Math.max(this.seq,data.seq||0,this.records.length);
-    this.heads.forEach(function(h){h.holdsFunds=false;h.holdsKeys=false;h.status=h.status==='working'?'ready':(h.status||'ready');});
+    this.heads=Array.isArray(data.heads)?data.heads:this.heads; this.queue=data.queue||[]; this.seq=Math.max(this.seq,data.seq||0,this.records.length);
+    this.normalizeHeads(); /* fills legacy role/heartbeat, dedupes stable id, remaps queue */
+    this.heads.forEach(function(h){if(h.status==='working')h.status='ready';});
     return v;};
 
   var api={Workstation:Workstation,tokenize:tokenize,sha256:sha256,TIERS:TIERS};

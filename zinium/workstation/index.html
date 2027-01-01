@@ -70,9 +70,9 @@ AI connectivity is live in this page: an AI in the browser sockets in (window.Zi
 </main>
 <footer>ZINIUM¹ to ZINIUM¹⁰: same architecture, sized by deployment. This page is the ZINIUM⁵ profile proof slice.<br>
 Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</footer>
-<script src="zinium-core.js"></script>
-<script src="zinium-ai.js"></script>
-<script src="zinium-persist.js"></script>
+<script src="zinium-core.js?v=headfix1"></script>
+<script src="zinium-ai.js?v=headfix1"></script>
+<script src="zinium-persist.js?v=headfix1"></script>
 <script>
 var ws=new ZiniumCore.Workstation({tier:'ZINIUM5'}), pairing=null, client=null;
 function $(id){return document.getElementById(id)}
@@ -80,7 +80,7 @@ var auditCache=[];
 function snapshot(){return JSON.parse(ws.exportChain({audit:auditCache}))}
 function save(){var snap=snapshot();try{localStorage.setItem('zinium-proof-chain',JSON.stringify(snap))}catch(e){}
  if(window.ZiniumPersist)ZiniumPersist.saveSnapshot(snap).then(function(){$('persistOut').textContent='Persistence: saved to IndexedDB on this device. Height '+ws.records.length+', heads '+ws.heads.length+', queue '+ws.queue.length+', audit '+auditCache.length+'. Reload to verify.'}).catch(function(e){$('persistOut').textContent='Persistence: IndexedDB save failed ('+e.message+'); localStorage fallback saved.'});}
-function showHeads(){$('headsOut').innerHTML=ws.heads.length?ws.heads.map(function(h){return '<span class="pill">'+h.name+'</span> '+h.id+' · '+h.role+' · '+h.status+' · heartbeat '+h.heartbeatAt+' · executions '+(h.executions||0)+' · holdsFunds=false holdsKeys=false'}).join('<br>')+(ws.queue.length?'<br><br>Queue:<br>'+ws.queue.slice(-10).map(function(t){return t.id+' '+t.role+'/'+t.type+' '+t.status+(t.result?' '+JSON.stringify(t.result).slice(0,180):'')}).join('<br>'):''):'No heads registered yet.'}
+function showHeads(){$('headsOut').innerHTML=ws.heads.length?ws.heads.map(function(h){return '<span class="pill">'+h.name+'</span> '+(h.id||'head')+' · '+(h.role||'Worker')+' · '+(h.status||'ready')+' · heartbeat '+(h.heartbeatAt||'now')+' · executions '+(h.executions||0)+' · holdsFunds=false holdsKeys=false'}).join('<br>')+(ws.queue.length?'<br><br>Queue:<br>'+ws.queue.slice(-10).map(function(t){return t.id+' '+t.role+'/'+t.type+' '+t.status+(t.result?' '+JSON.stringify(t.result).slice(0,180):'')}).join('<br>'):''):'No heads registered yet.'}
 function showChain(){$('chainOut').textContent='Chain height: '+ws.records.length+'\n'+ws.records.map(function(r){return r.id+' ['+r.kind+'] '+r.text.slice(0,110)+'  #'+r.hash.slice(0,12)}).join('\n')}
 (async function(){try{
  var snap=null,source='IndexedDB';
