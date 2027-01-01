@@ -28,7 +28,7 @@
 
   function Workstation(opts){
     opts=opts||{}; this.tier=TIERS[opts.tier]||TIERS.ZINIUM5;
-    this.records=[]; this.heads=[]; this.clients=[]; this.pairings=[]; this.seq=0;
+    this.records=[]; this.heads=[]; this.clients=[]; this.pairings=[]; this.seq=0; this.queue=[];
   }
   Workstation.prototype.socketIn=function(req){
     rejectSecrets(req);
@@ -48,13 +48,57 @@
     var c={id:'client-'+(++this.seq),name:p.client,capabilities:p.capabilities,status:'connected',socketedAt:new Date().toISOString()};
     this.clients.push(c); return c;
   };
+  function headId(name,role){return 'head-'+String(name).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')+'-'+String(role||'worker').toLowerCase().replace(/[^a-z0-9]+/g,'-');}
   Workstation.prototype.registerHead=function(req){
     rejectSecrets(req);
     if(!req||!req.name||!req.purpose||!req.function)throw new Error('Processing Head needs name, purpose, function (assignment only).');
+    var role=req.role||(/retriev/i.test(req.name)?'Retriever':/verif/i.test(req.name)?'Verifier':/memory/i.test(req.name)?'Memory':'Worker');
+    var id=req.id||headId(req.name,role);
+    var existing=this.heads.find(function(h){return h.id===id;});
+    if(existing){existing.heartbeatAt=new Date().toISOString();existing.status='ready';return existing;}
     if(this.heads.length>=this.tier.maxHeads)throw new Error('Tier capacity: max '+this.tier.maxHeads+' Processing Heads.');
-    var h={id:'head-'+(++this.seq),name:req.name,chain:req.chain||'knowledge',purpose:req.purpose,function:req.function,
-      holdsFunds:false,holdsKeys:false,status:'registered'};
+    var now=new Date().toISOString();
+    var h={id:id,name:req.name,role:role,chain:req.chain||'knowledge',purpose:req.purpose,function:req.function,
+      holdsFunds:false,holdsKeys:false,status:'ready',createdAt:now,heartbeatAt:now,executions:0};
     this.heads.push(h); return h;
+  };
+  Workstation.prototype.heartbeatHeads=function(){var now=new Date().toISOString();this.heads.forEach(function(h){h.heartbeatAt=now;if(h.status!=='working')h.status='ready';});return this.heads;};
+  Workstation.prototype.enqueueHeadTask=function(req){
+    rejectSecrets(req); req=req||{};
+    var role=req.role||(req.type==='verify'?'Verifier':'Retriever');
+    var head=this.heads.find(function(h){return h.role===role;})||this.registerHead({name:role+' Head',role:role,chain:'knowledge',purpose:role==='Verifier'?'check citations and numbers':'rank records for a question',function:role==='Verifier'?'verify citations':'retrieve cited records'});
+    var task={id:'job-'+(++this.seq)+'-'+Date.now().toString(36),headId:head.id,role:role,type:req.type||(role==='Verifier'?'verify':'retrieve'),
+      payload:{question:String(req.question||''),citations:Array.isArray(req.citations)?req.citations.slice(0,20):[],answer:String(req.answer||'')},
+      status:'queued',attempts:0,createdAt:new Date().toISOString(),startedAt:null,finishedAt:null,result:null,error:null};
+    this.queue.push(task); if(this.queue.length>200)this.queue=this.queue.slice(-200);
+    return task;
+  };
+  Workstation.prototype.executeHeadTask=async function(task){
+    var head=this.heads.find(function(h){return h.id===task.headId;});
+    if(!head)throw new Error('Processing Head identity missing: '+task.headId);
+    task.status='working';task.attempts++;task.startedAt=new Date().toISOString();head.status='working';head.heartbeatAt=task.startedAt;
+    try{
+      if(task.role==='Retriever'){
+        var hits=this.retrieve(task.payload.question,5);
+        task.result={hits:hits.map(function(h){return {recordId:h.record.id,text:h.record.text,source:h.record.source,score:h.score};}),
+          citations:hits.map(function(h){return h.record.id;})};
+      }else if(task.role==='Verifier'){
+        var self=this,citations=task.payload.citations||[];
+        var resolve=citations.every(function(id){return self.records.some(function(r){return r.id===id;});});
+        var citedText=citations.map(function(id){var r=self.records.find(function(x){return x.id===id;});return r?r.text:'';}).join(' ');
+        var numbersOk=((task.payload.answer||'').match(/\d+(\.\d+)?/g)||[]).every(function(n){return citedText.indexOf(n)>=0||citations.join(' ').indexOf(n)>=0;});
+        var chain=await this.verifyChain();
+        task.result={citationsResolve:resolve,numbersGrounded:numbersOk,chainOk:chain.ok,pass:resolve&&numbersOk&&chain.ok};
+      }else throw new Error('Head role has no browser executor: '+task.role);
+      task.status='done';task.error=null;
+    }catch(e){task.status='failed';task.error=e.message;}
+    task.finishedAt=new Date().toISOString();head.status='ready';head.heartbeatAt=task.finishedAt;head.executions=(head.executions||0)+1;
+    return task;
+  };
+  Workstation.prototype.runHeadQueue=async function(limit){
+    var done=[],queued=this.queue.filter(function(t){return t.status==='queued'||t.status==='failed';}).slice(0,limit||20);
+    for(var i=0;i<queued.length;i++)done.push(await this.executeHeadTask(queued[i]));
+    this.heartbeatHeads();return done;
   };
   Workstation.prototype.deposit=async function(req){
     rejectSecrets(req);
@@ -110,14 +154,19 @@
       prev=r.hash;}
     return {ok:true,height:this.records.length,head:prev};
   };
-  Workstation.prototype.exportChain=function(){
-    return JSON.stringify({app:'zinium-workstation-proof',tier:this.tier.label,records:this.records,heads:this.heads},null,2);};
+  Workstation.prototype.exportChain=function(extra){
+    var snap={app:'zinium-workstation-proof',version:2,tier:this.tier.label,exportedAt:new Date().toISOString(),
+      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,seq:this.seq};
+    if(extra&&extra.audit)snap.audit=extra.audit;
+    return JSON.stringify(snap,null,2);};
   Workstation.prototype.importChain=async function(json){
     var data=JSON.parse(json); rejectSecrets(data);
     var backup=this.records; this.records=data.records||[];
     var v=await this.verifyChain();
     if(!v.ok){this.records=backup;throw new Error('Import refused: chain verification failed at '+v.at+' ('+v.reason+').');}
-    this.heads=data.heads||this.heads; return v;};
+    this.heads=data.heads||this.heads; this.queue=data.queue||[]; this.seq=Math.max(this.seq,data.seq||0,this.records.length);
+    this.heads.forEach(function(h){h.holdsFunds=false;h.holdsKeys=false;h.status=h.status==='working'?'ready':(h.status||'ready');});
+    return v;};
 
   var api={Workstation:Workstation,tokenize:tokenize,sha256:sha256,TIERS:TIERS};
   if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.ZiniumCore=api;

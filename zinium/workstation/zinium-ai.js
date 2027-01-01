@@ -9,7 +9,8 @@
   'use strict';
   var CAPS = ['think', 'remember', 'work'];
   var DENIED = ['approve_pairing', 'import_chain', 'sign', 'transfer', 'execute_code', 'reach', 'mint', 'delete_chain'];
-  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'disconnect', 'audit_log'];
+  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'head_status', 'enqueue_head_task', 'run_heads', 'disconnect', 'audit_log'];
+  var DENY_CODES={approve_pairing:'DENY_OWNER_ONLY',import_chain:'DENY_OWNER_ONLY',sign:'DENY_OWNER_ONLY',transfer:'DENY_OWNER_ONLY',execute_code:'DENY_OWNER_ONLY',reach:'DENY_OWNER_ONLY',mint:'DENY_OWNER_ONLY',delete_chain:'DENY_OWNER_ONLY'};
   var SECRET_RE = /seed|mnemonic|private.?key|api.?key|password|wallet.?key/i;
 
   function capStr(v, max, field) {
@@ -46,12 +47,23 @@
     opts = opts || {};
     var audit = [];
     try { audit = JSON.parse(localStorage.getItem('zinium-ai-audit') || '[]'); } catch (e) { audit = []; }
+    if (Array.isArray(opts.audit)) audit = opts.audit.slice(-500);
     var calls = [], bridgeCalls = [];
-    function log(tool, ok, detail) {
-      audit.push({ at: new Date().toISOString(), tool: tool, ok: !!ok, detail: String(detail || '').slice(0, 160) });
-      if (audit.length > 200) audit = audit.slice(-200);
+    function log(tool, ok, detail, code) {
+      var entry={ seq:(audit.length?audit[audit.length-1].seq||audit.length:0)+1, at: new Date().toISOString(), tool: tool, ok: !!ok,
+        code: code || (ok?'OK':'ERROR'), detail: String(detail || '').slice(0, 160) };
+      audit.push(entry);
+      if (audit.length > 500) audit = audit.slice(-500);
       try { localStorage.setItem('zinium-ai-audit', JSON.stringify(audit)); } catch (e) {}
-      if (opts.onAudit) try { opts.onAudit(audit); } catch (e) {}
+      if (opts.onAudit) try { opts.onAudit(audit.slice(), entry); } catch (e) {}
+      return entry;
+    }
+    function denyCode(e, tool) {
+      if (DENY_CODES[tool]) return DENY_CODES[tool];
+      if (!e) return 'ERROR';
+      if (e.code==='PERMISSION_DENIED') return /Capability/.test(e.message)?'DENY_CAPABILITY':'DENY_SECRET_FIELD';
+      if (e.code==='NOT_SOCKETED') return 'DENY_NOT_SOCKETED';
+      return e.code || 'ERROR';
     }
     function rate(list, max) {
       var now = Date.now();
@@ -73,7 +85,8 @@
 
       status: function (args) { sanitize(args);
         return { app: 'ZINIUM Workstation', tier: ws.tier.label, chainHeight: ws.records.length,
-          heads: ws.heads.map(function (h) { return h.name; }),
+          heads: ws.heads.map(function (h) { return {id:h.id,name:h.name,role:h.role,status:h.status,heartbeatAt:h.heartbeatAt,executions:h.executions||0}; }),
+          headQueue: ws.queue.map(function(t){return {id:t.id,headId:t.headId,role:t.role,type:t.type,status:t.status};}),
           connectedClients: ws.clients.filter(function (c) { return c.status === 'connected'; }).map(function (c) { return { id: c.id, name: c.name, capabilities: c.capabilities }; }),
           pendingPairings: ws.pairings.filter(function (p) { return p.status === 'pending-approval'; }).length,
           modelLane: 'No live LLM (deterministic retrieval composition)', network: 'none — local only' };
@@ -115,7 +128,7 @@
       export_chain: function (args) {
         args = sanitize(args);
         client(args.clientId, 'work');
-        return { chain: JSON.parse(ws.exportChain()) };
+        return { chain: JSON.parse(ws.exportChain({audit:audit})) };
       },
       register_head: function (args) {
         args = sanitize(args);
@@ -125,6 +138,20 @@
         if (opts.onChange) opts.onChange();
         return h;
       },
+      head_status: function (args) { sanitize(args);
+        return { heads: ws.heartbeatHeads().map(function(h){return {id:h.id,name:h.name,role:h.role,status:h.status,heartbeatAt:h.heartbeatAt,executions:h.executions||0,holdsFunds:false,holdsKeys:false};}),
+          queue: ws.queue.slice(-50) }; },
+      enqueue_head_task: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var t = ws.enqueueHeadTask({ role: args.role, type: args.type, question: args.question, answer: args.answer,
+          citations: args.citations });
+        if (opts.onChange) opts.onChange();
+        return t; },
+      run_heads: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var done = await ws.runHeadQueue(20);
+        if (opts.onChange) opts.onChange();
+        return { executed: done.length, tasks: done }; },
       disconnect: function (args) {
         args = sanitize(args);
         var c = client(args.clientId);
@@ -134,20 +161,20 @@
       audit_log: function (args) { sanitize(args); return audit.slice(-50); }
     };
     DENIED.forEach(function (t) {
-      api[t] = function () { log(t, false, 'PERMISSION_DENIED owner-only'); throw err('PERMISSION_DENIED', t + ' is owner-only. AI sockets work inside granted capabilities only.'); };
+      api[t] = function () { log(t, false, 'owner-only', DENY_CODES[t]); var e=err('PERMISSION_DENIED', t + ' is owner-only. AI sockets work inside granted capabilities only.'); e.denyCode=DENY_CODES[t]; throw e; };
     });
 
     // Wrap every tool: rate limit + audit.
     TOOLS.forEach(function (t) {
       var fn = api[t];
       api[t] = async function (args) {
-        try { rate(calls, 60); var r = await fn(args); log(t, true, ''); return r; }
-        catch (e) { log(t, false, (e.code || 'ERROR') + ' ' + e.message); throw e; }
+        try { rate(calls, 60); var r = await fn(args); log(t, true, '', 'OK'); return r; }
+        catch (e) { var dc=denyCode(e,t); e.denyCode=dc; log(t, false, e.message, dc); throw e; }
       };
     });
     api.call = async function (tool, args) {
       if (DENIED.indexOf(tool) >= 0) return api[tool](args);
-      if (TOOLS.indexOf(tool) < 0) { log(String(tool), false, 'UNKNOWN_TOOL'); throw err('UNKNOWN_TOOL', 'Unknown tool: ' + tool); }
+      if (TOOLS.indexOf(tool) < 0) { log(String(tool), false, 'unknown tool', 'DENY_UNKNOWN_TOOL'); var ue=err('UNKNOWN_TOOL', 'Unknown tool: ' + tool); ue.denyCode='DENY_UNKNOWN_TOOL'; throw ue; }
       return api[tool](args);
     };
 
@@ -178,7 +205,7 @@
       } catch (e) {}
       try { window.dispatchEvent(new CustomEvent('zinium-ai-ready', { detail: { version: api.version, tools: TOOLS } })); } catch (e) {}
     }
-    api.attach = attach;
+    api.getAudit=function(){return audit.slice();}; api.setAudit=function(a){if(Array.isArray(a))audit=a.slice(-500);}; api.attach = attach;
     return api;
   }
 

@@ -29,7 +29,7 @@ footer{text-align:center;color:#8a7f63;font-size:12.5px;padding:0 16px 30px;line
 <header><h1>ZINIUM⁵ WORKSTATION</h1>
 <div class="sub">The on-device data-center station for AI. An AI sockets in, gets a workspace, deposits knowledge on its chain, and runs real tasks locally. Cloudless.</div></header>
 <div class="honest"><b>Honest status: working proof slice, running entirely in your browser right now.</b>
-Socket-in with owner-approved pairing, Processing Heads, hash-chained knowledge, cited retrieval tasks, chain verification and export all work below, locally, with no server.
+Socket-in with owner-approved pairing, durable Processing Heads with queue + heartbeat, hash-chained knowledge, cited retrieval tasks, chain verification, IndexedDB persistence and owner export/import all work below in this browser, with no backend/server. Reload this page and the chain, heads, queue and audit restore from IndexedDB on this device.
 AI connectivity is live in this page: an AI in the browser sockets in (window.ZiniumAI), you approve the pairing, and it works inside think/remember/work scopes with every call audited. Not yet: a native APK/desktop daemon or a live LLM inside. No funds, no keys, no seed phrases are ever asked for or held. Processing Heads are assignment records only.</div>
 <main>
 <section><h2>1. Socket an AI client in</h2>
@@ -41,8 +41,8 @@ AI connectivity is live in this page: an AI in the browser sockets in (window.Zi
 <button id="approveBtn" class="ghost">Approve pairing</button></section>
 
 <section><h2>2. Processing Heads</h2>
-<p>Heads are modules by assignment: chain, purpose, function. They hold no funds and no keys.</p>
-<button id="headsBtn">Register standard heads</button>
+<p>Heads are durable browser workers by assignment: stable identity, role, queue and heartbeat. Retriever and Verifier actually execute queued jobs below. They hold no funds and no keys.</p>
+<button id="headsBtn">Register standard heads</button><button id="runHeadsBtn" class="ghost">Queue + run Retriever/Verifier</button>
 <div class="out" id="headsOut">No heads registered yet.</div></section>
 
 <section><h2>3. Deposit knowledge on the chain</h2>
@@ -59,7 +59,7 @@ AI connectivity is live in this page: an AI in the browser sockets in (window.Zi
 
 <section><h2>5. Verify and export</h2>
 <button id="verifyBtn">Verify hash chain</button>
-<button id="exportBtn" class="ghost">Export chain JSON</button>
+<button id="exportBtn" class="ghost">Export snapshot JSON</button><label>Owner import snapshot <input id="importFile" type="file" accept="application/json,.json"></label><div class="out" id="persistOut">Persistence: checking IndexedDB…</div>
 <button id="selfBtn" class="ghost">Run self-test</button>
 <div class="out" id="verifyOut">Not verified yet.</div></section>
 <section><h2>6. AI connectivity</h2>
@@ -72,26 +72,52 @@ AI connectivity is live in this page: an AI in the browser sockets in (window.Zi
 Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</footer>
 <script src="zinium-core.js"></script>
 <script src="zinium-ai.js"></script>
+<script src="zinium-persist.js"></script>
 <script>
 var ws=new ZiniumCore.Workstation({tier:'ZINIUM5'}), pairing=null, client=null;
 function $(id){return document.getElementById(id)}
-function save(){try{localStorage.setItem('zinium-proof-chain',ws.exportChain())}catch(e){}}
+var auditCache=[];
+function snapshot(){return JSON.parse(ws.exportChain({audit:auditCache}))}
+function save(){var snap=snapshot();try{localStorage.setItem('zinium-proof-chain',JSON.stringify(snap))}catch(e){}
+ if(window.ZiniumPersist)ZiniumPersist.saveSnapshot(snap).then(function(){$('persistOut').textContent='Persistence: saved to IndexedDB on this device. Height '+ws.records.length+', heads '+ws.heads.length+', queue '+ws.queue.length+', audit '+auditCache.length+'. Reload to verify.'}).catch(function(e){$('persistOut').textContent='Persistence: IndexedDB save failed ('+e.message+'); localStorage fallback saved.'});}
+function showHeads(){$('headsOut').innerHTML=ws.heads.length?ws.heads.map(function(h){return '<span class="pill">'+h.name+'</span> '+h.id+' · '+h.role+' · '+h.status+' · heartbeat '+h.heartbeatAt+' · executions '+(h.executions||0)+' · holdsFunds=false holdsKeys=false'}).join('<br>')+(ws.queue.length?'<br><br>Queue:<br>'+ws.queue.slice(-10).map(function(t){return t.id+' '+t.role+'/'+t.type+' '+t.status+(t.result?' '+JSON.stringify(t.result).slice(0,180):'')}).join('<br>'):''):'No heads registered yet.'}
 function showChain(){$('chainOut').textContent='Chain height: '+ws.records.length+'\n'+ws.records.map(function(r){return r.id+' ['+r.kind+'] '+r.text.slice(0,110)+'  #'+r.hash.slice(0,12)}).join('\n')}
-(async function(){try{var saved=localStorage.getItem('zinium-proof-chain');if(saved){await ws.importChain(saved);showChain();$('verifyOut').textContent='Restored saved local chain and verified it. Height '+ws.records.length+'.'}}catch(e){}})();
+(async function(){try{
+ var snap=null,source='IndexedDB';
+ if(window.ZiniumPersist&&ZiniumPersist.available())snap=await ZiniumPersist.loadSnapshot();
+ if(!snap){var saved=localStorage.getItem('zinium-proof-chain');if(saved){snap=JSON.parse(saved);source='localStorage (migrated to IndexedDB)';}}
+ if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();
+  $('verifyOut').textContent='Restored from '+source+' and verified. Height '+ws.records.length+', heads '+ws.heads.length+', queue '+ws.queue.length+', audit '+auditCache.length+'.';
+  $('persistOut').textContent='Persistence: restored from '+source+'. Reload persists chain/heads/queue/audit.';
+  if(window.ZAI&&ZAI.setAudit)ZAI.setAudit(auditCache);save();}
+ else $('persistOut').textContent='Persistence: IndexedDB ready, no saved snapshot yet. Deposit/register heads, then reload.';
+}catch(e){$('persistOut').textContent='Persistence restore failed: '+e.message}})();
+setInterval(function(){if(ws.heads.length){ws.heartbeatHeads();showHeads();save();}},30000);
 $('socketBtn').onclick=function(){try{pairing=ws.socketIn({name:$('clientName').value,capabilities:['think','remember','work']});
 $('pairOut').textContent='Pairing requested for '+pairing.client+'.\nPairing code (shown once): '+pairing.code+'\nStatus: '+pairing.status+' — owner approval required below.'}catch(e){$('pairOut').textContent=e.message}};
 $('approveBtn').onclick=function(){try{if(!pairing)throw new Error('Request socket-in first.');
 client=ws.approvePairing(pairing.id,$('pairCode').value.trim());
 $('pairOut').textContent='Socketed in: '+client.name+' ('+client.id+') at '+client.socketedAt+'\nCapabilities: '+client.capabilities.join(', ')}catch(e){$('pairOut').textContent=e.message}};
-$('headsBtn').onclick=function(){try{['Memory Head|knowledge|store and file records','Retrieval Head|knowledge|rank records for a question','Task Head|work|run workstation tasks','Verifier Head|knowledge|check citations and numbers'].forEach(function(s){var p=s.split('|');if(!ws.heads.some(function(h){return h.name===p[0]}))ws.registerHead({name:p[0],chain:p[1],purpose:p[2],function:p[2]})});
-$('headsOut').innerHTML=ws.heads.map(function(h){return '<span class="pill">'+h.name+'</span> '+h.purpose+' · holdsFunds='+h.holdsFunds+' holdsKeys='+h.holdsKeys}).join('<br>')}catch(e){$('headsOut').textContent=e.message}};
+$('headsBtn').onclick=function(){try{['Memory Head|Memory|knowledge|store and file records','Retriever Head|Retriever|knowledge|rank records for a question','Task Head|Worker|work|run workstation tasks','Verifier Head|Verifier|knowledge|check citations and numbers'].forEach(function(s){var p=s.split('|');ws.registerHead({name:p[0],role:p[1],chain:p[2],purpose:p[3],function:p[3]})});save();showHeads()}catch(e){$('headsOut').textContent=e.message}};
+$('runHeadsBtn').onclick=async function(){try{
+ ['Memory Head|Memory','Retriever Head|Retriever','Verifier Head|Verifier'].forEach(function(s){var p=s.split('|');ws.registerHead({name:p[0],role:p[1],chain:'knowledge',purpose:p[1]+' work',function:p[1]+' execute'})});
+ var q=ws.enqueueHeadTask({role:'Retriever',type:'retrieve',question:$('question').value});save();showHeads();
+ var done=await ws.runHeadQueue(20);var hits=done.length&&done[0].result?done[0].result.hits:[];
+ var citations=hits.map(function(h){return h.recordId});
+ ws.enqueueHeadTask({role:'Verifier',type:'verify',question:$('question').value,citations:citations,answer:hits.map(function(h){return h.text}).join(' ')});
+ await ws.runHeadQueue(20);save();showHeads();
+}catch(e){$('headsOut').textContent=e.message}};
 $('depositBtn').onclick=async function(){try{var r=await ws.deposit({text:$('depositText').value,provenance:'owner via workstation page',source:$('depositSource').value,client:client?client.name:'local'});
 save();showChain()}catch(e){$('chainOut').textContent=e.message}};
 $('taskBtn').onclick=async function(){try{if(!client)throw new Error('Socket an AI client in and approve pairing first (step 1).');
 var t=await ws.runTask(client.id,$('question').value);save();showChain();
 $('taskOut').textContent='Client: '+t.client+'\nAnswer: '+t.answer+'\nCitations: '+(t.citations.join(', ')||'none')+'\nVerifier: citationsResolve='+t.verdict.citationsResolve+' numbersGrounded='+t.verdict.numbersGrounded+' PASS='+t.verdict.pass+'\nModel lane: '+t.verdict.modelLane+'\nFiled to chain as: '+t.filedRecord}catch(e){$('taskOut').textContent=e.message}};
 $('verifyBtn').onclick=async function(){var v=await ws.verifyChain();$('verifyOut').textContent=v.ok?('Chain verified. Height '+v.height+'. Head hash '+v.head.slice(0,24)+'…'):('CHAIN BROKEN at '+v.at+': '+v.reason)};
-$('exportBtn').onclick=function(){var blob=new Blob([ws.exportChain()],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zinium-chain.json';a.click()};
+$('exportBtn').onclick=function(){var blob=new Blob([ws.exportChain({audit:auditCache})],{type:'application/json'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zinium-snapshot.json';a.click()};
+$('importFile').onchange=async function(){try{var f=$('importFile').files[0];if(!f)return;var text=await f.text();var data=JSON.parse(text);
+ await ws.importChain(text);auditCache=data.audit||[];if(window.ZAI)ZAI.setAudit(auditCache);save();showChain();showHeads();
+ $('persistOut').textContent='Owner import verified and saved to IndexedDB. Height '+ws.records.length+', heads '+ws.heads.length+', queue '+ws.queue.length+', audit '+auditCache.length+'.';
+}catch(e){$('persistOut').textContent='Import refused: '+e.message}};
 $('selfBtn').onclick=async function(){var lines=[],ok=0,n=0;function t(name,cond){n++;if(cond)ok++;lines.push((cond?'PASS':'FAIL')+' '+name)}
 try{var w=new ZiniumCore.Workstation({tier:'ZINIUM5'});
 var p=w.socketIn({name:'HALEX-AI'});t('socket-in issues pairing code',!!p.code);
@@ -106,10 +132,10 @@ w.records[0].text='tampered';var v2=await w.verifyChain();t('tamper detected',!v
 }catch(e){lines.push('ERROR '+e.message)}
 $('verifyOut').textContent='Self-test: '+ok+'/'+n+' passed\n'+lines.join('\n')};
 var ZAI=ZiniumAI.attach(ws,{onPairing:function(p){pairing=p;$('pairOut').textContent='Pairing requested by AI client '+p.client+'.\nPairing code (shown once, owner only): '+p.code+'\nStatus: '+p.status+' — owner: enter the code above and Approve pairing. The AI never receives this code.'},
-onChange:function(){save();showChain()}});
-window.ZiniumAI=ZAI;
+onAudit:function(a){auditCache=a;if(window.ZiniumPersist)ZiniumPersist.saveAudit(a).catch(function(){});save();},onChange:function(){save();showChain();showHeads()}});
+window.ZiniumAI=ZAI;window.ZAI=ZAI;if(auditCache.length)ZAI.setAudit(auditCache);
 $('aiOut').textContent='AI layer ready: '+ZAI.tools.join(', ')+'\nOwner-only (denied to AI): '+ZAI.permissions.ownerOnly.join(', ');
-$('aiAuditBtn').onclick=function(){var a=ZAI.audit_log();$('aiOut').textContent=a.length?a.map(function(x){return x.at+' '+x.tool+' '+(x.ok?'OK':'DENIED/ERROR')+' '+x.detail}).join('\n'):'No AI calls yet.'};
+$('aiAuditBtn').onclick=function(){var a=ZAI.audit_log();$('aiOut').textContent=a.length?a.map(function(x){return '#'+(x.seq||'')+' '+x.at+' '+x.tool+' '+(x.code||(x.ok?'OK':'ERROR'))+' '+x.detail}).join('\n'):'No AI calls yet.'};
 $('aiTestBtn').onclick=async function(){var lines=[],ok=0,n=0;function t(name,cond){n++;if(cond)ok++;lines.push((cond?'PASS':'FAIL')+' '+name)}
 try{var w=new ZiniumCore.Workstation({tier:'ZINIUM5'});var shown=null;
 var ai=ZiniumAI.attach(w,{onPairing:function(p){shown=p}});

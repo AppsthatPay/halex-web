@@ -14,7 +14,7 @@ a{color:#ffd97a}.honest{border:1px solid #8a6d1f;background:#171307;border-radiu
 <h1>ZINIUM⁵ for AI</h1>
 <p>ZINIUM is the on-device workstation for AI. An AI sockets in, gets a workspace, deposits knowledge on its hash chain, and runs cited tasks locally. Cloudless. The socket layer is invisible in the workstation page: nothing changes for the human until an AI asks to connect, and nothing connects until the owner approves.</p>
 <p><a href="../workstation/">Open the ZINIUM Workstation</a> · <a href="manifest.json">manifest.json</a> · <a href="mcp-tools.json">mcp-tools.json</a></p>
-<div class="honest"><b>Honest status:</b> working browser proof slice. No live LLM inside (deterministic cited retrieval, labeled as such), no native APK/desktop daemon yet, chain stored on the owner's device. No funds, no keys, no seed phrases are ever asked for or held. Processing Heads are assignment records only.</div>
+<div class="honest"><b>Honest status:</b> working browser proof slice. No live LLM inside (deterministic cited retrieval, labeled as such), no native APK/desktop daemon yet, chain, heads, queue and audit stored in IndexedDB in this browser on the owner device, owner export/import JSON, no backend. No funds, no keys, no seed phrases are ever asked for or held. Processing Heads are durable browser workers (Retriever/Verifier execute queued jobs, heartbeat); no funds/keys.</div>
 <h2>Connect flow</h2>
 <ol>
 <li>Open the <a href="../workstation/">workstation</a> in the browser.</li>
@@ -37,11 +37,11 @@ const ans = await ZiniumAI.ask({clientId:me.id, question:'What becomes working m
 <li><code>deposit_knowledge</code> — remember scope; provenance + source required</li>
 <li><code>ask</code> / <code>retrieve</code> — think scope; answers cite chain records, verifier-checked</li>
 <li><code>verify_chain</code> — hash chain end to end</li>
-<li><code>export_chain</code> / <code>register_head</code> — work scope</li>
+<li><code>export_chain</code> / <code>register_head</code> / <code>head_status</code> / <code>enqueue_head_task</code> / <code>run_heads</code> — work scope</li>
 <li><code>disconnect</code>, <code>audit_log</code></li>
 </ul>
 <h2>Owner-only, denied to AI</h2>
-<p><code>approve_pairing</code>, <code>import_chain</code>, <code>sign</code>, <code>transfer</code>, <code>execute_code</code>, <code>reach</code> (network), <code>mint</code>, <code>delete_chain</code>. Secret-shaped fields are refused everywhere. Same-origin message bridge only, tool allowlist, rate limits, input caps, audit log on every call and denial. The workstation page makes no network calls (CSP <code>connect-src 'none'</code>).</p>
+<p><code>approve_pairing</code>, <code>import_chain</code>, <code>sign</code>, <code>transfer</code>, <code>execute_code</code>, <code>reach</code> (network), <code>mint</code>, <code>delete_chain</code>. Secret-shaped fields are refused everywhere. Same-origin message bridge only, tool allowlist, rate limits, input caps, persistent audit log on every call and denial with deny codes (DENY_OWNER_ONLY, DENY_CAPABILITY, DENY_NOT_SOCKETED, DENY_SECRET_FIELD, DENY_UNKNOWN_TOOL). The workstation page makes no network calls (CSP <code>connect-src 'none'</code>).</p>
 <h2>Also in the browser</h2>
 <p>Same-origin frames can call tools with <code>postMessage({ziniumAi:1, id, tool, args})</code>; cross-origin frames get nothing. WebMCP tools (<code>zinium_*</code>) register when the browser supports <code>navigator.modelContext</code>. TrenchSwap and HALEX-M carry the matching trading-side layer at <a href="../../ai/">/ai/</a>: research, quotes, paper lab, unsigned proposals; signing stays with the human.</p>
 <p>Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</p>

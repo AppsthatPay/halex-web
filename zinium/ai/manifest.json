@@ -13,9 +13,60 @@
     "4. ZiniumAI.status() returns your clientId",
     "5. Work inside granted scopes: ask / retrieve / deposit_knowledge / register_head / export_chain"
   ],
-  "tools": ["status","request_socket","deposit_knowledge","ask","retrieve","verify_chain","export_chain","register_head","disconnect","audit_log"],
-  "capabilities": {"think":"ask + retrieve cited chain records","remember":"deposit knowledge with provenance + source","work":"register Processing Heads, export chain"},
-  "owner_only_denied_to_ai": ["approve_pairing","import_chain","sign","transfer","execute_code","reach","mint","delete_chain"],
-  "security": ["owner-approved pairing, code withheld from AI","capability scopes enforced per call","secret-shaped fields refused everywhere","same-origin bridge only, tool allowlist","rate limits: SDK 60/min, bridge 30/min","input caps + prototype-pollution guard","audit log on every call and denial","CSP connect-src 'none': the workstation makes no network calls","no keys, no seeds, no funds ever held or requested"],
-  "honest_limits": ["No live LLM: deterministic cited retrieval composition","Static page: socket lives in the browser tab; no server, no outside AI connected until one sockets in","Chain persists in localStorage on the owner's device"]
+  "tools": [
+    "status",
+    "request_socket",
+    "deposit_knowledge",
+    "ask",
+    "retrieve",
+    "verify_chain",
+    "export_chain",
+    "register_head",
+    "head_status",
+    "enqueue_head_task",
+    "run_heads",
+    "disconnect",
+    "audit_log"
+  ],
+  "capabilities": {
+    "think": "ask + retrieve cited chain records",
+    "remember": "deposit knowledge with provenance + source",
+    "work": "register durable Processing Heads, enqueue/run Retriever+Verifier jobs, export snapshot"
+  },
+  "owner_only_denied_to_ai": [
+    "approve_pairing",
+    "import_chain",
+    "sign",
+    "transfer",
+    "execute_code",
+    "reach",
+    "mint",
+    "delete_chain"
+  ],
+  "security": [
+    "owner-approved pairing, code withheld from AI",
+    "capability scopes enforced per call",
+    "secret-shaped fields refused everywhere",
+    "same-origin bridge only, tool allowlist",
+    "rate limits: SDK 60/min, bridge 30/min",
+    "input caps + prototype-pollution guard",
+    "audit log on every call and denial",
+    "CSP connect-src 'none': the workstation makes no network calls",
+    "no keys, no seeds, no funds ever held or requested"
+  ],
+  "honest_limits": [
+    "No live LLM: deterministic cited retrieval composition",
+    "Static page: socket lives in the browser tab; no server, no outside AI connected until one sockets in",
+    "Chain/heads/queue/audit persist in IndexedDB in this browser; clearing site data erases them unless owner exported JSON"
+  ],
+  "persistence": "IndexedDB in this browser (chain/heads/queue/audit), owner export/import JSON; no backend/server",
+  "deny_codes": [
+    "DENY_OWNER_ONLY",
+    "DENY_CAPABILITY",
+    "DENY_NOT_SOCKETED",
+    "DENY_SECRET_FIELD",
+    "DENY_UNKNOWN_TOOL",
+    "RATE_LIMITED",
+    "INVALID_INPUT"
+  ]
 }
