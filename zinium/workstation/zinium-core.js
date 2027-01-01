@@ -30,7 +30,7 @@
     opts=opts||{}; this.tier=TIERS[opts.tier]||TIERS.ZINIUM5;
     this.records=[]; this.heads=[]; this.clients=[]; this.pairings=[]; this.seq=0; this.queue=[]; this.processors=[]; this.intents=[]; this.procJobs=[];
     this.spus=[]; this.innerChains=[]; this.shareGrants=[]; this.shareProposals=[]; this.imaginationForks=[]; this.spuLedger=[];
-    this.abacus=null;
+    this.abacus=null; this.breathing=null;
   }
   Workstation.prototype.socketIn=function(req){
     rejectSecrets(req);
@@ -793,6 +793,256 @@
       grants:a.grants.map(function(g){return {id:g.id,fromId:g.fromId,toId:g.toId,scopes:g.scopes,status:g.status};}),
       unit:'power units (local capacity accounting, not money/token)',network:'none — local only'};
   };
+  /* ---- Breathing autoscale slice (sparse, local, offline) ----
+     Virtual space breathes with demand: inhale (grow) only after demand
+     stays at/above the owner high-water mark for the dwell; exhale
+     (shrink) only after demand stays at/below the low-water mark for
+     the dwell. Between marks is a deadband: hold. Hysteresis + dwell +
+     cooldown stop flapping; repeated direction reversals inside the
+     oscillation window freeze scaling for owner review. Exhale first
+     checkpoints every cell it consolidates to sleep, so shrink never
+     loses state; inhale wakes checkpointed cells before deploying new
+     sparse cells. Owner caps (maxActive, power dial, global cap, kill
+     switch) always win: capped demand records a ScaleEvent and stops,
+     never raises a cap. Chain replacement is shadow -> owner cutover
+     -> rollback: AI may propose a shadow, never cut over or roll back.
+     Logical breath ticks (not wall clock) keep it deterministic and
+     offline. Power units are local capacity accounting, not money. */
+  Workstation.prototype.normalizeBreathing=function(){
+    var b=(this.breathing&&typeof this.breathing==='object')?this.breathing:{};
+    var p=(b.policy&&typeof b.policy==='object')?b.policy:{};
+    function num(v,d,lo,hi){return Number.isFinite(+v)?Math.max(lo,Math.min(hi,+v)):d;}
+    p.recordType='BreathingPolicy';
+    p.enabled=p.enabled!==false;
+    p.highWater=num(p.highWater,80,1,100); p.lowWater=num(p.lowWater,30,0,99);
+    if(p.lowWater>=p.highWater)p.lowWater=Math.max(0,p.highWater-10);
+    p.dwellTicks=Math.round(num(p.dwellTicks,3,1,50));
+    p.cooldownTicks=Math.round(num(p.cooldownTicks,5,0,100));
+    p.oscillationWindow=Math.round(num(p.oscillationWindow,20,2,500));
+    p.maxReversals=Math.round(num(p.maxReversals,3,1,20));
+    p.freezeTicks=Math.round(num(p.freezeTicks,10,1,500));
+    p.minActive=Math.round(num(p.minActive,1,0,100));
+    p.maxActive=Math.round(num(p.maxActive,10,1,100));
+    if(p.minActive>p.maxActive)p.minActive=p.maxActive;
+    p.stepUp=Math.round(num(p.stepUp,1,1,20));
+    p.stepDown=Math.round(num(p.stepDown,1,1,20));
+    p.cellPower=Math.round(num(p.cellPower,1,1,10));
+    b.policy=p;
+    b.tick=Math.max(0,Math.round(num(b.tick,0,0,1e9)));
+    b.highStreak=Math.max(0,Math.round(num(b.highStreak,0,0,1e6)));
+    b.lowStreak=Math.max(0,Math.round(num(b.lowStreak,0,0,1e6)));
+    b.cooldownUntil=Math.max(0,Math.round(num(b.cooldownUntil,0,0,1e9)));
+    b.freezeUntil=Math.max(0,Math.round(num(b.freezeUntil,0,0,1e9)));
+    b.lastDirection=['inhale','exhale'].indexOf(b.lastDirection)>=0?b.lastDirection:null;
+    b.reversals=Array.isArray(b.reversals)?b.reversals.filter(function(x){return Number.isFinite(+x);}).slice(-50):[];
+    b.events=Array.isArray(b.events)?b.events.slice(-100):[];
+    b.shadows=Array.isArray(b.shadows)?b.shadows.slice(-50):[];
+    b.cutovers=Array.isArray(b.cutovers)?b.cutovers.slice(-50):[];
+    b.demandHistory=Array.isArray(b.demandHistory)?b.demandHistory.slice(-50):[];
+    this.breathing=b; return b;
+  };
+  /* Owner only (AI denied at the AI layer, incl. any cap raise). */
+  Workstation.prototype.setBreathingPolicy=function(req){
+    rejectSecrets(req); req=req||{}; var b=this.normalizeBreathing();
+    var merged={}; Object.keys(b.policy).forEach(function(k){merged[k]=b.policy[k];});
+    ['enabled','highWater','lowWater','dwellTicks','cooldownTicks','oscillationWindow',
+     'maxReversals','freezeTicks','minActive','maxActive','stepUp','stepDown','cellPower']
+     .forEach(function(k){if(req[k]!==undefined)merged[k]=req[k];});
+    if(Number.isFinite(+merged.highWater)&&Number.isFinite(+merged.lowWater)&&+merged.lowWater>=+merged.highWater)
+      throw deny('INVALID_INPUT','Breathing policy refused: lowWater must stay below highWater (hysteresis deadband).');
+    b.policy=merged; this.normalizeBreathing();
+    return this.breathingStatus();
+  };
+  Workstation.prototype.breathingCells=function(){
+    var a=this.normalizeAbacus(),active=[],sleeping=[],retired=[];
+    Object.keys(a.cells).forEach(function(k){var c=a.cells[k];
+      if(c.status==='active')active.push(c);
+      else if(c.status==='sleeping')sleeping.push(c);
+      else retired.push(c);});
+    return {active:active,sleeping:sleeping,retired:retired};
+  };
+  Workstation.prototype.breathingStatus=function(){
+    var b=this.normalizeBreathing(),cells=this.breathingCells(),a=this.normalizeAbacus();
+    return {recordType:'BreathingStatus',enabled:b.policy.enabled,policy:b.policy,
+      tick:b.tick,highStreak:b.highStreak,lowStreak:b.lowStreak,
+      cooldownUntil:b.cooldownUntil,inCooldown:b.tick<b.cooldownUntil,
+      freezeUntil:b.freezeUntil,frozen:b.tick<b.freezeUntil,
+      lastDirection:b.lastDirection,reversalsInWindow:b.reversals.filter(function(t){return b.tick-t<=b.policy.oscillationWindow;}).length,
+      active:cells.active.length,sleeping:cells.sleeping.length,retired:cells.retired.length,
+      powerUsed:this.abacusPowerUsed(),effectiveCap:this.abacusEffectiveCap(),
+      killSwitch:a.killSwitch,events:b.events.slice(-20),
+      shadows:b.shadows.map(function(s){return {id:s.id,cellId:s.cellId,status:s.status,ability:s.ability,power:s.power,selfTest:s.selfTest};}),
+      cutovers:b.cutovers.slice(-20),demandHistory:b.demandHistory.slice(-20),
+      unit:'demand 0-100 + power units (local capacity accounting, not money/token)',
+      network:'none — local only'};
+  };
+  Workstation.prototype.recordScaleEvent=function(action,demand,detail,extra){
+    var b=this.normalizeBreathing();
+    var ev={recordType:'ScaleEvent',id:'scale-'+(++this.seq),tick:b.tick,action:action,
+      demand:demand,active:this.breathingCells().active.length,
+      powerUsed:this.abacusPowerUsed(),effectiveCap:this.abacusEffectiveCap(),
+      detail:String(detail||'').slice(0,200),at:new Date().toISOString()};
+    if(extra)Object.keys(extra).forEach(function(k){ev[k]=extra[k];});
+    b.events.push(ev); if(b.events.length>100)b.events=b.events.slice(-100);
+    return ev;
+  };
+  /* Consolidation exhale: checkpoint first, then sleep the idlest
+     active cells (fewest beats, then lowest metabolism). State is
+     never dropped; sleeping draw is a tenth of active power. */
+  Workstation.prototype.consolidateBreathing=function(count){
+    var cells=this.breathingCells().active.slice().sort(function(x,y){
+      return (x.beats-y.beats)||(x.metabolism-y.metabolism)||x.id.localeCompare(y.id);});
+    var done=[];
+    for(var i=0;i<cells.length&&done.length<count;i++){
+      this.checkpointAbacusCell(cells[i].id);
+      this.sleepAbacusCell(cells[i].id);
+      done.push({cellId:cells[i].id,checkpointed:true,checkpointBeats:cells[i].checkpoint.beats});
+    }
+    return done;
+  };
+  Workstation.prototype.inhaleBreathing=function(count){
+    var b=this.normalizeBreathing(),done=[],self=this;
+    var sleeping=this.breathingCells().sleeping.slice().sort(function(x,y){return x.id.localeCompare(y.id);});
+    for(var i=0;i<sleeping.length&&done.length<count;i++){
+      try{this.wakeAbacusCell(sleeping[i].id);
+        done.push({cellId:sleeping[i].id,via:'wake-from-checkpoint'});}
+      catch(e){if(e.code==='DENY_CAPACITY')break;throw e;}
+    }
+    if(done.length<count){
+      var a=this.normalizeAbacus();
+      outer:
+      for(var r=0;r<10;r++)for(var c=0;c<10;c++){
+        if(done.length>=count)break outer;
+        if(a.cells[r+','+c]&&a.cells[r+','+c].status!=='retired')continue;
+        try{var cell=self.deployAbacusCell({row:r,col:c,label:'breath cell '+r+','+c,
+            ability:'breathing',power:b.policy.cellPower});
+          done.push({cellId:cell.id,via:'deploy-sparse'});}
+        catch(e){if(e.code==='DENY_CAPACITY')break outer;throw e;}
+      }
+    }
+    return done;
+  };
+  /* One demand sample = one logical breath tick. */
+  Workstation.prototype.observeDemand=function(demand){
+    var b=this.normalizeBreathing(),p=b.policy,a=this.normalizeAbacus();
+    if(!Number.isFinite(+demand)||+demand<0||+demand>100)
+      throw deny('INVALID_INPUT','Demand must be a number 0-100.');
+    demand=+demand; b.tick++;
+    b.demandHistory.push({tick:b.tick,demand:demand});
+    if(b.demandHistory.length>50)b.demandHistory=b.demandHistory.slice(-50);
+    function hold(action,detail,event){
+      return {tick:b.tick,demand:demand,action:action,detail:detail,
+        active:this.breathingCells().active.length,
+        highStreak:b.highStreak,lowStreak:b.lowStreak,
+        frozen:b.tick<b.freezeUntil,inCooldown:b.tick<b.cooldownUntil,
+        event:event||null,status:this.breathingStatus()};
+    }
+    if(!p.enabled)return hold.call(this,'hold-disabled','Owner policy disabled: no scaling.');
+    if(a.killSwitch)return hold.call(this,'hold-kill-switch','Kill switch on: breathing halted, fail closed.');
+    if(demand>=p.highWater){b.highStreak++;b.lowStreak=0;}
+    else if(demand<=p.lowWater){b.lowStreak++;b.highStreak=0;}
+    else{b.highStreak=0;b.lowStreak=0;
+      return hold.call(this,'hold-deadband','Demand inside hysteresis deadband ('+p.lowWater+'<'+demand+'<'+p.highWater+'): hold, no flap.');}
+    if(b.tick<b.freezeUntil)
+      return hold.call(this,'hold-frozen','Oscillation freeze until tick '+b.freezeUntil+': scaling held for owner review.');
+    if(b.tick<b.cooldownUntil)
+      return hold.call(this,'hold-cooldown','Cooldown until tick '+b.cooldownUntil+' after last ScaleEvent.');
+    var direction=null;
+    if(b.highStreak>=p.dwellTicks)direction='inhale';
+    else if(b.lowStreak>=p.dwellTicks)direction='exhale';
+    else return hold.call(this,'hold-dwell','Demand past water mark; dwell streak '+
+      Math.max(b.highStreak,b.lowStreak)+'/'+p.dwellTicks+' before scaling.');
+    var active=this.breathingCells().active.length,changed=[],capped=false;
+    if(direction==='inhale'){
+      if(active>=p.maxActive)capped=true;
+      else{changed=this.inhaleBreathing(Math.min(p.stepUp,p.maxActive-active));
+        if(!changed.length)capped=true;}
+    }else{
+      if(active<=p.minActive)capped=true;
+      else changed=this.consolidateBreathing(Math.min(p.stepDown,active-p.minActive));
+    }
+    b.highStreak=0;b.lowStreak=0;
+    b.cooldownUntil=b.tick+p.cooldownTicks;
+    if(capped){
+      var capEv=this.recordScaleEvent('capped',demand,
+        direction+' wanted but owner cap holds (active '+active+', min '+p.minActive+', max '+p.maxActive+
+        ', power '+this.abacusPowerUsed()+'/'+this.abacusEffectiveCap()+'). Caps are owner-only; nothing raised.',
+        {direction:direction,changed:[]});
+      return hold.call(this,'capped',capEv.detail,capEv);
+    }
+    if(b.lastDirection&&b.lastDirection!==direction){
+      b.reversals.push(b.tick);
+      b.reversals=b.reversals.filter(function(t){return b.tick-t<=p.oscillationWindow;});
+    }
+    b.lastDirection=direction;
+    var ev=this.recordScaleEvent(direction,demand,
+      direction==='inhale'?'Inhale: grew by '+changed.length+' cell(s), only what demand needs.'
+        :'Exhale: checkpointed + consolidated '+changed.length+' cell(s) to sleep, power freed.',
+      {direction:direction,changed:changed});
+    if(b.reversals.length>=p.maxReversals){
+      b.freezeUntil=b.tick+p.freezeTicks; b.reversals=[];
+      var fEv=this.recordScaleEvent('oscillation-freeze',demand,
+        'Direction reversed '+p.maxReversals+'x within '+p.oscillationWindow+
+        ' ticks: scaling frozen until tick '+b.freezeUntil+' for owner review.',{direction:direction});
+      return hold.call(this,direction+'-then-frozen',ev.detail+' '+fEv.detail,fEv);
+    }
+    return hold.call(this,direction,ev.detail,ev);
+  };
+  /* Shadow replacement: propose + self-test beside the live cell.
+     No live traffic, no cap change. Cutover/rollback are owner-only. */
+  Workstation.prototype.createShadowCell=function(cellId,req){
+    rejectSecrets(req); req=req||{}; var b=this.normalizeBreathing();
+    var live=this.getAbacusCell(cellId);
+    var power=Number.isFinite(+req.power)?Math.max(1,Math.min(10,Math.round(+req.power))):live.power;
+    var shadow={recordType:'ShadowCell',id:'shadow-'+(++this.seq),cellId:live.id,
+      label:String(req.label||(live.label+' (shadow)')).slice(0,48),
+      ability:String(req.ability||live.ability).slice(0,48),power:power,
+      status:'shadow',createdAt:new Date().toISOString(),
+      selfTest:{pass:!!String(req.ability||live.ability).trim()&&power>=1,
+        checks:{abilityPresent:!!String(req.ability||live.ability).trim(),
+          powerInRange:power>=1&&power<=10,liveUntouched:true}},
+      note:'Shadow only: no live traffic until owner cutover. No funds, no keys.'};
+    if(!shadow.selfTest.pass)throw deny('DENY_CAPABILITY','Shadow self-test failed; not staged.');
+    b.shadows.push(shadow); if(b.shadows.length>50)b.shadows=b.shadows.slice(-50);
+    return shadow;
+  };
+  Workstation.prototype.cutoverShadow=function(shadowId){
+    var b=this.normalizeBreathing(),a=this.normalizeAbacus();
+    if(a.killSwitch)throw deny('DENY_KILL_SWITCH','Kill switch is on: cutover halted by owner. Fail closed.');
+    var s=b.shadows.find(function(x){return x.id===shadowId;});
+    if(!s)throw deny('INVALID_INPUT','Unknown shadow: '+shadowId);
+    if(s.status!=='shadow')throw deny('DENY_CAPABILITY','Shadow is '+s.status+'; only a staged shadow cuts over.');
+    var live=this.getAbacusCell(s.cellId);
+    var delta=(live.status==='active'?s.power-live.power:0);
+    if(this.abacusPowerUsed()+delta>this.abacusEffectiveCap())
+      throw deny('DENY_CAPACITY','Cutover refused: power would exceed effective cap '+this.abacusEffectiveCap()+'. Owner raises cap or shrinks shadow.');
+    this.checkpointAbacusCell(live.id);
+    var cut={recordType:'CutoverRecord',id:'cutover-'+(++this.seq),shadowId:s.id,cellId:live.id,
+      previous:{label:live.label,ability:live.ability,power:live.power,status:live.status},
+      applied:{label:s.label,ability:s.ability,power:s.power},
+      status:'live',at:new Date().toISOString(),rolledBackAt:null};
+    live.label=s.label; live.ability=s.ability; live.power=s.power;
+    live.activeVersion=(live.activeVersion||1)+1;
+    s.status='cutover'; b.cutovers.push(cut);
+    if(b.cutovers.length>50)b.cutovers=b.cutovers.slice(-50);
+    this.recordScaleEvent('cutover',null,'Owner cutover '+cut.id+': '+live.id+' now runs shadow '+s.id+' (v'+live.activeVersion+'). Previous kept for rollback.',{cellId:live.id});
+    return cut;
+  };
+  Workstation.prototype.rollbackCutover=function(cutoverId){
+    var b=this.normalizeBreathing();
+    var cut=b.cutovers.find(function(x){return x.id===cutoverId;});
+    if(!cut)throw deny('INVALID_INPUT','Unknown cutover: '+cutoverId);
+    if(cut.status!=='live')throw deny('DENY_CAPABILITY','Cutover is '+cut.status+'; nothing to roll back.');
+    var live=this.getAbacusCell(cut.cellId);
+    this.checkpointAbacusCell(live.id);
+    live.label=cut.previous.label; live.ability=cut.previous.ability; live.power=cut.previous.power;
+    live.activeVersion=(live.activeVersion||1)+1;
+    cut.status='rolled-back'; cut.rolledBackAt=new Date().toISOString();
+    var s=b.shadows.find(function(x){return x.id===cut.shadowId;});
+    if(s)s.status='rolled-back';
+    this.recordScaleEvent('rollback',null,'Owner rollback '+cut.id+': '+live.id+' restored to previous chain config (v'+live.activeVersion+').',{cellId:live.id});
+    return cut;
+  };
   Workstation.prototype.deposit=async function(req){
     rejectSecrets(req);
     if(!req||!req.text||!req.provenance||!req.source)throw new Error('Deposit refused: text, provenance, and source label are all required.');
@@ -850,7 +1100,7 @@
   Workstation.prototype.exportChain=function(extra){
     this.normalizeHeads();
     var snap={app:'zinium-workstation-proof',version:2,tier:this.tier.label,exportedAt:new Date().toISOString(),
-      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,processors:this.normalizeProcessors(),intents:this.intents,procJobs:this.procJobs,spus:this.normalizeSpus(),innerChains:this.innerChains,shareGrants:this.shareGrants,shareProposals:this.shareProposals,imaginationForks:this.imaginationForks,spuLedger:this.spuLedger,abacus:this.normalizeAbacus(),seq:this.seq};
+      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,processors:this.normalizeProcessors(),intents:this.intents,procJobs:this.procJobs,spus:this.normalizeSpus(),innerChains:this.innerChains,shareGrants:this.shareGrants,shareProposals:this.shareProposals,imaginationForks:this.imaginationForks,spuLedger:this.spuLedger,abacus:this.normalizeAbacus(),breathing:this.normalizeBreathing(),seq:this.seq};
     if(extra&&extra.audit)snap.audit=extra.audit;
     return JSON.stringify(snap,null,2);};
   Workstation.prototype.importChain=async function(json){
@@ -861,6 +1111,7 @@
     this.heads=Array.isArray(data.heads)?data.heads:this.heads; this.queue=data.queue||[]; this.processors=Array.isArray(data.processors)?data.processors:[]; this.intents=Array.isArray(data.intents)?data.intents:[]; this.procJobs=Array.isArray(data.procJobs)?data.procJobs:[]; this.normalizeProcessors();
     this.spus=Array.isArray(data.spus)?data.spus:[]; this.innerChains=Array.isArray(data.innerChains)?data.innerChains:[]; this.shareGrants=Array.isArray(data.shareGrants)?data.shareGrants:[]; this.shareProposals=Array.isArray(data.shareProposals)?data.shareProposals:[]; this.imaginationForks=Array.isArray(data.imaginationForks)?data.imaginationForks:[]; this.spuLedger=Array.isArray(data.spuLedger)?data.spuLedger:[]; this.normalizeSpus();
     this.abacus=(data.abacus&&typeof data.abacus==='object')?data.abacus:null; this.normalizeAbacus();
+    this.breathing=(data.breathing&&typeof data.breathing==='object')?data.breathing:null; this.normalizeBreathing();
     this.seq=Math.max(this.seq,data.seq||0,this.records.length);
     this.normalizeHeads(); /* fills legacy role/heartbeat, dedupes stable id, remaps queue */
     this.heads.forEach(function(h){if(h.status==='working')h.status='ready';});

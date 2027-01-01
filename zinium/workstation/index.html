@@ -99,12 +99,24 @@ AI connectivity is live in this page: an AI in the browser sockets in (window.Zi
 <div class="latticeWrap"><div class="lattice" id="abLattice" role="img" aria-label="10 by 10 living abacus lattice"></div></div>
 <div class="out" id="abOut">No abacus cells deployed yet. 100 empty beads.</div>
 <details><summary>Bound records table (fallback)</summary><div id="abTable"></div></details></section>
+<section><h2>10. Breathing autoscale — grow and shrink with demand</h2>
+<p>A virtual space that breathes: it grows only what demand needs and shrinks when demand falls. <b>Hysteresis:</b> inhale only after demand stays at/above the owner high-water mark for the dwell; exhale only after demand stays at/below the low-water mark; between marks it holds, so it never flaps. A <b>cooldown</b> follows every scale event, and repeated direction reversals trigger an <b>oscillation freeze</b> for owner review. Exhale <b>checkpoints first</b>, then consolidates idle cells to sleep (a tenth of the power); inhale wakes checkpointed cells before deploying new sparse ones. Owner caps always win — capped demand is recorded, never a cap raise. Chain replacement runs <b>shadow → owner cutover → rollback</b>: AI may propose a shadow and report demand, but policy, cap raises, cutover and rollback are owner-only and denied to AI. Local and offline; power units are capacity accounting, not money.</p>
+<button id="brHighBtn">Demand high (90) x3 — inhale</button><button id="brLowBtn" class="ghost">Demand low (10) x3 — exhale</button>
+<button id="brMidBtn" class="ghost">Demand mid (50) — deadband hold</button><button id="brTickBtn" class="ghost">Demand tick (owner value)</button>
+<label>Owner demand sample 0-100 <input id="brDemand" type="number" min="0" max="100" value="90"></label>
+<label>Owner high-water <input id="brHigh" type="number" min="1" max="100" value="80"></label>
+<label>Owner low-water <input id="brLow" type="number" min="0" max="99" value="30"></label>
+<label>Owner max active cells (cap) <input id="brMax" type="number" min="1" max="100" value="10"></label>
+<button id="brPolicyBtn" class="ghost">Set owner policy</button>
+<button id="brShadowBtn" class="ghost">Stage shadow replacement</button><button id="brCutBtn" class="ghost">Owner cutover</button>
+<button id="brRollBtn" class="ghost">Owner rollback</button>
+<div class="out" id="brOut">Breathing ready. Deploy cells in section 9, then feed demand.</div></section>
 </main>
 <footer>ZINIUM¹ to ZINIUM¹⁰: same architecture, sized by deployment. This page is the ZINIUM⁵ profile proof slice.<br>
 Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</footer>
-<script src="zinium-core.js?v=abacus1"></script>
-<script src="zinium-ai.js?v=abacus1"></script>
-<script src="zinium-persist.js?v=abacus1"></script>
+<script src="zinium-core.js?v=breath1"></script>
+<script src="zinium-ai.js?v=breath1"></script>
+<script src="zinium-persist.js?v=breath1"></script>
 <script>
 var ws=new ZiniumCore.Workstation({tier:'ZINIUM5'}), pairing=null, client=null;
 function $(id){return document.getElementById(id)}
@@ -118,7 +130,7 @@ function showChain(){$('chainOut').textContent='Chain height: '+ws.records.lengt
  var snap=null,source='IndexedDB';
  if(window.ZiniumPersist&&ZiniumPersist.available())snap=await ZiniumPersist.loadSnapshot();
  if(!snap){var saved=localStorage.getItem('zinium-proof-chain');if(saved){snap=JSON.parse(saved);source='localStorage (migrated to IndexedDB)';}}
- if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();showProcs();showSpus();showAbacus();
+ if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();showProcs();showSpus();showAbacus();showBreathing();
   $('verifyOut').textContent='Restored from '+source+' and verified. Height '+ws.records.length+', heads '+ws.heads.length+', queue '+ws.queue.length+', audit '+auditCache.length+'.';
   $('persistOut').textContent='Persistence: restored from '+source+'. Reload persists chain/heads/queue/audit.';
   if(window.ZAI&&ZAI.setAudit)ZAI.setAudit(auditCache);save();}
@@ -294,8 +306,40 @@ $('abKillBtn').onclick=function(){try{var on=!ws.normalizeAbacus().killSwitch;ws
  showAbacus(on?'Owner kill switch ON: deploy/wake/tick/route halted, fail closed.':'Owner kill switch OFF: abacus live again.');
 }catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
 showAbacus();
+
+var brShadow=null,brCut=null;
+function showBreathing(extra){var B=ws.breathingStatus();
+ $('brHigh').value=B.policy.highWater;$('brLow').value=B.policy.lowWater;$('brMax').value=B.policy.maxActive;
+ $('brOut').textContent=(extra?extra+'\n':'')+
+ 'Policy: high>='+B.policy.highWater+' low<='+B.policy.lowWater+' dwell='+B.policy.dwellTicks+' cooldown='+B.policy.cooldownTicks+' freeze='+B.policy.freezeTicks+' minActive='+B.policy.minActive+' maxActive(cap)='+B.policy.maxActive+' enabled='+B.policy.enabled+'\n'+
+ 'Tick '+B.tick+' · active '+B.active+' · sleeping '+B.sleeping+' · power '+B.powerUsed+'/'+B.effectiveCap+' · streaks high='+B.highStreak+' low='+B.lowStreak+' · cooldown='+(B.inCooldown?'until '+B.cooldownUntil:'no')+' · frozen='+(B.frozen?'until '+B.freezeUntil:'no')+' · last='+(B.lastDirection||'none')+'\n'+
+ (B.events.length?'ScaleEvents:\n'+B.events.slice(-8).map(function(e){return e.id+' tick'+e.tick+' '+e.action+' demand='+(e.demand===null?'—':e.demand)+' active='+e.active+' — '+e.detail}).join('\n'):'No scale events yet.')+
+ (B.shadows.length?'\nShadows: '+B.shadows.map(function(x){return x.id+' '+x.cellId+' ['+x.ability+'] '+x.status+' selfTest='+x.selfTest.pass}).join(' | '):'')+
+ (B.cutovers.length?'\nCutovers: '+B.cutovers.map(function(x){return x.id+' '+x.cellId+' '+x.status}).join(' | '):'');}
+function brFeed(demand,times){var last=null;for(var i=0;i<times;i++)last=ws.observeDemand(demand);
+ save();showAbacus();showBreathing('Demand '+demand+' x'+times+': '+last.action+' — '+last.detail);return last;}
+$('brHighBtn').onclick=function(){try{brFeed(90,3)}catch(e){showBreathing((e.code||'ERROR')+': '+e.message)}};
+$('brLowBtn').onclick=function(){try{brFeed(10,3)}catch(e){showBreathing((e.code||'ERROR')+': '+e.message)}};
+$('brMidBtn').onclick=function(){try{brFeed(50,1)}catch(e){showBreathing((e.code||'ERROR')+': '+e.message)}};
+$('brTickBtn').onclick=function(){try{brFeed(+$('brDemand').value,1)}catch(e){showBreathing((e.code||'ERROR')+': '+e.message)}};
+$('brPolicyBtn').onclick=function(){try{ws.setBreathingPolicy({highWater:+$('brHigh').value,lowWater:+$('brLow').value,maxActive:+$('brMax').value});
+ save();showBreathing('Owner policy set. Caps are owner-only; AI cannot raise them.');}catch(e){showBreathing((e.code||'ERROR')+': '+e.message)}};
+$('brShadowBtn').onclick=function(){try{var cells=ws.breathingCells();
+ var target=cells.active[0]||cells.sleeping[0];if(!target)throw new Error('Deploy a cell in section 9 first.');
+ brShadow=ws.createShadowCell(target.id,{ability:target.ability+'-v2',label:target.label+' v2'});save();
+ showBreathing('Shadow staged beside live '+target.id+': '+brShadow.id+' self-test pass='+brShadow.selfTest.pass+'. Live untouched until owner cutover.');
+}catch(e){showBreathing((e.code||'ERROR')+': '+e.message)}};
+$('brCutBtn').onclick=function(){try{if(!brShadow)throw new Error('Stage a shadow first.');
+ brCut=ws.cutoverShadow(brShadow.id);save();showAbacus();
+ showBreathing('Owner cutover live: '+brCut.id+' '+brCut.cellId+' now ['+brCut.applied.ability+']. Previous kept for rollback.');
+}catch(e){showBreathing((e.code||'ERROR')+': '+e.message)}};
+$('brRollBtn').onclick=function(){try{if(!brCut)throw new Error('Cut over first.');
+ var r=ws.rollbackCutover(brCut.id);save();showAbacus();
+ showBreathing('Owner rollback done: '+r.id+' '+r.cellId+' restored to ['+r.previous.ability+'].');
+}catch(e){showBreathing((e.code||'ERROR')+': '+e.message)}};
+showBreathing();
 var ZAI=ZiniumAI.attach(ws,{onPairing:function(p){pairing=p;$('pairOut').textContent='Pairing requested by AI client '+p.client+'.\nPairing code (shown once, owner only): '+p.code+'\nStatus: '+p.status+' — owner: enter the code above and Approve pairing. The AI never receives this code.'},
-onAudit:function(a){auditCache=a;if(window.ZiniumPersist)ZiniumPersist.saveAudit(a).catch(function(){});save();},onChange:function(){save();showChain();showHeads()}});
+onAudit:function(a){auditCache=a;if(window.ZiniumPersist)ZiniumPersist.saveAudit(a).catch(function(){});save();},onChange:function(){save();showChain();showHeads();showAbacus();showBreathing()}});
 window.ZiniumAI=ZAI;window.ZAI=ZAI;if(auditCache.length)ZAI.setAudit(auditCache);
 $('aiOut').textContent='AI layer ready: '+ZAI.tools.join(', ')+'\nOwner-only (denied to AI): '+ZAI.permissions.ownerOnly.join(', ');
 $('aiAuditBtn').onclick=function(){var a=ZAI.audit_log();$('aiOut').textContent=a.length?a.map(function(x){return '#'+(x.seq||'')+' '+x.at+' '+x.tool+' '+(x.code||(x.ok?'OK':'ERROR'))+' '+x.detail}).join('\n'):'No AI calls yet.'};
