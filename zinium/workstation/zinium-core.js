@@ -30,6 +30,7 @@
     opts=opts||{}; this.tier=TIERS[opts.tier]||TIERS.ZINIUM5;
     this.records=[]; this.heads=[]; this.clients=[]; this.pairings=[]; this.seq=0; this.queue=[]; this.processors=[]; this.intents=[]; this.procJobs=[];
     this.spus=[]; this.innerChains=[]; this.shareGrants=[]; this.shareProposals=[]; this.imaginationForks=[]; this.spuLedger=[];
+    this.abacus=null;
   }
   Workstation.prototype.socketIn=function(req){
     rejectSecrets(req);
@@ -563,6 +564,235 @@
     rec.status='promoted'; rec.promotedRecordId=filed.id; rec.promotedBy=verifierId;
     return {forkId:fork.id,imaginationRecordId:rec.id,promotedRecordId:filed.id,verifierId:verifierId,citations:rec.citations};
   };
+  /* ---- Living abacus slice (sparse, local, offline) ----
+     A 10x10 bounded lattice standing for the 1000^5 living-chain
+     address space, abacus-squared: 100 addressable cells here, only
+     deployed cells materialize; the rest stay empty beads. Each cell
+     is a small living chain-processor: deploy / sleep / wake /
+     retire / revive, heartbeat + metabolism (power units burned per
+     tick; sleeping burns a tenth), checkpoint on retire/sleep.
+     Owner controls: power dial (0-10, scales the effective cap),
+     global cap (total power units), kill switch (halts deploy/wake/
+     tick/routing, fail closed). Neighbour routing only between
+     adjacent cells under an owner ShareGrant (read/append/propose).
+     No funds, no keys; power units are local capacity accounting. */
+  Workstation.prototype.normalizeAbacus=function(){
+    var a=(this.abacus&&typeof this.abacus==='object')?this.abacus:{};
+    a.rows=10; a.cols=10;
+    a.powerDial=Number.isFinite(+a.powerDial)?Math.max(0,Math.min(10,Math.round(+a.powerDial))):10;
+    a.globalCap=Number.isFinite(+a.globalCap)?Math.max(0,Math.min(1000,Math.round(+a.globalCap))):50;
+    a.killSwitch=!!a.killSwitch;
+    a.cells=(a.cells&&typeof a.cells==='object'&&!Array.isArray(a.cells))?a.cells:{};
+    Object.keys(a.cells).forEach(function(k){
+      var c=a.cells[k];
+      if(!c||typeof c!=='object'||!Number.isInteger(c.row)||!Number.isInteger(c.col)||
+         c.row<0||c.row>9||c.col<0||c.col>9||k!==c.row+','+c.col){delete a.cells[k];return;}
+      c.id='cell-'+c.row+'-'+c.col;
+      c.label=String(c.label||('Chain '+c.row+','+c.col)).slice(0,48);
+      c.ability=String(c.ability||'general').slice(0,48);
+      c.power=Number.isFinite(+c.power)?Math.max(1,Math.min(10,Math.round(+c.power))):1;
+      c.status=['active','sleeping','retired'].indexOf(c.status)>=0?c.status:'active';
+      c.beats=Number.isFinite(+c.beats)?Math.max(0,+c.beats):0;
+      c.metabolism=Number.isFinite(+c.metabolism)?Math.max(0,+c.metabolism):0;
+      c.inbox=Array.isArray(c.inbox)?c.inbox.slice(-20):[];
+      c.checkpoint=(c.checkpoint&&typeof c.checkpoint==='object')?c.checkpoint:null;
+      c.heartbeatAt=validTime(c.heartbeatAt)||null;
+      c.holdsFunds=false; c.holdsKeys=false;
+    });
+    a.grants=Array.isArray(a.grants)?a.grants:[];
+    a.log=Array.isArray(a.log)?a.log.slice(-100):[];
+    a.ticks=Number.isFinite(+a.ticks)?Math.max(0,+a.ticks):0;
+    this.abacus=a; return a;
+  };
+  Workstation.prototype.abacusPowerUsed=function(){
+    var a=this.normalizeAbacus(),used=0;
+    Object.keys(a.cells).forEach(function(k){var c=a.cells[k];
+      if(c.status==='active')used+=c.power;
+      else if(c.status==='sleeping')used+=c.power/10;});
+    return Math.round(used*10)/10;
+  };
+  Workstation.prototype.abacusEffectiveCap=function(){
+    var a=this.normalizeAbacus();
+    return Math.floor(a.globalCap*a.powerDial/10);
+  };
+  Workstation.prototype.abacusLog=function(event,detail){
+    var a=this.normalizeAbacus();
+    a.log.push({id:'abacus-log-'+(++this.seq),event:event,detail:String(detail||'').slice(0,160),at:new Date().toISOString()});
+    if(a.log.length>100)a.log=a.log.slice(-100);
+  };
+  Workstation.prototype.getAbacusCell=function(idOrRow,col){
+    var a=this.normalizeAbacus(),key;
+    if(col!==undefined)key=idOrRow+','+col;
+    else{var m=String(idOrRow||'').match(/^(?:cell-)?(\d+)[,-](\d+)$/);
+      if(!m)throw deny('INVALID_INPUT','Abacus cell id must look like cell-<row>-<col>: '+idOrRow);
+      key=m[1]+','+m[2];}
+    var c=a.cells[key];
+    if(!c)throw deny('INVALID_INPUT','No deployed abacus cell at '+key+' (sparse: empty bead).');
+    return c;
+  };
+  Workstation.prototype.deployAbacusCell=function(req){
+    rejectSecrets(req); req=req||{}; var a=this.normalizeAbacus();
+    if(a.killSwitch)throw deny('DENY_KILL_SWITCH','Kill switch is on: abacus deploy halted by owner. Fail closed.');
+    var row=req.row,col=req.col;
+    if(!Number.isInteger(row)||!Number.isInteger(col)||row<0||row>9||col<0||col>9)
+      throw deny('INVALID_INPUT','Abacus is bounded 10x10: row and col must be integers 0-9.');
+    var key=row+','+col,existing=a.cells[key];
+    if(existing&&existing.status!=='retired')
+      throw deny('DENY_CAPABILITY','Cell '+key+' already deployed ('+existing.status+'). Retire it before redeploying.');
+    var power=Number.isFinite(+req.power)?Math.max(1,Math.min(10,Math.round(+req.power))):1;
+    var used=this.abacusPowerUsed(),cap=this.abacusEffectiveCap();
+    if(used+power>cap)throw deny('DENY_CAPACITY','Capacity deny: power '+used+'+'+power+' exceeds effective cap '+cap+
+      ' (global cap '+a.globalCap+' x dial '+a.powerDial+'/10). Owner raises dial/cap or retires/sleeps cells.');
+    var now=new Date().toISOString();
+    var cell={recordType:'AbacusCell',id:'cell-'+row+'-'+col,row:row,col:col,
+      address:'zinium5/abacus/'+row+'/'+col,
+      label:String(req.label||('Chain '+row+','+col)).slice(0,48),
+      ability:String(req.ability||'general').slice(0,48),
+      power:power,status:'active',beats:existing?existing.beats:0,
+      metabolism:existing?existing.metabolism:0,inbox:existing?existing.inbox:[],
+      checkpoint:existing?existing.checkpoint:null,
+      holdsFunds:false,holdsKeys:false,createdAt:existing?existing.createdAt:now,heartbeatAt:now};
+    a.cells[key]=cell; this.abacusLog('deploy',cell.id+' power='+power);
+    return cell;
+  };
+  Workstation.prototype.checkpointAbacusCell=function(id){
+    var c=this.getAbacusCell(id);
+    c.checkpoint={at:new Date().toISOString(),status:c.status,beats:c.beats,
+      metabolism:Math.round(c.metabolism*10)/10,inbox:c.inbox.length,
+      outerHeight:this.records.length};
+    this.abacusLog('checkpoint',c.id+' beats='+c.beats);
+    return c.checkpoint;
+  };
+  Workstation.prototype.sleepAbacusCell=function(id){
+    var c=this.getAbacusCell(id);
+    if(c.status==='retired')throw deny('DENY_CAPABILITY','Retired cell cannot sleep; revive it first: '+c.id);
+    this.checkpointAbacusCell(c.id); c.status='sleeping';
+    this.abacusLog('sleep',c.id); return c;
+  };
+  Workstation.prototype.wakeAbacusCell=function(id){
+    var a=this.normalizeAbacus();
+    if(a.killSwitch)throw deny('DENY_KILL_SWITCH','Kill switch is on: abacus wake halted by owner. Fail closed.');
+    var c=this.getAbacusCell(id);
+    if(c.status==='retired')throw deny('DENY_CAPABILITY','Retired cell cannot wake; revive it first: '+c.id);
+    if(c.status==='sleeping'){
+      var used=this.abacusPowerUsed(),cap=this.abacusEffectiveCap();
+      if(used+c.power-c.power/10>cap)throw deny('DENY_CAPACITY','Capacity deny: waking '+c.id+' exceeds effective cap '+cap+'.');
+    }
+    c.status='active'; c.heartbeatAt=new Date().toISOString();
+    this.abacusLog('wake',c.id); return c;
+  };
+  Workstation.prototype.retireAbacusCell=function(id){
+    var c=this.getAbacusCell(id);
+    this.checkpointAbacusCell(c.id); c.status='retired';
+    this.abacusLog('retire',c.id+' checkpoint kept, power freed'); return c;
+  };
+  Workstation.prototype.reviveAbacusCell=function(id){
+    var a=this.normalizeAbacus();
+    if(a.killSwitch)throw deny('DENY_KILL_SWITCH','Kill switch is on: abacus revive halted by owner. Fail closed.');
+    var c=this.getAbacusCell(id);
+    if(c.status!=='retired')throw deny('DENY_CAPABILITY','Only a retired cell revives: '+c.id+' is '+c.status+'.');
+    var used=this.abacusPowerUsed(),cap=this.abacusEffectiveCap();
+    if(used+c.power/10>cap)throw deny('DENY_CAPACITY','Capacity deny: reviving '+c.id+' (sleeping draw) exceeds effective cap '+cap+'.');
+    c.status='sleeping'; /* revives asleep from checkpoint; wake is separate */
+    this.abacusLog('revive',c.id+' from checkpoint beats='+(c.checkpoint?c.checkpoint.beats:0));
+    return c;
+  };
+  Workstation.prototype.tickAbacus=function(){
+    var a=this.normalizeAbacus();
+    if(a.killSwitch)throw deny('DENY_KILL_SWITCH','Kill switch is on: abacus metabolism halted by owner. Fail closed.');
+    var now=new Date().toISOString(),burned=0,beating=0,sleeping=0;
+    Object.keys(a.cells).forEach(function(k){var c=a.cells[k];
+      if(c.status==='active'){c.beats++;c.metabolism=Math.round((c.metabolism+c.power)*10)/10;
+        c.heartbeatAt=now;burned+=c.power;beating++;}
+      else if(c.status==='sleeping'){c.metabolism=Math.round((c.metabolism+c.power/10)*10)/10;
+        burned+=c.power/10;sleeping++;}});
+    a.ticks++;
+    this.abacusLog('tick','beating='+beating+' sleeping='+sleeping+' burned='+Math.round(burned*10)/10);
+    return {tick:a.ticks,beating:beating,sleeping:sleeping,
+      burned:Math.round(burned*10)/10,powerUsed:this.abacusPowerUsed(),
+      effectiveCap:this.abacusEffectiveCap(),at:now};
+  };
+  /* Owner controls (AI denied at the AI layer). */
+  Workstation.prototype.setAbacusPowerDial=function(dial){
+    var a=this.normalizeAbacus();
+    if(!Number.isFinite(+dial))throw deny('INVALID_INPUT','Power dial must be 0-10.');
+    a.powerDial=Math.max(0,Math.min(10,Math.round(+dial)));
+    this.abacusLog('power-dial',String(a.powerDial));
+    return {powerDial:a.powerDial,effectiveCap:this.abacusEffectiveCap(),powerUsed:this.abacusPowerUsed()};
+  };
+  Workstation.prototype.setAbacusGlobalCap=function(cap){
+    var a=this.normalizeAbacus();
+    if(!Number.isFinite(+cap))throw deny('INVALID_INPUT','Global cap must be a number of power units.');
+    a.globalCap=Math.max(0,Math.min(1000,Math.round(+cap)));
+    this.abacusLog('global-cap',String(a.globalCap));
+    return {globalCap:a.globalCap,effectiveCap:this.abacusEffectiveCap(),powerUsed:this.abacusPowerUsed()};
+  };
+  Workstation.prototype.setAbacusKillSwitch=function(on){
+    var a=this.normalizeAbacus(); a.killSwitch=!!on;
+    this.abacusLog(on?'kill-switch-on':'kill-switch-off','owner');
+    return {killSwitch:a.killSwitch};
+  };
+  /* Neighbour ShareGrant routing: adjacent cells only, owner grants. */
+  Workstation.prototype.createNeighbourGrant=function(req){
+    rejectSecrets(req); req=req||{}; var a=this.normalizeAbacus();
+    var from=this.getAbacusCell(req.fromId),to=this.getAbacusCell(req.toId);
+    if(Math.abs(from.row-to.row)+Math.abs(from.col-to.col)!==1)
+      throw deny('DENY_CAPABILITY','Neighbour grant refused: '+from.id+' and '+to.id+' are not adjacent on the lattice.');
+    var scopes=(Array.isArray(req.scopes)?req.scopes:['append']).filter(function(v){return SHARE_SCOPES.indexOf(v)>=0;});
+    if(!scopes.length)throw deny('INVALID_INPUT','Neighbour grant scopes must include read, append, and/or propose.');
+    var grant={recordType:'NeighbourShareGrant',id:'ngrant-'+(++this.seq)+'-'+Date.now().toString(36),
+      fromId:from.id,toId:to.id,scopes:scopes,status:'active',
+      createdAt:new Date().toISOString(),revokedAt:null,
+      note:'Adjacent-cell share only. No funds, no keys, no outer-chain access.'};
+    a.grants.push(grant); this.abacusLog('neighbour-grant',from.id+'->'+to.id+' ['+scopes.join(',')+']');
+    return grant;
+  };
+  Workstation.prototype.revokeNeighbourGrant=function(grantId){
+    var a=this.normalizeAbacus();
+    var g=a.grants.find(function(x){return x.id===grantId;});
+    if(!g)throw deny('INVALID_INPUT','Unknown neighbour grant: '+grantId);
+    g.status='revoked'; g.revokedAt=new Date().toISOString();
+    this.abacusLog('neighbour-revoke',g.id); return g;
+  };
+  Workstation.prototype.routeAbacusMessage=function(grantId,req){
+    rejectSecrets(req); req=req||{}; var a=this.normalizeAbacus();
+    if(a.killSwitch)throw deny('DENY_KILL_SWITCH','Kill switch is on: abacus routing halted by owner. Fail closed.');
+    var g=a.grants.find(function(x){return x.id===grantId;});
+    if(!g)throw deny('INVALID_INPUT','Unknown neighbour grant: '+grantId);
+    if(g.status!=='active')throw deny('DENY_REVOKED','Neighbour grant revoked: '+g.id+'. Routing fails closed.');
+    var action=['read','append','propose'].indexOf(req.action)>=0?req.action:'append';
+    if(g.scopes.indexOf(action)<0)throw deny('DENY_CAPABILITY','Neighbour grant scope lacks '+action+' (granted: '+g.scopes.join(', ')+').');
+    var from=this.getAbacusCell(g.fromId),to=this.getAbacusCell(g.toId);
+    if(from.status==='retired'||to.status==='retired')
+      throw deny('DENY_CAPABILITY','Routing refused: retired cell on route '+from.id+'->'+to.id+'.');
+    if(action==='read')
+      return {grantId:g.id,action:action,fromId:from.id,toId:to.id,inbox:to.inbox.slice(-5)};
+    if(!req.text)throw deny('INVALID_INPUT','Routed message needs text.');
+    var msg={id:'amsg-'+(++this.seq),fromId:from.id,toId:to.id,action:action,
+      text:String(req.text).slice(0,1000),status:action==='propose'?'proposed':'delivered',
+      queuedForSleep:to.status==='sleeping',at:new Date().toISOString()};
+    to.inbox.push(msg); if(to.inbox.length>20)to.inbox=to.inbox.slice(-20);
+    this.abacusLog('route',from.id+'->'+to.id+' '+action+' '+msg.id);
+    return {grantId:g.id,action:action,message:msg};
+  };
+  /* Bound lattice view: 10x10 sparse grid + totals (UI + table fallback). */
+  Workstation.prototype.abacusLattice=function(){
+    var a=this.normalizeAbacus(),grid=[],deployed=0;
+    for(var r=0;r<10;r++){var row=[];
+      for(var c=0;c<10;c++){var cell=a.cells[r+','+c]||null;
+        if(cell)deployed++;
+        row.push(cell?{id:cell.id,row:r,col:c,label:cell.label,ability:cell.ability,
+          power:cell.power,status:cell.status,beats:cell.beats,
+          metabolism:cell.metabolism,inbox:cell.inbox.length,
+          heartbeatAt:cell.heartbeatAt,checkpoint:!!cell.checkpoint}:null);}
+      grid.push(row);}
+    return {rows:10,cols:10,bound:'10x10 sparse lattice (1000^5 address space, abacus-squared)',
+      deployed:deployed,empty:100-deployed,grid:grid,ticks:a.ticks,
+      powerDial:a.powerDial,globalCap:a.globalCap,effectiveCap:this.abacusEffectiveCap(),
+      powerUsed:this.abacusPowerUsed(),killSwitch:a.killSwitch,
+      grants:a.grants.map(function(g){return {id:g.id,fromId:g.fromId,toId:g.toId,scopes:g.scopes,status:g.status};}),
+      unit:'power units (local capacity accounting, not money/token)',network:'none — local only'};
+  };
   Workstation.prototype.deposit=async function(req){
     rejectSecrets(req);
     if(!req||!req.text||!req.provenance||!req.source)throw new Error('Deposit refused: text, provenance, and source label are all required.');
@@ -620,7 +850,7 @@
   Workstation.prototype.exportChain=function(extra){
     this.normalizeHeads();
     var snap={app:'zinium-workstation-proof',version:2,tier:this.tier.label,exportedAt:new Date().toISOString(),
-      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,processors:this.normalizeProcessors(),intents:this.intents,procJobs:this.procJobs,spus:this.normalizeSpus(),innerChains:this.innerChains,shareGrants:this.shareGrants,shareProposals:this.shareProposals,imaginationForks:this.imaginationForks,spuLedger:this.spuLedger,seq:this.seq};
+      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,processors:this.normalizeProcessors(),intents:this.intents,procJobs:this.procJobs,spus:this.normalizeSpus(),innerChains:this.innerChains,shareGrants:this.shareGrants,shareProposals:this.shareProposals,imaginationForks:this.imaginationForks,spuLedger:this.spuLedger,abacus:this.normalizeAbacus(),seq:this.seq};
     if(extra&&extra.audit)snap.audit=extra.audit;
     return JSON.stringify(snap,null,2);};
   Workstation.prototype.importChain=async function(json){
@@ -630,6 +860,7 @@
     if(!v.ok){this.records=backup;throw new Error('Import refused: chain verification failed at '+v.at+' ('+v.reason+').');}
     this.heads=Array.isArray(data.heads)?data.heads:this.heads; this.queue=data.queue||[]; this.processors=Array.isArray(data.processors)?data.processors:[]; this.intents=Array.isArray(data.intents)?data.intents:[]; this.procJobs=Array.isArray(data.procJobs)?data.procJobs:[]; this.normalizeProcessors();
     this.spus=Array.isArray(data.spus)?data.spus:[]; this.innerChains=Array.isArray(data.innerChains)?data.innerChains:[]; this.shareGrants=Array.isArray(data.shareGrants)?data.shareGrants:[]; this.shareProposals=Array.isArray(data.shareProposals)?data.shareProposals:[]; this.imaginationForks=Array.isArray(data.imaginationForks)?data.imaginationForks:[]; this.spuLedger=Array.isArray(data.spuLedger)?data.spuLedger:[]; this.normalizeSpus();
+    this.abacus=(data.abacus&&typeof data.abacus==='object')?data.abacus:null; this.normalizeAbacus();
     this.seq=Math.max(this.seq,data.seq||0,this.records.length);
     this.normalizeHeads(); /* fills legacy role/heartbeat, dedupes stable id, remaps queue */
     this.heads.forEach(function(h){if(h.status==='working')h.status='ready';});

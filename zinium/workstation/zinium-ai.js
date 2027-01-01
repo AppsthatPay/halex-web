@@ -8,9 +8,9 @@
 (function (root) {
   'use strict';
   var CAPS = ['think', 'remember', 'work'];
-  var DENIED = ['approve_pairing', 'import_chain', 'sign', 'transfer', 'execute_code', 'reach', 'mint', 'delete_chain', 'execute_intent', 'create_share_grant', 'revoke_share_grant'];
-  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'head_status', 'enqueue_head_task', 'run_heads', 'disconnect', 'audit_log', 'register_processor', 'processor_status', 'enqueue_processor_job', 'run_processor_jobs', 'verify_processor', 'mitosis_processor', 'retire_processor', 'propose_token_intent', 'allocate_spu', 'spu_status', 'create_inner_chain', 'append_inner', 'retrieve_inner', 'anchor_inner_chain', 'run_spu_job', 'use_share_grant', 'fork_imagination', 'deposit_imagination', 'promote_imagination'];
-  var DENY_CODES={approve_pairing:'DENY_OWNER_ONLY',import_chain:'DENY_OWNER_ONLY',sign:'DENY_OWNER_ONLY',transfer:'DENY_OWNER_ONLY',execute_code:'DENY_OWNER_ONLY',reach:'DENY_OWNER_ONLY',mint:'DENY_OWNER_ONLY',delete_chain:'DENY_OWNER_ONLY',execute_intent:'DENY_OWNER_ONLY',create_share_grant:'DENY_OWNER_ONLY',revoke_share_grant:'DENY_OWNER_ONLY'};
+  var DENIED = ['approve_pairing', 'import_chain', 'sign', 'transfer', 'execute_code', 'reach', 'mint', 'delete_chain', 'execute_intent', 'create_share_grant', 'revoke_share_grant', 'set_power_dial', 'set_global_cap', 'abacus_kill_switch', 'create_neighbour_grant', 'revoke_neighbour_grant'];
+  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'head_status', 'enqueue_head_task', 'run_heads', 'disconnect', 'audit_log', 'register_processor', 'processor_status', 'enqueue_processor_job', 'run_processor_jobs', 'verify_processor', 'mitosis_processor', 'retire_processor', 'propose_token_intent', 'allocate_spu', 'spu_status', 'create_inner_chain', 'append_inner', 'retrieve_inner', 'anchor_inner_chain', 'run_spu_job', 'use_share_grant', 'fork_imagination', 'deposit_imagination', 'promote_imagination', 'abacus_status', 'deploy_abacus_cell', 'tick_abacus', 'sleep_abacus_cell', 'wake_abacus_cell', 'retire_abacus_cell', 'revive_abacus_cell', 'route_abacus_message'];
+  var DENY_CODES={approve_pairing:'DENY_OWNER_ONLY',import_chain:'DENY_OWNER_ONLY',sign:'DENY_OWNER_ONLY',transfer:'DENY_OWNER_ONLY',execute_code:'DENY_OWNER_ONLY',reach:'DENY_OWNER_ONLY',mint:'DENY_OWNER_ONLY',delete_chain:'DENY_OWNER_ONLY',execute_intent:'DENY_OWNER_ONLY',create_share_grant:'DENY_OWNER_ONLY',revoke_share_grant:'DENY_OWNER_ONLY',set_power_dial:'DENY_OWNER_ONLY',set_global_cap:'DENY_OWNER_ONLY',abacus_kill_switch:'DENY_OWNER_ONLY',create_neighbour_grant:'DENY_OWNER_ONLY',revoke_neighbour_grant:'DENY_OWNER_ONLY'};
   var SECRET_RE = /seed|mnemonic|private.?key|api.?key|password|wallet.?key/i;
 
   function capStr(v, max, field) {
@@ -240,6 +240,35 @@
         args = sanitize(args); client(args.clientId, 'work');
         var r = await ws.promoteImagination(capStr(args.forkId, 80, 'forkId'),
           capStr(args.recordId, 80, 'recordId'), capStr(args.verifierId, 80, 'verifierId'));
+        if (opts.onChange) opts.onChange(); return r; },
+      abacus_status: function (args) { sanitize(args); return ws.abacusLattice(); },
+      deploy_abacus_cell: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.deployAbacusCell({ row: args.row, col: args.col, label: args.label, ability: args.ability, power: args.power });
+        if (opts.onChange) opts.onChange(); return r; },
+      tick_abacus: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.tickAbacus(); if (opts.onChange) opts.onChange(); return r; },
+      sleep_abacus_cell: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.sleepAbacusCell(capStr(args.cellId, 40, 'cellId'));
+        if (opts.onChange) opts.onChange(); return r; },
+      wake_abacus_cell: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.wakeAbacusCell(capStr(args.cellId, 40, 'cellId'));
+        if (opts.onChange) opts.onChange(); return r; },
+      retire_abacus_cell: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.retireAbacusCell(capStr(args.cellId, 40, 'cellId'));
+        if (opts.onChange) opts.onChange(); return r; },
+      revive_abacus_cell: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.reviveAbacusCell(capStr(args.cellId, 40, 'cellId'));
+        if (opts.onChange) opts.onChange(); return r; },
+      route_abacus_message: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.routeAbacusMessage(capStr(args.grantId, 80, 'grantId'),
+          { action: args.action, text: args.text });
         if (opts.onChange) opts.onChange(); return r; },
       disconnect: function (args) {
         args = sanitize(args);

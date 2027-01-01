@@ -22,6 +22,15 @@ button{padding:11px 16px;margin:6px 6px 6px 0;border:0;border-radius:9px;backgro
 button.ghost{background:#26262c;color:#e8c15a;border:1px solid #8a6d1f}
 .out{white-space:pre-wrap;word-break:break-word;background:#0a0a0c;border:1px solid #2c2c33;border-radius:9px;padding:10px;font-size:13.5px;line-height:1.5;min-height:20px}
 .pill{display:inline-block;padding:2px 9px;border:1px solid #8a6d1f;border-radius:99px;font-size:12px;color:#e8c15a;margin:2px}
+.latticeWrap{perspective:700px;margin:10px 0}
+.lattice{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;transform:rotateX(18deg);transform-style:preserve-3d;padding:10px;border:1px solid #8a6d1f;border-radius:14px;background:radial-gradient(circle at 50% 30%,#241a05,#0a0a0c 75%)}
+.bead{aspect-ratio:1;border-radius:50%;border:1px solid #333;background:#17171c;color:#6d6350;display:flex;align-items:center;justify-content:center;font-size:10px;text-align:center}
+.bead.active{background:radial-gradient(circle at 35% 30%,#ffe9a8,#e8c15a 55%,#8a6d1f);color:#111;font-weight:700;box-shadow:0 0 12px #e8c15a88}
+.bead.sleeping{background:radial-gradient(circle at 35% 30%,#7d8aa8,#3a4358 60%,#1c2230);color:#dbe4f5}
+.bead.retired{background:#101014;color:#555;border-style:dashed}
+table.abacus{width:100%;border-collapse:collapse;font-size:12px;margin-top:8px}
+table.abacus td,table.abacus th{border:1px solid #2c2c33;padding:4px 6px;text-align:left}
+input[type=range]{accent-color:#e8c15a}
 footer{text-align:center;color:#8a7f63;font-size:12.5px;padding:0 16px 30px;line-height:1.6}
 </style><script defer src="https://cloud.umami.is/script.js" data-website-id="71c3bc93-ee2c-41fc-b1e7-d55eaa20effe"></script>
 <!-- Cloudflare Web Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "3b82ee7618a4498987964bf67e23d5fc"}'></script><!-- End Cloudflare Web Analytics -->
@@ -79,12 +88,23 @@ AI connectivity is live in this page: an AI in the browser sockets in (window.Zi
 <button id="spuShareBtn" class="ghost">Owner ShareGrant read/append/propose</button><button id="spuRevokeBtn" class="ghost">Revoke grant (then denied)</button>
 <button id="spuImagBtn" class="ghost">Imagination fork + Verifier promote</button>
 <div class="out" id="spuOut">No SPUs yet.</div></section>
+<section><h2>9. Living abacus — 10×10 sparse chains</h2>
+<p>The 1000⁵ living chain, bounded as an abacus squared: a 10×10 lattice of addressable chain-cells, <b>sparse</b> — only deployed cells materialize, empty beads stay empty. Each deployed cell lives: heartbeat + metabolism per tick (sleeping burns a tenth), sleep/wake, retire with checkpoint, revive from checkpoint. Owner controls the <b>power dial</b>, <b>global cap</b> and <b>kill switch</b> (AI is denied those). Neighbour routing runs only between adjacent cells under an owner ShareGrant. Power units are local capacity accounting — not money, not a token, no funds, no keys. The lattice below is a 2D holographic projection of the bound records; the table under it is the same records, plain.</p>
+<button id="abDeployBtn">Deploy 3 neighbour cells</button><button id="abTickBtn" class="ghost">Tick metabolism</button>
+<button id="abSleepBtn" class="ghost">Sleep / wake cell</button><button id="abRouteBtn" class="ghost">Neighbour grant + route</button>
+<button id="abRetireBtn" class="ghost">Retire + revive cell</button>
+<label>Owner power dial <span id="abDialVal">10</span>/10 <input id="abDial" type="range" min="0" max="10" step="1" value="10"></label>
+<label>Owner global cap (power units) <input id="abCap" type="number" min="0" max="1000" value="50"></label>
+<button id="abCapBtn" class="ghost">Set cap</button><button id="abKillBtn" class="ghost">Kill switch: OFF</button>
+<div class="latticeWrap"><div class="lattice" id="abLattice" role="img" aria-label="10 by 10 living abacus lattice"></div></div>
+<div class="out" id="abOut">No abacus cells deployed yet. 100 empty beads.</div>
+<details><summary>Bound records table (fallback)</summary><div id="abTable"></div></details></section>
 </main>
 <footer>ZINIUM¹ to ZINIUM¹⁰: same architecture, sized by deployment. This page is the ZINIUM⁵ profile proof slice.<br>
 Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</footer>
-<script src="zinium-core.js?v=spu1"></script>
-<script src="zinium-ai.js?v=spu1"></script>
-<script src="zinium-persist.js?v=spu1"></script>
+<script src="zinium-core.js?v=abacus1"></script>
+<script src="zinium-ai.js?v=abacus1"></script>
+<script src="zinium-persist.js?v=abacus1"></script>
 <script>
 var ws=new ZiniumCore.Workstation({tier:'ZINIUM5'}), pairing=null, client=null;
 function $(id){return document.getElementById(id)}
@@ -98,7 +118,7 @@ function showChain(){$('chainOut').textContent='Chain height: '+ws.records.lengt
  var snap=null,source='IndexedDB';
  if(window.ZiniumPersist&&ZiniumPersist.available())snap=await ZiniumPersist.loadSnapshot();
  if(!snap){var saved=localStorage.getItem('zinium-proof-chain');if(saved){snap=JSON.parse(saved);source='localStorage (migrated to IndexedDB)';}}
- if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();showProcs();showSpus();
+ if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();showProcs();showSpus();showAbacus();
   $('verifyOut').textContent='Restored from '+source+' and verified. Height '+ws.records.length+', heads '+ws.heads.length+', queue '+ws.queue.length+', audit '+auditCache.length+'.';
   $('persistOut').textContent='Persistence: restored from '+source+'. Reload persists chain/heads/queue/audit.';
   if(window.ZAI&&ZAI.setAudit)ZAI.setAudit(auditCache);save();}
@@ -222,6 +242,58 @@ $('spuImagBtn').onclick=async function(){try{
  showSpus('Imagination labelled speculative. Non-verifier promotion denied ('+denied+'). Verifier promoted to '+promoted.promotedRecordId+' citing '+cite+'.');
 }catch(e){showSpus((e.code||'ERROR')+': '+e.message)}};
 showSpus();
+
+var abGrant=null;
+function showAbacus(extra){var L=ws.abacusLattice();
+ $('abDial').value=L.powerDial;$('abDialVal').textContent=L.powerDial;$('abCap').value=L.globalCap;
+ $('abKillBtn').textContent='Kill switch: '+(L.killSwitch?'ON':'OFF');
+ var beads='',rows='';
+ L.grid.forEach(function(row){row.forEach(function(c){
+  if(c){beads+='<div class="bead '+c.status+'" title="'+c.id+' '+c.label+' '+c.status+' power '+c.power+'">'+c.power+'</div>';
+   rows+='<tr><td>'+c.id+'</td><td>'+c.label+'</td><td>'+c.ability+'</td><td>'+c.status+'</td><td>'+c.power+'</td><td>'+c.beats+'</td><td>'+c.metabolism+'</td><td>'+c.inbox+'</td><td>'+(c.checkpoint?'yes':'no')+'</td></tr>';}
+  else beads+='<div class="bead">·</div>';});});
+ $('abLattice').innerHTML=beads;
+ $('abTable').innerHTML='<table class="abacus"><tr><th>cell</th><th>label</th><th>ability</th><th>status</th><th>power</th><th>beats</th><th>metabolism</th><th>inbox</th><th>checkpoint</th></tr>'+(rows||'<tr><td colspan="9">No deployed cells. Sparse: 100 empty beads.</td></tr>')+'</table>';
+ $('abOut').textContent=(extra?extra+'\n':'')+
+ 'Bound: '+L.bound+' · deployed '+L.deployed+'/100 · empty '+L.empty+' · ticks '+L.ticks+'\n'+
+ 'Power: used '+L.powerUsed+' / effective cap '+L.effectiveCap+' (global cap '+L.globalCap+' x dial '+L.powerDial+'/10) · killSwitch='+L.killSwitch+' · unit: '+L.unit+'\n'+
+ (L.grants.length?'Neighbour grants: '+L.grants.map(function(g){return g.id+' '+g.fromId+'->'+g.toId+' ['+g.scopes.join(',')+'] '+g.status}).join(' | ')+'\n':'')+
+ L.grid.flat().filter(Boolean).map(function(c){return c.id+' '+c.label+' ['+c.ability+'] '+c.status+' power='+c.power+' beats='+c.beats+' metabolism='+c.metabolism+' inbox='+c.inbox+' heartbeat='+(c.heartbeatAt||'—')}).join('\n');}
+$('abDeployBtn').onclick=function(){try{
+ [['cell A',4,4,'retrieve',3],['cell B',4,5,'verify',2],['cell C',5,5,'imagine',1]].forEach(function(x){
+  try{ws.deployAbacusCell({row:x[1],col:x[2],label:x[0],ability:x[3],power:x[4]})}catch(e){if(e.code!=='DENY_CAPABILITY')throw e}});
+ save();showAbacus('Deployed neighbour cells on the lattice (sparse: rest stay empty beads).');
+}catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
+$('abTickBtn').onclick=function(){try{var t=ws.tickAbacus();save();
+ showAbacus('Tick '+t.tick+': beating='+t.beating+' sleeping='+t.sleeping+' burned='+t.burned+' power units.');
+}catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
+$('abSleepBtn').onclick=function(){try{
+ var c=ws.getAbacusCell('cell-4-4');
+ if(c.status==='active')ws.sleepAbacusCell(c.id);else if(c.status==='sleeping')ws.wakeAbacusCell(c.id);
+ else throw new Error('cell-4-4 is retired; revive first.');
+ save();showAbacus('cell-4-4 now '+ws.getAbacusCell('cell-4-4').status+' (checkpoint kept).');
+}catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
+$('abRouteBtn').onclick=function(){try{
+ if(!abGrant||abGrant.status!=='active')abGrant=ws.createNeighbourGrant({fromId:'cell-4-4',toId:'cell-4-5',scopes:['read','append','propose']});
+ var r=ws.routeAbacusMessage(abGrant.id,{action:'append',text:'Neighbour handoff: verify this cited set.'});
+ var p=ws.routeAbacusMessage(abGrant.id,{action:'propose',text:'Proposal: grow a verifier neighbour.'});
+ save();showAbacus('Neighbour ShareGrant routed append '+r.message.id+' + proposal '+p.message.id+' cell-4-4 -> cell-4-5.');
+}catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
+$('abRetireBtn').onclick=function(){try{
+ ws.retireAbacusCell('cell-5-5');var freed=ws.abacusPowerUsed();
+ var revived=ws.reviveAbacusCell('cell-5-5');save();
+ showAbacus('Retired cell-5-5 (checkpoint kept, power freed to '+freed+'), revived asleep from checkpoint: status='+revived.status+'.');
+}catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
+$('abDial').oninput=function(){try{var r=ws.setAbacusPowerDial(+$('abDial').value);save();
+ showAbacus('Owner power dial='+r.powerDial+'/10, effective cap='+r.effectiveCap+', used='+r.powerUsed+'.');
+}catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
+$('abCapBtn').onclick=function(){try{var r=ws.setAbacusGlobalCap(+$('abCap').value);save();
+ showAbacus('Owner global cap='+r.globalCap+', effective cap='+r.effectiveCap+', used='+r.powerUsed+'.');
+}catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
+$('abKillBtn').onclick=function(){try{var on=!ws.normalizeAbacus().killSwitch;ws.setAbacusKillSwitch(on);save();
+ showAbacus(on?'Owner kill switch ON: deploy/wake/tick/route halted, fail closed.':'Owner kill switch OFF: abacus live again.');
+}catch(e){showAbacus((e.code||'ERROR')+': '+e.message)}};
+showAbacus();
 var ZAI=ZiniumAI.attach(ws,{onPairing:function(p){pairing=p;$('pairOut').textContent='Pairing requested by AI client '+p.client+'.\nPairing code (shown once, owner only): '+p.code+'\nStatus: '+p.status+' — owner: enter the code above and Approve pairing. The AI never receives this code.'},
 onAudit:function(a){auditCache=a;if(window.ZiniumPersist)ZiniumPersist.saveAudit(a).catch(function(){});save();},onChange:function(){save();showChain();showHeads()}});
 window.ZiniumAI=ZAI;window.ZAI=ZAI;if(auditCache.length)ZAI.setAudit(auditCache);
