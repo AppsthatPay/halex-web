@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" role="img" aria-label="TrenchSwap teardrop purple flame logo">
+<defs>
+<linearGradient id="ring" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#e9d5ff"/><stop offset=".28" stop-color="#a855f7"/><stop offset=".62" stop-color="#7c3aed"/><stop offset="1" stop-color="#d946ef"/>
+</linearGradient>
+<linearGradient id="flame" x1="0" y1="0" x2=".7" y2="1">
+<stop offset="0" stop-color="#ffffff"/><stop offset=".3" stop-color="#e9d5ff"/><stop offset=".58" stop-color="#a855f7"/><stop offset="1" stop-color="#e879f9"/>
+</linearGradient>
+<linearGradient id="flame2" x1="0" y1="0" x2="1" y2="1">
+<stop offset="0" stop-color="#c084fc"/><stop offset="1" stop-color="#9333ea"/>
+</linearGradient>
+</defs>
+<!-- transparent background: no box, frame, or faded backdrop -->
+<path fill="url(#ring)" stroke="#2e1065" stroke-width="3" fill-rule="evenodd" d="M150 8 C138 48 92 78 62 112 C34 144 24 176 38 202 C54 232 92 240 124 232 C164 222 196 192 202 152 C208 112 188 76 168 48 C158 34 152 20 150 8 Z M146 34 C142 62 104 90 80 118 C58 144 48 168 58 190 C70 214 98 220 122 212 C152 202 176 178 180 146 C184 114 168 84 154 62 C149 52 146 42 146 34 Z"/>
+<path fill="url(#flame)" stroke="#2e1065" stroke-width="3" stroke-linejoin="round" d="M142 42 C128 74 96 96 82 128 C70 156 76 188 102 202 C128 216 162 202 174 172 C184 146 174 116 158 92 C168 112 166 132 156 148 C150 116 146 78 142 42 Z"/>
+<path fill="url(#flame2)" stroke="#2e1065" stroke-width="3" stroke-linejoin="round" d="M92 116 C78 140 66 158 72 182 C78 204 102 214 122 206 C104 188 96 152 92 116 Z"/>
+<path fill="url(#flame2)" stroke="#2e1065" stroke-width="3" stroke-linejoin="round" d="M176 84 C186 112 194 136 186 164 C196 138 192 108 176 84 Z"/>
+</svg>
