@@ -11,9 +11,12 @@ read from feeds; article bodies are never fetched. Summaries are source
 notes for fact extraction only and are never republished verbatim. The
 published piece is original synthesis, attributed and linked per outlet.
 
-Quality gates (fail = no publish, draft saved, exit 2):
+Quality gates (fail = publish nothing, exit 2):
   >=3 distinct outlets on one story cluster, not already covered,
   verified YouTube embed (oEmbed + title relevance), 6 generated images.
+Canonical layout/rules: ARTICLE-TEMPLATE-AND-RULES.md (same template for
+Allen/JAK, Gemini Wire, and the no-key brief). Rendered page is
+re-validated as a whole before anything is written to the site.
 """
 import argparse, html, json, os, re, sys, urllib.error, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
@@ -165,9 +168,11 @@ def wrap_words(text, n=22):
 
 
 GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
-BANNED_META = ["as an ai", "created graphic", "created image", "guardrail",
+BANNED_META = ["as an ai", "created graphic", "created image",
+               "generated image", "generated graphic", "guardrail",
                "jeffrey", "allen", "chef", "i cannot", "language model",
-               "source notes", "prompt"]
+               "source notes", "prompt", "phone verdict", "staged",
+               "worker report", "todo", "lorem"]
 
 def source_notes(c):
     """Facts legally available: headlines, dates, short RSS summaries.
@@ -186,9 +191,10 @@ HARD RULES:
 - Do NOT copy headline or summary wording. Facts are free; their sentences are not. Write every sentence yourself.
 - No meta talk: never mention AI, prompts, source notes, graphics you made, Jeffrey, Allen, or chefs. No first person.
 - Professional news voice, plain English, short paragraphs. 750-1100 words total.
-- Structure: strong original headline (not copied), a one-sentence dek, 4-6 sections with headings, key_points (3-5 short bullets), what_to_watch (3-4 bullets).
-- image_lines: exactly 6 entries, each {{"kicker": "2-3 WORDS", "lines": ["short line", "short line"]}} with large readable few-word lines for image blocks. No small print.
-- seo_keywords: 6-10 search phrases.
+- Structure (fixed TrenchNet template): strong original headline 15-110 chars (not copied), a dek 30-220 chars, 4-6 sections with short headings, key_points (3-5 short bullets), what_to_watch (3-5 bullets).
+- image_lines: exactly 6 entries, each {{"kicker": "2-3 WORDS", "lines": ["short line", "short line"]}}; max 3 lines per image, max 26 characters per line, large readable few-word text only. No small print.
+- seo_keywords: 6-10 search phrases, long-tail and short-tail mixed.
+- Plain text only: no markdown, no HTML, no em dashes or en dashes, no duplicate headings or paragraphs.
 
 SOURCE NOTES (headlines + short summaries from {len(c['outlets'])} outlets):
 {source_notes(c)}
@@ -238,21 +244,41 @@ def validate_gemini(data, c):
             return False
         headline, dek = data["headline"].strip(), data["dek"].strip()
         sections = data["sections"]
-        if len(headline) < 15 or len(dek) < 30 or not (4 <= len(sections) <= 7):
-            return False
-        paras = [p for sec in sections for p in sec["paragraphs"]]
-        if len(paras) < 8 or any(len(p.strip()) < 40 for p in paras):
-            return False
+        if not (15 <= len(headline) <= 110) or not (30 <= len(dek) <= 220) \
+                or not (4 <= len(sections) <= 7):
+            print("GEMINI gate: headline/dek/section count"); return False
+        headings = [sec["heading"].strip() for sec in sections]
+        if any(not (3 <= len(h) <= 80) for h in headings) \
+                or len({h.lower() for h in headings}) != len(headings):
+            print("GEMINI gate: headings"); return False
+        paras = [p.strip() for sec in sections for p in sec["paragraphs"]]
+        if len(paras) < 8 or any(len(p) < 40 for p in paras) \
+                or len({p.lower() for p in paras}) != len(paras):
+            print("GEMINI gate: paragraphs"); return False
+        kp, ww = list(data.get("key_points", [])), list(data.get("what_to_watch", []))
+        if not (3 <= len(kp) <= 5) or not (3 <= len(ww) <= 5) \
+                or any(not (10 <= len(str(x).strip()) <= 220) for x in kp + ww):
+            print("GEMINI gate: key points / what to watch"); return False
+        kw = list(data.get("seo_keywords", []))
+        if not (6 <= len(kw) <= 10) or any(not (3 <= len(str(x).strip()) <= 60) for x in kw):
+            print("GEMINI gate: seo keywords"); return False
+        plain = " ".join([headline, dek] + headings + paras + kp + ww)
+        if re.search(r"(^|\s)(#{1,6}\s|\*\*|__|\[[^\]]+\]\()|<[a-z/][^>]*>|—|–", plain):
+            print("GEMINI gate: markdown/HTML/dash"); return False
         words = len(" ".join([headline, dek] + paras +
                              list(data.get("key_points", [])) +
                              list(data.get("what_to_watch", []))).split())
         if not (650 <= words <= 1400):
             print(f"GEMINI gate: word count {words} outside 650-1400"); return False
-        if len(data.get("key_points", [])) < 3 or len(data.get("what_to_watch", [])) < 3:
-            return False
         imgs = data.get("image_lines", [])
-        if len(imgs) != 6 or any(not im.get("kicker") or not im.get("lines") for im in imgs):
-            return False
+        if len(imgs) != 6:
+            print("GEMINI gate: image count"); return False
+        for im in imgs:
+            lines = [str(x).strip() for x in im.get("lines", [])]
+            if not (2 <= len(str(im.get("kicker", "")).strip()) <= 28) \
+                    or not (1 <= len(lines) <= 3) \
+                    or any(not (1 <= len(x) <= 26) for x in lines):
+                print("GEMINI gate: image text too small/long"); return False
         blob = json.dumps(data).lower()
         if any(b in blob for b in BANNED_META):
             print("GEMINI gate: banned meta phrase"); return False
@@ -279,10 +305,13 @@ def validate_gemini(data, c):
 def build_article(c, slug, date_str, video, gem=None):
     items = sorted(c["items"], key=lambda i: i["outlet"])
     lead = max(items, key=lambda i: len(tokens(i["title"])))
-    headline = gem["headline"].strip() if gem else lead["title"]
     outlets = sorted(c["outlets"])
     numbers = sorted({n for i in items for n in re.findall(r"\$?[\d][\d,.]*%?", i["title"])})
     entities = [w for w, n in Counter(w for i in items for w in re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", i["title"])).most_common(8)]
+    # Thin brief headline is original framing, never a copied source headline.
+    headline = gem["headline"].strip() if gem else (
+        f"{len(outlets)} outlets converge on the {entities[0]} story: what the record shows"
+        if entities else f"{len(outlets)} outlets converge on one story: what the record shows")
     dek = gem["dek"].strip() if gem else (f"{len(outlets)} major outlets are reporting this story. TrenchNet Wire compared their headlines, "
            f"separated agreement from framing, and linked every source so you can check the record yourself.")
     src_rows = "".join(
@@ -307,14 +336,26 @@ def build_article(c, slug, date_str, video, gem=None):
                 ("timeline.svg", "How the story surfaced across the wires."),
                 ("numbers.svg", num_line), ("sources.svg", "Every source linked. Check the record yourself."),
                 ("watch.svg", "What to watch next, and what would change the story.")]
-    fig_html = "".join(f'<figure><img src="{f}" alt="{html.escape(cap)}" width="1200" height="630" loading="lazy">'
-                       f'<figcaption>{html.escape(cap)}</figcaption></figure>' for f, cap in figs)
+    # Template: hero under byline, remaining 5 interleaved through body.
+    fig_list = [f'<figure><img src="{f}" alt="{html.escape(cap)}" width="1200" height="630"'
+                f'{" fetchpriority=\"high\"" if i == 0 else " loading=\"lazy\""}>'
+                f'<figcaption>{html.escape(cap)}</figcaption></figure>'
+                for i, (f, cap) in enumerate(figs)]
+    hero_html = fig_list[0]
     if gem:
         kp = "".join(f"<li>{html.escape(x)}</li>" for x in gem["key_points"])
         ww = "".join(f"<li>{html.escape(x)}</li>" for x in gem["what_to_watch"])
-        secs = "".join(f"<h2>{html.escape(sec['heading'])}</h2>" +
-                       "".join(f"<p>{html.escape(p)}</p>" for p in sec["paragraphs"])
-                       for sec in gem["sections"])
+        sec_parts = []
+        for idx, sec in enumerate(gem["sections"]):
+            sec_parts.append(f"<h2>{html.escape(sec['heading'])}</h2>" +
+                             "".join(f"<p>{html.escape(p)}</p>" for p in sec["paragraphs"]))
+            if idx + 1 < len(fig_list):
+                sec_parts.append(fig_list[idx + 1])
+        secs = "".join(sec_parts)
+        # Sections < 6: remaining figures go before What to watch, still
+        # spread through the article, never stacked under the hero.
+        used = min(len(gem["sections"]) + 1, len(fig_list))
+        secs += "".join(fig_list[used:])
         body_html = (f'<div class="card"><h2>Key points</h2><ul>{kp}</ul></div>{secs}'
                      f'<div class="card"><h2>What to watch next</h2><ul>{ww}</ul></div>'
                      f'<h2>Sources</h2><ul>{src_rows}</ul>'
@@ -326,11 +367,17 @@ def build_article(c, slug, date_str, video, gem=None):
         body_html = None
         meta_line = f"TrenchNet Wire · {date_str} · Automated corroboration brief from {len(outlets)} outlets"
         foot_line = "TrenchNet Wire is an automated brief. It compares headlines from the outlets linked above and does not republish their reporting. Facts belong to the sources; the comparison is ours."
-    thin_body = f"""<p>This story is moving through {html.escape(", ".join(outlets))} at the same time. When that many newsrooms converge, the event itself is rarely in doubt. The fight is over framing: who acted, who pays, and what happens next. TrenchNet Wire reads the headlines against each other so the agreement and the spin are visible in one place.</p>
+    thin_body = f"""<div class="card"><h2>Key points</h2><ul><li>{len(outlets)} major outlets are reporting the same story.</li><li>{html.escape(num_line)}</li><li>Every source is linked below so the record can be checked directly.</li></ul></div>
+<p>This story is moving through {html.escape(", ".join(outlets))} at the same time. When that many newsrooms converge, the event itself is rarely in doubt. The fight is over framing: who acted, who pays, and what happens next. TrenchNet Wire reads the headlines against each other so the agreement and the spin are visible in one place.</p>
+{fig_list[1]}
 <div class="card"><h2>Where the outlets agree</h2><p>The shared core of the coverage is {html.escape(agree)}. Every outlet below is reporting the same underlying event, in its own words, with its own emphasis. {html.escape(num_line)} {html.escape(ent_line)}</p></div>
+{fig_list[2]}
 <h2>The record, outlet by outlet</h2><ul>{src_rows}</ul>
+{fig_list[3]}
 <p>Read the primary reporting before you share a screenshot of it. Headlines compress; the linked stories carry the sourcing, the caveats and the corrections. If an outlet updates its story, the link above is where the correction will land.</p>
-<div class="card"><h2>What to watch next</h2><ul><li>Official confirmation or denial from the institutions named above.</li><li>Whether the early numbers hold, shrink or grow as primary documents appear.</li><li>Market and policy reaction in the next full trading session.</li><li>Corrections. A quiet edit is still a change in the record.</li></ul></div>"""
+{fig_list[4]}
+<div class="card"><h2>What to watch next</h2><ul><li>Official confirmation or denial from the institutions named above.</li><li>Whether the early numbers hold, shrink or grow as primary documents appear.</li><li>Market and policy reaction in the next full trading session.</li><li>Corrections. A quiet edit is still a change in the record.</li></ul></div>
+{fig_list[5]}"""
     if body_html is None:
         body_html = thin_body
     return headline, dek, f"""<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -349,13 +396,45 @@ def build_article(c, slug, date_str, video, gem=None):
 <nav><a href="../../">Home</a><a href="../">Stories</a><a href="../../news/">Curated news</a><a href="../../market/">Market</a><a href="../../reviews/">Reviews</a><a href="../../video/">Video</a><a href="../../subscribe/">Subscribe</a></nav>
 <h1>{title_e}</h1><p class="dek">{dek_e}</p>
 <p class="meta">{meta_line}</p>
-{fig_html}
+{hero_html}
 {body_html}
 <h2>Watch</h2><div class="video"><iframe src="https://www.youtube-nocookie.com/embed/{video['id']}" title="{html.escape(video['title'])}" loading="lazy" allowfullscreen></iframe></div>
 <p class="meta">Video: {html.escape(video['title'])} · {html.escape(video['author'])} via YouTube.</p>
 <p class="meta">{foot_line}</p>
 </div><script src="../../assets/newsroom.js" defer></script></body></html>"""
 
+
+def validate_rendered(page, headline, video, outlets):
+    """Final whole-page gate, run before anything is written/published.
+    Template order, readability CSS, SEO, images, sources, video, no meta
+    in our own copy (source headlines in the Sources list are exempt)."""
+    checks = [
+        ("h1", page.count("<h1>") == 1 and html.escape(headline) in page),
+        ("dek", 'class="dek"' in page),
+        ("byline-wire", "TrenchNet Wire ·" in page and "By JAK" not in page),
+        ("figures", page.count("<figure>") == 6 and page.count("<figcaption>") == 6),
+        ("alt", len(re.findall(r'<img src="[^"]+\.svg" alt="[^"]+"', page)) == 6),
+        ("hero-first", page.find("hero.svg") < page.find("Key points")),
+        ("key-points", "Key points" in page),
+        ("what-to-watch", "What to watch next" in page),
+        ("sources", "Sources" in page or "outlet by outlet" in page),
+        ("source-links", page.count('rel="nofollow noopener"') >= len(outlets)),
+        ("video", f"youtube-nocookie.com/embed/{video['id']}" in page),
+        ("seo", all(x in page for x in ['rel="canonical"', 'property="og:title"',
+                 'property="og:image"', 'name="twitter:card"',
+                 'application/ld+json', '"@type": "NewsArticle"'])),
+        ("readable", "font-size:19px" in page and "font-size:1.22rem" in page
+                     and "font-size:1.24rem" in page and "font-size:1.08rem" in page),
+        ("no-markdown", "## " not in page and "**" not in page),
+    ]
+    # Meta check on our copy only: strip the Sources list (source titles).
+    own = re.sub(r"<h2>(?:Sources|The record, outlet by outlet)</h2><ul>.*?</ul>",
+                 "", page, flags=re.S).lower()
+    checks.append(("no-meta", not any(b in own for b in BANNED_META)))
+    failed = [name for name, ok in checks if not ok]
+    if failed:
+        print("RENDER GATE FAIL:", ", ".join(failed))
+    return not failed
 
 def self_test():
     """Offline proof: (1) mock Gemini full article passes gates + renders,
@@ -374,7 +453,24 @@ def self_test():
         headline, dek, page = build_article(c, "self-test-2027-01-01", "2027-01-01",
                                             {"id": "dQw4w9WgXcQ", "title": "t", "author": "a"}, gem)
         assert headline == gem["headline"] and "Key points" in page and page.count("<figure>") == 6
-        print(f"SELF-TEST mock-gemini PASS: full article, {len(page)} bytes, 6 figures")
+        vid = {"id": "dQw4w9WgXcQ", "title": "t", "author": "a"}
+        assert validate_rendered(page, headline, vid, c["outlets"])
+        # Images interleaved: hero before Key points, last figure after body start.
+        assert page.find("hero.svg") < page.find("Key points") < page.rfind("<figure>")
+        print(f"SELF-TEST mock-gemini PASS: full article, {len(page)} bytes, 6 figures, template gate")
+        # Thin brief: original headline + same template gate.
+        th, td, tpage = build_article(c, "self-test-thin-2027-01-01", "2027-01-01", vid, None)
+        assert th not in {i["title"] for i in items}
+        assert validate_rendered(tpage, th, vid, c["outlets"])
+        print("SELF-TEST thin-template PASS: original headline, same layout/gates")
+        # Bad writer output: meta / tiny image text / markdown all rejected.
+        import copy
+        for mutate in (lambda d: d.update(dek=d["dek"] + " Created graphic for Jeffrey."),
+                       lambda d: d["image_lines"][0].update(lines=["x" * 40]),
+                       lambda d: d["sections"][0].update(heading="## Bad heading")):
+            bad = copy.deepcopy(gem); mutate(bad)
+            assert not validate_gemini(bad, c)
+        print("SELF-TEST writer-rules PASS: meta, image text, markdown rejected")
     saved = os.environ.pop("GEMINI_API_KEY", None)
     saved_mock = os.environ.pop("TRENCHBOT_GEMINI_MOCK_FILE", None)
     try:
@@ -449,6 +545,9 @@ def main():
             print("GATE HOLD: no verified YouTube embed for", lead["title"]); continue
         gem = call_gemini(c, date_str)
         headline, dek, page = build_article(c, slug, date_str, video, gem)
+        if not validate_rendered(page, headline, video, c["outlets"]):
+            print("GATE HOLD: rendered page failed template rules; nothing published.")
+            return 2
         dest = stories_dir / slug; dest.mkdir(parents=True, exist_ok=True)
         (dest / "index.html").write_text(page)
         if gem:
