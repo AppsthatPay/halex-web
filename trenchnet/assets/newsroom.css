@@ -480,3 +480,57 @@ img{color:#3d3d3d!important}
 .tn-top a:visited,.tn-nav a:visited,.tn-foot a:visited,.tn-appnav a:visited,.tn-tape a:visited{color:#c9bfe8!important;-webkit-text-fill-color:#c9bfe8!important}
 .tn-nav a:hover,.tn-nav a.on,.tn-foot a:hover,.tn-appnav a.on,.tn-logo,.tn-tape-brand{color:#fff!important;-webkit-text-fill-color:#fff!important}
 .tn-trendblock h2,.tn-trendblock h2 *,.tn-ad-txt b,.tn-modal-in h3{color:#fff!important;-webkit-text-fill-color:#fff!important}
+
+/* UNIFORM PAGE v6 2027-01-01 (Jeffrey): tab by tab, page by page, top to
+   bottom one look. End purple block subtitles. Professional news:
+   black masthead + black footer/appnav, white body, black headlines/links,
+   charcoal visited, red kicker/accent, ONE purple only as 4px card rule
+   and NET wordmark. No purple gradient blocks anywhere. */
+/* uniform column every page type (.wrap articles/home, main policy pages) */
+.wrap,main{max-width:680px!important;margin:0 auto!important;padding:28px 20px 56px!important;background:#fff!important;color:#141414!important;box-sizing:border-box}
+@media(max-width:640px){.wrap,main{padding:20px 16px 48px!important}}
+/* top: black masthead + black tape, red accent line, uniform tabs */
+.tn-top{background:#000!important;border-bottom:3px solid #b8001f!important;backdrop-filter:none!important}
+.tn-top-in,.tn-nav{max-width:680px!important;margin:0 auto!important}
+.tn-nav a{font-size:13px!important;font-weight:700!important;padding:9px 10px!important;color:#e9e2ff!important;border-bottom:3px solid transparent!important}
+.tn-nav a:hover,.tn-nav a.on{color:#fff!important;border-bottom-color:#b8001f!important}
+.tn-live{background:#b8001f!important;color:#fff!important}
+.tn-tape{background:#000!important;border-bottom:1px solid #333!important}
+.tn-tape-brand{background:#b8001f!important;color:#fff!important}
+.tn-ticker{background:#000!important;border-bottom:1px solid #333!important}
+.tn-progress{background:#b8001f!important}
+/* in-page tabs (pre-JS nav): same tab look on white */
+nav:not(.tn-nav):not(.tn-appnav){display:flex!important;gap:2px!important;overflow-x:auto!important;padding:0!important;margin:14px 0 20px!important;border:0!important;border-bottom:1px solid #e3e3e3!important;border-radius:0!important;background:#fff!important}
+nav:not(.tn-nav):not(.tn-appnav) a{font-size:13px!important;font-weight:700!important;padding:9px 10px!important;white-space:nowrap;border-bottom:3px solid transparent!important;text-decoration:none!important}
+nav:not(.tn-nav):not(.tn-appnav) a[aria-current]{color:#000!important;border-bottom-color:#b8001f!important;text-decoration:none!important}
+/* title blocks uniform: white, black title, red kicker, thin rule */
+.hero,.leadbox,.card.lead,.mast,[class*=title-block],[class*=headline-block]{background:#fff!important;border:0!important;border-top:4px solid #000!important;border-radius:0!important;box-shadow:none!important;padding:20px 0!important;margin:0 0 24px!important;color:#141414!important}
+.hero h1,.leadbox h2,.mast h1{color:#000!important}
+/* subtitles/deks: plain gray text, NEVER a purple block */
+.dek,.dek2,.subtitle,.sub,.standfirst,.hero .dek,.leadbox .dek2,.card .dek{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;color:#444!important;-webkit-text-fill-color:#444!important;font-size:19px!important;line-height:1.45!important;font-weight:400!important}
+/* section headings uniform */
+h2{font-size:23px!important;font-weight:800!important;line-height:1.25!important;margin:36px 0 12px!important;padding:0!important}
+h2::before{display:none!important}
+h3{font-size:18px!important;font-weight:800!important;margin:28px 0 10px!important;padding:0!important}
+h3::before{display:none!important}
+/* cards uniform light gray, one purple rule, square corners */
+.card{background:#f6f6f6!important;border:0!important;border-left:4px solid #6d28d9!important;border-radius:0!important;box-shadow:none!important;padding:18px 20px!important;margin:24px 0!important}
+.grid .card{background:#fff!important;border-left:0!important;border-top:3px solid #000!important;padding:14px 0!important;margin:0 0 10px!important}
+img,img.hero,figure img{border-radius:0!important;border:0!important;box-shadow:none!important;background:#f6f6f6!important}
+/* buttons black professional, no purple gradient */
+.btn,button.btn,.tn-callout-go,.tn-radio button,.tn-cookie button{background:#000!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-radius:4px!important;box-shadow:none!important}
+.btn:hover{background:#3d3d3d!important}
+.btn.ghost{background:#fff!important;color:#000!important;border:1px solid #000!important;border-radius:4px!important}
+.tn-tools .tn-tipbtn,.tn-tipbar .tn-tipbtn{background:#000!important;border-radius:4px!important}
+/* dark blocks uniform black, not purple */
+.tn-ad-box,.tn-trendblock,.tn-modal-in,.tn-radio,.tn-cookie,.tn-callout-form{background:#000!important;border:1px solid #333!important;border-radius:0!important;box-shadow:none!important}
+.tn-trend-row,.tn-tokenad{background:#1a1a1a!important;border:1px solid #333!important;border-radius:0!important}
+.tn-trend-rank{background:#b8001f!important;color:#fff!important}
+.tn-ad-box img{border-radius:0!important}
+/* bottom: black footer + black appnav, red accent, uniform */
+.tn-foot{background:#000!important;border-top:3px solid #b8001f!important;margin-top:48px!important}
+.tn-foot-in{max-width:680px!important;margin:0 auto!important}
+.tn-appnav{background:#000!important;border-top:3px solid #b8001f!important;backdrop-filter:none!important}
+.tn-appnav a{font-size:10.5px!important;font-weight:700!important;color:#c9bfe8!important}
+.tn-appnav a.on{color:#fff!important}
+footer:not(.tn-foot){border-top:1px solid #e3e3e3!important;margin-top:44px!important;padding-top:16px!important}
