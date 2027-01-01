@@ -555,3 +555,16 @@ nav a:hover,nav a[aria-current]{border-bottom-color:#c4001d;color:#000!important
 .tn-foot .tn-logo .tnet-mark{width:38px!important;height:38px!important}
 .tn-search input{background:#111!important;border:1px solid #444!important;color:#fff!important}
 .tn-search input::placeholder{color:#999!important}
+
+/* MARKET NEWS v9 2027-01-01 (Jeffrey): Markets tab is market NEWS only.
+   No our-tokens, no trending tape, no token ads/callouts on this page. */
+body.tn-market .tn-tape,body.tn-market .tn-tape-note,body.tn-market .tn-trendblock,body.tn-market .tn-tokenad,body.tn-market .tn-callout,body.tn-market .tn-trending{display:none!important}
+.mkt-lead{border-top:4px solid #000;padding-top:16px;margin:24px 0}
+.mkt-lead h2{font-size:30px!important;line-height:1.15!important;margin:8px 0 12px!important}
+.mkt-item{border-top:1px solid #e3e3e3;padding:16px 0}
+.mkt-item h3{margin:6px 0 8px!important;font-size:20px!important;line-height:1.3!important}
+.mkt-item p{margin:0;color:#333}
+.mkt-meta{color:#595959;font-size:13px;margin:0 0 4px!important}
+.mkt-item a,.mkt-lead a{color:#000;text-decoration:none}
+.mkt-item a:visited,.mkt-lead a:visited{color:#3d3d3d}
+.mkt-item a:hover,.mkt-lead a:hover{text-decoration:underline}
