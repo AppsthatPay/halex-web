@@ -51,7 +51,7 @@ if(/\/stories\/[^/]+\//.test(here)){
  var h1=document.querySelector('h1');if(h1)h1.after(tools);
  var tipbar=document.createElement('div');tipbar.className='tn-tipbar';
  tipbar.innerHTML='<div><b>Enjoyed this reporting?</b><span>Tip the author in SOL, USDC, or a project token. Author receives 99.91%, 0.09% covers gas reserve. No account needed with a TrenchNet Wallet.</span></div><button data-a="tip" class="tn-tipbtn">◎ Tip this Author</button>';
- document.querySelectorAll('img[src*="trenchnet-og.vercel.app"]').forEach(function(im){var f=im.closest('figure')||im;f.classList.add('tn-ogcard-hide')});
+ document.querySelectorAll('img[src*="trenchnet-og.vercel.app/stories-"]').forEach(function(im){var f=im.closest('figure')||im;f.classList.add('tn-ogcard-hide')});
  var meta=document.querySelector('.meta,.byline,[class*=byline]');
  var authorName='TrenchNet News Desk';
  if(meta){var mm=meta.textContent.match(/By\s+([^,·|]+)/);if(mm)authorName=mm[1].trim();
@@ -249,15 +249,15 @@ if('speechSynthesis' in window){speechSynthesis.getVoices();
 function clean(t){return (t||'').replace(/\s+/g,' ')
  .replace(/https?:\/\/\S+/g,'').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu,'').trim()}
 function articleParts(){
- var root=document.querySelector('article')||document.querySelector('main')||document.body;
+ var root=document.querySelector('article')||document.querySelector('main')||document.querySelector('.wrap')||document.body;
  var parts=[],h1el=document.querySelector('h1'),h1=clean(h1el&&h1el.textContent);
  if(h1)parts.push({kind:'h1',text:h1,el:h1el});
  root.querySelectorAll('.dek,h2,h3,p,li,blockquote').forEach(function(el){
-  if(el.closest('nav,footer,aside,form,figure,.tn-radio,.tn-tools,.tn-share,.tn-tipbar,.tn-author-foot,.tn-ad,[class*=related],[class*=share],[class*=tip],[class*=author],[class*=byline],[class*=meta]'))return;
+  if(el.closest('nav,footer,aside,form,figure,.tn-top,.tn-ticker,.tn-tape,.tn-fast,.tn-radio,.tn-tools,.tn-share,.tn-tipbar,.tn-author-foot,.tn-ad,.tn-trending,.tn-callout,[class*=tn-],[class*=related],[class*=share],[class*=tip],[class*=author],[class*=byline],[class*=meta]'))return;
   var t=clean(el.innerText||el.textContent);
   if(!t||t===h1)return;
   if(el.tagName==='P'&&t.length<25)return;
-  if(/^(share|tip this|watch the story|keep reading|read more|subscribe|follow us|sources?:)/i.test(t))return;
+  if(/^(share|tip this|watch the story|keep reading|read more|subscribe|follow us|sources?:|about the author|interactive map|schematic map|florida cuba 90 miles)/i.test(t))return;
   if(parts.length&&parts[parts.length-1].text===t)return;
   parts.push({kind:el.tagName==='H2'||el.tagName==='H3'?'h':(el.classList.contains('dek')?'dek':'p'),text:t,el:el})});
  return parts}

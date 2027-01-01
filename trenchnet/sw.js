@@ -3,7 +3,7 @@
    TrenchNet pages once so phones stuck on the old Read It script (stuck on
    "Downloading Kokoro") pick up the fixed newsroom.js?v=lean1. HTML/JS/CSS are
    always network-first with no-store; cache is offline fallback only. */
-const C='tnet-v37-ui-lean-tape';
+const C='tnet-v38-cuba-maps-audio';
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c=>Promise.all(
