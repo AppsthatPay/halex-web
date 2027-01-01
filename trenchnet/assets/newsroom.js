@@ -195,7 +195,7 @@ app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','m
 document.body.appendChild(app);
 try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div');ck.className='tn-cookie';ck.setAttribute('role','region');ck.setAttribute('aria-label','Cookie notice');ck.innerHTML='<span>We use essential storage and third-party embeds. See our <a href="'+BASE+'cookies/">Cookie Policy</a>.</span><button type="button">Accept</button>';ck.querySelector('button').onclick=function(){try{localStorage.setItem('tn-cookie-ok','1')}catch(_){}ck.remove()};document.body.appendChild(ck)}}catch(_){}
 fixOut(document);
-if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=20',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=21',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
 })();
 /* Read it v2 — instant, human-paced. No model download ever blocks playback:
    best natural device voice starts immediately and stays for the whole article
@@ -204,7 +204,7 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=2
    newsreader. If the article ships a pre-rendered studio MP3
    (<meta name="tn-audio">), that plays instead — zero synthesis. */
 (function(){'use strict';if(!/\/stories\/[^/]+\//.test(location.pathname))return;
-var r=document.createElement('div');r.className='tn-radio';r.setAttribute('role','region');r.setAttribute('aria-label','Read it, TrenchNet Radio');
+var r=document.createElement('div');r.className='tn-radio closed';r.setAttribute('role','region');r.setAttribute('aria-label','Read it, TrenchNet Radio');
 r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>TRENCHNET RADIO · INSTANT VOICE</small></span>'
 +'<button class="cls" aria-label="Close Read it radio">×</button></div>'
 +'<div class="tn-eq" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'
