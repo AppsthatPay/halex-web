@@ -460,3 +460,23 @@ footer:not(.tn-foot) a{color:var(--tn-link)!important}
 .tn-radio button.ghost,.tn-callout-cancel{background:#180d2e!important;color:var(--tn-dark-tx)!important;border-color:#3a2166!important}
 .tn-cookie a{color:var(--tn-dark-link)!important}
 .tn-tokenad b{color:#fff!important}
+
+/* LINKS BLACK / VISITED CHARCOAL v5 2027-01-01 (Jeffrey): every text link
+   black, visited charcoal. Headlines forced solid black incl. links and
+   inline-styled children, so no white/gradient headline can hide on white.
+   Exceptions only where black would vanish: white-on-purple buttons and
+   the black masthead/tape/footer/appnav/ad/trending dark bars. */
+a{color:#000!important;-webkit-text-fill-color:#000!important}
+a:visited{color:#3d3d3d!important;-webkit-text-fill-color:#3d3d3d!important}
+a:hover,a:focus{color:#000!important;text-decoration:underline;text-underline-offset:2px}
+h1,h2,h3,h4,h5,h6,h1 *,h2 *,h3 *,h4 *{color:#000!important;-webkit-text-fill-color:#000!important;background:none!important;-webkit-background-clip:initial!important;background-clip:initial!important}
+h1 a:visited,h2 a:visited,h3 a:visited,.card h2 a:visited,.leadlist a:visited{color:#3d3d3d!important;-webkit-text-fill-color:#3d3d3d!important}
+[style*="color:#fff" i],[style*="color: #fff" i],[style*="color:white" i],[style*="color: white" i],[style*="color:#ffffff" i]{color:#000!important;-webkit-text-fill-color:#000!important}
+img{color:#3d3d3d!important}
+.btn,a.btn,.tn-tools .tn-tipbtn,.tn-tipbar .tn-tipbtn{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.btn:visited,a.btn:visited{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.btn.ghost,a.btn.ghost{color:#000!important;-webkit-text-fill-color:#000!important}
+.tn-top a,.tn-nav a,.tn-ticker a,.tn-foot a,.tn-appnav a,.tn-tape a,.tn-ad-box,.tn-trendblock a,.tn-cookie a,.tn-modal-in a{color:#e9e2ff!important;-webkit-text-fill-color:#e9e2ff!important}
+.tn-top a:visited,.tn-nav a:visited,.tn-foot a:visited,.tn-appnav a:visited,.tn-tape a:visited{color:#c9bfe8!important;-webkit-text-fill-color:#c9bfe8!important}
+.tn-nav a:hover,.tn-nav a.on,.tn-foot a:hover,.tn-appnav a.on,.tn-logo,.tn-tape-brand{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.tn-trendblock h2,.tn-trendblock h2 *,.tn-ad-txt b,.tn-modal-in h3{color:#fff!important;-webkit-text-fill-color:#fff!important}

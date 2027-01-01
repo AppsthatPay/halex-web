@@ -3,11 +3,11 @@
    TrenchNet pages once so phones stuck on the old Read It script (stuck on
    "Downloading Kokoro") pick up the fixed newsroom.js?v=lean1. HTML/JS/CSS are
    always network-first with no-store; cache is offline fallback only. */
-const C='tnet-v40-text-color';
+const C='tnet-v41-black-links';
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c=>Promise.all(
-    ['/halex-web/trenchnet/','/halex-web/trenchnet/assets/newsroom.css?v=textcolor1','/halex-web/trenchnet/assets/polish.css?v=bootfix2',
+    ['/halex-web/trenchnet/','/halex-web/trenchnet/assets/newsroom.css?v=blacklinks1','/halex-web/trenchnet/assets/polish.css?v=bootfix2',
      '/halex-web/trenchnet/assets/newsroom.js?v=lean1','/halex-web/trenchnet/assets/uxss-shell.js']
     .map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(r&&r.ok)return c.put(u,r)}).catch(()=>{}))
   )).catch(()=>{}));
