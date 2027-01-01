@@ -289,7 +289,7 @@ function render(failed){
     b.style.borderColor = on ? "rgba(167,139,250,.8)" : "rgba(124,58,237,.28)";
     b.style.boxShadow = on ? "0 2px 10px rgba(124,58,237,.45)" : "none";
   });
-  if(card) card.style.display = "";
+  if(card) card.style.display = state.mode==="solana" ? "none" : ""; var _sol=document.getElementById("solanaMarkets"); if(_sol) _sol.style.display = state.mode==="solana" ? "" : "none";
   if(title) title.textContent = state.mode === "mix" ? "Mix Market" : state.mode === "solana" ? "Solana Market" : state.chain.name + " Market";
   if(!list) return;
   if(head) head.textContent = (state.query ? "Search" : "Trending") + " — " + modeLabel()
@@ -338,13 +338,17 @@ function applyOrder(scroll){
   var card = document.getElementById("evmMarkets");
   var sol = document.getElementById("solanaMarkets");
   if(!menu || !card || !sol) return;
-  /* Wire feeds first: tabs + feeds render at the top of Market,
-     chain menu and chain card below them. */
+  /* Header tab menu: chain tabs pinned at top of Market, selected
+     market renders directly under it. No scroll jump on switch. */
   var market = document.getElementById("tab-market");
-  if(market) market.insertBefore(sol, market.firstChild);
-  sol.after(menu);
-  menu.after(card);
-  if(scroll) menu.scrollIntoView({behavior:"smooth",block:"start"});
+  if(market && market.firstChild !== menu) market.insertBefore(menu, market.firstChild);
+  menu.after(card); card.after(sol);
+  var hd=document.querySelector("header");
+  menu.style.position="sticky"; menu.style.zIndex="21";
+  menu.style.background="var(--bg)"; menu.style.paddingTop="8px";
+  if(hd) menu.style.top=Math.round(hd.getBoundingClientRect().height)+"px";
+  sol.style.display = state.mode==="solana" ? "" : "none";
+  card.style.display = state.mode==="solana" ? "none" : "";
 }
 
 function selectMode(mode, chain, scroll){
@@ -379,7 +383,7 @@ function build(){
   card.innerHTML =
     '<div class="row" style="justify-content:space-between"><h2 style="margin:0;font-size:18px" id="evmMktTitle">Mix Market</h2>'
     + '<span class="live">● LIVE</span></div>'
-    + '<p class="sub" style="margin-top:6px">Pick a chain above and its market pulls to the top. '
+    + '<p class="sub" style="margin-top:6px">Pick a chain above and its market renders right here. '
     + 'Mix folds Solana and all 17 EVM feeds into one feed. BUY / SELL on every row.</p>'
     + '<div class="row"><input type="text" id="evmMktSearch" class="grow" placeholder="Search this market — name, ticker, or contract…">'
     + '<button class="btn small" id="evmMktSearchBtn" style="width:auto" type="button">Search</button></div>'
@@ -412,7 +416,7 @@ function build(){
       var chain = mode === "evm"
         ? CHAINS.filter(function(c){return c.id===Number(b.dataset.chain);})[0]
         : null;
-      selectMode(mode, chain, true);
+      selectMode(mode, chain, false);
     });
   });
   var input = document.getElementById("evmMktSearch");
@@ -424,6 +428,7 @@ function build(){
     clearTimeout(timer);
     timer = setTimeout(doSearch, 600);
   });
+  window.tsMarketTabsFirst=function(){applyOrder(false)};
   loadCache();
   applyOrder(false);
   load();
