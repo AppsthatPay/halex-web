@@ -1,14 +1,14 @@
 /* TrenchNet service worker v19 — cache-bust release.
    Purges every older cache, claims clients immediately, and reloads open
    TrenchNet pages once so phones stuck on the old Read It script (stuck on
-   "Downloading Kokoro") pick up the fixed newsroom.js?v=lean1. HTML/JS/CSS are
+   "Downloading Kokoro") pick up the fixed newsroom.js?v=gloss1. HTML/JS/CSS are
    always network-first with no-store; cache is offline fallback only. */
-const C='tnet-v43-obb-redblack';
+const C='tnet-v44-glossy-logo';
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(C).then(c=>Promise.all(
-    ['/halex-web/trenchnet/','/halex-web/trenchnet/assets/newsroom.css?v=uniform1','/halex-web/trenchnet/assets/polish.css?v=bootfix2',
-     '/halex-web/trenchnet/assets/newsroom.js?v=lean1','/halex-web/trenchnet/assets/uxss-shell.js']
+    ['/halex-web/trenchnet/','/halex-web/trenchnet/assets/newsroom.css?v=gloss1','/halex-web/trenchnet/assets/polish.css?v=bootfix2',
+     '/halex-web/trenchnet/assets/newsroom.js?v=gloss1','/halex-web/trenchnet/assets/uxss-shell.js']
     .map(u=>fetch(u,{cache:'no-store'}).then(r=>{if(r&&r.ok)return c.put(u,r)}).catch(()=>{}))
   )).catch(()=>{}));
 });
