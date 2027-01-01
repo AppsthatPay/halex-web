@@ -534,3 +534,11 @@ img,img.hero,figure img{border-radius:0!important;border:0!important;box-shadow:
 .tn-appnav a{font-size:10.5px!important;font-weight:700!important;color:#c9bfe8!important}
 .tn-appnav a.on{color:#fff!important}
 footer:not(.tn-foot){border-top:1px solid #e3e3e3!important;margin-top:44px!important;padding-top:16px!important}
+
+/* OBB v7 red/black logo + uniform tabs */
+.brand .tnet-word,.brand{color:#000!important}.brand .tnet-word span,.tnet-news{color:#c4001d!important}
+nav{display:flex;flex-wrap:wrap;gap:0;border-top:3px solid #000;border-bottom:1px solid #ddd}
+nav a{color:#000!important;text-decoration:none;padding:10px 12px;font-weight:700;font-size:15px;border-bottom:3px solid transparent}
+nav a:hover,nav a[aria-current]{border-bottom-color:#c4001d;color:#000!important}
+.tn-appnav{background:#000!important}.tn-appnav a{color:#fff!important}.tn-appnav a.on{color:#ff4d4d!important}
+.tag{color:#b8001f!important}
