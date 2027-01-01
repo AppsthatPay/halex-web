@@ -29,6 +29,7 @@
   function Workstation(opts){
     opts=opts||{}; this.tier=TIERS[opts.tier]||TIERS.ZINIUM5;
     this.records=[]; this.heads=[]; this.clients=[]; this.pairings=[]; this.seq=0; this.queue=[]; this.processors=[]; this.intents=[]; this.procJobs=[];
+    this.spus=[]; this.innerChains=[]; this.shareGrants=[]; this.shareProposals=[]; this.imaginationForks=[]; this.spuLedger=[];
   }
   Workstation.prototype.socketIn=function(req){
     rejectSecrets(req);
@@ -278,6 +279,290 @@
   Workstation.prototype.executeIntent=function(intentId){
     throw deny('DENY_OWNER_ONLY','Intent execution is owner-only outside ZINIUM. Intent '+(intentId||'')+' stays proposed; no signing, minting, funds, or keys here.');
   };
+  /* ---- SPU slice (sparse, local, offline) ----
+     SPU = Satoshi-level Processor Unit: the smallest logical agentified
+     unit. Address space is declared huge (1000^5 vision) but SPARSE:
+     only allocated SPUs materialize as records; billions are never
+     created, stored, or claimed running. Storage/processing accounting
+     is decimal to 8 places (0.00000001, satoshi-level granularity)
+     using integer arithmetic only. Units are accounting credits for
+     local capacity planning ONLY: not money, not a token, no funds,
+     no keys, no transfer, no cash value.
+     Inner chains: each SPU may own an isolated hash chain anchored to
+     the outer chain head. Inner records never enter outer retrieval.
+     ShareGrant: owner grants read/append/propose on one inner chain to
+     one named grantee; revocable; revoked/scope-mismatch fails closed.
+     Imagination: labelled speculative fork, excluded from retrieval;
+     promotion to the main chain is Verifier-only. */
+  var SPU_ADDRESS_SPACE='1000^5 logical (sparse; only allocated SPUs materialize)';
+  var SHARE_SCOPES=['read','append','propose'];
+  function parseDec(v,field){
+    var s=String(v==null?'0':v).trim();
+    if(!/^\d+(\.\d{1,8})?$/.test(s))throw deny('INVALID_INPUT',(field||'amount')+' must be a non-negative decimal with at most 8 places: '+s);
+    var p=s.split('.');return BigInt(p[0])*100000000n+BigInt(((p[1]||'')+'00000000').slice(0,8));
+  }
+  function fmtDec(units){
+    var neg=units<0n; if(neg)units=-units;
+    var whole=units/100000000n, frac=String(units%100000000n).padStart(8,'0');
+    return (neg?'-':'')+whole.toString()+'.'+frac;
+  }
+  Workstation.prototype.normalizeSpus=function(){
+    var now=new Date().toISOString(),seen={},out=[];
+    (Array.isArray(this.spus)?this.spus:[]).forEach(function(x){
+      if(!x||typeof x!=='object'||!x.id||seen[x.id])return; seen[x.id]=1;
+      x.recordType='SPURecord'; x.status=x.status==='retired'?'retired':'active';
+      x.ability=String(x.ability||'general').slice(0,48);
+      x.processorId=x.processorId||null; x.innerChainId=x.innerChainId||null;
+      x.allowance=x.allowance||{}; x.spent=x.spent||{};
+      ['storage','processing'].forEach(function(k){
+        try{x.allowance[k]=fmtDec(parseDec(x.allowance[k]||'1.00000000'));}catch(e){x.allowance[k]='1.00000000';}
+        try{x.spent[k]=fmtDec(parseDec(x.spent[k]||'0'));}catch(e){x.spent[k]='0.00000000';}
+      });
+      x.jobsDone=Number.isFinite(+x.jobsDone)?Math.max(0,+x.jobsDone):0;
+      x.createdAt=validTime(x.createdAt)||now; x.heartbeatAt=validTime(x.heartbeatAt)||now;
+      x.holdsFunds=false; x.holdsKeys=false; x.unit='accounting-credit (not money/token)';
+      out.push(x);
+    });
+    this.spus=out;
+    if(!Array.isArray(this.innerChains))this.innerChains=[];
+    if(!Array.isArray(this.shareGrants))this.shareGrants=[];
+    if(!Array.isArray(this.shareProposals))this.shareProposals=[];
+    if(!Array.isArray(this.imaginationForks))this.imaginationForks=[];
+    if(!Array.isArray(this.spuLedger))this.spuLedger=[];
+    return out;
+  };
+  Workstation.prototype.outerAnchor=function(){
+    return {outerHeight:this.records.length,outerHead:this.records.length?this.records[this.records.length-1].hash:'GENESIS'};
+  };
+  Workstation.prototype.allocateSpu=function(req){
+    rejectSecrets(req); req=req||{}; this.normalizeSpus(); this.normalizeProcessors();
+    var label=String(req.label||req.ability||'spu').slice(0,48);
+    var existing=this.spus.find(function(x){return x.status==='active'&&x.label===label&&(x.processorId||null)===(req.processorId||null);});
+    if(existing){existing.heartbeatAt=new Date().toISOString();return existing;}
+    var active=this.spus.filter(function(x){return x.status==='active';}).length;
+    var cap=this.tier.maxHeads*25; /* materialized cap; address space stays sparse/logical */
+    if(active>=cap)throw deny('DENY_CAPACITY','Capacity deny: max '+cap+' materialized SPUs on '+this.tier.label+' (address space is sparse/logical, not materialized).');
+    if(req.processorId)this.getProcessor(req.processorId);
+    var now=new Date().toISOString();
+    var idx=String(++this.seq);
+    var spu={recordType:'SPURecord',id:'spu-'+idx+'-'+Date.now().toString(36),
+      address:'zinium5/spu/'+idx,label:label,ability:String(req.ability||label).slice(0,48),
+      processorId:req.processorId||null,innerChainId:null,status:'active',
+      addressSpace:SPU_ADDRESS_SPACE,materialized:true,
+      allowance:{storage:fmtDec(parseDec(req.storageAllowance==null?'1.00000000':req.storageAllowance,'storageAllowance')),
+                 processing:fmtDec(parseDec(req.processingAllowance==null?'1.00000000':req.processingAllowance,'processingAllowance'))},
+      spent:{storage:'0.00000000',processing:'0.00000000'},
+      unit:'accounting-credit (not money/token)',jobsDone:0,
+      holdsFunds:false,holdsKeys:false,createdAt:now,heartbeatAt:now};
+    this.spus.push(spu); return spu;
+  };
+  Workstation.prototype.getSpu=function(id){
+    this.normalizeSpus();
+    var x=this.spus.find(function(s){return s.id===id||s.address===id;});
+    if(!x)throw deny('INVALID_INPUT','Unknown SPU: '+id);
+    return x;
+  };
+  Workstation.prototype.spuBalance=function(spu){
+    return {storage:fmtDec(parseDec(spu.allowance.storage)-parseDec(spu.spent.storage)),
+            processing:fmtDec(parseDec(spu.allowance.processing)-parseDec(spu.spent.processing)),
+            unit:spu.unit};
+  };
+  Workstation.prototype.chargeSpu=function(spuId,kind,amount,reason){
+    var spu=this.getSpu(spuId);
+    if(spu.status!=='active')throw deny('DENY_CAPABILITY','SPU is retired: '+spu.id);
+    if(kind!=='storage'&&kind!=='processing')throw deny('INVALID_INPUT','Charge kind must be storage or processing.');
+    var cost=parseDec(amount,kind+' charge');
+    var remaining=parseDec(spu.allowance[kind])-parseDec(spu.spent[kind]);
+    if(cost>remaining)throw deny('DENY_CAPACITY','Capacity deny: SPU '+kind+' allowance exhausted (remaining '+fmtDec(remaining)+' accounting credits, need '+fmtDec(cost)+'). No funds involved; owner raises allowance or retires work.');
+    spu.spent[kind]=fmtDec(parseDec(spu.spent[kind])+cost);
+    spu.heartbeatAt=new Date().toISOString();
+    var entry={id:'spu-ledger-'+(++this.seq),spuId:spu.id,kind:kind,amount:fmtDec(cost),
+      reason:String(reason||kind).slice(0,80),balanceAfter:this.spuBalance(spu)[kind],
+      unit:spu.unit,at:spu.heartbeatAt};
+    this.spuLedger.push(entry); if(this.spuLedger.length>500)this.spuLedger=this.spuLedger.slice(-500);
+    return entry;
+  };
+  Workstation.prototype.createInnerChain=async function(spuId,req){
+    rejectSecrets(req); req=req||{};
+    var spu=this.getSpu(spuId);
+    if(spu.status!=='active')throw deny('DENY_CAPABILITY','SPU is retired: '+spu.id);
+    var existing=this.innerChains.find(function(c){return c.spuId===spu.id&&c.status==='active';});
+    if(existing)return existing;
+    this.chargeSpu(spu.id,'storage','0.00010000','inner chain create');
+    var anchor=this.outerAnchor(),now=new Date().toISOString();
+    var chain={recordType:'InnerChainRecord',id:'inner-'+(++this.seq)+'-'+Date.now().toString(36),
+      spuId:spu.id,name:String(req.name||(spu.label+' inner')).slice(0,64),
+      isolated:true,status:'active',records:[],proposals:[],
+      anchor:{outerHeight:anchor.outerHeight,outerHead:anchor.outerHead,innerHeight:0,innerHead:'GENESIS',anchoredAt:now},
+      createdAt:now};
+    this.innerChains.push(chain); spu.innerChainId=chain.id;
+    return chain;
+  };
+  Workstation.prototype.getInnerChain=function(id){
+    this.normalizeSpus();
+    var c=this.innerChains.find(function(x){return x.id===id;});
+    if(!c)throw deny('INVALID_INPUT','Unknown inner chain: '+id);
+    return c;
+  };
+  Workstation.prototype.appendInner=async function(innerChainId,req){
+    rejectSecrets(req); req=req||{};
+    var chain=this.getInnerChain(innerChainId);
+    if(chain.status!=='active')throw deny('DENY_CAPABILITY','Inner chain is not active: '+chain.id);
+    if(!req.text)throw deny('INVALID_INPUT','Inner append needs text.');
+    var text=String(req.text).slice(0,4000);
+    /* storage: 0.00000001 per byte (satoshi-level), min 0.00000010 */
+    var bytes=new TextEncoder().encode(text).length;
+    var cost=BigInt(Math.max(10,bytes));
+    this.chargeSpu(chain.spuId,'storage',fmtDec(cost),'inner append '+bytes+'B');
+    var prev=chain.records.length?chain.records[chain.records.length-1].hash:'GENESIS';
+    var rec={id:'irec-'+(++this.seq),innerChainId:chain.id,kind:req.kind||'INNER',
+      text:text,tokens:tokenize(text),source:String(req.source||'inner').slice(0,120),
+      author:String(req.author||'owner').slice(0,64),prevHash:prev,at:new Date().toISOString(),isolated:true};
+    rec.hash=await sha256([rec.id,chain.id,rec.kind,rec.text,rec.source,rec.author,rec.prevHash].join('|'));
+    chain.records.push(rec); return rec;
+  };
+  Workstation.prototype.retrieveInner=function(innerChainId,question,limit){
+    var chain=this.getInnerChain(innerChainId);
+    var q=new Set(tokenize(question));
+    return chain.records.map(function(r){
+      return {record:r,score:r.tokens.filter(function(t){return q.has(t);}).length};
+    }).filter(function(x){return x.score>0;})
+      .sort(function(a,b){return b.score-a.score||a.record.id.localeCompare(b.record.id);})
+      .slice(0,limit||5);
+  };
+  Workstation.prototype.verifyInnerChain=async function(innerChainId){
+    var chain=this.getInnerChain(innerChainId),prev='GENESIS';
+    for(var i=0;i<chain.records.length;i++){var r=chain.records[i];
+      if(r.prevHash!==prev)return {ok:false,at:r.id,reason:'prevHash break'};
+      var h=await sha256([r.id,chain.id,r.kind,r.text,r.source,r.author,r.prevHash].join('|'));
+      if(h!==r.hash)return {ok:false,at:r.id,reason:'hash mismatch (tampered)'};
+      prev=r.hash;}
+    return {ok:true,innerChainId:chain.id,height:chain.records.length,head:prev,anchor:chain.anchor,isolated:true};
+  };
+  Workstation.prototype.anchorInnerChain=async function(innerChainId){
+    var chain=this.getInnerChain(innerChainId);
+    var v=await this.verifyInnerChain(innerChainId);
+    if(!v.ok)throw deny('DENY_CAPABILITY','Inner chain verification failed at '+v.at+'; anchor refused.');
+    this.chargeSpu(chain.spuId,'processing','0.00001000','inner anchor');
+    var a=this.outerAnchor();
+    chain.anchor={outerHeight:a.outerHeight,outerHead:a.outerHead,innerHeight:v.height,innerHead:v.head,anchoredAt:new Date().toISOString()};
+    return chain.anchor;
+  };
+  Workstation.prototype.runSpuJob=async function(spuId,req){
+    rejectSecrets(req); req=req||{};
+    var spu=this.getSpu(spuId);
+    if(spu.status!=='active')throw deny('DENY_CAPABILITY','SPU is retired: '+spu.id);
+    this.chargeSpu(spu.id,'processing','0.00001000','spu job '+(req.type||'retrieve-inner'));
+    var result;
+    if(req.type==='verify-inner'&&spu.innerChainId)result=await this.verifyInnerChain(spu.innerChainId);
+    else if(spu.innerChainId)result={citations:this.retrieveInner(spu.innerChainId,req.question||'',5).map(function(h){return h.record.id;}),isolated:true,offline:true};
+    else result={citations:this.retrieve(req.question||'',5).map(function(h){return h.record.id;}),offline:true};
+    spu.jobsDone++; spu.heartbeatAt=new Date().toISOString();
+    return {spuId:spu.id,result:result,balance:this.spuBalance(spu)};
+  };
+  Workstation.prototype.retireSpu=function(spuId){
+    var spu=this.getSpu(spuId); spu.status='retired'; spu.heartbeatAt=new Date().toISOString();
+    return spu;
+  };
+  /* ShareGrant — owner creates/revokes; grantee uses inside scope only. */
+  Workstation.prototype.createShareGrant=function(req){
+    rejectSecrets(req); req=req||{}; this.normalizeSpus();
+    var chain=this.getInnerChain(req.innerChainId);
+    if(!req.grantee)throw deny('INVALID_INPUT','ShareGrant needs a named grantee.');
+    var scopes=(Array.isArray(req.scopes)?req.scopes:['read']).filter(function(v){return SHARE_SCOPES.indexOf(v)>=0;});
+    if(!scopes.length)throw deny('INVALID_INPUT','ShareGrant scopes must include read, append, and/or propose.');
+    var grant={recordType:'ShareGrant',id:'grant-'+(++this.seq)+'-'+Date.now().toString(36),
+      innerChainId:chain.id,spuId:chain.spuId,grantee:String(req.grantee).slice(0,64),
+      scopes:scopes,status:'active',createdAt:new Date().toISOString(),revokedAt:null,
+      note:'Scoped share of one inner chain only. No funds, no keys, no outer-chain access.'};
+    this.shareGrants.push(grant); return grant;
+  };
+  Workstation.prototype.revokeShareGrant=function(grantId){
+    this.normalizeSpus();
+    var g=this.shareGrants.find(function(x){return x.id===grantId;});
+    if(!g)throw deny('INVALID_INPUT','Unknown ShareGrant: '+grantId);
+    g.status='revoked'; g.revokedAt=new Date().toISOString(); return g;
+  };
+  Workstation.prototype.checkShareGrant=function(grantId,grantee,scope){
+    this.normalizeSpus();
+    var g=this.shareGrants.find(function(x){return x.id===grantId;});
+    if(!g)throw deny('INVALID_INPUT','Unknown ShareGrant: '+grantId);
+    if(g.status!=='active')throw deny('DENY_REVOKED','ShareGrant revoked: '+g.id+'. Access fails closed.');
+    if(g.grantee!==String(grantee||''))throw deny('DENY_CAPABILITY','ShareGrant grantee mismatch.');
+    if(g.scopes.indexOf(scope)<0)throw deny('DENY_CAPABILITY','ShareGrant scope lacks '+scope+' (granted: '+g.scopes.join(', ')+').');
+    return g;
+  };
+  Workstation.prototype.useShareGrant=async function(grantId,req){
+    rejectSecrets(req); req=req||{};
+    var action=['read','append','propose'].indexOf(req.action)>=0?req.action:'read';
+    var g=this.checkShareGrant(grantId,req.grantee,action);
+    var chain=this.getInnerChain(g.innerChainId);
+    if(action==='read'){
+      this.chargeSpu(chain.spuId,'processing','0.00000100','shared read');
+      return {grantId:g.id,action:action,innerChainId:chain.id,
+        hits:this.retrieveInner(chain.id,req.question||'',5).map(function(h){return {recordId:h.record.id,text:h.record.text,source:h.record.source,score:h.score};})};
+    }
+    if(action==='append'){
+      var rec=await this.appendInner(chain.id,{text:req.text,source:req.source||'shared append',author:g.grantee});
+      return {grantId:g.id,action:action,record:rec};
+    }
+    /* propose: lands as a proposal, never as an inner record directly */
+    if(!req.text)throw deny('INVALID_INPUT','Shared proposal needs text.');
+    this.chargeSpu(chain.spuId,'storage','0.00000100','shared proposal');
+    var prop={recordType:'ShareProposal',id:'sprop-'+(++this.seq)+'-'+Date.now().toString(36),
+      grantId:g.id,innerChainId:chain.id,grantee:g.grantee,text:String(req.text).slice(0,2000),
+      status:'proposed',createdAt:new Date().toISOString()};
+    this.shareProposals.push(prop); chain.proposals.push(prop.id);
+    return {grantId:g.id,action:action,proposal:prop};
+  };
+  /* Imagination — labelled speculative fork. Never retrieved as fact.
+     Promotion into the main chain is Verifier-only and citation-gated. */
+  Workstation.prototype.forkImagination=function(req){
+    rejectSecrets(req); req=req||{}; this.normalizeSpus();
+    var fork={recordType:'ImaginationFork',id:'imag-'+(++this.seq)+'-'+Date.now().toString(36),
+      name:String(req.name||'Imagination').slice(0,64),label:'IMAGINATION — speculative, not fact',
+      baseAnchor:this.outerAnchor(),records:[],status:'open',createdAt:new Date().toISOString()};
+    this.imaginationForks.push(fork); return fork;
+  };
+  Workstation.prototype.getImaginationFork=function(id){
+    this.normalizeSpus();
+    var f=this.imaginationForks.find(function(x){return x.id===id;});
+    if(!f)throw deny('INVALID_INPUT','Unknown imagination fork: '+id);
+    return f;
+  };
+  Workstation.prototype.depositImagination=async function(forkId,req){
+    rejectSecrets(req); req=req||{};
+    var fork=this.getImaginationFork(forkId);
+    if(!req.text)throw deny('INVALID_INPUT','Imagination deposit needs text.');
+    var prev=fork.records.length?fork.records[fork.records.length-1].hash:'GENESIS';
+    var rec={id:'imrec-'+(++this.seq),forkId:fork.id,kind:'IMAGINATION',label:fork.label,
+      text:String(req.text).slice(0,4000),citations:Array.isArray(req.citations)?req.citations.slice(0,10):[],
+      source:String(req.source||'imagination').slice(0,120),prevHash:prev,
+      status:'speculative',promotedRecordId:null,at:new Date().toISOString()};
+    rec.hash=await sha256([rec.id,fork.id,rec.text,rec.citations.join(','),rec.prevHash].join('|'));
+    fork.records.push(rec); return rec;
+  };
+  Workstation.prototype.promoteImagination=async function(forkId,recordId,verifierId){
+    var fork=this.getImaginationFork(forkId);
+    var rec=fork.records.find(function(r){return r.id===recordId;});
+    if(!rec)throw deny('INVALID_INPUT','Unknown imagination record: '+recordId);
+    if(rec.status==='promoted')throw deny('DENY_CAPABILITY','Imagination record already promoted: '+rec.promotedRecordId);
+    this.normalizeHeads(); this.normalizeProcessors();
+    var head=this.heads.find(function(h){return h.id===verifierId;});
+    var proc=this.processors.find(function(p){return p.id===verifierId;});
+    var isVerifier=(head&&head.role==='Verifier')||(proc&&proc.role==='Verifier'&&proc.status==='active');
+    if(!isVerifier)throw deny('DENY_CAPABILITY','Imagination promotion is Verifier-only. A Verifier Head/processor must promote; everyone else is denied.');
+    var self=this;
+    var citationsResolve=rec.citations.length>0&&rec.citations.every(function(id){return self.records.some(function(r){return r.id===id;});});
+    if(!citationsResolve)throw deny('DENY_CAPABILITY','Verifier gate: imagination promotion needs at least one citation resolving to a main-chain record.');
+    var chain=await this.verifyChain();
+    if(!chain.ok)throw deny('DENY_CAPABILITY','Verifier gate: main chain does not verify; promotion refused.');
+    var filed=await this.deposit({kind:'KNOWLEDGE',
+      text:rec.text+' [promoted from IMAGINATION fork '+fork.id+', citations: '+rec.citations.join(', ')+']',
+      provenance:'verifier-promoted imagination by '+verifierId,source:'imagination-promotion',client:'verifier'});
+    rec.status='promoted'; rec.promotedRecordId=filed.id; rec.promotedBy=verifierId;
+    return {forkId:fork.id,imaginationRecordId:rec.id,promotedRecordId:filed.id,verifierId:verifierId,citations:rec.citations};
+  };
   Workstation.prototype.deposit=async function(req){
     rejectSecrets(req);
     if(!req||!req.text||!req.provenance||!req.source)throw new Error('Deposit refused: text, provenance, and source label are all required.');
@@ -335,7 +620,7 @@
   Workstation.prototype.exportChain=function(extra){
     this.normalizeHeads();
     var snap={app:'zinium-workstation-proof',version:2,tier:this.tier.label,exportedAt:new Date().toISOString(),
-      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,processors:this.normalizeProcessors(),intents:this.intents,procJobs:this.procJobs,seq:this.seq};
+      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,processors:this.normalizeProcessors(),intents:this.intents,procJobs:this.procJobs,spus:this.normalizeSpus(),innerChains:this.innerChains,shareGrants:this.shareGrants,shareProposals:this.shareProposals,imaginationForks:this.imaginationForks,spuLedger:this.spuLedger,seq:this.seq};
     if(extra&&extra.audit)snap.audit=extra.audit;
     return JSON.stringify(snap,null,2);};
   Workstation.prototype.importChain=async function(json){
@@ -343,11 +628,13 @@
     var backup=this.records; this.records=data.records||[];
     var v=await this.verifyChain();
     if(!v.ok){this.records=backup;throw new Error('Import refused: chain verification failed at '+v.at+' ('+v.reason+').');}
-    this.heads=Array.isArray(data.heads)?data.heads:this.heads; this.queue=data.queue||[]; this.processors=Array.isArray(data.processors)?data.processors:[]; this.intents=Array.isArray(data.intents)?data.intents:[]; this.procJobs=Array.isArray(data.procJobs)?data.procJobs:[]; this.normalizeProcessors(); this.seq=Math.max(this.seq,data.seq||0,this.records.length);
+    this.heads=Array.isArray(data.heads)?data.heads:this.heads; this.queue=data.queue||[]; this.processors=Array.isArray(data.processors)?data.processors:[]; this.intents=Array.isArray(data.intents)?data.intents:[]; this.procJobs=Array.isArray(data.procJobs)?data.procJobs:[]; this.normalizeProcessors();
+    this.spus=Array.isArray(data.spus)?data.spus:[]; this.innerChains=Array.isArray(data.innerChains)?data.innerChains:[]; this.shareGrants=Array.isArray(data.shareGrants)?data.shareGrants:[]; this.shareProposals=Array.isArray(data.shareProposals)?data.shareProposals:[]; this.imaginationForks=Array.isArray(data.imaginationForks)?data.imaginationForks:[]; this.spuLedger=Array.isArray(data.spuLedger)?data.spuLedger:[]; this.normalizeSpus();
+    this.seq=Math.max(this.seq,data.seq||0,this.records.length);
     this.normalizeHeads(); /* fills legacy role/heartbeat, dedupes stable id, remaps queue */
     this.heads.forEach(function(h){if(h.status==='working')h.status='ready';});
     return v;};
 
-  var api={Workstation:Workstation,tokenize:tokenize,sha256:sha256,TIERS:TIERS,PROC_SCOPES:PROC_SCOPES};
+  var api={Workstation:Workstation,tokenize:tokenize,sha256:sha256,TIERS:TIERS,PROC_SCOPES:PROC_SCOPES,SHARE_SCOPES:SHARE_SCOPES,parseDec:parseDec,fmtDec:fmtDec};
   if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.ZiniumCore=api;
 })(typeof window!=='undefined'?window:this);

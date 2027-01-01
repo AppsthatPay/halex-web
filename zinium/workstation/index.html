@@ -73,12 +73,18 @@ AI connectivity is live in this page: an AI in the browser sockets in (window.Zi
 <button id="procMitosisBtn" class="ghost">Mitosis clone</button><button id="procIntentBtn" class="ghost">Propose token intent</button>
 <button id="procExecBtn" class="ghost">Try execute intent (denied)</button><button id="procRetireBtn" class="ghost">Retire clone</button>
 <div class="out" id="procOut">No processors yet.</div></section>
+<section><h2>8. SPUs, inner chains, sharing, imagination</h2>
+<p>SPU = satoshi-level Processor Unit, the smallest logical agentified unit. The address space is 1000⁵ logical and <b>sparse</b>: only allocated SPUs materialize here, billions are never created or claimed running. Storage/processing accounting is decimal to 0.00000001 in local accounting credits — not money, not a token, no funds, no keys, no transfer. Each SPU can own an isolated inner chain anchored to the outer chain; inner records never enter outer retrieval. The owner grants read/append/propose sharing on one inner chain and can revoke it. Imagination is a labelled speculative fork, excluded from retrieval; only a Verifier can promote a cited imagination record into the main chain.</p>
+<button id="spuBtn">Allocate SPU + inner chain</button><button id="spuInnerBtn" class="ghost">Append inner + anchor</button>
+<button id="spuShareBtn" class="ghost">Owner ShareGrant read/append/propose</button><button id="spuRevokeBtn" class="ghost">Revoke grant (then denied)</button>
+<button id="spuImagBtn" class="ghost">Imagination fork + Verifier promote</button>
+<div class="out" id="spuOut">No SPUs yet.</div></section>
 </main>
 <footer>ZINIUM¹ to ZINIUM¹⁰: same architecture, sized by deployment. This page is the ZINIUM⁵ profile proof slice.<br>
 Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</footer>
-<script src="zinium-core.js?v=proc1"></script>
-<script src="zinium-ai.js?v=proc1"></script>
-<script src="zinium-persist.js?v=proc1"></script>
+<script src="zinium-core.js?v=spu1"></script>
+<script src="zinium-ai.js?v=spu1"></script>
+<script src="zinium-persist.js?v=spu1"></script>
 <script>
 var ws=new ZiniumCore.Workstation({tier:'ZINIUM5'}), pairing=null, client=null;
 function $(id){return document.getElementById(id)}
@@ -92,7 +98,7 @@ function showChain(){$('chainOut').textContent='Chain height: '+ws.records.lengt
  var snap=null,source='IndexedDB';
  if(window.ZiniumPersist&&ZiniumPersist.available())snap=await ZiniumPersist.loadSnapshot();
  if(!snap){var saved=localStorage.getItem('zinium-proof-chain');if(saved){snap=JSON.parse(saved);source='localStorage (migrated to IndexedDB)';}}
- if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();showProcs();
+ if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();showProcs();showSpus();
   $('verifyOut').textContent='Restored from '+source+' and verified. Height '+ws.records.length+', heads '+ws.heads.length+', queue '+ws.queue.length+', audit '+auditCache.length+'.';
   $('persistOut').textContent='Persistence: restored from '+source+'. Reload persists chain/heads/queue/audit.';
   if(window.ZAI&&ZAI.setAudit)ZAI.setAudit(auditCache);save();}
@@ -170,6 +176,52 @@ $('procRetireBtn').onclick=function(){try{if(!procClone)throw new Error('Mitosis
  ws.retireProcessor(procClone.id);save();showProcs('Retired clone '+procClone.id+'. Queued jobs cancelled.');
 }catch(e){showProcs((e.code||'ERROR')+': '+e.message)}};
 showProcs();
+
+var spuMain=null,spuInner=null,spuGrant=null,spuFork=null;
+function showSpus(extra){ws.normalizeSpus();
+ $('spuOut').textContent=(extra?extra+'\n':'')+
+ 'Address space: 1000^5 logical (sparse) · materialized SPUs: '+ws.spus.length+' · unit: accounting-credit (not money/token) · network: none (offline local)\n'+
+ (ws.spus.length?ws.spus.map(function(x){var b=ws.spuBalance(x);return x.address+' '+x.id+' '+x.label+' ['+x.ability+'] '+x.status+' inner='+(x.innerChainId||'none')+' storage bal='+b.storage+' processing bal='+b.processing+' jobsDone='+x.jobsDone+' holdsFunds=false holdsKeys=false'}).join('\n'):'No SPUs yet.')+
+ (ws.innerChains.length?'\nInner chains:\n'+ws.innerChains.map(function(c){return c.id+' '+c.name+' isolated=true height='+c.records.length+' anchor outer='+c.anchor.outerHeight+'/'+String(c.anchor.outerHead).slice(0,12)+' inner='+c.anchor.innerHeight+'/'+String(c.anchor.innerHead).slice(0,12)}).join('\n'):'')+
+ (ws.shareGrants.length?'\nShareGrants:\n'+ws.shareGrants.map(function(g){return g.id+' -> '+g.grantee+' ['+g.scopes.join(',')+'] '+g.status}).join('\n'):'')+
+ (ws.shareProposals.length?'\nShare proposals: '+ws.shareProposals.map(function(x){return x.id+' '+x.status}).join(', '):'')+
+ (ws.imaginationForks.length?'\nImagination:\n'+ws.imaginationForks.map(function(f){return f.id+' '+f.name+' ['+f.label+'] records='+f.records.map(function(r){return r.id+':'+r.status}).join(',')}).join('\n'):'');}
+$('spuBtn').onclick=async function(){try{
+ spuMain=ws.allocateSpu({label:'Research SPU',ability:'retrieve-verify',storageAllowance:'1.00000000',processingAllowance:'1.00000000'});
+ spuInner=await ws.createInnerChain(spuMain.id,{name:'Research inner chain'});
+ save();showSpus('Allocated sparse SPU + isolated inner chain.');
+}catch(e){showSpus((e.code||'ERROR')+': '+e.message)}};
+$('spuInnerBtn').onclick=async function(){try{if(!spuMain)await $('spuBtn').onclick();
+ var rec=await ws.appendInner(spuInner.id,{text:'Inner chain note: isolated SPU memory, anchored to the outer chain, never in outer retrieval.',source:'owner inner',author:'owner'});
+ var anchor=await ws.anchorInnerChain(spuInner.id);
+ var job=await ws.runSpuJob(spuMain.id,{type:'retrieve-inner',question:'isolated SPU memory'});
+ save();showChain();showSpus('Inner append '+rec.id+' anchored outerHeight='+anchor.outerHeight+' innerHeight='+anchor.innerHeight+'. SPU job citations='+job.result.citations.join(','));
+}catch(e){showSpus((e.code||'ERROR')+': '+e.message)}};
+$('spuShareBtn').onclick=async function(){try{if(!spuInner)await $('spuInnerBtn').onclick();
+ spuGrant=ws.createShareGrant({innerChainId:spuInner.id,grantee:'HALEX-AI',scopes:['read','append','propose']});
+ var read=await ws.useShareGrant(spuGrant.id,{grantee:'HALEX-AI',action:'read',question:'isolated SPU memory'});
+ var app=await ws.useShareGrant(spuGrant.id,{grantee:'HALEX-AI',action:'append',text:'Shared append from HALEX-AI inside grant scope.',source:'share grant'});
+ var prop=await ws.useShareGrant(spuGrant.id,{grantee:'HALEX-AI',action:'propose',text:'Proposal: expand inner research set.'});
+ save();showSpus('ShareGrant used: read hits='+read.hits.length+' append='+app.record.id+' proposal='+prop.proposal.id+' ('+prop.proposal.status+')');
+}catch(e){showSpus((e.code||'ERROR')+': '+e.message)}};
+$('spuRevokeBtn').onclick=async function(){try{if(!spuGrant)await $('spuShareBtn').onclick();
+ ws.revokeShareGrant(spuGrant.id);save();
+ try{await ws.useShareGrant(spuGrant.id,{grantee:'HALEX-AI',action:'read',question:'isolated'});showSpus('ERROR: revoked grant still worked');}
+ catch(e){showSpus('Revoked as designed: '+(e.code||'ERROR')+': '+e.message)}
+}catch(e){showSpus((e.code||'ERROR')+': '+e.message)}};
+$('spuImagBtn').onclick=async function(){try{
+ if(!ws.records.length){await ws.deposit({text:'ZINIUM imagination promotion requires a cited main chain record and a Verifier.',provenance:'owner via workstation page',source:'owner deposit'});save();showChain();}
+ ws.registerHead({name:'Verifier Head',role:'Verifier',chain:'knowledge',purpose:'check citations and numbers',function:'verify citations'});
+ ws.registerHead({name:'Retriever Head',role:'Retriever',chain:'knowledge',purpose:'rank records for a question',function:'retrieve cited records'});
+ spuFork=ws.forkImagination({name:'Imagination fork'});
+ var cite=ws.records[ws.records.length-1].id;
+ var rec=await ws.depositImagination(spuFork.id,{text:'Imagined: billions of harmonious SPUs, each with its own ability, sharing by grant.',citations:[cite],source:'imagination'});
+ var denied='';try{await ws.promoteImagination(spuFork.id,rec.id,'head-retriever-head-retriever')}catch(e){denied=(e.code||'ERROR')}
+ var promoted=await ws.promoteImagination(spuFork.id,rec.id,'head-verifier-head-verifier');
+ save();showChain();showHeads();
+ showSpus('Imagination labelled speculative. Non-verifier promotion denied ('+denied+'). Verifier promoted to '+promoted.promotedRecordId+' citing '+cite+'.');
+}catch(e){showSpus((e.code||'ERROR')+': '+e.message)}};
+showSpus();
 var ZAI=ZiniumAI.attach(ws,{onPairing:function(p){pairing=p;$('pairOut').textContent='Pairing requested by AI client '+p.client+'.\nPairing code (shown once, owner only): '+p.code+'\nStatus: '+p.status+' — owner: enter the code above and Approve pairing. The AI never receives this code.'},
 onAudit:function(a){auditCache=a;if(window.ZiniumPersist)ZiniumPersist.saveAudit(a).catch(function(){});save();},onChange:function(){save();showChain();showHeads()}});
 window.ZiniumAI=ZAI;window.ZAI=ZAI;if(auditCache.length)ZAI.setAudit(auditCache);

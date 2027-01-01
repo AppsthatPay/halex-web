@@ -8,9 +8,9 @@
 (function (root) {
   'use strict';
   var CAPS = ['think', 'remember', 'work'];
-  var DENIED = ['approve_pairing', 'import_chain', 'sign', 'transfer', 'execute_code', 'reach', 'mint', 'delete_chain', 'execute_intent'];
-  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'head_status', 'enqueue_head_task', 'run_heads', 'disconnect', 'audit_log', 'register_processor', 'processor_status', 'enqueue_processor_job', 'run_processor_jobs', 'verify_processor', 'mitosis_processor', 'retire_processor', 'propose_token_intent'];
-  var DENY_CODES={approve_pairing:'DENY_OWNER_ONLY',import_chain:'DENY_OWNER_ONLY',sign:'DENY_OWNER_ONLY',transfer:'DENY_OWNER_ONLY',execute_code:'DENY_OWNER_ONLY',reach:'DENY_OWNER_ONLY',mint:'DENY_OWNER_ONLY',delete_chain:'DENY_OWNER_ONLY',execute_intent:'DENY_OWNER_ONLY'};
+  var DENIED = ['approve_pairing', 'import_chain', 'sign', 'transfer', 'execute_code', 'reach', 'mint', 'delete_chain', 'execute_intent', 'create_share_grant', 'revoke_share_grant'];
+  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'head_status', 'enqueue_head_task', 'run_heads', 'disconnect', 'audit_log', 'register_processor', 'processor_status', 'enqueue_processor_job', 'run_processor_jobs', 'verify_processor', 'mitosis_processor', 'retire_processor', 'propose_token_intent', 'allocate_spu', 'spu_status', 'create_inner_chain', 'append_inner', 'retrieve_inner', 'anchor_inner_chain', 'run_spu_job', 'use_share_grant', 'fork_imagination', 'deposit_imagination', 'promote_imagination'];
+  var DENY_CODES={approve_pairing:'DENY_OWNER_ONLY',import_chain:'DENY_OWNER_ONLY',sign:'DENY_OWNER_ONLY',transfer:'DENY_OWNER_ONLY',execute_code:'DENY_OWNER_ONLY',reach:'DENY_OWNER_ONLY',mint:'DENY_OWNER_ONLY',delete_chain:'DENY_OWNER_ONLY',execute_intent:'DENY_OWNER_ONLY',create_share_grant:'DENY_OWNER_ONLY',revoke_share_grant:'DENY_OWNER_ONLY'};
   var SECRET_RE = /seed|mnemonic|private.?key|api.?key|password|wallet.?key/i;
 
   function capStr(v, max, field) {
@@ -186,6 +186,61 @@
         var it = ws.proposeTokenIntent(capStr(args.processorId, 80, 'processorId'),
           { name: capStr(args.name, 64, 'name'), symbol: capStr(args.symbol, 16, 'symbol'), chain: args.chain });
         if (opts.onChange) opts.onChange(); return it; },
+      allocate_spu: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.allocateSpu({ label: capStr(args.label, 48, 'label'), ability: args.ability, processorId: args.processorId,
+          storageAllowance: args.storageAllowance, processingAllowance: args.processingAllowance });
+        if (opts.onChange) opts.onChange(); return r; },
+      spu_status: function (args) { sanitize(args); ws.normalizeSpus();
+        return { spus: ws.spus.map(function(x){return {id:x.id,address:x.address,label:x.label,ability:x.ability,status:x.status,
+            innerChainId:x.innerChainId,allowance:x.allowance,spent:x.spent,balance:ws.spuBalance(x),jobsDone:x.jobsDone,
+            holdsFunds:false,holdsKeys:false};}),
+          addressSpace: '1000^5 logical (sparse; only allocated SPUs materialize)',
+          materialized: ws.spus.length,
+          innerChains: ws.innerChains.map(function(c){return {id:c.id,spuId:c.spuId,name:c.name,isolated:true,height:c.records.length,anchor:c.anchor};}),
+          shareGrants: ws.shareGrants.map(function(g){return {id:g.id,innerChainId:g.innerChainId,grantee:g.grantee,scopes:g.scopes,status:g.status};}),
+          imaginationForks: ws.imaginationForks.map(function(f){return {id:f.id,name:f.name,label:f.label,records:f.records.length};}),
+          unit: 'accounting-credit (not money/token)', network: 'none — local only' }; },
+      create_inner_chain: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var c = await ws.createInnerChain(capStr(args.spuId, 80, 'spuId'), { name: args.name });
+        if (opts.onChange) opts.onChange(); return c; },
+      append_inner: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = await ws.appendInner(capStr(args.innerChainId, 80, 'innerChainId'),
+          { text: capStr(args.text, 4000, 'text'), source: args.source, author: args.author });
+        if (opts.onChange) opts.onChange(); return r; },
+      retrieve_inner: function (args) {
+        args = sanitize(args); client(args.clientId, 'think');
+        return ws.retrieveInner(capStr(args.innerChainId, 80, 'innerChainId'), capStr(args.question, 500, 'question'), 5)
+          .map(function(h){return {recordId:h.record.id,text:h.record.text,source:h.record.source,score:h.score,isolated:true};}); },
+      anchor_inner_chain: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var a = await ws.anchorInnerChain(capStr(args.innerChainId, 80, 'innerChainId'));
+        if (opts.onChange) opts.onChange(); return a; },
+      run_spu_job: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = await ws.runSpuJob(capStr(args.spuId, 80, 'spuId'), { type: args.type, question: args.question });
+        if (opts.onChange) opts.onChange(); return r; },
+      use_share_grant: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = await ws.useShareGrant(capStr(args.grantId, 80, 'grantId'),
+          { grantee: capStr(args.grantee, 64, 'grantee'), action: args.action, question: args.question, text: args.text, source: args.source });
+        if (opts.onChange) opts.onChange(); return r; },
+      fork_imagination: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var f = ws.forkImagination({ name: args.name });
+        if (opts.onChange) opts.onChange(); return f; },
+      deposit_imagination: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = await ws.depositImagination(capStr(args.forkId, 80, 'forkId'),
+          { text: capStr(args.text, 4000, 'text'), citations: args.citations, source: args.source });
+        if (opts.onChange) opts.onChange(); return r; },
+      promote_imagination: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = await ws.promoteImagination(capStr(args.forkId, 80, 'forkId'),
+          capStr(args.recordId, 80, 'recordId'), capStr(args.verifierId, 80, 'verifierId'));
+        if (opts.onChange) opts.onChange(); return r; },
       disconnect: function (args) {
         args = sanitize(args);
         var c = client(args.clientId);
