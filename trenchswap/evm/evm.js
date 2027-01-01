@@ -540,13 +540,14 @@ api.openTrade=function(chainId,tokenAddr,side,symbol){
  if(pa)pa.value=side==="sell"?tokenAddr:"";
  if(ra)ra.value=side==="sell"?"":tokenAddr;
  clearQuote();syncTokenButtons();refreshWalletPanel();refreshBalance();
- if(typeof window.goTab==="function")window.goTab("evm");
+ if(typeof window.goTab==="function")window.goTab("swap");
  else{
   document.querySelectorAll(".tab").forEach(function(t){t.classList.remove("active");});
-  var sec=document.getElementById("tab-evm");if(sec)sec.classList.add("active");
-  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab==="evm");});
+  var sec=document.getElementById("tab-swap");if(sec)sec.classList.add("active");
+  document.querySelectorAll("nav button").forEach(function(b){b.classList.toggle("on",b.dataset.tab==="swap");});
   window.scrollTo(0,0);
  }
+ setSwapChain("evm");
  setStatus((side==="sell"?"SELL ":"BUY ")+(symbol||"token")+" on "+chain.name+
   " - pair prefilled. Unlock your EVM wallet, enter an amount, get a live quote.");
  return true;
@@ -559,27 +560,45 @@ var ui={chain:CHAINS[1],payNative:true,recvNative:false,quote:null,quoteCtx:null
 function el(tag,cls,text){var e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
 
+/* EVM lives inside the Swap tab (Jeffrey, 2026-12-31): Solana/EVM toggle
+   at the top of Swap changes which swap panel shows. No EVM bottom tab. */
+var swapChainMode="solana";
+function setSwapChain(mode){
+ swapChainMode=(mode==="evm")?"evm":"solana";
+ var swapSection=document.getElementById("tab-swap");
+ var panel=document.getElementById("tab-evm");
+ var toggle=document.getElementById("swapChainToggle");
+ if(toggle)toggle.querySelectorAll("button").forEach(function(b){
+  b.classList.toggle("on",b.dataset.chain===swapChainMode);
+  b.setAttribute("aria-pressed",b.dataset.chain===swapChainMode?"true":"false");
+ });
+ if(panel)panel.style.display=(swapChainMode==="evm")?"":"none";
+ if(swapSection)Array.prototype.forEach.call(swapSection.children,function(c){
+  if(c.id==="swapChainToggle"||c.id==="tab-evm"||c.id==="swapStrip")return;
+  if(swapChainMode==="evm"){if(c.dataset.tsDisp===undefined)c.dataset.tsDisp=c.style.display||"";c.style.display="none";}
+  else if(c.dataset.tsDisp!==undefined){c.style.display=c.dataset.tsDisp;}
+ });
+ if(swapChainMode==="evm")refreshWalletPanel();
+}
+api.setSwapChain=setSwapChain;
+
 function buildUi(){
  if(document.getElementById("tab-evm"))return;
- var nav=document.querySelector("nav");
  var swapSection=document.getElementById("tab-swap");
- if(!nav||!swapSection)return;
- var btn=el("button");btn.dataset.tab="evm";
- btn.innerHTML='<span class="ic">&#8646;</span><span>EVM</span>';
- var swapBtn=nav.querySelector('button[data-tab="swap"]');
- if(swapBtn&&swapBtn.nextSibling)nav.insertBefore(btn,swapBtn.nextSibling);else nav.appendChild(btn);
- btn.addEventListener("click",function(){
-  if(typeof window.goTab==="function")window.goTab("evm");
-  else{
-   document.querySelectorAll(".tab").forEach(function(s){s.classList.remove("active");});
-   document.getElementById("tab-evm").classList.add("active");
-   nav.querySelectorAll("button").forEach(function(b){b.classList.toggle("on",b.dataset.tab==="evm");});
-   window.scrollTo(0,0);
-  }
-  refreshWalletPanel();
+ if(!swapSection)return;
+ var toggle=el("div","segtabs");toggle.id="swapChainToggle";
+ toggle.setAttribute("role","group");toggle.setAttribute("aria-label","Swap chain");
+ toggle.innerHTML='<button type="button" data-chain="solana" class="on" aria-pressed="true">Solana</button>'+
+  '<button type="button" data-chain="evm" aria-pressed="false">EVM</button>';
+ var strip=document.getElementById("swapStrip");
+ if(strip&&strip.nextSibling)swapSection.insertBefore(toggle,strip.nextSibling);
+ else swapSection.insertBefore(toggle,swapSection.firstChild);
+ toggle.addEventListener("click",function(e){
+  var b=e.target.closest?e.target.closest("button[data-chain]"):null;
+  if(b)setSwapChain(b.dataset.chain);
  });
 
- var section=el("section","tab");section.id="tab-evm";
+ var section=el("div");section.id="tab-evm";section.style.display="none";
  section.innerHTML=
  '<div class="card" style="margin-top:12px">'+
   '<div class="row" style="justify-content:space-between"><b class="head" style="font-size:18px">EVM Swap</b>'+
@@ -609,7 +628,7 @@ function buildUi(){
   '<p class="fee" style="margin-top:8px" id="evmStatus">Nothing moves until you confirm.</p>'+
   '<p class="fee" style="margin-top:6px">Coming soon, not tradable yet: '+COMING_SOON.join(", ")+'.</p>'+
  '</div>';
- swapSection.parentNode.insertBefore(section,swapSection.nextSibling);
+ if(toggle.nextSibling)swapSection.insertBefore(section,toggle.nextSibling);else swapSection.appendChild(section);
 
  var select=document.getElementById("evmChain");
  CHAINS.forEach(function(c){
