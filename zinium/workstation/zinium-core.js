@@ -28,7 +28,7 @@
 
   function Workstation(opts){
     opts=opts||{}; this.tier=TIERS[opts.tier]||TIERS.ZINIUM5;
-    this.records=[]; this.heads=[]; this.clients=[]; this.pairings=[]; this.seq=0; this.queue=[];
+    this.records=[]; this.heads=[]; this.clients=[]; this.pairings=[]; this.seq=0; this.queue=[]; this.processors=[]; this.intents=[]; this.procJobs=[];
   }
   Workstation.prototype.socketIn=function(req){
     rejectSecrets(req);
@@ -148,6 +148,136 @@
     for(var i=0;i<queued.length;i++)done.push(await this.executeHeadTask(queued[i]));
     this.heartbeatHeads();return done;
   };
+
+  /* ---- Processor slice (local, offline) ----
+     ProcessorRecord: agentified process/token processor. Assignment +
+     queue + memory pointer only. holdsFunds/holdsKeys always false.
+     IntentRecord: proposed action (e.g. token deployment). Proposed
+     only; execution/signing is owner-only outside ZINIUM, never here.
+     No network calls anywhere in this core. */
+  var PROC_SCOPES=['deposit_knowledge','retrieve','verify_chain','enqueue_job','propose_intent'];
+  function deny(code,msg){var e=new Error(msg);e.code=code;e.denyCode=code;return e;}
+  Workstation.prototype.maxProcessors=function(){return this.tier.maxHeads;};
+  Workstation.prototype.normalizeProcessors=function(){
+    var now=new Date().toISOString(),seen={},out=[];
+    (Array.isArray(this.processors)?this.processors:[]).forEach(function(x){
+      if(!x||typeof x!=='object'||!x.id||seen[x.id])return; seen[x.id]=1;
+      x.kind=x.kind==='token'?'token':'process';
+      x.status=x.status==='retired'?'retired':'active';
+      x.scopes=(Array.isArray(x.scopes)?x.scopes:PROC_SCOPES.slice()).filter(function(v){return PROC_SCOPES.indexOf(v)>=0;});
+      x.lineage=Array.isArray(x.lineage)?x.lineage:[];
+      x.parentId=x.parentId||null; x.chainId=x.chainId||'knowledge';
+      x.memoryPointer=x.memoryPointer||{chainHeight:0,headHash:'GENESIS'};
+      x.capacity=x.capacity&&+x.capacity.maxJobs>0?{maxJobs:Math.min(50,+x.capacity.maxJobs)}:{maxJobs:5};
+      x.jobsDone=Number.isFinite(+x.jobsDone)?Math.max(0,+x.jobsDone):0;
+      x.createdAt=validTime(x.createdAt)||now; x.heartbeatAt=validTime(x.heartbeatAt)||now;
+      x.holdsFunds=false; x.holdsKeys=false; out.push(x);
+    });
+    this.processors=out;
+    if(!Array.isArray(this.intents))this.intents=[];
+    if(!Array.isArray(this.procJobs))this.procJobs=[];
+    return out;
+  };
+  Workstation.prototype.registerProcessor=function(req){
+    rejectSecrets(req); req=req||{}; this.normalizeProcessors();
+    if(!req.name)throw deny('INVALID_INPUT','ProcessorRecord needs a name.');
+    var kind=req.kind==='token'?'token':'process';
+    var existing=this.processors.find(function(x){return x.status==='active'&&x.kind===kind&&x.name===String(req.name);});
+    if(existing){existing.heartbeatAt=new Date().toISOString();return existing;}
+    var active=this.processors.filter(function(x){return x.status==='active';}).length;
+    if(active>=this.maxProcessors())throw deny('DENY_CAPACITY','Capacity deny: max '+this.maxProcessors()+' active processors on '+this.tier.label+'. Retire one first.');
+    var now=new Date().toISOString();
+    var rec={recordType:'ProcessorRecord',id:'proc-'+(++this.seq)+'-'+Date.now().toString(36),
+      name:String(req.name).slice(0,64),kind:kind,role:String(req.role||(kind==='token'?'TokenProcessor':'Worker')).slice(0,32),
+      chainId:String(req.chainId||'knowledge').slice(0,32),parentId:req.parentId||null,
+      lineage:Array.isArray(req.lineage)?req.lineage.slice(0,20):[],
+      scopes:(Array.isArray(req.scopes)?req.scopes:PROC_SCOPES).filter(function(v){return PROC_SCOPES.indexOf(v)>=0;}),
+      memoryPointer:{chainHeight:this.records.length,headHash:this.records.length?this.records[this.records.length-1].hash:'GENESIS'},
+      capacity:{maxJobs:Math.max(1,Math.min(50,+req.maxJobs||5))},
+      status:'active',jobsDone:0,holdsFunds:false,holdsKeys:false,createdAt:now,heartbeatAt:now};
+    this.processors.push(rec); return rec;
+  };
+  Workstation.prototype.getProcessor=function(id){
+    this.normalizeProcessors();
+    var x=this.processors.find(function(p){return p.id===id;});
+    if(!x)throw deny('INVALID_INPUT','Unknown processor: '+id);
+    return x;
+  };
+  Workstation.prototype.enqueueProcessorJob=function(processorId,req){
+    rejectSecrets(req); req=req||{};
+    var proc=this.getProcessor(processorId);
+    if(proc.status!=='active')throw deny('DENY_CAPABILITY','Processor is retired: '+proc.id);
+    var queued=this.procJobs.filter(function(j){return j.processorId===proc.id&&j.status==='queued';}).length;
+    if(queued>=proc.capacity.maxJobs)throw deny('DENY_CAPACITY','Capacity deny: processor queue full ('+proc.capacity.maxJobs+'). Run or retire jobs first.');
+    var job={id:'pjob-'+(++this.seq)+'-'+Date.now().toString(36),processorId:proc.id,
+      type:['retrieve','verify','propose_intent'].indexOf(req.type)>=0?req.type:'retrieve',
+      question:String(req.question||'').slice(0,500),status:'queued',result:null,error:null,
+      createdAt:new Date().toISOString(),finishedAt:null};
+    this.procJobs.push(job); if(this.procJobs.length>200)this.procJobs=this.procJobs.slice(-200);
+    return job;
+  };
+  Workstation.prototype.runProcessorJobs=async function(processorId){
+    var proc=this.getProcessor(processorId),done=[];
+    if(proc.status!=='active')throw deny('DENY_CAPABILITY','Processor is retired: '+proc.id);
+    var queued=this.procJobs.filter(function(j){return j.processorId===proc.id&&j.status==='queued';});
+    for(var i=0;i<queued.length;i++){var job=queued[i];
+      try{
+        if(job.type==='verify'){var v=await this.verifyChain();job.result={chainOk:v.ok,height:v.height};}
+        else{var hits=this.retrieve(job.question,5);
+          job.result={citations:hits.map(function(h){return h.record.id;}),offline:true};}
+        job.status='done';
+      }catch(e){job.status='failed';job.error=e.message;}
+      job.finishedAt=new Date().toISOString();proc.jobsDone++;proc.heartbeatAt=job.finishedAt;
+      proc.memoryPointer={chainHeight:this.records.length,headHash:this.records.length?this.records[this.records.length-1].hash:'GENESIS'};
+      done.push(job);
+    }
+    return done;
+  };
+  Workstation.prototype.verifyProcessor=async function(processorId){
+    var proc=this.getProcessor(processorId);
+    var chain=await this.verifyChain();
+    var checks={holdsNoFunds:proc.holdsFunds===false,holdsNoKeys:proc.holdsKeys===false,
+      scopesAllowed:proc.scopes.every(function(v){return PROC_SCOPES.indexOf(v)>=0;}),
+      memoryPointerSane:!!proc.memoryPointer&&Number.isFinite(+proc.memoryPointer.chainHeight),
+      chainOk:chain.ok,active:proc.status==='active'};
+    var pass=Object.keys(checks).every(function(k){return checks[k];});
+    return {processorId:proc.id,pass:pass,checks:checks,chainHeight:this.records.length};
+  };
+  Workstation.prototype.mitosisProcessor=async function(processorId,newName){
+    var parent=this.getProcessor(processorId);
+    if(parent.status!=='active')throw deny('DENY_CAPABILITY','Cannot clone a retired processor.');
+    var child=this.registerProcessor({name:newName||(parent.name+' clone'),kind:parent.kind,role:parent.role,
+      chainId:parent.chainId,parentId:parent.id,lineage:parent.lineage.concat([parent.id]),
+      scopes:parent.scopes.slice(),maxJobs:parent.capacity.maxJobs});
+    if(child.id===parent.id)throw deny('INVALID_INPUT','Mitosis needs a new processor name.');
+    var v=await this.verifyProcessor(child.id);
+    if(!v.pass){child.status='retired';throw deny('DENY_CAPABILITY','Mitosis self-test failed; clone retired.');}
+    return child;
+  };
+  Workstation.prototype.retireProcessor=function(processorId){
+    var proc=this.getProcessor(processorId);
+    proc.status='retired';proc.heartbeatAt=new Date().toISOString();
+    this.procJobs.forEach(function(j){if(j.processorId===proc.id&&j.status==='queued'){j.status='cancelled';j.finishedAt=proc.heartbeatAt;}});
+    return proc;
+  };
+  Workstation.prototype.proposeTokenIntent=function(processorId,req){
+    rejectSecrets(req); req=req||{};
+    var proc=this.getProcessor(processorId);
+    if(proc.status!=='active')throw deny('DENY_CAPABILITY','Processor is retired: '+proc.id);
+    if(proc.scopes.indexOf('propose_intent')<0)throw deny('DENY_CAPABILITY','Processor scope lacks propose_intent.');
+    if(!req.name||!req.symbol)throw deny('INVALID_INPUT','Token intent needs name and symbol (proposal only).');
+    var intent={recordType:'IntentRecord',id:'intent-'+(++this.seq)+'-'+Date.now().toString(36),
+      processorId:proc.id,type:'token_deploy',
+      payload:{name:String(req.name).slice(0,64),symbol:String(req.symbol).slice(0,16).toUpperCase(),
+        chain:String(req.chain||'solana').slice(0,32)},
+      status:'proposed-owner-sign-only',requiresOwnerSign:true,signed:false,executed:false,
+      holdsFunds:false,holdsKeys:false,createdAt:new Date().toISOString(),
+      note:'Proposal only. Owner signs outside ZINIUM if they choose. ZINIUM never signs, mints, or holds keys/funds.'};
+    this.intents.push(intent); return intent;
+  };
+  Workstation.prototype.executeIntent=function(intentId){
+    throw deny('DENY_OWNER_ONLY','Intent execution is owner-only outside ZINIUM. Intent '+(intentId||'')+' stays proposed; no signing, minting, funds, or keys here.');
+  };
   Workstation.prototype.deposit=async function(req){
     rejectSecrets(req);
     if(!req||!req.text||!req.provenance||!req.source)throw new Error('Deposit refused: text, provenance, and source label are all required.');
@@ -205,7 +335,7 @@
   Workstation.prototype.exportChain=function(extra){
     this.normalizeHeads();
     var snap={app:'zinium-workstation-proof',version:2,tier:this.tier.label,exportedAt:new Date().toISOString(),
-      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,seq:this.seq};
+      storage:'browser-local IndexedDB snapshot; no backend',records:this.records,heads:this.heads,queue:this.queue,processors:this.normalizeProcessors(),intents:this.intents,procJobs:this.procJobs,seq:this.seq};
     if(extra&&extra.audit)snap.audit=extra.audit;
     return JSON.stringify(snap,null,2);};
   Workstation.prototype.importChain=async function(json){
@@ -213,11 +343,11 @@
     var backup=this.records; this.records=data.records||[];
     var v=await this.verifyChain();
     if(!v.ok){this.records=backup;throw new Error('Import refused: chain verification failed at '+v.at+' ('+v.reason+').');}
-    this.heads=Array.isArray(data.heads)?data.heads:this.heads; this.queue=data.queue||[]; this.seq=Math.max(this.seq,data.seq||0,this.records.length);
+    this.heads=Array.isArray(data.heads)?data.heads:this.heads; this.queue=data.queue||[]; this.processors=Array.isArray(data.processors)?data.processors:[]; this.intents=Array.isArray(data.intents)?data.intents:[]; this.procJobs=Array.isArray(data.procJobs)?data.procJobs:[]; this.normalizeProcessors(); this.seq=Math.max(this.seq,data.seq||0,this.records.length);
     this.normalizeHeads(); /* fills legacy role/heartbeat, dedupes stable id, remaps queue */
     this.heads.forEach(function(h){if(h.status==='working')h.status='ready';});
     return v;};
 
-  var api={Workstation:Workstation,tokenize:tokenize,sha256:sha256,TIERS:TIERS};
+  var api={Workstation:Workstation,tokenize:tokenize,sha256:sha256,TIERS:TIERS,PROC_SCOPES:PROC_SCOPES};
   if(typeof module!=='undefined'&&module.exports)module.exports=api; else root.ZiniumCore=api;
 })(typeof window!=='undefined'?window:this);

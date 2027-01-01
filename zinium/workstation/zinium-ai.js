@@ -8,9 +8,9 @@
 (function (root) {
   'use strict';
   var CAPS = ['think', 'remember', 'work'];
-  var DENIED = ['approve_pairing', 'import_chain', 'sign', 'transfer', 'execute_code', 'reach', 'mint', 'delete_chain'];
-  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'head_status', 'enqueue_head_task', 'run_heads', 'disconnect', 'audit_log'];
-  var DENY_CODES={approve_pairing:'DENY_OWNER_ONLY',import_chain:'DENY_OWNER_ONLY',sign:'DENY_OWNER_ONLY',transfer:'DENY_OWNER_ONLY',execute_code:'DENY_OWNER_ONLY',reach:'DENY_OWNER_ONLY',mint:'DENY_OWNER_ONLY',delete_chain:'DENY_OWNER_ONLY'};
+  var DENIED = ['approve_pairing', 'import_chain', 'sign', 'transfer', 'execute_code', 'reach', 'mint', 'delete_chain', 'execute_intent'];
+  var TOOLS = ['status', 'request_socket', 'deposit_knowledge', 'ask', 'retrieve', 'verify_chain', 'export_chain', 'register_head', 'head_status', 'enqueue_head_task', 'run_heads', 'disconnect', 'audit_log', 'register_processor', 'processor_status', 'enqueue_processor_job', 'run_processor_jobs', 'verify_processor', 'mitosis_processor', 'retire_processor', 'propose_token_intent'];
+  var DENY_CODES={approve_pairing:'DENY_OWNER_ONLY',import_chain:'DENY_OWNER_ONLY',sign:'DENY_OWNER_ONLY',transfer:'DENY_OWNER_ONLY',execute_code:'DENY_OWNER_ONLY',reach:'DENY_OWNER_ONLY',mint:'DENY_OWNER_ONLY',delete_chain:'DENY_OWNER_ONLY',execute_intent:'DENY_OWNER_ONLY'};
   var SECRET_RE = /seed|mnemonic|private.?key|api.?key|password|wallet.?key/i;
 
   function capStr(v, max, field) {
@@ -63,7 +63,7 @@
       if (!e) return 'ERROR';
       if (e.code==='PERMISSION_DENIED') return /Capability/.test(e.message)?'DENY_CAPABILITY':'DENY_SECRET_FIELD';
       if (e.code==='NOT_SOCKETED') return 'DENY_NOT_SOCKETED';
-      return e.code || 'ERROR';
+      return e.code || 'ERROR'; // DENY_CAPACITY etc pass through
     }
     function rate(list, max) {
       var now = Date.now();
@@ -152,6 +152,40 @@
         var done = await ws.runHeadQueue(20);
         if (opts.onChange) opts.onChange();
         return { executed: done.length, tasks: done }; },
+
+      register_processor: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.registerProcessor({ name: capStr(args.name, 64, 'name'), kind: args.kind, role: args.role, chainId: args.chainId, maxJobs: args.maxJobs });
+        if (opts.onChange) opts.onChange(); return r; },
+      processor_status: function (args) { sanitize(args);
+        ws.normalizeProcessors();
+        return { processors: ws.processors, intents: ws.intents, procJobs: ws.procJobs.slice(-50),
+          capacity: { active: ws.processors.filter(function(x){return x.status==='active';}).length, max: ws.maxProcessors() },
+          network: 'none — local only', signing: 'owner-only outside ZINIUM' }; },
+      enqueue_processor_job: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var j = ws.enqueueProcessorJob(capStr(args.processorId, 80, 'processorId'), { type: args.type, question: args.question });
+        if (opts.onChange) opts.onChange(); return j; },
+      run_processor_jobs: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var done = await ws.runProcessorJobs(capStr(args.processorId, 80, 'processorId'));
+        if (opts.onChange) opts.onChange(); return { executed: done.length, jobs: done }; },
+      verify_processor: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        return ws.verifyProcessor(capStr(args.processorId, 80, 'processorId')); },
+      mitosis_processor: async function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var c = await ws.mitosisProcessor(capStr(args.processorId, 80, 'processorId'), capStr(args.name, 64, 'name'));
+        if (opts.onChange) opts.onChange(); return c; },
+      retire_processor: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var r = ws.retireProcessor(capStr(args.processorId, 80, 'processorId'));
+        if (opts.onChange) opts.onChange(); return r; },
+      propose_token_intent: function (args) {
+        args = sanitize(args); client(args.clientId, 'work');
+        var it = ws.proposeTokenIntent(capStr(args.processorId, 80, 'processorId'),
+          { name: capStr(args.name, 64, 'name'), symbol: capStr(args.symbol, 16, 'symbol'), chain: args.chain });
+        if (opts.onChange) opts.onChange(); return it; },
       disconnect: function (args) {
         args = sanitize(args);
         var c = client(args.clientId);

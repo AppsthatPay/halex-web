@@ -67,12 +67,18 @@ AI connectivity is live in this page: an AI in the browser sockets in (window.Zi
 <button id="aiTestBtn">Run AI connectivity self-test</button>
 <button id="aiAuditBtn" class="ghost">Show AI audit log</button>
 <div class="out" id="aiOut">AI layer loading…</div></section>
+<section><h2>7. Processors (agentified, local)</h2>
+<p>ProcessorRecords are agentified process/token processors: identity, scopes, queue, memory pointer, lineage. They hold no funds and no keys. A token deployment is only an IntentRecord proposal — owner signs outside ZINIUM if they choose; ZINIUM never signs or mints. Everything here runs offline in this browser; capacity denies fail closed.</p>
+<button id="procBtn">Register process + token processors</button><button id="procRunBtn" class="ghost">Enqueue + run + verify</button>
+<button id="procMitosisBtn" class="ghost">Mitosis clone</button><button id="procIntentBtn" class="ghost">Propose token intent</button>
+<button id="procExecBtn" class="ghost">Try execute intent (denied)</button><button id="procRetireBtn" class="ghost">Retire clone</button>
+<div class="out" id="procOut">No processors yet.</div></section>
 </main>
 <footer>ZINIUM¹ to ZINIUM¹⁰: same architecture, sized by deployment. This page is the ZINIUM⁵ profile proof slice.<br>
 Contained to HALEX-AI / ZINIUM⁵ / HALEX. Deployment by agreement only.</footer>
-<script src="zinium-core.js?v=headfix1"></script>
-<script src="zinium-ai.js?v=headfix1"></script>
-<script src="zinium-persist.js?v=headfix1"></script>
+<script src="zinium-core.js?v=proc1"></script>
+<script src="zinium-ai.js?v=proc1"></script>
+<script src="zinium-persist.js?v=proc1"></script>
 <script>
 var ws=new ZiniumCore.Workstation({tier:'ZINIUM5'}), pairing=null, client=null;
 function $(id){return document.getElementById(id)}
@@ -86,7 +92,7 @@ function showChain(){$('chainOut').textContent='Chain height: '+ws.records.lengt
  var snap=null,source='IndexedDB';
  if(window.ZiniumPersist&&ZiniumPersist.available())snap=await ZiniumPersist.loadSnapshot();
  if(!snap){var saved=localStorage.getItem('zinium-proof-chain');if(saved){snap=JSON.parse(saved);source='localStorage (migrated to IndexedDB)';}}
- if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();
+ if(snap){await ws.importChain(JSON.stringify(snap));auditCache=snap.audit||[];showChain();showHeads();showProcs();
   $('verifyOut').textContent='Restored from '+source+' and verified. Height '+ws.records.length+', heads '+ws.heads.length+', queue '+ws.queue.length+', audit '+auditCache.length+'.';
   $('persistOut').textContent='Persistence: restored from '+source+'. Reload persists chain/heads/queue/audit.';
   if(window.ZAI&&ZAI.setAudit)ZAI.setAudit(auditCache);save();}
@@ -131,6 +137,39 @@ var v=await w.verifyChain();t('hash chain verifies',v.ok);
 w.records[0].text='tampered';var v2=await w.verifyChain();t('tamper detected',!v2.ok);
 }catch(e){lines.push('ERROR '+e.message)}
 $('verifyOut').textContent='Self-test: '+ok+'/'+n+' passed\n'+lines.join('\n')};
+
+var procMain=null,procToken=null,procClone=null,procIntent=null;
+function showProcs(extra){ws.normalizeProcessors();
+ $('procOut').textContent=(extra?extra+'\n':'')+
+ 'Capacity: '+ws.processors.filter(function(x){return x.status==='active'}).length+'/'+ws.maxProcessors()+' active · network: none (offline local)\n'+
+ (ws.processors.length?ws.processors.map(function(x){return x.id+' '+x.name+' ['+x.kind+'/'+x.role+'] '+x.status+' parent='+(x.parentId||'none')+' jobsDone='+x.jobsDone+' holdsFunds=false holdsKeys=false'}).join('\n'):'No processors yet.')+
+ (ws.procJobs.length?'\nJobs:\n'+ws.procJobs.slice(-8).map(function(j){return j.id+' '+j.type+' '+j.status+' '+(j.result?JSON.stringify(j.result).slice(0,120):'')}).join('\n'):'')+
+ (ws.intents.length?'\nIntents:\n'+ws.intents.map(function(i){return i.id+' '+i.type+' '+i.payload.name+' $'+i.payload.symbol+' '+i.status+' signed=false executed=false'}).join('\n'):'');}
+$('procBtn').onclick=function(){try{
+ procMain=ws.registerProcessor({name:'Research Processor',kind:'process',role:'Retriever',maxJobs:3});
+ procToken=ws.registerProcessor({name:'Token Processor',kind:'token',role:'TokenProcessor',maxJobs:3});
+ save();showProcs('Registered ProcessorRecords.');}catch(e){showProcs(e.code+': '+e.message)}};
+$('procRunBtn').onclick=async function(){try{if(!procMain)$('procBtn').onclick();
+ ws.enqueueProcessorJob(procMain.id,{type:'retrieve',question:$('question').value});
+ ws.enqueueProcessorJob(procMain.id,{type:'verify'});
+ var done=await ws.runProcessorJobs(procMain.id);
+ var v=await ws.verifyProcessor(procMain.id);save();
+ showProcs('Ran '+done.length+' jobs offline. Verify pass='+v.pass+' '+JSON.stringify(v.checks));
+}catch(e){showProcs((e.code||'ERROR')+': '+e.message)}};
+$('procMitosisBtn').onclick=async function(){try{if(!procMain)$('procBtn').onclick();
+ procClone=await ws.mitosisProcessor(procMain.id,'Research Processor clone');save();
+ showProcs('Mitosis: clone '+procClone.id+' lineage='+procClone.lineage.join('>')+' self-test passed.');
+}catch(e){showProcs((e.code||'ERROR')+': '+e.message)}};
+$('procIntentBtn').onclick=function(){try{if(!procToken)$('procBtn').onclick();
+ procIntent=ws.proposeTokenIntent(procToken.id,{name:'Example Token',symbol:'EXMPL',chain:'solana'});save();
+ showProcs('IntentRecord proposed only: '+procIntent.id+' status='+procIntent.status);
+}catch(e){showProcs((e.code||'ERROR')+': '+e.message)}};
+$('procExecBtn').onclick=function(){try{ws.executeIntent(procIntent?procIntent.id:'none');showProcs('ERROR: execution was not denied');}
+catch(e){showProcs('Denied as designed: '+(e.code||e.denyCode)+': '+e.message)}};
+$('procRetireBtn').onclick=function(){try{if(!procClone)throw new Error('Mitosis clone first.');
+ ws.retireProcessor(procClone.id);save();showProcs('Retired clone '+procClone.id+'. Queued jobs cancelled.');
+}catch(e){showProcs((e.code||'ERROR')+': '+e.message)}};
+showProcs();
 var ZAI=ZiniumAI.attach(ws,{onPairing:function(p){pairing=p;$('pairOut').textContent='Pairing requested by AI client '+p.client+'.\nPairing code (shown once, owner only): '+p.code+'\nStatus: '+p.status+' — owner: enter the code above and Approve pairing. The AI never receives this code.'},
 onAudit:function(a){auditCache=a;if(window.ZiniumPersist)ZiniumPersist.saveAudit(a).catch(function(){});save();},onChange:function(){save();showChain();showHeads()}});
 window.ZiniumAI=ZAI;window.ZAI=ZAI;if(auditCache.length)ZAI.setAudit(auditCache);
