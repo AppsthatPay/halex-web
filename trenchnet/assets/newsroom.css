@@ -288,3 +288,21 @@ article h2::before,main .tn-sec-head h2::before{content:"";display:block;width:4
  .tn-fast{bottom:70px}
  .tn-fast button,.tn-fast a{padding:8px 10px;font-size:12.5px}
 }
+/* compact article trending rectangle ~220px */
+.tn-trendblock{max-width:760px;height:220px;max-height:220px;overflow:hidden;margin:22px auto;padding:10px 12px;border-radius:12px;display:flex;flex-direction:column}
+.tn-trendblock .tn-sec-head{flex-wrap:nowrap;align-items:center}
+.tn-trendblock .tn-sec-head h2{font-size:15px!important;line-height:1.2}
+.tn-trendblock .tn-sec-head h2::before{display:none}
+.tn-trendblock .tn-sec-head a{font-size:12px}
+.tn-trend-rows{display:grid;gap:4px;margin-top:8px}
+.tn-trend-row{gap:8px;padding:5px 9px;border-radius:8px;font-size:13px;line-height:1.25;white-space:nowrap;overflow:hidden}
+.tn-trend-rank{width:18px;height:18px;font-size:10px}
+.tn-trend-row b{min-width:64px;overflow:hidden;text-overflow:ellipsis}
+.tn-trend-price{white-space:nowrap;font-size:12.5px}
+.tn-trend-ch{white-space:nowrap;font-size:11.5px;margin-left:auto}
+.tn-trend-row em{margin-left:2px;font-size:13px}
+.tn-trend-note{margin:4px 0;font-size:12px!important}
+.tn-tokenad{margin-top:8px;padding:6px 9px;gap:8px;border-radius:8px;align-items:center}
+.tn-tokenad b{font-size:12.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tn-tokenad>a{font-size:12px;padding:5px 10px}
+@media(max-width:640px){.tn-trendblock{margin:18px 12px;padding:9px 10px}.tn-trend-row{gap:6px;padding:5px 7px}.tn-trend-row b{min-width:54px}}

@@ -429,7 +429,8 @@ function esc(t){return String(t==null?'':t).replace(/[<>&"]/g,function(c){
 function fmtP(p){p=parseFloat(p);if(!isFinite(p)||p<=0)return'—';
  if(p>=1000)return'$'+p.toLocaleString(undefined,{maximumFractionDigits:0});
  if(p>=1)return'$'+p.toFixed(2);if(p>=0.01)return'$'+p.toFixed(4);
- if(p>=0.0001)return'$'+p.toFixed(6);return'$'+p.toExponential(2)}
+ var d=Math.min(10,Math.max(6,Math.ceil(-Math.log10(p))+3));
+ return'$'+p.toFixed(d).replace(/0+$/,'').replace(/\.$/,'')}
 function swapLink(mint){return BASE+'go/k7x2/#'+(mint?'?token='+encodeURIComponent(mint):'')}
 var OUTREL='nofollow sponsored ugc noopener noreferrer';
 /* ---- reader callouts (local, 10 min) ---- */
@@ -564,14 +565,11 @@ function buildArticle(){
  /* Trending tokens + token ad block, before author foot / tip bar */
  var block=document.createElement('section');block.className='tn-trendblock';
  block.id='tn-trending-tokens';
- block.innerHTML='<div class="tn-sec-head"><h2>TrenchSwap Trending Tokens</h2>'+
-  '<a rel="'+OUTREL+'" href="'+swapLink('')+'">Trade on TrenchSwap →</a></div>'+
-  '<p class="tn-trend-note">The TrenchSwap Trending list, live. Prices move fast; this is not financial advice.</p>'+
-  '<div class="tn-trend-rows"><p class="tn-trend-note">Loading live trending tokens…</p></div>'+
+ block.innerHTML='<div class="tn-sec-head"><h2>TrenchSwap Trending</h2>'+
+  '<a rel="'+OUTREL+'" href="'+swapLink('')+'">Trade →</a></div>'+
+  '<div class="tn-trend-rows"><p class="tn-trend-note">Loading…</p></div>'+
   '<aside class="tn-tokenad" aria-label="Advertisement"><span class="tn-ad-tag">AD</span>'+
-  '<div><b>Your token here</b><span>Put your project in front of TrenchNet readers, '+
-  'in the tape, the article, and the reviews. Paid placement, labeled, verdicts never for sale.</span></div>'+
-  '<a href="'+BASE+'buy-an-ad/">Buy this space →</a></aside>';
+  '<b>Your token here</b><a href="'+BASE+'buy-an-ad/">Buy space →</a></aside>';
  var foot=art.querySelector('.tn-author-foot');
  if(foot)art.insertBefore(block,foot);else art.appendChild(block);
  trending().then(function(live){
@@ -584,7 +582,7 @@ function buildArticle(){
     '<span class="tn-trend-rank">'+(i+1)+'</span><b>$'+esc(t.sym)+'</b>'+
     '<span class="tn-trend-price">'+fmtP(t.price)+'</span>'+
     '<span class="tn-trend-ch'+up+'">'+(t.ch==null?'—':(t.ch>=0?'▲ ':'▼ ')+
-     Math.abs(t.ch).toFixed(1)+'% 24h')+'</span><em>Trade →</em></a>'}).join('');
+     Math.abs(t.ch).toFixed(1)+'%')+'</span><em>→</em></a>'}).join('');
  }).catch(function(){block.querySelector('.tn-trend-rows').innerHTML=
   '<p class="tn-trend-note">Live feed unavailable right now. <a rel="'+OUTREL+
   '" href="'+swapLink('')+'">See trending on TrenchSwap</a>.</p>'});
