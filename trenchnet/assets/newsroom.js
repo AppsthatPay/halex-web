@@ -417,8 +417,9 @@ addEventListener('beforeunload',function(){halt()});
 
 /* TrenchNet UI lean Jan1: TrenchSwap trending tape + reader callouts +
    article trending/ad blocks + fast buttons. Sitewide via newsroom.js.
-   Tape data: GeckoTerminal Solana trending pools (same live source
-   TrenchSwap uses). Callouts are local to this device (no backend yet)
+   Tape data: TrenchSwap's own Trending list logic (top boosted
+   Solana tokens, best pair each, ranked by 24h volume) — the exact
+   list TrenchSwap shows in Markets > Trending. Callouts are local to this device (no backend yet)
    and expire after 10 minutes — labeled as such, never faked global. */
 (function(){'use strict';
 var BASE='/halex-web/trenchnet/';
@@ -446,18 +447,35 @@ function sourceOf(u){try{var h=new URL(u).hostname.toLowerCase();
 /* ---- trending fetch (shared by tape + article block) ---- */
 var trendP=null;
 function trending(){if(trendP)return trendP;
- trendP=fetch('https://api.geckoterminal.com/api/v2/networks/solana/trending_pools?page=1',
-  {headers:{'Accept':'application/json'}})
- .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
- .then(function(j){return (j.data||[]).map(function(p){var a=p.attributes||{};
-   var rel=(p.relationships&&p.relationships.base_token&&p.relationships.base_token.data)||{};
-   var mint=String(rel.id||'').replace(/^solana_/,'');
-   var sym=String(a.name||'').split('/')[0].trim().replace(/^\$/,'').slice(0,14);
-   var ch=a.price_change_percentage&&parseFloat(a.price_change_percentage.h24);
-   return{sym:sym,price:a.base_token_price_usd,ch:isFinite(ch)?ch:null,
-    mint:/^[1-9A-HJ-NP-Za-km-z]{32,44}$/.test(mint)?mint:''}})
-  .filter(function(t){return t.sym&&t.price}).slice(0,14)});
+ function get(u){return fetch(u,{headers:{'Accept':'application/json'}})
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})}
+ /* Exact TrenchSwap Markets > Trending: DexScreener top boosted Solana
+    tokens -> best pair each -> ranked by 24h volume, top 8 shown there;
+    tape carries top 12 of the same list. */
+ trendP=get('https://api.dexscreener.com/token-boosts/top/v1')
+ .then(function(d){var mints=(Array.isArray(d)?d:[])
+   .filter(function(t){return t.chainId==='solana'})
+   .map(function(t){return t.tokenAddress}).slice(0,12);
+  if(!mints.length)throw new Error('no trending');
+  return get('https://api.dexscreener.com/latest/dex/tokens/'+mints.join(','))})
+ .then(function(d){if(!d||!d.pairs)throw new Error('no pairs');
+  var seen={},rows=[];
+  d.pairs.forEach(function(p){var a=p.baseToken&&p.baseToken.address;
+   if(a&&!seen[a]){seen[a]=1;
+    var best=d.pairs.filter(function(x){return x.baseToken&&x.baseToken.address===a})
+     .sort(function(x,y){return((y.liquidity&&y.liquidity.usd)||0)-((x.liquidity&&x.liquidity.usd)||0)})[0];
+    if(best)rows.push(best)}});
+  rows.sort(function(a,b){return((b.volume&&b.volume.h24)||0)-((a.volume&&a.volume.h24)||0)});
+  var out=rows.map(function(p){var ch=p.priceChange&&parseFloat(p.priceChange.h24);
+   return{sym:String(p.baseToken.symbol||'').replace(/^\$/,'').slice(0,14),
+    price:p.priceUsd,ch:isFinite(ch)?ch:null,mint:p.baseToken.address}})
+   .filter(function(t){return t.sym&&t.price}).slice(0,12);
+  try{localStorage.setItem('tn-tape-cache',JSON.stringify(out))}catch(_){}
+  return out});
+ trendP.catch(function(){trendP=null});
  return trendP}
+function cachedTape(){try{var a=JSON.parse(localStorage.getItem('tn-tape-cache')||'[]');
+ return Array.isArray(a)&&a.length?a:null}catch(_){return null}}
 /* ---- tape under header ---- */
 function tapeItem(t){var up=t.ch==null?'':(t.ch>=0?' up':' dn');
  var ch=t.ch==null?'':' <i class="tn-tape-ch'+up+'">'+(t.ch>=0?'▲':'▼')+
@@ -477,7 +495,7 @@ function renderTape(live){
  var items=(live||[]).map(tapeItem);
  if(live==='loading'&&!calls.length){
   track.innerHTML='<span class="tn-tape-item dim">Loading live trending tokens…</span>';
-  track.classList.add('still');if(tapeNote)tapeNote.textContent='Loading live Solana trending via GeckoTerminal…';return}
+  track.classList.add('still');if(tapeNote)tapeNote.textContent='Loading TrenchSwap Trending…';return}
  if(!items.length&&!calls.length){
   track.innerHTML='<span class="tn-tape-item dim">Trending feed unavailable right now — '+
    '<a rel="'+OUTREL+'" href="'+swapLink('')+'">open TrenchSwap</a></span>';
@@ -485,9 +503,9 @@ function renderTape(live){
  var seq=calls.concat(items).join('<span class="tn-tape-dot">◆</span>');
  track.innerHTML='<div class="tn-tape-seq">'+seq+'</div><div class="tn-tape-seq" aria-hidden="true">'+seq+'</div>';
  track.classList.remove('still');
- track.style.animationDuration=Math.max(28,(calls.length+items.length)*4.2)+'s';
+ track.style.animationDuration=Math.max(14,(calls.length+items.length)*1.5)+'s';
  if(tapeNote)tapeNote.textContent=live==='loading'?'Loading live trending…':(live&&live.length?
-  'Live · GeckoTerminal Solana trending · tap to trade on TrenchSwap':
+  'Live · TrenchSwap Trending list · tap to trade on TrenchSwap':
   'Reader callouts on this device · live feed unavailable');
 }
 function buildTape(){
@@ -512,7 +530,7 @@ function buildTape(){
   '<p class="tn-callout-msg" role="status"></p></div>';
  tape.after(form);
  tapeNote=document.createElement('div');tapeNote.className='tn-tape-note';
- tapeNote.textContent='Live · GeckoTerminal Solana trending · tap to trade on TrenchSwap';
+ tapeNote.textContent='Live · TrenchSwap Trending list · tap to trade on TrenchSwap';
  form.after(tapeNote);
  var btn=tape.querySelector('.tn-callout-btn'),msg=form.querySelector('.tn-callout-msg');
  btn.onclick=function(){form.hidden=!form.hidden;
@@ -534,9 +552,9 @@ function buildTape(){
   saveCallouts(calls);form.reset();form.hidden=true;
   trending().then(renderTape).catch(function(){renderTape(null)});
   tape.scrollIntoView({block:'nearest',behavior:'smooth'})});
- renderTape('loading');
- trending().then(renderTape).catch(function(){renderTape(null)});
- setInterval(function(){trending().then(renderTape).catch(function(){})},120000);
+ var cached=cachedTape();renderTape(cached||'loading');
+ function pull(){trending().then(renderTape).catch(function(){if(!cachedTape())renderTape(null);setTimeout(pull,8000)})}
+ pull();setInterval(pull,60000);
 }
 /* ---- article blocks + fast buttons ---- */
 function buildArticle(){
@@ -548,8 +566,7 @@ function buildArticle(){
  block.id='tn-trending-tokens';
  block.innerHTML='<div class="tn-sec-head"><h2>TrenchSwap Trending Tokens</h2>'+
   '<a rel="'+OUTREL+'" href="'+swapLink('')+'">Trade on TrenchSwap →</a></div>'+
-  '<p class="tn-trend-note">Live Solana trending pools via GeckoTerminal — the same feed '+
-  'TrenchSwap surfaces. Prices move fast; this is not financial advice.</p>'+
+  '<p class="tn-trend-note">The TrenchSwap Trending list, live. Prices move fast; this is not financial advice.</p>'+
   '<div class="tn-trend-rows"><p class="tn-trend-note">Loading live trending tokens…</p></div>'+
   '<aside class="tn-tokenad" aria-label="Advertisement"><span class="tn-ad-tag">AD</span>'+
   '<div><b>Your token here</b><span>Put your project in front of TrenchNet readers, '+

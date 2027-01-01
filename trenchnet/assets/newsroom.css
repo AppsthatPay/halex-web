@@ -216,7 +216,7 @@ h2,h3{color:#fff}
 .tn-tape{display:flex;align-items:stretch;background:linear-gradient(90deg,#160a33,#0b0614 55%,#160a33);border-bottom:1px solid var(--tn-violet);overflow:hidden}
 .tn-tape-brand{flex:none;display:flex;align-items:center;padding:6px 12px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff!important;font-size:10px;font-weight:900;letter-spacing:.14em;line-height:1.35;text-decoration:none;text-align:center}
 .tn-tape-view{flex:1;overflow:hidden;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-.tn-tape-track{display:flex;white-space:nowrap;animation:tntape 60s linear infinite;will-change:transform}
+.tn-tape-track{display:flex;white-space:nowrap;animation:tntape 18s linear infinite;will-change:transform}
 .tn-tape:hover .tn-tape-track,.tn-tape:focus-within .tn-tape-track{animation-play-state:paused}
 .tn-tape-track.still{animation:none}
 .tn-tape-seq{display:flex;align-items:center;flex:none}
