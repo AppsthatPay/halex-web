@@ -1,0 +1,19 @@
+{
+ "covered": [
+  {
+   "date": "2027-01-02",
+   "slug": "trump-signs-a-bill-designating-the-1921-tulsa-race-massacre-site-in-ok-2027-01-02",
+   "topic": "4 outlets converge on the Trump story: what the record shows",
+   "url": "https://appsthatpay.github.io/halex-web/trenchnet/stories/trump-signs-a-bill-designating-the-1921-tulsa-race-massacre-site-in-ok-2027-01-02/",
+   "outlets": [
+    "Associated Press",
+    "BBC News",
+    "New York Times",
+    "Washington Post"
+   ],
+   "slot": 2,
+   "mode": "thin-brief",
+   "model": null
+  }
+ ]
+}
