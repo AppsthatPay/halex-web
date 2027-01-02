@@ -583,3 +583,27 @@ figure img{width:100%;height:auto;display:block}
 .tn-tape-price.up,.tn-tape-ch.up{color:#22c55e!important;-webkit-text-fill-color:#22c55e!important}
 .tn-tape-price.dn,.tn-tape-ch.dn{color:#ef4444!important;-webkit-text-fill-color:#ef4444!important}
 .tn-tape-price{font-weight:700}
+
+/* BLUE HEADER v11 2027-01-02 (Jeffrey): restore the blue header from
+   before the red/black change. Blue masthead/nav/ticker/appnav, glossy
+   compact logo shape in blue, white editorial body unchanged. */
+.tn-top{background:linear-gradient(180deg,#0a2a5e,#071a3a)!important;border-bottom:3px solid #0284c7!important}
+.tn-logo .tnet-mark{box-shadow:0 2px 8px rgba(2,132,199,.55),inset 0 1px 0 rgba(255,255,255,.35)!important;background:#071a3a!important}
+.tn-logo b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.tn-logo b i{color:#38bdf8!important;-webkit-text-fill-color:#38bdf8!important}
+.tn-logo small{color:#7dd3fc!important;-webkit-text-fill-color:#7dd3fc!important}
+.tn-live{background:linear-gradient(180deg,#38bdf8,#0369a1)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 2px 8px rgba(2,132,199,.45)!important}
+.tn-nav a{color:#dbeafe!important}
+.tn-nav a:hover,.tn-nav a.on{color:#fff!important;border-color:#38bdf8!important}
+.tn-nav a.cta{color:#7dd3fc!important}
+.tn-search input{background:#0b2447!important;border:1px solid #1d4e89!important;color:#fff!important}
+.tn-search input::placeholder{color:#93c5fd!important}
+.tn-ticker{background:#0a2148!important;border-bottom:1px solid #1d4e89!important}
+.tn-ticker b{color:#7dd3fc!important}
+.tn-ticker a{color:#e0f2fe!important}
+.tn-tape{background:#071a3a!important}
+.tn-tape-brand{background:linear-gradient(135deg,#0369a1,#0284c7)!important}
+.tn-appnav{background:rgba(7,26,58,.97)!important;border-top:1px solid #1d4e89!important}
+.tn-appnav a{color:#93c5fd!important}
+.tn-appnav a.on{color:#fff!important}
+.brand .tnet-mark{box-shadow:0 3px 12px rgba(2,132,199,.4)!important}
