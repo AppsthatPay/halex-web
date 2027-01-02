@@ -718,3 +718,31 @@ main .tn-tools button,main .tn-share a{background:#fff!important;color:#333!impo
 
 /* SOLANA TODAY tab: bottom appnav six items */
 @media(max-width:860px){.tn-appnav{grid-template-columns:repeat(6,1fr)!important}.tn-appnav a{font-size:11px!important}}
+/* BUTTON CONTRAST v13 2027-01-02 (Jeffrey phone screenshots): the global
+   black-link rule a{color:#000!important;-webkit-text-fill-color:#000}
+   and charcoal visited were overriding button-styled links (.st-btn Buy/
+   Sell/Pump.fun/DexScreener) and body text-fill made Close invisible.
+   Every dark/blue/green/red button now forces white text in all states;
+   light buttons keep dark text. No invisible button text anywhere. */
+.st-btn,a.st-btn,.st-btn:visited,a.st-btn:visited,.st-search button,
+button,.btn,a.btn,.btn:visited,a.btn:visited,
+input[type=submit],input[type=button],
+.tn-tipbtn,.tn-callout-go,.tn-cookie button,.tn-radio button,
+.tn-contact-form button,.cl-chip.on,button.cl-chip.on,
+.tn-modal-in button,.tn-trendblock button,.tn-ad-box button,
+main button,.wrap>button,.card>button{
+  color:#fff!important;-webkit-text-fill-color:#fff!important}
+.st-btn:hover,a.st-btn:hover,.st-btn:focus-visible,a.st-btn:focus-visible{
+  color:#fff!important;-webkit-text-fill-color:#fff!important;text-decoration:none!important}
+.st-btn.buy,a.st-btn.buy{background:#137333!important}
+.st-btn.sell,a.st-btn.sell{background:#b8001f!important}
+.st-btn:not(.buy):not(.sell),a.st-btn:not(.buy):not(.sell){background:#04142e!important}
+/* light buttons: dark readable text, never white-on-white */
+.btn.ghost,a.btn.ghost,.cl-chip:not(.on),button.cl-chip:not(.on),
+.tn-share a,.tn-tools button,main .tn-tools button,main .tn-share a,
+.tn-radio button.ghost{
+  color:#0b3d91!important;-webkit-text-fill-color:#0b3d91!important}
+.tn-share a,.tn-tools button,main .tn-tools button,main .tn-share a{
+  color:#333!important;-webkit-text-fill-color:#333!important}
+.tn-radio button.ghost{color:#eff6ff!important;-webkit-text-fill-color:#eff6ff!important}
+button:disabled,.btn:disabled{opacity:.65}
