@@ -114,3 +114,14 @@ sections, 8+ real paragraphs, no duplicate headings/paragraphs.
 12. Rendered page re-validated as a whole before anything is written.
 Any fail: fix once if the fix is obvious, otherwise hold the slot and
 report the blocker plainly. Never claim done from code alone.
+
+## AVA READBACK (2027-01-01, Jeffrey approved sample)
+- Every NEW article ships AvaMultilingualNeural overview + full read-back,
+  article body only (never ads/tags/embeds/share/trending/captions/sources),
+  tap-to-play, no autoplay. Overview = headline+dek+key points+what to watch.
+- Render at publish: trenchnet_readback.py <story-dir> overview|full
+  (emits audio-overview.b64 / audio-full*.b64 + tn-audio-overview/tn-audio meta).
+- Player: Overview/Full selector in Read It, pre-rendered human audio first,
+  device voice only as labeled fallback. Link previews cannot carry audio.
+- OG card: PNG 1200x630 only, never SVG og:image; absolute https og:image +
+  title/description/url/type/site_name + twitter summary_large_image.
