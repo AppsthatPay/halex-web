@@ -1,127 +1,165 @@
-# TrenchNet News — Article Template and Publish Rules
+# TrenchNet News — Article Template and Publish Rules v2
 
-Canonical template for ALL automated TrenchNet articles: Allen automation
-(JAK byline), Gemini Wire (TrenchNet Wire label), and the no-key Wire brief.
-Jeffrey's order, 2027-01-01: professionally done, consistent looking,
-high quality, real images, no meta talk. **Any gate fails = publish
-nothing.** A held slot is always better than a wrong article.
+Canonical template for ALL TrenchNet articles: Allen/JAK, Gemini Wire,
+and the no-key Wire brief. Jeffrey's orders, 2027-01-01/02: professional,
+real news outlet page for page, good read, never fake convergence.
+**Any gate fails = publish nothing.** A held slot beats a wrong article.
 
-## The template (same order, every article, every writer)
+## 0. One story = one event (hard gate, added after the Tulsa failure)
 
-1. **Brand + nav** — TRENCHNET NEWS, Home / Stories / Curated news /
-   Market / Reviews / Video / Subscribe. Glossy black / deep purple.
-   No orange. Clean professional font (Inter/system), never informal.
-2. **Headline** — original, never copied from a source. 15–110 chars.
-   States the news plainly; no clickbait the body cannot cash.
-3. **Dek** — one or two sentences, 30–220 chars, the whole story in brief.
-4. **Byline line** — Allen articles: `By JAK · <date>` (+ short bio:
-   LinkedIn, developer behind HALEX, blockchain since 2012; nothing
-   culinary, ever). Gemini/Wire articles: `TrenchNet Wire · <date> ·
-   Reporting from N outlets, linked below`. Wire/Gemini NEVER uses JAK.
-   No-key fallback adds `Automated corroboration brief`.
-5. **Hero image** — first of exactly 6 image blocks.
-6. **Key points card** — 3–5 short bullets, framed block, readable type.
-7. **Body** — 4–7 sections, each a clear heading + short paragraphs.
-   Full article 750–1100 words (hard gate 650–1400). Remaining 5 image
-   blocks interleaved through the body, never stacked at the top.
-8. **What to watch next card** — 3–5 bullets: what would confirm, deny,
-   or change the story.
-9. **Sources** — every outlet used, named and linked (`rel="nofollow
-   noopener"`). Reader can check the record in one tap.
-10. **Watch** — one relevant, verified YouTube embed (oEmbed-checked,
-    title-relevant), credited `Video: <title> · <author> via YouTube.`
-11. **Footer line** — who synthesized what, in reader language only.
+On 2027-01-02 the Wire merged three different Trump bill stories
+(Chinese autos ban, parks repair backlog, Tulsa national monument)
+because they shared the tokens Trump/signs/bill, and published a fake
+"4 outlets converge" brief. That must never recur.
 
-Read It audio stays **closed by default**; the speaker button opens it.
-It must never cover article text on load.
+- Clustering requires the SAME EVENT, not a shared person or verb.
+  Generic actors and process words (Trump, president, signs, bill, law,
+  says, announces, court, deal...) never count as corroboration.
+- Two headlines are the same event only if they share at least 3
+  distinctive subject tokens, distinctive overlap is at least 0.25, and
+  they share a proper entity or number when either carries one.
+- Complete linkage: an item joins a cluster only if it is the same
+  event as EVERY item already in it. No token-union chaining.
+- Publish gate re-checks every pair in the cluster. Incoherent cluster
+  is rejected and logged; the slot holds.
+- Corroboration is a gate, never a headline. "N outlets converge" is
+  banned in headlines, deks and body copy.
+- Regression test with the exact three bill headlines lives in
+  trenchbot.py self-test and must pass before any automation change ships.
 
-## Readability rules (phone is ground truth)
+## 1. Title templates
 
-- Body text 19px, line-height 1.75. Dek 1.18rem (1.28rem mobile).
-- Framed/card blocks at least 1.22rem (1.24rem mobile), line-height
-  1.7+, generous padding. No small-print framed blocks, ever.
-- Captions 1.08rem+, reader-facing, describing the image content.
-  Never process captions ("created graphic", "generated image").
-- Image blocks: exactly 6, external files (not OG-only, not data-URI
-  thumbnails), HTTP 200, 1200×630, large few-word text only: kicker
-  2–3 words, max 3 lines, max 26 chars per line. If it cannot be read
-  at arm's length on a phone, it does not publish.
-- Alt text on every image. Lazy-load below the hero.
+Pick the template that fits the story. Specific, searchable, honest.
 
-## Fact and originality rules
+- **Breaking/action:** `<Subject> <does what> <where/when>: <consequence>`
+  Example: "US Strikes Iran Again After 'Nothing Imminent' Assurance"
+- **Explainer:** `<Thing> Explained: <what readers need to know>`
+- **Accountability/claim check:** `<Claim> vs. the Record: <verdict in plain words>`
+- **History/milestone:** `<Place/Subject> <milestone>, <time span> After <event>`
+- **Market:** `<Asset> at <price/level> as <driver>: <what it means>`
+- Rules: 15-110 chars, original wording, subject + action + consequence,
+  no clickbait the body cannot cash, no question headlines unless the
+  article answers the question, no "outlets converge", no ALL CAPS,
+  no em/en dashes. SEO title may tighten the H1; report both.
 
-- Facts only from sources actually read. Never invent names, numbers,
-  quotes, places, dates, or outcomes.
-- Every number in the article must appear in the source material
-  (outlet count and current year excepted). Estimates are labelled as
-  estimates with their source. Allegations are attributed.
-- Single-outlet facts are attributed to that outlet by name.
-  Material facts cross-checked in 2+ outlets or a primary source.
-- Original writing: no copied headline, no copied 8-word run from any
-  source, no copied structure. Facts are free; sentences are not.
-- Source article bodies/images are never republished. Headlines, dates,
-  links, and short summaries are source notes only.
-- No raw markdown, no raw HTML in writer output, no em/en dashes,
-  no first person, no security-weakness disclosure, no fake users.
+## 2. Subtitle/dek template
 
-## No-meta rule (hard fail)
+One or two sentences, 30-220 chars: **what happened, then why it matters.**
+- Sentence 1: the news, with the key number or name.
+- Sentence 2: the stake, the dispute, or what happens next.
+- No throat-clearing ("In a shocking development"), no repeating the
+  headline, no meta. If the dek could fit any story, rewrite it.
 
-Nothing in the published page talks about how it was made or to Jeffrey:
-no "as an AI", "created graphic/image", "guardrail", "proof", "staged",
-"worker", "phone verdict", "source notes", "prompt", "TODO", no
-Jeffrey/Allen/chef references in Wire/Gemini copy, no Allen-to-Jeffrey
-asides in Allen copy. Captions and footers speak to readers only.
+## 3. Article structure (same order, every article, every writer)
 
-## SEO / sharing rules
+1. **Brand + nav** — glossy compact logo, uniform tabs, blue header
+   (Jeffrey, 2027-01-02), white editorial body, black text, black links,
+   charcoal visited. No purple mess, no purple block subtitles.
+2. **Kicker** — section · topic · type (Analysis / News / History).
+3. **H1** — per title templates above.
+4. **Dek** — per dek template above.
+5. **Byline/date** — Allen: `By JAK, TrenchNet News · Published <date> ·
+   Updated <date>` plus short bio (LinkedIn, developer behind HALEX,
+   blockchain since 2012; nothing culinary, ever). Wire/Gemini:
+   `TrenchNet Wire · <date> · Reporting from N outlets, linked below`.
+   Wire/Gemini NEVER uses JAK.
+6. **Hero image + caption** — first of exactly 6 editorial image blocks.
+   Caption describes content and credits the graphic/source. Never
+   process captions ("created graphic").
+7. **Key points card** — 3-5 bullets. Label verified facts, estimates
+   and analysis as what they are.
+8. **Lede nut graf** — who, what, when, where, why it matters, in the
+   first two paragraphs. The reader who stops here still got the story.
+9. **Body sections, ebb and flow order:**
+   a. **What happened** — the event, in order, attributed.
+   b. **Context and history** — how we got here, only what the reader needs.
+   c. **The evidence** — documents, numbers, charts, primary sources.
+   d. **The other side** — dispute, denial, opposing view, fairly stated.
+   e. **Why it matters** — consequence for readers, money, safety, power.
+   f. **What happens next** — dated next steps and decision points.
+   4-7 sections, short headings, remaining 5 images interleaved.
+   Full article 750-1100 words (hard gate 650-1400).
+10. **What to watch next card** — 3-5 bullets: what would confirm, deny
+    or change the story, with dates where known.
+11. **Sources** — every outlet/document used, named, dated, linked
+    (`rel="nofollow noopener"`). Reader checks the record in one tap.
+12. **Watch** — one relevant verified YouTube embed (oEmbed-checked,
+    title-relevant) with credit and Watch-on-YouTube fallback. If no
+    verified relevant video exists, omit rather than embed junk.
+13. **Author/footer line** — reader language only, no meta.
 
-- Title tag, meta description (= dek), canonical URL, robots index/follow.
-- OG + Twitter card with PNG/SVG hero image that returns 200
-  (article previews never rely on an image that 404s).
-- JSON-LD NewsArticle: headline, description, datePublished/Modified,
-  author (JAK person or TrenchNet Wire organization, matching byline),
-  publisher TrenchNet News, image, mainEntityOfPage.
-- Keywords: 6–10 phrases mixing long-tail and short-tail.
-- Stories index card + sitemap entry added on publish; dedupe state
-  recorded (date, slug, topic, URL, outlets, slot, mode).
+## 4. Storytelling / news-telling flow
 
-## Slot, dedupe, and hold rules
+- Inverted pyramid: most important fact first, detail after.
+- One idea per paragraph. Short paragraphs. Concrete nouns, active verbs.
+- Scenes and quotes only when sourced; never invent color.
+- Transitions carry the reader: time, cause, contrast, consequence.
+- Numbers get context: compared to what, over what period, whose estimate.
+- Claims are attributed; verdicts are labelled (false / failed /
+  unproven / overstated are different words for different things).
+- End on what would change the story, not a summary of the summary.
+- Opinion is allowed in analysis and labelled as analysis. News copy
+  stays factual. JAK voice: direct, thoughtful, professional, factual.
+
+## 5. Content creation guidelines
+
+- Research first from primary/reputable sources. Verify every quote,
+  number, date and name. Distinguish proven false vs unproven vs
+  failed prediction. Never invent lies, quotes, numbers or outcomes.
+- Every number in the article appears in source material (outlet count
+  and current year excepted). Estimates labelled with their source.
+  Single-outlet facts attributed to that outlet by name.
+- Original writing: no copied headline (thin brief excepted: it uses
+  the lead headline as a factual label), no copied 8-word run, no
+  copied structure. Source bodies/images never republished.
+- Images: exactly 6, editorial white/black/red graphics or real photos,
+  large readable type, alt text, captions with credit, lazy below hero.
+  No slogan posters, no small print, no purple junk.
+- Chart rule: when a story turns on claims vs facts, one solid chart
+  (dated rows, said vs happened, verdict) beats six decorative graphics.
+- Ava readback on every new article: overview + full, article body
+  only, tap to play, no autoplay. Link previews carry no audio.
+- OG/Twitter: PNG 1200x630, never SVG. Per-story card when deployable,
+  otherwise the live generic PNG. Fresh cache-bust share URLs.
+- No raw markdown, no em/en dashes in copy, no first person in Wire
+  copy, no security-weakness disclosure, no fake users or testimonials.
+
+## 6. No-meta rule (hard fail)
+
+Nothing published talks about how it was made or to Jeffrey: no "as an
+AI", "created graphic/image", "guardrail", "staged", "worker", "phone
+verdict", "source notes", "prompt", "TODO", no Jeffrey/Allen/chef
+references in Wire/Gemini copy, no Allen-to-Jeffrey asides anywhere.
+
+## 7. SEO / sharing
+
+- Title tag, meta description = dek, canonical, robots index/follow,
+  keywords 6-10 long-tail + short-tail, JSON-LD NewsArticle matching
+  byline, OG + Twitter PNG card returning 200 image/png.
+- Home/latest/stories index + sitemap + news sitemap updated on publish.
+- Cache shake on every push: service worker version bump + cache-bust
+  query on shared links, so phones see the newest build.
+
+## 8. Slot, dedupe, hold rules
 
 - Slots 10am / 5pm ET, 10pm ET check for a possible 3rd. Hard cap
-  3 articles/day across Allen + Wire combined. Wire runs 30 minutes
-  after each slot and publishes only if that slot is still missing.
-- 10pm third article: strong news only (4+ outlets corroborating one
-  story) plus every other gate, else no third article.
-- At least 3 distinct outlets on one story (slots 1–2). More than
-  4 of the top-10 feeds down = hold.
-- Dedupe against state + live listings: same slug/topic covered in the
-  prior 14 days = skip, unless a major new development, labelled as an
-  update and linking the prior piece.
-- No strong story = publish nothing. Never filler.
-- Allen credit guard: usage 90%+ of weekly limit (10% or less left) =
-  Allen holds, Wire/Gemini covers. One lean lane.
-- Jeffrey's phone verdict gates sharing/marketing. No social post
-  unless Jeffrey ordered that run.
+  3 articles/day Allen + Wire combined. Wire runs 30 minutes after
+  each slot and publishes only if that slot is missing.
+- At least 3 distinct outlets on ONE event (4+ at 10pm), cluster
+  coherence gate passed, not a duplicate of the prior 14 days.
+- No strong story = publish nothing. Never filler, never convergence
+  framing, never three stories wearing one headline.
+- Allen credit guard: 10% or less weekly credits left = Allen holds,
+  Wire/Gemini covers. Jeffrey's phone verdict gates sharing/marketing.
 
-## Pre-publish checklist (all must pass, in code where possible)
+## 9. Pre-publish checklist (machine gates where possible)
 
-1. Slot open and under the 3/day cap. 2. 3+ outlets (4+ at 10pm).
-3. Not a duplicate. 4. Headline/dek/body within length gates, 4–7
-sections, 8+ real paragraphs, no duplicate headings/paragraphs.
-5. Every number sourced; no copied 8-word run; no invented URL.
-6. No meta phrases. 7. Exactly 6 readable image blocks with alt text.
-8. Key points + what-to-watch cards present. 9. Sources linked.
-10. Verified relevant YouTube embed. 11. SEO/OG/JSON-LD complete.
-12. Rendered page re-validated as a whole before anything is written.
-Any fail: fix once if the fix is obvious, otherwise hold the slot and
-report the blocker plainly. Never claim done from code alone.
-
-## AVA READBACK (2027-01-01, Jeffrey approved sample)
-- Every NEW article ships AvaMultilingualNeural overview + full read-back,
-  article body only (never ads/tags/embeds/share/trending/captions/sources),
-  tap-to-play, no autoplay. Overview = headline+dek+key points+what to watch.
-- Render at publish: trenchnet_readback.py <story-dir> overview|full
-  (emits audio-overview.b64 / audio-full*.b64 + tn-audio-overview/tn-audio meta).
-- Player: Overview/Full selector in Read It, pre-rendered human audio first,
-  device voice only as labeled fallback. Link previews cannot carry audio.
-- OG card: PNG 1200x630 only, never SVG og:image; absolute https og:image +
-  title/description/url/type/site_name + twitter summary_large_image.
+1. Same-event cluster coherence, 3+ outlets. 2. Slot open, under cap.
+3. Title/dek fit templates and length gates. 4. Structure order complete:
+kicker, H1, dek, byline, hero, Key points, lede, sections, What to
+watch, Sources. 5. Every number sourced; no copied 8-word run; no
+invented URL. 6. No meta, no converge framing, no dashes. 7. Exactly 6
+readable images with alt + captions. 8. Verified video or none.
+9. SEO/OG PNG/JSON-LD complete. 10. Ava overview + full wired.
+11. Rendered page re-validated whole before anything is written.
+Any fail: fix once if obvious, otherwise hold and report plainly.

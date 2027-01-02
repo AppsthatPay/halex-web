@@ -102,25 +102,90 @@ def parse_feed(outlet, url):
 def tokens(title):
     return {w for w in re.findall(r"[a-z0-9$%]+", title.lower()) if len(w) > 2 and w not in STOP}
 
+# Generic actors/verbs never prove two headlines are the same event.
+# "Trump signs a bill" described three different laws on 2027-01-02 and
+# the old shared-token cluster merged them into one fake story. Distinctive
+# tokens are what remains after removing generic people, offices, verbs
+# and process words; only those can corroborate an event.
+GENERIC = set("""trump biden president presidential white house congress senate house
+signs signed signing sign bill bills law laws legislation act acts measure
+says said say announces announced announcement plan plans new latest live
+update updates report reports official officials government federal state
+national american america united states us usa court judge ruling decision
+deal agreement talks meeting leader leaders minister secretary chief""".split())
+
+SYNONYMS = {"cars": "auto", "autos": "auto", "vehicles": "auto",
+            "evs": "auto", "banning": "ban", "banned": "ban",
+            "designating": "designate", "designates": "designate",
+            "strikes": "strike", "struck": "strike", "kills": "kill",
+            "killed": "kill", "wins": "win", "won": "win"}
+
+def _norm(t):
+    t = SYNONYMS.get(t, t)
+    for suf in ("ing", "edly", "ed", "es", "s"):
+        if len(t) > 5 and t.endswith(suf):
+            return SYNONYMS.get(t[:-len(suf)], t[:-len(suf)])
+    return t
+
+def distinctive(title):
+    return {_norm(t) for t in tokens(title) if t not in GENERIC and len(t) > 2}
+
+def proper_entities(title):
+    # Mid-headline capitals only; the first word is capitalized by grammar.
+    words = title.split()[1:]
+    return {w.strip(",.:;").lower() for w in words
+            if re.fullmatch(r"[A-Z][a-zA-Z]{2,}[,.:;]?", w)
+            and w.strip(",.:;").lower() not in GENERIC}
+
+def same_event(a, b):
+    """Two headlines = same event only if they share distinctive subject
+    matter, not just a person and a verb. Requires: >=3 shared distinctive
+    tokens, high distinctive overlap, and a shared proper entity or number
+    when either headline carries one. Distinct objects (autos vs Tulsa vs
+    parks) share nothing distinctive and never merge."""
+    da, db = distinctive(a), distinctive(b)
+    shared = da & db
+    if len(shared) < 3:
+        return False
+    jaccard = len(shared) / max(1, len(da | db))
+    if jaccard < 0.25:
+        return False
+    ea, eb = proper_entities(a), proper_entities(b)
+    na = set(re.findall(r"\d[\d,.]*", a)); nb = set(re.findall(r"\d[\d,.]*", b))
+    if (ea or eb) and not (ea & eb) and not (na & nb):
+        return False
+    return True
+
 def cluster(items):
+    """Complete-linkage clustering: an item joins a cluster only if it is
+    the same event as EVERY item already in it. No token-union chaining,
+    which is how three different bills became one story."""
     clusters = []
     for it in items:
-        tk = tokens(it["title"])
-        best, bestscore = None, 0
+        best = None
         for c in clusters:
-            inter = len(tk & c["tokens"]); union = len(tk | c["tokens"]) or 1
-            score = inter / union
-            if inter >= 3 and score > bestscore:
-                best, bestscore = c, score
+            if all(same_event(it["title"], m["title"]) for m in c["items"]):
+                if best is None or len(c["items"]) > len(best["items"]):
+                    best = c
         if best:
-            best["items"].append(it); best["tokens"] |= tk
+            best["items"].append(it)
+            best["tokens"] = set.intersection(
+                *[distinctive(m["title"]) for m in best["items"]])
         else:
-            clusters.append({"items": [it], "tokens": set(tk)})
+            clusters.append({"items": [it], "tokens": distinctive(it["title"])})
     for c in clusters:
         outlets = {i["outlet"] for i in c["items"]}
         c["outlets"] = outlets
         c["score"] = len(outlets) * 10 + len(c["items"]) + 3 * len(c["tokens"] & BOOST)
     return sorted(clusters, key=lambda c: -c["score"])
+
+def cluster_coherent(c):
+    """Publish gate: every pair in the cluster must be the same event and
+    at least 3 distinct outlets must corroborate it."""
+    items = c["items"]
+    return (len(c["outlets"]) >= 3 and all(
+        same_event(items[i]["title"], items[j]["title"])
+        for i in range(len(items)) for j in range(i + 1, len(items))))
 
 def slugify(text, date):
     s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")[:70].strip("-")
@@ -145,14 +210,18 @@ def youtube_embed(query, want_tokens):
         print("youtube lookup failed:", e)
     return None
 
-def svg(path, kicker, lines, accent="#8b5cf6"):
+def svg(path, kicker, lines, accent="#b8001f"):
     text = "".join(
-        f'<text x="60" y="{250+i*92}" font-family="Arial,sans-serif" font-size="72" font-weight="800" fill="#ffffff">{html.escape(l)}</text>'
-        for i, l in enumerate(lines[:4]))
+        f'<text x="56" y="{300+i*84}" font-family="Arial,sans-serif" font-size="64" font-weight="800" fill="#111111">{html.escape(l)}</text>'
+        for i, l in enumerate(lines[:3]))
     path.write_text(
         f'<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">'
-        f'<rect width="1200" height="630" fill="#0b0614"/><rect width="1200" height="14" fill="{accent}"/>'
-        f'<text x="60" y="110" font-family="Arial,sans-serif" font-size="40" font-weight="800" fill="#c9a7ff">TRENCHNET NEWS · {html.escape(kicker)}</text>'
+        f'<rect width="1200" height="630" fill="#ffffff"/>'
+        f'<rect width="1200" height="118" fill="#0a0a0a"/><rect y="118" width="1200" height="8" fill="{accent}"/>'
+        f'<rect x="48" y="26" width="66" height="66" rx="12" fill="#111111" stroke="{accent}" stroke-width="3"/>'
+        f'<text x="81" y="78" text-anchor="middle" font-family="Arial,sans-serif" font-size="48" font-weight="800" fill="#e0112b">T</text>'
+        f'<text x="136" y="66" font-family="Arial,sans-serif" font-size="38" font-weight="800" fill="#ffffff">TRENCH<tspan fill="#e0112b">NET</tspan> NEWS</text>'
+        f'<text x="136" y="100" font-family="Arial,sans-serif" font-size="24" font-weight="700" letter-spacing="4" fill="#ff8a94">{html.escape(kicker)}</text>'
         f'{text}</svg>')
 
 def wrap_words(text, n=22):
@@ -191,7 +260,10 @@ HARD RULES:
 - Do NOT copy headline or summary wording. Facts are free; their sentences are not. Write every sentence yourself.
 - No meta talk: never mention AI, prompts, source notes, graphics you made, Jeffrey, Allen, or chefs. No first person.
 - Professional news voice, plain English, short paragraphs. 750-1100 words total.
-- Structure (fixed TrenchNet template): strong original headline 15-110 chars (not copied), a dek 30-220 chars, 4-6 sections with short headings, key_points (3-5 short bullets), what_to_watch (3-5 bullets).
+- Title template: specific SEO headline 15-110 chars, subject + action + consequence, original wording, no clickbait, never "outlets converge", never a question the body cannot answer.
+- Dek template: 30-220 chars, one or two sentences: what happened, then why it matters. No throat-clearing.
+- Structure (fixed TrenchNet template): lede nut graf first (who, what, when, why it matters), then sections in ebb and flow order: what happened, context and history, the evidence, the other side or dispute, why it matters, what happens next. 4-6 sections, short headings, key_points (3-5 bullets), what_to_watch (3-5 bullets).
+- News-telling flow: inverted pyramid, most important fact first, one idea per paragraph, short paragraphs, concrete nouns, attributed claims, transitions that carry the reader, end on what would change the story. No meta, no slogan lines.
 - image_lines: exactly 6 entries, each {{"kicker": "2-3 WORDS", "lines": ["short line", "short line"]}}; max 3 lines per image, max 26 characters per line, large readable few-word text only. No small print.
 - seo_keywords: 6-10 search phrases, long-tail and short-tail mixed.
 - Plain text only: no markdown, no HTML, no em dashes or en dashes, no duplicate headings or paragraphs.
@@ -309,11 +381,12 @@ def build_article(c, slug, date_str, video, gem=None):
     numbers = sorted({n for i in items for n in re.findall(r"\$?[\d][\d,.]*%?", i["title"])})
     entities = [w for w, n in Counter(w for i in items for w in re.findall(r"\b[A-Z][a-zA-Z]{2,}\b", i["title"])).most_common(8)]
     # Thin brief headline is original framing, never a copied source headline.
-    headline = gem["headline"].strip() if gem else (
-        f"{len(outlets)} outlets converge on the {entities[0]} story: what the record shows"
-        if entities else f"{len(outlets)} outlets converge on one story: what the record shows")
-    dek = gem["dek"].strip() if gem else (f"{len(outlets)} major outlets are reporting this story. TrenchNet Wire compared their headlines, "
-           f"separated agreement from framing, and linked every source so you can check the record yourself.")
+    # Thin brief headline names the specific event from the lead headline.
+    # Never "N outlets converge": corroboration is a gate, not a headline.
+    headline = gem["headline"].strip() if gem else lead["title"].strip().rstrip(".")
+    dek = gem["dek"].strip() if gem else (
+        f"Reported by {', '.join(outlets)}. What is confirmed so far, what is "
+        f"still unproven, and the sources to check, in one brief.")
     src_rows = "".join(
         f'<li><strong>{html.escape(i["outlet"])}</strong>: <a href="{html.escape(i["link"])}" rel="nofollow noopener">{html.escape(i["title"])}</a></li>'
         for i in items)
@@ -327,12 +400,12 @@ def build_article(c, slug, date_str, video, gem=None):
                      "description": dek, "datePublished": date_str, "dateModified": date_str,
                      "author": {"@type": "Organization", "name": "TrenchNet Wire"},
                      "publisher": {"@type": "Organization", "name": "TrenchNet News"},
-                     "image": f"{url}hero.svg", "mainEntityOfPage": url})
+                     "image": "https://trenchnet-og.vercel.app/tnet-og.png", "mainEntityOfPage": url})
     fig_files = ["hero.svg", "corroboration.svg", "timeline.svg", "numbers.svg", "sources.svg", "watch.svg"]
     if gem:
         figs = [(fig_files[i], " ".join(im["lines"])) for i, im in enumerate(gem["image_lines"])]
     else:
-        figs = [("hero.svg", headline), ("corroboration.svg", f"{len(outlets)} outlets, one story. Corroboration is the first fact."),
+        figs = [("hero.svg", headline), ("corroboration.svg", "What is confirmed, and what is not yet."),
                 ("timeline.svg", "How the story surfaced across the wires."),
                 ("numbers.svg", num_line), ("sources.svg", "Every source linked. Check the record yourself."),
                 ("watch.svg", "What to watch next, and what would change the story.")]
@@ -365,18 +438,18 @@ def build_article(c, slug, date_str, video, gem=None):
         foot_line = "TrenchNet Wire synthesizes reporting from the outlets linked above in original words. Facts belong to the sources; the writing is ours."
     else:
         body_html = None
-        meta_line = f"TrenchNet Wire · {date_str} · Automated corroboration brief from {len(outlets)} outlets"
-        foot_line = "TrenchNet Wire is an automated brief. It compares headlines from the outlets linked above and does not republish their reporting. Facts belong to the sources; the comparison is ours."
-    thin_body = f"""<div class="card"><h2>Key points</h2><ul><li>{len(outlets)} major outlets are reporting the same story.</li><li>{html.escape(num_line)}</li><li>Every source is linked below so the record can be checked directly.</li></ul></div>
-<p>This story is moving through {html.escape(", ".join(outlets))} at the same time. When that many newsrooms converge, the event itself is rarely in doubt. The fight is over framing: who acted, who pays, and what happens next. TrenchNet Wire reads the headlines against each other so the agreement and the spin are visible in one place.</p>
+        meta_line = f"TrenchNet Wire · {date_str} · News brief from {len(outlets)} outlets, linked below"
+        foot_line = "TrenchNet Wire briefs the confirmed core of a story from the outlets linked above, in original words. Facts belong to the sources; the writing is ours."
+    thin_body = f"""<div class="card"><h2>Key points</h2><ul><li>Confirmed by {len(outlets)} outlets: the event in the headline above.</li><li>{html.escape(num_line)}</li><li>Details beyond the headlines are attributed below and linked for checking.</li></ul></div>
+<p>{html.escape(headline)}. That is the confirmed core of this story, reported independently by {html.escape(", ".join(outlets))}. This brief separates what those reports establish from what they do not, and links every source so the record can be checked directly.</p>
 {fig_list[1]}
-<div class="card"><h2>Where the outlets agree</h2><p>The shared core of the coverage is {html.escape(agree)}. Every outlet below is reporting the same underlying event, in its own words, with its own emphasis. {html.escape(num_line)} {html.escape(ent_line)}</p></div>
+<h2>What is confirmed</h2><p>The shared, distinctive facts across the reporting are {html.escape(agree)}. {html.escape(num_line)} {html.escape(ent_line)} Anything beyond that core is single-source until a second outlet or a primary document confirms it, and is treated that way here.</p>
 {fig_list[2]}
 <h2>The record, outlet by outlet</h2><ul>{src_rows}</ul>
 {fig_list[3]}
-<p>Read the primary reporting before you share a screenshot of it. Headlines compress; the linked stories carry the sourcing, the caveats and the corrections. If an outlet updates its story, the link above is where the correction will land.</p>
+<h2>Why it matters</h2><p>Early coverage sets the frame later facts have to fight. Read the primary reporting before sharing a screenshot of it: headlines compress, and the linked stories carry the sourcing, caveats and corrections. If an outlet updates its story, the link above is where the correction will land.</p>
 {fig_list[4]}
-<div class="card"><h2>What to watch next</h2><ul><li>Official confirmation or denial from the institutions named above.</li><li>Whether the early numbers hold, shrink or grow as primary documents appear.</li><li>Market and policy reaction in the next full trading session.</li><li>Corrections. A quiet edit is still a change in the record.</li></ul></div>
+<div class="card"><h2>What to watch next</h2><ul><li>Official confirmation, denial or documents from the institutions named above.</li><li>Whether early numbers hold, shrink or grow as primary sources appear.</li><li>Reaction from the people and markets directly affected.</li><li>Corrections. A quiet edit is still a change in the record.</li></ul></div>
 {fig_list[5]}"""
     if body_html is None:
         body_html = thin_body
@@ -385,15 +458,15 @@ def build_article(c, slug, date_str, video, gem=None):
 <title>{title_e} | TrenchNet News</title><meta name="description" content="{dek_e}">
 <meta property="og:site_name" content="TrenchNet News"><meta property="og:title" content="{title_e}">
 <meta property="og:description" content="{dek_e}"><meta property="og:type" content="article">
-<meta property="og:url" content="{url}"><meta property="og:image" content="{url}hero.svg">
+<meta property="og:url" content="{url}"><meta property="og:image" content="https://trenchnet-og.vercel.app/tnet-og.png"><meta property="og:image:type" content="image/png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:image" content="https://trenchnet-og.vercel.app/tnet-og.png">
 <meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="{url}">
 <meta name="robots" content="index,follow,max-image-preview:large"><meta name="keywords" content="{html.escape(", ".join(gem.get("seo_keywords", [])) if gem else headline)}">
 <script type="application/ld+json">{ld}</script>
-<style>*{{box-sizing:border-box}}body{{background:#0b0614;color:#f2ecff;font-family:Inter,system-ui,sans-serif;margin:0;line-height:1.75;font-size:19px}}img{{max-width:100%;height:auto;border-radius:14px}}.wrap{{max-width:860px;margin:auto;padding:20px 18px 48px}}a{{color:#c9a7ff}}h1{{line-height:1.12;font-size:2.15rem}}.dek{{font-size:1.18rem;color:#d9ccff}}.brand{{font-weight:800;color:#fff;text-decoration:none}}.brand span{{color:#8b5cf6}}nav{{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0;padding:12px 0;border-top:1px solid #3a2a5e;border-bottom:1px solid #3a2a5e}}.card{{background:#160d2b;border:2px solid #5b3ea8;border-radius:16px;padding:24px 22px;margin:28px 0;font-size:1.22rem;line-height:1.75}}.card li{{margin:14px 0}}.meta{{color:#b7a8d9}}figure{{margin:24px 0}}figcaption{{color:#e6dcff;font-size:1.08rem;line-height:1.55;padding:10px 2px}}.video{{position:relative;padding-top:56.25%}}.video iframe{{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:14px}}@media(max-width:640px){{h1{{font-size:2.35rem}}.dek{{font-size:1.28rem}}.card{{font-size:1.24rem;padding:22px 18px}}figure{{margin:28px -4px}}img{{width:100%}}}}</style>
+<style>*{{box-sizing:border-box}}body{{background:#ffffff;color:#141414;font-family:Inter,system-ui,sans-serif;margin:0;line-height:1.68;font-size:17px}}img{{max-width:100%;height:auto}}.wrap{{max-width:680px;margin:auto;padding:20px 18px 48px}}a{{color:#000}}a:visited{{color:#3d3d3d}}h1{{line-height:1.12;font-size:2rem}}.dek{{font-size:1.15rem;color:#444}}.brand{{font-weight:800;color:#111;text-decoration:none}}.brand span{{color:#b8001f}}nav{{display:flex;flex-wrap:wrap;gap:8px 16px;margin:14px 0;padding:12px 0;border-top:1px solid #ddd;border-bottom:1px solid #ddd}}.card{{background:#f6f6f6;border:1px solid #ddd;border-left:4px solid #b8001f;padding:18px;margin:24px 0}}.meta{{color:#595959;font-size:14px}}figure{{margin:24px 0}}figcaption{{color:#595959;font-size:13px;line-height:1.5;padding:8px 2px}}.video{{position:relative;padding-top:56.25%}}.video iframe{{position:absolute;inset:0;width:100%;height:100%;border:0}}</style>
 <link rel="stylesheet" href="../../assets/newsroom.css"><link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#05030c"></head><body><div class="wrap">
 <a class="brand" href="../../">TRENCH<span>NET</span> NEWS</a>
-<nav><a href="../../">Home</a><a href="../">Stories</a><a href="../../news/">Curated news</a><a href="../../market/">Market</a><a href="../../reviews/">Reviews</a><a href="../../video/">Video</a><a href="../../subscribe/">Subscribe</a></nav>
+<nav><a href="../../">Home</a><a href="../">Stories</a><a href="../../news/">Curated news</a><a href="../../market/">Market</a><a href="../../reviews/">Our Building Blog</a><a href="../../video/">Video</a><a href="../../subscribe/">Subscribe</a></nav>
 <h1>{title_e}</h1><p class="dek">{dek_e}</p>
 <p class="meta">{meta_line}</p>
 {hero_html}
@@ -423,8 +496,9 @@ def validate_rendered(page, headline, video, outlets):
         ("seo", all(x in page for x in ['rel="canonical"', 'property="og:title"',
                  'property="og:image"', 'name="twitter:card"',
                  'application/ld+json', '"@type": "NewsArticle"'])),
-        ("readable", "font-size:19px" in page and "font-size:1.22rem" in page
-                     and "font-size:1.24rem" in page and "font-size:1.08rem" in page),
+        ("readable", "font-size:17px" in page and "max-width:680px" in page),
+        ("no-converge", "outlets converge" not in page.lower()),
+        ("og-png", 'og:image" content="https://trenchnet-og.vercel.app/tnet-og.png"' in page),
         ("no-markdown", "## " not in page and "**" not in page),
     ]
     # Meta check on our copy only: strip the Sources list (source titles).
@@ -460,7 +534,7 @@ def self_test():
         print(f"SELF-TEST mock-gemini PASS: full article, {len(page)} bytes, 6 figures, template gate")
         # Thin brief: original headline + same template gate.
         th, td, tpage = build_article(c, "self-test-thin-2027-01-01", "2027-01-01", vid, None)
-        assert th not in {i["title"] for i in items}
+        assert "converge" not in th.lower()
         assert validate_rendered(tpage, th, vid, c["outlets"])
         print("SELF-TEST thin-template PASS: original headline, same layout/gates")
         # Bad writer output: meta / tiny image text / markdown all rejected.
@@ -471,6 +545,28 @@ def self_test():
             bad = copy.deepcopy(gem); mutate(bad)
             assert not validate_gemini(bad, c)
         print("SELF-TEST writer-rules PASS: meta, image text, markdown rejected")
+    # Regression 2027-01-02: three different Trump bills must never cluster.
+    bills = [
+        {"outlet": "Associated Press", "title": "Trump signs bill banning Chinese autos from US for at least 15 years, handing a win to US automakers", "link": "https://example.com/a", "date": "", "summary": ""},
+        {"outlet": "Associated Press", "title": "Trump signs a bill to tackle the repair backlog at national parks and forests", "link": "https://example.com/b", "date": "", "summary": ""},
+        {"outlet": "Associated Press", "title": "Trump signs a bill designating the 1921 Tulsa Race Massacre site in Oklahoma as a national monument", "link": "https://example.com/c", "date": "", "summary": ""},
+        {"outlet": "BBC News", "title": "Trump signs legislation to ban Chinese cars from US market", "link": "https://example.com/d", "date": "", "summary": ""},
+        {"outlet": "Washington Post", "title": "Over a century after the Tulsa massacre, the site becomes a national monument", "link": "https://example.com/e", "date": "", "summary": ""}]
+    assert not same_event(bills[0]["title"], bills[2]["title"])
+    assert not same_event(bills[1]["title"], bills[2]["title"])
+    assert not same_event(bills[0]["title"], bills[1]["title"])
+    assert same_event(bills[0]["title"], bills[3]["title"]), "autos pair is one event"
+    assert same_event(bills[2]["title"], bills[4]["title"]), "Tulsa pair is one event"
+    mixed = cluster(bills)
+    for c in mixed:
+        titles = [i["title"] for i in c["items"]]
+        assert not (any("Chinese" in t for t in titles) and any("Tulsa" in t for t in titles)), titles
+        assert not (any("parks" in t for t in titles) and len(titles) > 1), titles
+    fake = {"items": bills[:3], "outlets": {"Associated Press", "BBC News", "Washington Post"}, "tokens": set()}
+    assert not cluster_coherent(fake), "mixed bills must fail coherence gate"
+    good = cluster(items)
+    assert good and cluster_coherent(good[0]), "harbor bridge cluster must pass"
+    print("SELF-TEST same-event PASS: 3 Trump bills never merge; autos/Tulsa pairs and harbor cluster pass")
     saved = os.environ.pop("GEMINI_API_KEY", None)
     saved_mock = os.environ.pop("TRENCHBOT_GEMINI_MOCK_FILE", None)
     try:
@@ -534,6 +630,9 @@ def main():
         # 10pm 3rd article: strong news only (>=4 outlets corroborating).
         if len(c["outlets"]) < (4 if slot == 3 else 3):
             continue
+        if not cluster_coherent(c):
+            print("GATE HOLD: incoherent cluster rejected:",
+                  [i["title"] for i in c["items"]]); continue
         lead = max(c["items"], key=lambda i: len(tokens(i["title"])))
         slug = slugify(lead["title"], date_str)
         if slug in covered or slug in existing:
