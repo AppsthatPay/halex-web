@@ -163,3 +163,20 @@ readable images with alt + captions. 8. Verified video or none.
 9. SEO/OG PNG/JSON-LD complete. 10. Ava overview + full wired.
 11. Rendered page re-validated whole before anything is written.
 Any fail: fix once if obvious, otherwise hold and report plainly.
+
+## 10. CLOUT (Social Trending Updates, 5x/day)
+- Tab /trenchnet/clout/: Trending Online Social Behavior across X,
+  Facebook, Instagram, Threads, TikTok, YouTube. Categories: Global,
+  Business, Businesses, Technology, Breaking Announcements, Investor
+  Calls, Market News on Social Networks, News Created by Posts Online.
+- CLOUT updates are short sourced updates, separate from the 3/day
+  article cap. Every item: platform, account, what posted, why it
+  matters, engagement only if verified, original link, category,
+  fact vs claim label. No invented posts or engagement numbers.
+- Unattended lane: scripts/cloutbot.py via .github/workflows/
+  clout-wire.yml at 7am/10am/1pm/4pm/7pm EST (UTC cron, EDT +1h).
+  Sources: Google Trends RSS, CoinGecko trending, DexScreener social
+  profiles. Gates: 6+ sourced items, all links present, not identical
+  to last update, else publish nothing.
+- Editorial lane (Allen): X/Facebook/Instagram post research with
+  embeds. The bot never claims to read those platforms directly.
