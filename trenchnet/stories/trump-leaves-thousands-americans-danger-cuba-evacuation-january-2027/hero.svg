@@ -1,1 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="900" viewBox="0 0 1200 900"><rect width="1200" height="900" fill="#0b0614"/><rect width="1200" height="22" fill="#8b5cf6"/><text x="64" y="105" font-family="Arial,sans-serif" font-size="38" font-weight="800" letter-spacing="4" fill="#ffffff">TRENCHNET NEWS</text><text x="64" y="165" font-family="Arial,sans-serif" font-size="34" font-weight="700" fill="#8b5cf6">CUBA EVACUATION</text><g font-family="Arial,sans-serif"><text x="64" y="250" font-size="82" font-weight="800" fill="#f4f1ff">Thousands left</text><text x="64" y="346" font-size="82" font-weight="800" fill="#f4f1ff">in danger</text><text x="64" y="478" font-size="46" fill="#d9ccff">No warning to leave.</text><text x="64" y="542" font-size="46" fill="#d9ccff">Shelter after the strike.</text></g></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-label="Schematic map showing Cuba ninety miles from Florida with stranded Americans estimate"><rect width="1200" height="675" fill="#ffffff"/><rect width="1200" height="10" fill="#b8001f"/><text x="64" y="72" font-family="Arial,sans-serif" font-size="26" font-weight="800" letter-spacing="3" fill="#b8001f">TRENCHNET NEWS</text>
+<text x="64" y="150" font-family="Georgia,serif" font-size="54" font-weight="700" fill="#141414">90 miles from Florida.</text>
+<text x="64" y="212" font-family="Georgia,serif" font-size="54" font-weight="700" fill="#141414">No way home.</text>
+<path d="M760 120 L900 120 L880 300 L820 430 L790 300 Z" fill="#e8e8e8" stroke="#141414" stroke-width="3"/>
+<text x="800" y="105" font-family="Arial" font-size="28" font-weight="700" fill="#141414">FLORIDA</text>
+<path d="M180 520 Q450 450 760 500 L900 540 Q600 610 260 575 Z" fill="#141414"/>
+<text x="430" y="545" font-family="Arial" font-size="34" font-weight="800" fill="#ffffff">CUBA · HAVANA</text>
+<line x1="815" y1="430" x2="560" y2="505" stroke="#b8001f" stroke-width="5" stroke-dasharray="12 10"/>
+<circle cx="560" cy="505" r="12" fill="#b8001f"/>
+<text x="64" y="300" font-family="Arial" font-size="30" fill="#444444">U.S. strikes Dec. 28 · flights cut</text>
+<text x="64" y="348" font-family="Arial" font-size="30" fill="#444444">Shelter in place · no timetable</text>
+<text x="64" y="420" font-family="Arial" font-size="64" font-weight="800" fill="#b8001f">5,000–12,000</text>
+<text x="64" y="462" font-family="Arial" font-size="26" fill="#595959">Project DYNAMO estimate, not an official count</text><text x="64" y="635" font-family="Arial,sans-serif" font-size="22" fill="#595959">Graphic: TrenchNet News</text></svg>
