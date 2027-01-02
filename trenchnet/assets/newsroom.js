@@ -19,7 +19,7 @@ function fixOut(scope){(scope||document).querySelectorAll('a[href]').forEach(fun
 /* shared guard script, every page */
 if(!window.__TN_UXSS__){var ux=document.createElement('script');ux.src=BASE+'assets/uxss-shell.js';document.head.appendChild(ux)}
 if(document.querySelector('.tn-top'))return;document.documentElement.classList.add('tn-ready');
-var secs=[['Home',''],['Latest','stories/'],['Markets','market/'],['Trending','trending/'],['Our Building Blog','reviews/'],['Video','video/'],['TrenchSwap','go/k7x2/'],['Exposure','get-your-project-exposure/'],['Write','write/'],['Wallet','wallet/']];
+var secs=[['Home',''],['Latest','stories/'],['Markets','market/'],['Solana Today','solana-today/'],['CLOUT','clout/'],['Trending','trending/'],['Our Building Blog','reviews/'],['Video','video/'],['TrenchSwap','go/k7x2/'],['Exposure','get-your-project-exposure/'],['Write','write/'],['Wallet','wallet/']];
 function on(p){return p===''?here===BASE:here.indexOf(BASE+p)===0}
 var d=new Date(),date=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 var top=document.createElement('div');top.className='tn-top';
@@ -192,7 +192,7 @@ foot.innerHTML='<div class="tn-foot-in"><div><a class="tn-logo" href="'+BASE+'">
 +'<div class="fine">© '+d.getFullYear()+' TrenchNet News. Reporting is for information only and is not financial advice. Sponsored and paid content is labeled. Our Building Blog posts are first-party build reports from the HALEX team, labeled as such.</div></div>';
 document.body.appendChild(foot);
 var app=document.createElement('nav');app.className='tn-appnav';app.setAttribute('aria-label','App');
-app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','market/'],['★','OBB','reviews/'],['▶','Video','video/']].map(function(s){return '<a class="'+(on(s[2])?'on':'')+'" href="'+BASE+s[2]+'"><span>'+s[0]+'</span>'+s[1]+'</a>'}).join('');
+app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['◎','Solana','solana-today/'],['◆','CLOUT','clout/'],['↗','Markets','market/'],['★','OBB','reviews/']].map(function(s){return '<a class="'+(on(s[2])?'on':'')+'" href="'+BASE+s[2]+'"><span>'+s[0]+'</span>'+s[1]+'</a>'}).join('');
 document.body.appendChild(app);
 try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div');ck.className='tn-cookie';ck.setAttribute('role','region');ck.setAttribute('aria-label','Cookie notice');ck.innerHTML='<span>We use essential storage and third-party embeds. See our <a href="'+BASE+'cookies/">Cookie Policy</a>.</span><button type="button">Accept</button>';ck.querySelector('button').onclick=function(){try{localStorage.setItem('tn-cookie-ok','1')}catch(_){}ck.remove()};document.body.appendChild(ck)}}catch(_){}
 fixOut(document);

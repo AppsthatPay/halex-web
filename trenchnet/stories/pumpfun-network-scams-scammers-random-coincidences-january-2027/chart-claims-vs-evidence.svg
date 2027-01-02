@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="2952" viewBox="0 0 900 2952">
+<rect width="900" height="2952" fill="#ffffff"/><rect width="900" height="196" fill="#04142e"/><rect y="196" width="900" height="8" fill="#1e90ff"/>
+<text x="44" y="58" font-family="sans-serif" font-size="27" font-weight="bold" letter-spacing="4" fill="#7cc4ff">TRENCHNET NEWS · INTELLIGENCE DOSSIER</text>
+<text x="44" y="118" font-family="sans-serif" font-size="50" font-weight="bold" fill="#ffffff">Pump.fun: claims vs. evidence</text>
+<text x="44" y="164" font-family="sans-serif" font-size="28" fill="#d8e6f5">Traced. Answered. Still unproven.</text>
+<text x="44" y="252" font-family="sans-serif" font-size="24" font-weight="bold" letter-spacing="3" fill="#595959">DATE</text><text x="856" y="252" text-anchor="end" font-family="sans-serif" font-size="24" font-weight="bold" letter-spacing="3" fill="#595959">VERDICT</text>
+<rect x="0" y="270" width="900" height="348" fill="#f2f6fb"/>
+<rect x="0" y="270" width="10" height="348" fill="#0b5fa5"/><circle cx="58" cy="310" r="13" fill="#0b5fa5"/>
+<text x="86" y="320" font-family="sans-serif" font-size="28" font-weight="bold" fill="#111111">OCT 9, 2026</text>
+<rect x="675" y="288" width="181" height="44" rx="22" fill="#0b5fa5"/><text x="765.5" y="319" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#ffffff">SUPPORTED</text>
+<text x="44" y="362" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Claim: wallets linked to caller 0xEthan bought before 49</text>
+<text x="44" y="396" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">callouts and sold minutes after, for about $125,000 with</text>
+<text x="44" y="430" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">rewards. Source: Bubblemaps on X.</text>
+<text x="44" y="464" font-family="sans-serif" font-size="25" fill="#333333">Evidence: Bubblemaps traced the timing and estimated $45,000</text>
+<text x="44" y="496" font-family="sans-serif" font-size="25" fill="#333333">trading profit plus $80,000 callout rewards. Wallet</text>
+<text x="44" y="528" font-family="sans-serif" font-size="25" fill="#333333">ownership was not independently proven, and no enforcement</text>
+<text x="44" y="560" font-family="sans-serif" font-size="25" fill="#333333">action was confirmed.</text>
+<line x1="44" y1="617" x2="856" y2="617" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="0" y="618" width="10" height="314" fill="#7c2d12"/><circle cx="58" cy="658" r="13" fill="#7c2d12"/>
+<text x="86" y="668" font-family="sans-serif" font-size="28" font-weight="bold" fill="#111111">OCT 9, 2026</text>
+<rect x="692" y="636" width="164" height="44" rx="22" fill="#7c2d12"/><text x="774.0" y="667" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#ffffff">DISPUTED</text>
+<text x="44" y="710" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Claim: Pump.fun is rewarding scammers. Source: critics</text>
+<text x="44" y="744" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">on X, answered by co-founder Alon the same day.</text>
+<text x="44" y="778" font-family="sans-serif" font-size="25" fill="#333333">Evidence: Alon said the circulating rewards table was</text>
+<text x="44" y="810" font-family="sans-serif" font-size="25" fill="#333333">manipulated and published his own earner data. He later</text>
+<text x="44" y="842" font-family="sans-serif" font-size="25" fill="#333333">shifted rewards toward follower profits. The denial answers</text>
+<text x="44" y="874" font-family="sans-serif" font-size="25" fill="#333333">the table, not every wallet trace.</text>
+<line x1="44" y1="931" x2="856" y2="931" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="0" y="932" width="900" height="316" fill="#f2f6fb"/>
+<rect x="0" y="932" width="10" height="316" fill="#0b5fa5"/><circle cx="58" cy="972" r="13" fill="#0b5fa5"/>
+<text x="86" y="982" font-family="sans-serif" font-size="28" font-weight="bold" fill="#111111">NOV 5, 2026</text>
+<rect x="675" y="950" width="181" height="44" rx="22" fill="#0b5fa5"/><text x="765.5" y="981" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#ffffff">SUPPORTED</text>
+<text x="44" y="1024" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Claim: five wallets tied to Anglio bought before 61</text>
+<text x="44" y="1058" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">percent of 534 calls, about 20 seconds ahead. Source:</text>
+<text x="44" y="1092" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Bubblemaps.</text>
+<text x="44" y="1126" font-family="sans-serif" font-size="25" fill="#333333">Evidence: repeated timing across hundreds of calls is hard</text>
+<text x="44" y="1158" font-family="sans-serif" font-size="25" fill="#333333">to explain as chance. Reports say Anglio admitted using such</text>
+<text x="44" y="1190" font-family="sans-serif" font-size="25" fill="#333333">methods. Profit estimate was about $130,000.</text>
+<line x1="44" y1="1247" x2="856" y2="1247" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="0" y="1248" width="10" height="316" fill="#0b5fa5"/><circle cx="58" cy="1288" r="13" fill="#0b5fa5"/>
+<text x="86" y="1298" font-family="sans-serif" font-size="28" font-weight="bold" fill="#111111">NOV 10, 2026</text>
+<rect x="675" y="1266" width="181" height="44" rx="22" fill="#0b5fa5"/><text x="765.5" y="1297" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#ffffff">SUPPORTED</text>
+<text x="44" y="1340" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Claim: about 30 wallets linked to Cupsey ran the</text>
+<text x="44" y="1374" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">playbook on roughly 3,000 tokens for about $1.74</text>
+<text x="44" y="1408" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">million. Source: Bubblemaps.</text>
+<text x="44" y="1442" font-family="sans-serif" font-size="25" fill="#333333">Evidence: four core wallets bought, split holdings to linked</text>
+<text x="44" y="1474" font-family="sans-serif" font-size="25" fill="#333333">wallets, the public wallet bought, copy traders followed,</text>
+<text x="44" y="1506" font-family="sans-serif" font-size="25" fill="#333333">linked wallets sold. No clear public reply was found.</text>
+<line x1="44" y1="1563" x2="856" y2="1563" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="0" y="1564" width="900" height="348" fill="#f2f6fb"/>
+<rect x="0" y="1564" width="10" height="348" fill="#0b5fa5"/><circle cx="58" cy="1604" r="13" fill="#0b5fa5"/>
+<text x="86" y="1614" font-family="sans-serif" font-size="28" font-weight="bold" fill="#111111">NOV 19, 2026</text>
+<rect x="675" y="1582" width="181" height="44" rx="22" fill="#0b5fa5"/><text x="765.5" y="1613" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#ffffff">SUPPORTED</text>
+<text x="44" y="1656" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Claim: nine wallets linked to Daumen ran 760 tokens,</text>
+<text x="44" y="1690" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">making about $340,000 against $50,000 on his public</text>
+<text x="44" y="1724" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">wallet. Source: Bubblemaps.</text>
+<text x="44" y="1758" font-family="sans-serif" font-size="25" fill="#333333">Evidence: an independent check found one named side wallet</text>
+<text x="44" y="1790" font-family="sans-serif" font-size="25" fill="#333333">matched his public wallet in the same second in 135 of 137</text>
+<text x="44" y="1822" font-family="sans-serif" font-size="25" fill="#333333">sampled buys. He left Pump affiliation 103 minutes before</text>
+<text x="44" y="1854" font-family="sans-serif" font-size="25" fill="#333333">the thread and did not answer point by point.</text>
+<line x1="44" y1="1911" x2="856" y2="1911" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="0" y="1912" width="10" height="282" fill="#137333"/><circle cx="58" cy="1952" r="13" fill="#137333"/>
+<text x="86" y="1962" font-family="sans-serif" font-size="28" font-weight="bold" fill="#111111">AUG 13, 2026</text>
+<rect x="726" y="1930" width="130" height="44" rx="22" fill="#137333"/><text x="791.0" y="1961" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#ffffff">PROVEN</text>
+<text x="44" y="2004" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Claim: Pump.fun pays callers for activity their callouts</text>
+<text x="44" y="2038" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">generate. Source: Pump.fun Callout Rewards terms.</text>
+<text x="44" y="2072" font-family="sans-serif" font-size="25" fill="#333333">Evidence: the program pays discretionary daily USDC through</text>
+<text x="44" y="2104" font-family="sans-serif" font-size="25" fill="#333333">Green Pill Holdings. The formula and pool are secret. Terms</text>
+<text x="44" y="2136" font-family="sans-serif" font-size="25" fill="#333333">ban manipulation and require disclosure of compensation.</text>
+<line x1="44" y1="2193" x2="856" y2="2193" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="0" y="2194" width="900" height="314" fill="#f2f6fb"/>
+<rect x="0" y="2194" width="10" height="314" fill="#137333"/><circle cx="58" cy="2234" r="13" fill="#137333"/>
+<text x="86" y="2244" font-family="sans-serif" font-size="28" font-weight="bold" fill="#111111">OCT 2026</text>
+<rect x="726" y="2212" width="130" height="44" rx="22" fill="#137333"/><text x="791.0" y="2243" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#ffffff">PROVEN</text>
+<text x="44" y="2286" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Claim: bundled launches are common and graduate far more</text>
+<text x="44" y="2320" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">often. Source: pumpdata.fun, 15.4 million launches.</text>
+<text x="44" y="2354" font-family="sans-serif" font-size="25" fill="#333333">Evidence: launches where early buyers took over half the</text>
+<text x="44" y="2386" font-family="sans-serif" font-size="25" fill="#333333">supply were 5.5 percent of launches and produced 53 percent</text>
+<text x="44" y="2418" font-family="sans-serif" font-size="25" fill="#333333">of graduations. Bundling does not prove one owner or a scam</text>
+<text x="44" y="2450" font-family="sans-serif" font-size="25" fill="#333333">by itself.</text>
+<line x1="44" y1="2507" x2="856" y2="2507" stroke="#d9d9d9" stroke-width="2"/>
+<rect x="0" y="2508" width="10" height="348" fill="#b8001f"/><circle cx="58" cy="2548" r="13" fill="#b8001f"/>
+<text x="86" y="2558" font-family="sans-serif" font-size="28" font-weight="bold" fill="#111111">2025 TO 2026</text>
+<rect x="692" y="2526" width="164" height="44" rx="22" fill="#b8001f"/><text x="774.0" y="2557" text-anchor="middle" font-family="sans-serif" font-size="25" font-weight="bold" fill="#ffffff">UNPROVEN</text>
+<text x="44" y="2600" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">Claim: the callers work for Pump.fun as a directed</text>
+<text x="44" y="2634" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">scammer network. Source: social media inference and a</text>
+<text x="44" y="2668" font-family="sans-serif" font-size="27" font-weight="bold" fill="#111111">federal complaint.</text>
+<text x="44" y="2702" font-family="sans-serif" font-size="25" fill="#333333">Evidence: payments, endorsement and continued rewards after</text>
+<text x="44" y="2734" font-family="sans-serif" font-size="25" fill="#333333">exposés are documented. Employment, orders or shared control</text>
+<text x="44" y="2766" font-family="sans-serif" font-size="25" fill="#333333">by Pump.fun are not. A court let racketeering claims</text>
+<text x="44" y="2798" font-family="sans-serif" font-size="25" fill="#333333">proceed. That is plausibility, not liability.</text>
+<line x1="44" y1="2855" x2="856" y2="2855" stroke="#d9d9d9" stroke-width="2"/>
+<text x="44" y="2898" font-family="sans-serif" font-size="23" fill="#595959">Sources: Bubblemaps, Pump.fun terms, pumpdata.fun, court reporting.</text>
+<text x="44" y="2932" font-family="sans-serif" font-size="23" fill="#595959">Graphic: TrenchNet News. Supported is not the same as proven in court.</text></svg>

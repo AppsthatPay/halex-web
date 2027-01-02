@@ -715,3 +715,6 @@ input:focus,textarea:focus,select:focus{outline:2px solid #0284c7!important;outl
 .wrap .tag,main .tag{color:#0369a1!important;-webkit-text-fill-color:#0369a1!important}
 main button,.wrap>button,.card>button{background:linear-gradient(180deg,#0284c7,#0369a1)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;border-radius:6px!important;padding:9px 18px;font-weight:750;cursor:pointer}
 main .tn-tools button,main .tn-share a{background:#fff!important;color:#333!important;-webkit-text-fill-color:#333!important}
+
+/* SOLANA TODAY tab: bottom appnav six items */
+@media(max-width:860px){.tn-appnav{grid-template-columns:repeat(6,1fr)!important}.tn-appnav a{font-size:11px!important}}

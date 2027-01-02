@@ -1,0 +1,164 @@
+{
+ "updates": [
+  {
+   "at": "2027-01-02T04:59:32.036615+00:00",
+   "title": "Social Trending Update",
+   "items": [
+    {
+     "platform": "Google Trends",
+     "account": "Hot topics, United States",
+     "title": "justin timberlake",
+     "what": "Robbie Williams Defends Justin Timberlake After Docuseries Backlash: 'Have We Lost Our Minds?'",
+     "why": "Search interest spiking now (2000+ searches).",
+     "engagement": "2000+ searches",
+     "link": "https://www.complex.com/music/a/will-lavin/robbie-williams-defends-justin-timberlake-apple-tv-docuseries",
+     "category": "Global",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "Google Trends",
+     "account": "Hot topics, United States",
+     "title": "landman season 3",
+     "what": "Billy Bob Thornton Officially Reunites With Ali Larter in New Look at Taylor Sheridan\u2019s \u2018Landman\u2019 Season 3",
+     "why": "Search interest spiking now (2000+ searches).",
+     "engagement": "2000+ searches",
+     "link": "https://www.imdb.com/news/ni66168037/?ref_=nmnw_art_perm",
+     "category": "Global",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "Google Trends",
+     "account": "Hot topics, United States",
+     "title": "\u7dbe\u702c\u306f\u308b\u304b",
+     "what": "\u7dbe\u702c\u306f\u308b\u304b\uff06\u30b8\u30a7\u30b7\u30fc \u7d50\u5a5a\u767a\u8868 \uff11\uff11\u6b73\u5dee\u5a5a\u300c\u6210\u9577\u3057\u305f\u59ff\u3092\u304a\u5c4a\u3051\u3067\u304d\u308b\u3088\u3046\u306b\u300d\u2026\u3010\u30b3\u30e1\u30f3\u30c8\u5168\u6587\u3011",
+     "why": "Search interest spiking now (200+ searches).",
+     "engagement": "200+ searches",
+     "link": "https://news.yahoo.co.jp/pickup/6608544",
+     "category": "Global",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "Google Trends",
+     "account": "Hot topics, United States",
+     "title": "payton pritchard",
+     "what": "Celtics 134-120 Cavaliers (Dec 28, 2026) Game Recap",
+     "why": "Search interest spiking now (500+ searches).",
+     "engagement": "500+ searches",
+     "link": "https://www.espn.com/nba/recap/_/gameId/401910208",
+     "category": "Global",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "Google Trends",
+     "account": "Hot topics, United States",
+     "title": "newsmax",
+     "what": "WATCH LIVE: MoonPie Over Mobile New Year celebration",
+     "why": "Search interest spiking now (500+ searches).",
+     "engagement": "500+ searches",
+     "link": "https://www.fox10tv.com/2026/12/30/watch-live-moonpie-over-mobile-new-year-celebration/",
+     "category": "Global",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "Google Trends",
+     "account": "Hot topics, United States",
+     "title": "ana gabriela amato cause of death",
+     "what": "Al Qadsiah announces death of Ana Gabriela, wife of striker Juli\u00e1n Qui\u00f1ones",
+     "why": "Search interest spiking now (500+ searches).",
+     "engagement": "500+ searches",
+     "link": "https://sports.yahoo.com/soccer/article/al-qadsiah-announces-death-of-ana-gabriela-wife-of-striker-julian-quinones-133155897.html",
+     "category": "Breaking Announcements",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "Google Trends",
+     "account": "Hot topics, United States",
+     "title": "qatar",
+     "what": "Qatar Says It Intercepted Aerial Attacks",
+     "why": "Search interest spiking now (200+ searches).",
+     "engagement": "200+ searches",
+     "link": "https://www.wsj.com/livecoverage/us-iran-war-latest-news/card/qatar-says-it-intercepted-aerial-attacks-36tfABKqcqhBsPl7bRaQ",
+     "category": "Global",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "Google Trends",
+     "account": "Hot topics, United States",
+     "title": "mike lawler",
+     "what": "Kaitlan Collins Humiliates Trump With Brutal Flashback",
+     "why": "Search interest spiking now (500+ searches).",
+     "engagement": "500+ searches",
+     "link": "https://www.thedailybeast.com/kaitlan-collins-humiliates-trump-with-brutal-flashback",
+     "category": "Technology",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "CoinGecko",
+     "account": "Trending searches",
+     "title": "Magma Finance (MAGMA)",
+     "what": "Among the most searched coins on CoinGecko right now.",
+     "why": "Retail search demand is a leading social signal for market moves.",
+     "engagement": "Market cap rank 78",
+     "link": "https://www.coingecko.com/en/coins/magma-finance",
+     "category": "Market News on Social Networks",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "CoinGecko",
+     "account": "Trending searches",
+     "title": "Bitcoin (BTC)",
+     "what": "Among the most searched coins on CoinGecko right now.",
+     "why": "Retail search demand is a leading social signal for market moves.",
+     "engagement": "Market cap rank 1",
+     "link": "https://www.coingecko.com/en/coins/bitcoin",
+     "category": "Market News on Social Networks",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "CoinGecko",
+     "account": "Trending searches",
+     "title": "Starknet (STRK)",
+     "what": "Among the most searched coins on CoinGecko right now.",
+     "why": "Retail search demand is a leading social signal for market moves.",
+     "engagement": "Market cap rank 83",
+     "link": "https://www.coingecko.com/en/coins/starknet",
+     "category": "Market News on Social Networks",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "CoinGecko",
+     "account": "Trending searches",
+     "title": "Zcash (ZEC)",
+     "what": "Among the most searched coins on CoinGecko right now.",
+     "why": "Retail search demand is a leading social signal for market moves.",
+     "engagement": "Market cap rank 11",
+     "link": "https://www.coingecko.com/en/coins/zcash",
+     "category": "Market News on Social Networks",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "CoinGecko",
+     "account": "Trending searches",
+     "title": "SkyAI (SKYAI)",
+     "what": "Among the most searched coins on CoinGecko right now.",
+     "why": "Retail search demand is a leading social signal for market moves.",
+     "engagement": "Market cap rank 719",
+     "link": "https://www.coingecko.com/en/coins/skyai",
+     "category": "Market News on Social Networks",
+     "label": "Tracker signal"
+    },
+    {
+     "platform": "DexScreener",
+     "account": "New Solana social profile",
+     "title": "4fpNiEhe...",
+     "what": "A war breaks out every 5 minutes, the coin with the most tweets by CA wins the round.\n\nWin the war, take the fees from the other coin.",
+     "why": "Fresh social presence is where memecoin attention starts. Verify before trusting.",
+     "engagement": "",
+     "link": "https://dexscreener.com/solana/4fpniehezhnewqwdvgdzncavsutum9rhmysn3fcxpump",
+     "category": "Businesses",
+     "label": "Claim, unverified"
+    }
+   ]
+  }
+ ]
+}
