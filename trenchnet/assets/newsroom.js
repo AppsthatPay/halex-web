@@ -205,17 +205,18 @@ if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=2
    (<meta name="tn-audio">), that plays instead — zero synthesis. */
 (function(){'use strict';if(!/\/stories\/[^/]+\//.test(location.pathname))return;
 var r=document.createElement('div');r.className='tn-radio closed';r.setAttribute('role','region');r.setAttribute('aria-label','Read it, TrenchNet Radio');
-r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>TRENCHNET RADIO · INSTANT VOICE</small></span>'
+r.innerHTML='<div class="hd"><span class="dot"></span><span class="ttl"><b>READ IT</b><small>TRENCHNET RADIO · HUMAN VOICE</small></span>'
 +'<button class="cls" aria-label="Close Read it radio">×</button></div>'
 +'<div class="tn-eq" aria-hidden="true">'+'<i></i>'.repeat(14)+'</div>'
 +'<div class="row"><button class="play">▶</button><button class="ghost stop" aria-label="Stop">■</button>'
++'<select class="mode" aria-label="Overview or full story"><option value="overview">Overview</option><option value="full">Full story</option></select>'
 +'<select class="voice" aria-label="Voice"><option value="maya">🎙 Maya</option><option value="cole">🎙 Cole</option>'
 +'<option value="duet">🎙 Duet</option></select>'
 +'<select class="spd" aria-label="Speed"><option value="0.9">0.9×</option><option value="1" selected>1×</option><option value="1.12">1.1×</option></select></div>'
-+'<div class="bar"><i></i></div><div class="st">Tap ▶ — starts instantly, no download.</div>';
++'<div class="bar"><i></i></div><div class="st">Tap ▶ — human overview, about a minute.</div>';
 document.body.appendChild(r);
 var play=r.querySelector('.play'),stopB=r.querySelector('.stop'),sel=r.querySelector('.voice'),
-    spd=r.querySelector('.spd'),st=r.querySelector('.st'),bar=r.querySelector('.bar i');
+    spd=r.querySelector('.spd'),modeSel=r.querySelector('.mode'),st=r.querySelector('.st'),bar=r.querySelector('.bar i');
 try{sel.value=localStorage.getItem('tn-voice2')||'maya'}catch(_){}
 function speakerBtn(){return document.querySelector('.tn-speaker')}
 function setOpen(open){r.classList.toggle('closed',!open);
@@ -371,7 +372,8 @@ play.onclick=function(){
   return}
  gen++;halt();
  /* pre-rendered studio audio wins when the article ships it */
- var meta=document.querySelector('meta[name="tn-audio"]');
+ var meta=document.querySelector('meta[name="'+(modeSel&&modeSel.value==='overview'?'tn-audio-overview':'tn-audio')+'"]')
+  ||document.querySelector('meta[name="tn-audio"]');
  if(meta&&meta.content){
   if(!audioEl)audioEl=new Audio();
   audioEl.preload='metadata';var _parts=meta.content.split(',');var _pi=0;audioEl._parts=[];
@@ -456,7 +458,7 @@ function trending(){if(trendP)return trendP;
  trendP=get('https://api.dexscreener.com/token-boosts/top/v1')
  .then(function(d){var mints=(Array.isArray(d)?d:[])
    .filter(function(t){return t.chainId==='solana'})
-   .map(function(t){return t.tokenAddress}).slice(0,12);
+   .map(function(t){return t.tokenAddress}).slice(0,30);
   if(!mints.length)throw new Error('no trending');
   return get('https://api.dexscreener.com/latest/dex/tokens/'+mints.join(','))})
  .then(function(d){if(!d||!d.pairs)throw new Error('no pairs');
@@ -467,13 +469,17 @@ function trending(){if(trendP)return trendP;
      .sort(function(x,y){return((y.liquidity&&y.liquidity.usd)||0)-((x.liquidity&&x.liquidity.usd)||0)})[0];
     if(best)rows.push(best)}});
   rows.sort(function(a,b){return((b.volume&&b.volume.h24)||0)-((a.volume&&a.volume.h24)||0)});
+  var traction=rows.filter(function(p){var liq=(p.liquidity&&p.liquidity.usd)||0,
+   vol=(p.volume&&p.volume.h24)||0,tx=p.txns&&p.txns.h24?((p.txns.h24.buys||0)+(p.txns.h24.sells||0)):0;
+   return liq>=5000&&vol>=10000&&tx>=50});
+  if(traction.length>=4)rows=traction;
   var out=rows.map(function(p){var ch=p.priceChange&&parseFloat(p.priceChange.h24);
    return{sym:String(p.baseToken.symbol||'').replace(/^\$/,'').slice(0,14),
     price:p.priceUsd,ch:isFinite(ch)?ch:null,mint:p.baseToken.address}})
    .filter(function(t){return t.sym&&t.price}).slice(0,12);
   try{localStorage.setItem('tn-tape-cache',JSON.stringify(out))}catch(_){}
   return out});
- trendP.catch(function(){trendP=null});
+ trendP.then(function(){setTimeout(function(){trendP=null},5000)},function(){trendP=null});
  return trendP}
 function cachedTape(){try{var a=JSON.parse(localStorage.getItem('tn-tape-cache')||'[]');
  return Array.isArray(a)&&a.length?a:null}catch(_){return null}}
@@ -483,7 +489,7 @@ function tapeItem(t){var up=t.ch==null?'':(t.ch>=0?' up':' dn');
   Math.abs(t.ch).toFixed(1)+'%</i>';
  return '<a class="tn-tape-item" rel="'+OUTREL+'" href="'+swapLink(t.mint)+
   '" title="Trade $'+esc(t.sym)+' on TrenchSwap"><b>$'+esc(t.sym)+'</b> '+
-  fmtP(t.price)+ch+'</a>'}
+  '<span class="tn-tape-price'+up+'">'+fmtP(t.price)+'</span>'+ch+'</a>'}
 function calloutItem(c){var mins=Math.max(1,Math.ceil((c.exp-Date.now())/60000));
  return '<a class="tn-tape-item callout" target="_blank" rel="nofollow ugc noopener noreferrer" href="'+
   esc(c.url)+'" title="Reader callout via '+esc(sourceOf(c.url))+
@@ -504,7 +510,7 @@ function renderTape(live){
  var seq=calls.concat(items).join('<span class="tn-tape-dot">◆</span>');
  track.innerHTML='<div class="tn-tape-seq">'+seq+'</div><div class="tn-tape-seq" aria-hidden="true">'+seq+'</div>';
  track.classList.remove('still');
- track.style.animationDuration=Math.max(14,(calls.length+items.length)*1.5)+'s';
+ track.style.animationDuration=Math.max(19,(calls.length+items.length)*2)+'s';
  if(tapeNote)tapeNote.textContent=live==='loading'?'Loading live trending…':(live&&live.length?
   'Live · TrenchSwap Trending list · tap to trade on TrenchSwap':
   'Reader callouts on this device · live feed unavailable');

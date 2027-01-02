@@ -216,7 +216,7 @@ h2,h3{color:#fff}
 .tn-tape{display:flex;align-items:stretch;background:linear-gradient(90deg,#160a33,#0b0614 55%,#160a33);border-bottom:1px solid var(--tn-violet);overflow:hidden}
 .tn-tape-brand{flex:none;display:flex;align-items:center;padding:6px 12px;background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff!important;font-size:10px;font-weight:900;letter-spacing:.14em;line-height:1.35;text-decoration:none;text-align:center}
 .tn-tape-view{flex:1;overflow:hidden;display:flex;align-items:center;mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
-.tn-tape-track{display:flex;white-space:nowrap;animation:tntape 18s linear infinite;will-change:transform}
+.tn-tape-track{display:flex;white-space:nowrap;animation:tntape 24s linear infinite;will-change:transform}
 .tn-tape:hover .tn-tape-track,.tn-tape:focus-within .tn-tape-track{animation-play-state:paused}
 .tn-tape-track.still{animation:none}
 .tn-tape-seq{display:flex;align-items:center;flex:none}
@@ -568,3 +568,18 @@ body.tn-market .tn-tape,body.tn-market .tn-tape-note,body.tn-market .tn-trendblo
 .mkt-item a,.mkt-lead a{color:#000;text-decoration:none}
 .mkt-item a:visited,.mkt-lead a:visited{color:#3d3d3d}
 .mkt-item a:hover,.mkt-lead a:hover{text-decoration:underline}
+
+/* READBACK v10 2027-01-01: ad visited text-fill fix, video embed sizing */
+.tn-ad-box,.tn-ad-box:visited,.tn-ad-box:hover{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.tn-ad-txt b{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.tn-ad-txt small{color:#d8d8d8!important;-webkit-text-fill-color:#d8d8d8!important}
+.tn-ad-txt em{color:#ff8a94!important;-webkit-text-fill-color:#ff8a94!important}
+.tn-ad-head a,.tn-ad-head a:visited{color:#444!important;-webkit-text-fill-color:#444!important}
+.video{position:relative;width:100%;aspect-ratio:16/9;background:#000;margin:18px 0}
+.video iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0!important;display:block;background:#000}
+figure img{width:100%;height:auto;display:block}
+.tn-radio .mode{background:#111!important;color:#fff!important;border:1px solid #444!important;border-radius:4px;padding:6px}
+
+.tn-tape-price.up,.tn-tape-ch.up{color:#22c55e!important;-webkit-text-fill-color:#22c55e!important}
+.tn-tape-price.dn,.tn-tape-ch.dn{color:#ef4444!important;-webkit-text-fill-color:#ef4444!important}
+.tn-tape-price{font-weight:700}
