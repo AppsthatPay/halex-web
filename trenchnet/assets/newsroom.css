@@ -607,3 +607,111 @@ figure img{width:100%;height:auto;display:block}
 .tn-appnav a{color:#93c5fd!important}
 .tn-appnav a.on{color:#fff!important}
 .brand .tnet-mark{box-shadow:0 3px 12px rgba(2,132,199,.4)!important}
+
+/* BLUE FLOW UNIFORMITY v12 2027-01-02 (Jeffrey): tab menu changes with
+   the blue color flow; every page checked top/middle/bottom and fixed.
+   One palette: deep blue masthead/footer/appnav/tape, sky accent,
+   white editorial body, black links, charcoal visited. No red/purple
+   tab, kicker, card-rule, footer, cookie, button or form leftovers.
+   Semantic green/red kept only for market up/down. */
+:root{--tn-bg:#071a3a;--tn-panel:#0a2148;--tn-panel2:#0b2447;--tn-line:#1d4e89;--tn-violet:#0284c7;--tn-lilac:#7dd3fc;--tn-text:#eff6ff;--tn-muted:#93c5fd;--tn-link:#0369a1;--tn-link-h:#075985;--tn-kick:#0369a1;--tn-dark-tx:#eff6ff;--tn-dark-mut:#bfdbfe;--tn-dark-link:#7dd3fc}
+::selection{background:#0284c7;color:#fff}
+.tn-progress{background:linear-gradient(90deg,#0284c7,#38bdf8)!important}
+/* --- top tab menu: blue flow states --- */
+.tn-nav{gap:2px!important;padding:4px 12px 0!important}
+.tn-nav a{color:#bfdbfe!important;-webkit-text-fill-color:#bfdbfe!important;font-size:13px!important;font-weight:700!important;padding:8px 11px 9px!important;border-bottom:3px solid transparent!important;border-radius:8px 8px 0 0!important;text-decoration:none!important;transition:background .15s,color .15s}
+.tn-nav a:visited{color:#bfdbfe!important;-webkit-text-fill-color:#bfdbfe!important}
+.tn-nav a:hover,.tn-nav a:focus-visible{color:#fff!important;-webkit-text-fill-color:#fff!important;background:rgba(56,189,248,.16)!important;border-bottom-color:rgba(56,189,248,.55)!important;text-decoration:none!important}
+.tn-nav a.on,.tn-nav a.on:visited{color:#fff!important;-webkit-text-fill-color:#fff!important;background:linear-gradient(180deg,rgba(2,132,199,.5),rgba(2,132,199,.18))!important;border-bottom:3px solid #38bdf8!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.25)}
+.tn-nav a.cta{color:#7dd3fc!important;-webkit-text-fill-color:#7dd3fc!important}
+.tn-nav a.cta:hover,.tn-nav a.cta.on{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.tn-date{color:#93c5fd!important}
+.tn-search{flex:1 1 auto!important;min-width:0!important;justify-content:flex-end}
+.tn-search input{width:150px!important;max-width:100%!important;box-sizing:border-box}
+@media(max-width:760px){.tn-search input{width:118px!important}}
+/* legacy in-page nav + brand (pre-JS, OBB pages): same blue flow */
+.brand .tnet-word span,.brand span{color:#0284c7!important;-webkit-text-fill-color:#0284c7!important}
+.brand .tnet-news{color:#0369a1!important;-webkit-text-fill-color:#0369a1!important}
+nav:not(.tn-nav):not(.tn-appnav) a{color:#141414!important;-webkit-text-fill-color:#141414!important;border-bottom:3px solid transparent!important;border-radius:8px 8px 0 0}
+nav:not(.tn-nav):not(.tn-appnav) a:hover{color:#0369a1!important;-webkit-text-fill-color:#0369a1!important;background:#eff6ff!important;text-decoration:none!important}
+nav:not(.tn-nav):not(.tn-appnav) a[aria-current]{color:#0369a1!important;-webkit-text-fill-color:#0369a1!important;background:#eff6ff!important;border-bottom-color:#0284c7!important;text-decoration:none!important}
+/* --- ticker / tape --- */
+.tn-ticker a,.tn-ticker a:visited{color:#e0f2fe!important;-webkit-text-fill-color:#e0f2fe!important}
+.tn-tape{border-bottom:1px solid #1d4e89!important}
+.tn-tape a,.tn-tape-item{color:#eff6ff!important;-webkit-text-fill-color:#eff6ff!important}
+.tn-tape a:visited{color:#dbeafe!important;-webkit-text-fill-color:#dbeafe!important}
+.tn-tape-item:hover b{color:#7dd3fc!important}
+.tn-tape-item.dim{color:#93c5fd!important;-webkit-text-fill-color:#93c5fd!important}
+.tn-tape-dot{color:#38bdf8!important}
+.tn-tape-price.up,.tn-tape-ch.up{color:#22c55e!important;-webkit-text-fill-color:#22c55e!important}
+.tn-tape-price.dn,.tn-tape-ch.dn{color:#ef4444!important;-webkit-text-fill-color:#ef4444!important}
+/* --- editorial accents: blue, not red/purple --- */
+.tag,[class*=kicker],[class*=section-tag],.tlabel{color:#0369a1!important;-webkit-text-fill-color:#0369a1!important;background:none!important;border:0!important}
+.card,.leadbox,.callout,.faq,.related,.stats,.kpis{border-left:4px solid #0284c7!important}
+.grid .card{border-left:0!important;border-top:3px solid #0369a1!important}
+blockquote{border-left:3px solid #0284c7!important}
+h2::before{background:#0284c7!important}
+.hero,.leadbox,.card.lead,.mast{border-top:4px solid #0369a1!important}
+.tn-trend-rank{background:#0369a1!important}
+a:hover,a:focus{color:#0369a1!important}
+h1 a:hover,h2 a:hover,h3 a:hover,.card h2 a:hover,.card h3 a:hover,.leadlist a:hover{color:#0369a1!important}
+.tn-byline-link,.tn-author-links a{color:#0369a1!important;-webkit-text-fill-color:#0369a1!important}
+/* uniform headline type on every page type (wrap, main, article) */
+h1,main h1,article h1,.wrap h1{font-family:var(--tn-sans)!important;font-size:36px!important;line-height:1.12!important;font-weight:800!important;letter-spacing:-.02em}
+h2,main h2,article h2,.wrap h2{font-family:var(--tn-sans)!important}
+@media(max-width:640px){h1,main h1,article h1,.wrap h1{font-size:29px!important}}
+main,main p,main li{font-size:17px;line-height:1.68}
+pre{overflow-x:auto!important;max-width:100%}
+code{overflow-wrap:anywhere}
+table{display:block;overflow-x:auto;max-width:100%}
+img,video,iframe{max-width:100%}
+/* --- buttons + forms: blue flow, readable inputs --- */
+.btn,button.btn,.tn-tipbtn,.tn-tools .tn-tipbtn,.tn-tipbar .tn-tipbtn,.tn-callout-go{background:linear-gradient(180deg,#0284c7,#0369a1)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;border-radius:6px!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.btn:hover,button.btn:hover,.tn-tipbtn:hover{background:linear-gradient(180deg,#0ea5e9,#0284c7)!important;color:#fff!important}
+.btn.ghost,a.btn.ghost{background:#fff!important;color:#0369a1!important;-webkit-text-fill-color:#0369a1!important;border:1px solid #0284c7!important}
+input,textarea,select,.wrap .tn-in,main .tn-in{background:#fff!important;color:#141414!important;-webkit-text-fill-color:#141414!important;border:1px solid #bdbdbd!important}
+input::placeholder,textarea::placeholder{color:#666!important;-webkit-text-fill-color:#666!important}
+input:focus,textarea:focus,select:focus{outline:2px solid #0284c7!important;outline-offset:1px}
+.tn-modal-in input,.tn-modal-in select,.tn-radio select,.tn-callout-in input{background:#0b2447!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border-color:#1d4e89!important}
+.tn-search input{background:#0b2447!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:1px solid #1d4e89!important}
+.tn-search input::placeholder{color:#93c5fd!important;-webkit-text-fill-color:#93c5fd!important}
+/* share/tools on white */
+.tn-share a,.tn-tools button{background:#fff!important;color:#333!important;-webkit-text-fill-color:#333!important;border-color:#ccc!important}
+.tn-share a:hover,.tn-tools button:hover{color:#0369a1!important;-webkit-text-fill-color:#0369a1!important;border-color:#0284c7!important;background:#eff6ff!important}
+.tn-tools .tn-speaker.live{border-color:#0284c7!important;background:#e0f2fe!important}
+/* --- dark blocks: deep blue family --- */
+.tn-ad-box,.tn-trendblock,.tn-modal-in,.tn-radio,.tn-callout-form{background:linear-gradient(160deg,#0a2a5e,#071a3a)!important;border:1px solid #1d4e89!important;color:#eff6ff!important}
+.tn-trend-row,.tn-tokenad{background:#0b2447!important;border:1px solid #1d4e89!important}
+.tn-ad-txt em{color:#7dd3fc!important;-webkit-text-fill-color:#7dd3fc!important}
+.tn-ad-dots i{background:#1d4e89!important}.tn-ad-dots i.on{background:#38bdf8!important}
+.tn-radio .dot{background:#38bdf8!important;box-shadow:0 0 12px #0284c7!important}
+.tn-eq i{background:linear-gradient(180deg,#bae6fd,#0284c7)!important}
+.tn-radio button{background:linear-gradient(180deg,#0284c7,#0369a1)!important;color:#fff!important}
+.tn-radio button.ghost{background:#0b2447!important;color:#eff6ff!important;border:1px solid #1d4e89!important}
+.tn-radio .bar{background:#1d4e89!important}.tn-radio .bar i{background:linear-gradient(90deg,#0284c7,#7dd3fc)!important}
+.tn-radio small,.tn-radio .st{color:#93c5fd!important}
+.tn-modal-in label{color:#7dd3fc!important}
+.tn-author-ava{background:linear-gradient(135deg,#e0f2fe,#0284c7)!important;color:#082f49!important}
+/* --- footer + bottom appnav: blue flow --- */
+.tn-foot{background:linear-gradient(180deg,#0a2a5e,#071a3a)!important;border-top:3px solid #0284c7!important;color:#eff6ff!important}
+.tn-foot h4{color:#7dd3fc!important;-webkit-text-fill-color:#7dd3fc!important}
+.tn-foot a{color:#bfdbfe!important;-webkit-text-fill-color:#bfdbfe!important}
+.tn-foot a:visited{color:#93c5fd!important;-webkit-text-fill-color:#93c5fd!important}
+.tn-foot a:hover{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.tn-foot p,.tn-foot .fine{color:#93c5fd!important}
+.tn-foot .fine{border-top-color:#1d4e89!important}
+.tn-appnav{background:rgba(7,26,58,.97)!important;border-top:2px solid #0284c7!important}
+.tn-appnav a{color:#93c5fd!important;-webkit-text-fill-color:#93c5fd!important}
+.tn-appnav a:visited{color:#93c5fd!important;-webkit-text-fill-color:#93c5fd!important}
+.tn-appnav a.on,.tn-appnav a.on:visited{color:#fff!important;-webkit-text-fill-color:#fff!important}
+.tn-appnav a.on span{color:#38bdf8!important;-webkit-text-fill-color:#38bdf8!important}
+/* --- cookie banner: compact blue, clear of appnav, no black slab --- */
+.tn-cookie{left:12px!important;right:12px!important;bottom:78px!important;max-width:430px!important;margin:0 auto!important;background:rgba(7,26,58,.97)!important;color:#eff6ff!important;-webkit-text-fill-color:#eff6ff!important;border:1px solid #0284c7!important;border-radius:10px!important;padding:10px 12px!important;font-size:12.5px!important;line-height:1.45!important;box-shadow:0 10px 30px rgba(2,32,71,.45)!important;z-index:940!important}
+.tn-cookie a{color:#7dd3fc!important;-webkit-text-fill-color:#7dd3fc!important}
+.tn-cookie button{background:linear-gradient(180deg,#0284c7,#0369a1)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;border-radius:6px!important;padding:6px 14px!important;font-weight:800!important;cursor:pointer}
+@media(min-width:761px){.tn-cookie{bottom:16px!important;left:auto!important;right:16px!important;margin:0!important}}
+.wrap .card,main .card,article .card{border-left:4px solid #0284c7!important}
+.wrap .grid .card,main .grid .card{border-left:0!important;border-top:3px solid #0369a1!important}
+.wrap .tag,main .tag{color:#0369a1!important;-webkit-text-fill-color:#0369a1!important}
+main button,.wrap>button,.card>button{background:linear-gradient(180deg,#0284c7,#0369a1)!important;color:#fff!important;-webkit-text-fill-color:#fff!important;border:0!important;border-radius:6px!important;padding:9px 18px;font-weight:750;cursor:pointer}
+main .tn-tools button,main .tn-share a{background:#fff!important;color:#333!important;-webkit-text-fill-color:#333!important}

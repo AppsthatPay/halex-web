@@ -23,8 +23,9 @@ var secs=[['Home',''],['Latest','stories/'],['Markets','market/'],['Trending','t
 function on(p){return p===''?here===BASE:here.indexOf(BASE+p)===0}
 var d=new Date(),date=d.toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
 var top=document.createElement('div');top.className='tn-top';
-top.innerHTML='<div class="tn-top-in"><a class="tn-logo" href="'+BASE+'"><img class="tnet-mark" src="'+BASE+'assets/tnet-logo.svg?v=blue1" alt="" width="34" height="34"><span><b>TRENCH<i>NET</i></b><small>NEWS</small></span></a><span class="tn-date">'+date+'</span><span class="tn-live">LIVE</span><form class="tn-search" action="'+BASE+'stories/"><input name="q" type="search" placeholder="Search news" aria-label="Search TrenchNet News"></form></div><nav class="tn-nav" aria-label="Sections">'+secs.map(function(s){return '<a class="'+(on(s[1])?'on ':'')+(s[0]==='Exposure'?'cta':'')+'"'+(s[0]==='TrenchSwap'?' rel="'+OUTREL+'"':'')+' href="'+BASE+s[1]+'">'+s[0]+'</a>'}).join('')+'</nav>';
+top.innerHTML='<div class="tn-top-in"><a class="tn-logo" href="'+BASE+'"><img class="tnet-mark" src="'+BASE+'assets/tnet-logo.svg?v=blue2" alt="" width="34" height="34"><span><b>TRENCH<i>NET</i></b><small>NEWS</small></span></a><span class="tn-date">'+date+'</span><span class="tn-live">LIVE</span><form class="tn-search" action="'+BASE+'stories/"><input name="q" type="search" placeholder="Search news" aria-label="Search TrenchNet News"></form></div><nav class="tn-nav" aria-label="Sections">'+secs.map(function(s){return '<a class="'+(on(s[1])?'on ':'')+(s[0]==='Exposure'?'cta':'')+'"'+(on(s[1])?' aria-current="page"':'')+(s[0]==='TrenchSwap'?' rel="'+OUTREL+'"':'')+' href="'+BASE+s[1]+'">'+s[0]+'</a>'}).join('')+'</nav>';
 document.body.insertBefore(top,document.body.firstChild);
+var onTab=top.querySelector('.tn-nav a.on');if(onTab&&onTab.scrollIntoView)try{onTab.scrollIntoView({block:'nearest',inline:'center'})}catch(_){}
 var tick=document.createElement('div');tick.className='tn-ticker';tick.innerHTML='<div class="tn-ticker-in"><b>LATEST</b><a href="'+BASE+'stories/">Loading headlines…</a></div>';
 top.after(tick);
 fetch(BASE+'feed.json').then(function(r){return r.json()}).then(function(f){var items=(f.items||[]).slice(0,8),i=0,a=tick.querySelector('a');if(!items.length)return;
@@ -183,7 +184,7 @@ if(/\/stories\/[^/]+\//.test(here)){
   if(a==='big'||a==='small'){var cur=parseFloat(getComputedStyle(document.body).fontSize)||16;document.body.style.fontSize=(cur+(a==='big'?1:-1))+'px'}});
 }
 var foot=document.createElement('footer');foot.className='tn-foot';
-foot.innerHTML='<div class="tn-foot-in"><div><a class="tn-logo" href="'+BASE+'"><img class="tnet-mark" src="'+BASE+'assets/tnet-logo.svg?v=blue1" alt="" width="34" height="34"><span><b>TRENCH<i>NET</i></b><small>NEWS</small></span></a><p style="color:var(--tn-muted);font-size:13.5px;line-height:1.6">Breaking crypto, markets and world news from the trenches. Receipts attached.</p></div>'
+foot.innerHTML='<div class="tn-foot-in"><div><a class="tn-logo" href="'+BASE+'"><img class="tnet-mark" src="'+BASE+'assets/tnet-logo.svg?v=blue2" alt="" width="34" height="34"><span><b>TRENCH<i>NET</i></b><small>NEWS</small></span></a><p style="color:var(--tn-muted);font-size:13.5px;line-height:1.6">Breaking crypto, markets and world news from the trenches. Receipts attached.</p></div>'
 +'<div><h4>SECTIONS</h4>'+secs.slice(1,6).map(function(s){return '<a'+(s[0]==='TrenchSwap'?' rel="'+OUTREL+'"':'')+' href="'+BASE+s[1]+'">'+s[0]+'</a>'}).join('')+'</div>'
 +'<div><h4>COMPANY</h4><a href="'+BASE+'about/">About</a><a href="'+BASE+'editorial-policy/">Editorial Policy</a><a href="'+BASE+'advertise/">Advertise</a><a href="'+BASE+'contact/">Contact</a></div>'
 +'<div><h4>FOR BUILDERS</h4><a href="'+BASE+'get-your-project-exposure/">Get Your Project Exposure</a><a href="'+BASE+'embed/">Add TrenchNet News Feed to Your website</a><a href="'+BASE+'api/">News API</a><a rel="noopener noreferrer" href="https://x.com/TrenchNetNews">X @TrenchNetNews</a></div>'
@@ -195,7 +196,7 @@ app.innerHTML=[['⌂','Home',''],['◉','Latest','stories/'],['↗','Markets','m
 document.body.appendChild(app);
 try{if(!localStorage.getItem('tn-cookie-ok')){var ck=document.createElement('div');ck.className='tn-cookie';ck.setAttribute('role','region');ck.setAttribute('aria-label','Cookie notice');ck.innerHTML='<span>We use essential storage and third-party embeds. See our <a href="'+BASE+'cookies/">Cookie Policy</a>.</span><button type="button">Accept</button>';ck.querySelector('button').onclick=function(){try{localStorage.setItem('tn-cookie-ok','1')}catch(_){}ck.remove()};document.body.appendChild(ck)}}catch(_){}
 fixOut(document);
-if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=22',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.register(BASE+'sw.js?v=23',{updateViaCache:'none'}).then(function(reg){if(reg&&reg.update)reg.update()}).catch(function(){});
 })();
 /* Read it v2 — instant, human-paced. No model download ever blocks playback:
    best natural device voice starts immediately and stays for the whole article
